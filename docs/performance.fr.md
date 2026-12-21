@@ -11,7 +11,7 @@ description: "Objectifs de performance et tests de stabilité de Soaig. Les rapp
 
 ## La stabilité d'abord
 
-Aucune version ne sortira sans un test d'endurance de 24 heures réussi.
+Ces tests sont l'objectif de la v1.0. Aujourd'hui, un test d'endurance d'une heure est programmé chaque nuit.
 
 | Test | Ce qu'on fait | Ce qu'on attend |
 | --- | --- | --- |

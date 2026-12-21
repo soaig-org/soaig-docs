@@ -5,8 +5,8 @@ description: "Start Soaig with Docker in a few minutes, call a protected API, th
 
 # Getting started
 
-!!! warning "Development version"
-    `start.sh` builds Soaig from its sources, to try it and to work on it. Do not use it in production.
+!!! warning "Early version"
+    Version 0.1 is there to try Soaig. Do not use it in production yet.
 
 You need Git, Docker with Compose v2, and the ports 8000, 8001 and 8100 free on your machine.
 
@@ -18,7 +18,7 @@ cd soaig-core
 ./start.sh
 ```
 
-This starts a gateway, the control plane, PostgreSQL, Valkey and a test API, with the configuration of
+The script builds Soaig from its sources, then starts a gateway, the control plane, PostgreSQL, Valkey and a test API, with the configuration of
 [`examples/orders.yaml`](https://github.com/soaig-org/soaig-core/blob/main/examples/orders.yaml): one
 route, an API key, a quota and metrics.
 
@@ -68,7 +68,9 @@ plugins:
         - { window: second, limit: 20 }
 ```
 
-`soaigctl` checks it, shows what would change, then applies it. Build it with Go:
+`soaigctl` checks it, shows what would change, then applies it. Download it from the
+[latest release](https://github.com/soaig-org/soaig-core/releases/latest), for Linux, macOS or Windows, or build it with
+Go in the folder of soaig-core:
 
 ```bash
 go build -o /usr/local/bin/soaigctl ./cmd/soaigctl
@@ -87,10 +89,25 @@ You can also change one object at a time with the [Admin API](admin-api.md).
 
 ## Without a control plane
 
-A gateway can run alone, from a file, without a database:
+A gateway can run alone, from a file, without a database. This one publishes httpbin.org on `/httpbin`, with
+the [image of the gateway](https://hub.docker.com/r/ltoinel/soaig-gateway):
 
 ```bash
-./start.sh --standalone
+cat > soaig.yaml <<'EOF'
+format: soaig/v1
+services:
+  - { name: httpbin, protocol: https, host: httpbin.org }
+routes:
+  - { name: httpbin, service: httpbin, paths: [/httpbin] }
+EOF
+docker run --rm -p 8000:8000 -e SOAIG_CONFIG=/soaig.yaml \
+  -v "$PWD/soaig.yaml:/soaig.yaml:ro" ltoinel/soaig-gateway:0.1.0
+```
+
+It uses the same port as `start.sh`: run `./start.sh stop` first. Then, in another terminal:
+
+```bash
+curl http://localhost:8000/httpbin/get
 ```
 
 | Mode | What you run | Suited to |
@@ -102,6 +119,7 @@ A gateway can run alone, from a file, without a database:
 
 | Command | Effect |
 | --- | --- |
+| `./start.sh --standalone` | Starts the gateway alone, on the same example |
 | `./start.sh --obs` | Also starts Prometheus and Grafana |
 | `./start.sh logs` | Follows the logs |
 | `./start.sh stop` | Stops everything and keeps the data |

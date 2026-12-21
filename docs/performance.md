@@ -11,7 +11,7 @@ description: "Performance targets and stability tests of Soaig. The reports of e
 
 ## Stability comes first
 
-No version will be released without a successful 24-hour endurance test.
+These tests are the goal for v1.0. Today, an endurance test of one hour is scheduled every night.
 
 | Test | What is done | What is expected |
 | --- | --- | --- |

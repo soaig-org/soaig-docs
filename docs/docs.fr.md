@@ -5,7 +5,7 @@ description: "Documentation de Soaig : par où commencer, le vocabulaire de la g
 
 # Documentation
 
-La documentation grandit avec le code : elle décrit ce qui marche aujourd'hui dans les sources, et le dit
+La documentation grandit avec le code : elle décrit ce qui marche dans la dernière version, et le dit
 quand une fonction est seulement prévue.
 
 ## Par où commencer

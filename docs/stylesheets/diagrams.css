@@ -196,7 +196,7 @@
 }
 
 .soaig-road :is(.soaig-road--done, .soaig-road--now)::before,
-.soaig-road .soaig-road--now::after {
+.soaig-road :is(.soaig-road--done, .soaig-road--now)::after {
   border-color: var(--soaig-orange);
 }
 

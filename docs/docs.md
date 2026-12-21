@@ -5,7 +5,7 @@ description: "Soaig documentation: where to start, the vocabulary of the gateway
 
 # Documentation
 
-The documentation grows with the code: it describes what works in the sources today, and says so when a
+The documentation grows with the code: it describes what works in the latest version, and says so when a
 feature is only planned.
 
 ## Where to start

@@ -5,8 +5,8 @@ description: "Ce que Soaig fait aujourd'hui et ce qui vient ensuite : gestion d'
 
 # Fonctionnalités
 
-**Disponible** veut dire que la fonction marche dans les sources de
-[soaig-core](https://github.com/soaig-org/soaig-core). Pour les autres,
+**Disponible** veut dire que la fonction marche dans la
+[version 0.1.0](https://github.com/soaig-org/soaig-core/releases/tag/v0.1.0). Pour les autres,
 la dernière colonne donne l'étape prévue, voir la [feuille de route](roadmap.md).
 
 ## Gestion des API
