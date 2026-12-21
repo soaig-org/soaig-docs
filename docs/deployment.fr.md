@@ -1,0 +1,112 @@
+---
+title: "Control plane centralisé ou dans le cluster"
+description: "Deux façons de déployer Soaig : un control plane pour l'entreprise, ou un dans le cluster Kubernetes de chaque projet. Comment choisir et installer."
+---
+
+# Où placer le control plane
+
+Les gateways tournent toujours près de vos API. Le control plane peut être partagé par l'entreprise, ou vivre avec un
+projet. Dans les deux cas, votre trafic ne passe jamais par lui.
+
+## Choisir
+
+| | Control plane centralisé | Dans le cluster du projet |
+| --- | --- | --- |
+| Qui l'exploite | Une équipe plateforme | L'équipe du projet |
+| Gateways | À plusieurs endroits, clusters ou serveurs | Dans le même cluster |
+| Configuration | La même sur toutes les gateways | La sienne |
+| À maintenir | Un control plane et un PostgreSQL | Un de chaque par projet |
+| Identité d'une gateway | Un certificat que vous émettez | Le compte de son pod, donné par Kubernetes |
+| État | Disponible | À venir avec le chart Helm |
+
+!!! warning "Un control plane, une configuration"
+    Aujourd'hui, chaque gateway reçoit toute la configuration de son control plane, tous workspaces compris. Un
+    workspace sépare les noms, pas les gateways, et le jeton d'administration les ouvre tous. Si la gateway d'un projet
+    ne doit pas servir les routes d'un autre, donnez à chaque projet son propre control plane.
+
+## Control plane centralisé
+
+<!-- diagram: central -->
+
+C'est la gateway qui ouvre la connexion, vers le port 8005 du control plane. Le réseau d'un projet doit seulement la
+laisser sortir : aucun port à ouvrir vers la gateway.
+
+### 1. Créer les certificats
+
+Avec [`soaigctl`](https://github.com/soaig-org/soaig-core/releases), sur la machine de l'administrateur. `--host` est
+le nom que les gateways appelleront, `--data-plane` le nom d'une gateway :
+
+```bash
+soaigctl certs --dir certs --host soaig.example.com
+soaigctl certs --dir certs --data-plane orders-1
+```
+
+| Dossier | Destination |
+| --- | --- |
+| `certs/control-plane` | Le control plane |
+| `certs/orders-1` | La gateway `orders-1`, et aucune autre |
+| `certs/authority` | Nulle part. Gardez-le en lieu sûr : sa clé permet d'émettre de nouveaux certificats |
+
+Les certificats sont valables un an. Relancez les mêmes commandes pour les renouveler : l'autorité est conservée.
+
+### 2. Lancer le control plane
+
+Il lui faut une base PostgreSQL déjà en place. Les conteneurs tournent avec l'utilisateur 65532, qui doit pouvoir lire
+les clés :
+
+```bash
+export SOAIG_DATABASE_URL='postgres://soaig:password@db.example.com:5432/soaig?sslmode=require'
+export SOAIG_ADMIN_TOKEN=$(openssl rand -hex 32) # keep it
+sudo chown -R 65532:65532 certs/control-plane
+docker run -d --name soaig-control-plane --restart unless-stopped \
+  -p 8005:8005 -p 127.0.0.1:8001:8001 \
+  -e SOAIG_DATABASE_URL -e SOAIG_ADMIN_TOKEN \
+  -v "$PWD/certs/control-plane:/etc/soaig/tls:ro" \
+  ltoinel/soaig-control-plane:0.1.0
+```
+
+!!! warning "Gardez l'Admin API privée"
+    Elle parle en HTTP simple sur le port 8001. La commande ci-dessus ne l'ouvre qu'à la machine elle-même. Pour y
+    accéder d'ailleurs, placez-la derrière un proxy TLS, sur un réseau privé.
+
+### 3. Lancer une gateway
+
+Copiez le dossier `orders-1` sur la machine de la gateway, puis donnez-lui l'adresse du control plane avec
+`SOAIG_CONTROL_PLANE` :
+
+```bash
+sudo chown -R 65532:65532 orders-1
+docker run -d --name soaig-gateway --restart unless-stopped -p 8000:8000 \
+  -e SOAIG_CONTROL_PLANE=soaig.example.com:8005 \
+  -v "$PWD/orders-1:/etc/soaig/tls:ro" -v soaig-state:/var/lib/soaig \
+  ltoinel/soaig-gateway:0.1.0
+```
+
+Le volume garde la dernière configuration : la gateway peut redémarrer même si le control plane est arrêté.
+
+### 4. Vérifier
+
+Sur la machine du control plane :
+
+```bash
+curl -H "Authorization: Bearer $SOAIG_ADMIN_TOKEN" http://localhost:8001/v1/data-planes
+```
+
+La réponse liste `orders-1` et son état, `healthy` quand elle a la dernière configuration. Changez ensuite la configuration avec l'[Admin API](admin-api.md).
+
+## Dans le cluster Kubernetes du projet
+
+!!! note "À venir avec le chart Helm"
+    Le chart est écrit, mais pas encore publié. Cette partie décrit son fonctionnement. Les commandes viendront avec
+    lui.
+
+<!-- diagram: cluster -->
+
+- **Tout est au même endroit** : le control plane, ses gateways et vos API. Le projet ne dépend d'aucune autre équipe.
+- **Aucun certificat à émettre à la main** : Kubernetes se porte garant de chaque pod. Une gateway ajoutée par
+  l'autoscaling rejoint les autres toute seule.
+- **PostgreSQL reste le vôtre** : le chart utilise une base existante, dans le cluster ou en dehors.
+- **L'Admin API reste à l'intérieur** : c'est un service privé du cluster.
+
+Sans PostgreSQL ni control plane, une gateway peut aussi tourner seule sur un fichier : voir
+[Démarrer](getting-started.md).

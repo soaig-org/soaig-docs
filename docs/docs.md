@@ -14,6 +14,7 @@ feature is only planned.
 - Change the configuration: [Admin API](admin-api.md)
 - Understand how it works: [Architecture](architecture.md)
 - Open an API to AI agents: [AI gateway and MCP](ai-gateway.md)
+- Choose where to run the control plane: [Deployment](deployment.md)
 - Set up health checks, HTTPS and shared quotas: [Operating Soaig](operations.md)
 - Set up or write a plugin: [Plugins](plugins.md)
 - Take part: [Contributing](contributing.md)

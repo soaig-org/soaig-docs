@@ -115,6 +115,8 @@ curl http://localhost:8000/httpbin/get
 | Autonome | La gateway et un fichier, lu au démarrage | Un premier essai, une petite installation |
 | Connecté | Des gateways, un control plane et PostgreSQL | Plusieurs gateways, des changements sans redémarrage |
 
+Pour le mode connecté, voyez [où placer le control plane](deployment.md).
+
 ## Autres commandes
 
 | Commande | Effet |

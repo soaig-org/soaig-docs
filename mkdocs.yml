@@ -101,6 +101,7 @@ plugins:
             Overview: Vue d'ensemble
             Getting started: Démarrer
             Admin API: Admin API
+            Deployment: Déploiement
             Operating Soaig: Exploiter Soaig
             AI gateway and MCP: AI Gateway et MCP
             Extend: Étendre
@@ -180,6 +181,7 @@ nav:
       - Overview: docs.md
       - Getting started: getting-started.md
       - Admin API: admin-api.md
+      - Deployment: deployment.md
       - Operating Soaig: operations.md
       - AI gateway and MCP: ai-gateway.md
   - Extend:
