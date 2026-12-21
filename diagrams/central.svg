@@ -1,0 +1,39 @@
+<svg class="soaig-diagram" viewBox="0 0 520 380" role="img" aria-label="{{One control plane, run by the platform team with its PostgreSQL, sends the configuration to the gateways of projects A, B and C. The gateway of each project stays next to its APIs.|Un seul control plane, tenu par l’équipe plateforme avec sa base PostgreSQL, envoie la configuration aux gateways des projets A, B et C. La gateway de chaque projet reste à côté de ses API.}}">
+  <text class="sd-zone" x="4" y="16">{{Platform team|Équipe plateforme}}</text>
+  <path class="sd-line sd-config" d="M260 104C260 160 82 140 82 212"/>
+  <path class="sd-head" d="M75 206L82 216L89 206Z"/>
+  <path class="sd-line sd-config" d="M260 104C260 160 260 140 260 212"/>
+  <path class="sd-head" d="M253 206L260 216L267 206Z"/>
+  <path class="sd-line sd-config" d="M260 104C260 160 438 140 438 212"/>
+  <path class="sd-head" d="M431 206L438 216L445 206Z"/>
+  <path class="sd-line sd-plain" d="M324 74H376"/>
+  <rect class="sd-box" x="184" y="42" width="140" height="62" rx="10"/>
+  <text class="sd-t" x="254" y="70">Control plane</text>
+  <text class="sd-s" x="254" y="87">{{port 8005, mTLS|port 8005, mTLS}}</text>
+  <rect class="sd-box" x="376" y="46" width="140" height="54" rx="10"/>
+  <text class="sd-t" x="446" y="78">PostgreSQL</text>
+  <text class="sd-zone" x="16" y="204">{{Project A|Projet A}}</text>
+  <rect class="sd-fleet" x="4" y="216" width="156" height="158" rx="14"/>
+  <path class="sd-line sd-plain" d="M82 274V314"/>
+  <rect class="sd-gate" x="16" y="230" width="132" height="44" rx="10"/>
+  <g class="sd-logo" transform="translate(24 237) scale(0.117188)">{{logo}}</g>
+  <text class="sd-t" x="100" y="257">Gateway</text>
+  <rect class="sd-box" x="16" y="314" width="132" height="44" rx="10"/>
+  <text class="sd-t" x="82" y="341">{{Your APIs|Vos API}}</text>
+  <text class="sd-zone" x="194" y="204">{{Project B|Projet B}}</text>
+  <rect class="sd-fleet" x="182" y="216" width="156" height="158" rx="14"/>
+  <path class="sd-line sd-plain" d="M260 274V314"/>
+  <rect class="sd-gate" x="194" y="230" width="132" height="44" rx="10"/>
+  <g class="sd-logo" transform="translate(202 237) scale(0.117188)">{{logo}}</g>
+  <text class="sd-t" x="278" y="257">Gateway</text>
+  <rect class="sd-box" x="194" y="314" width="132" height="44" rx="10"/>
+  <text class="sd-t" x="260" y="341">{{Your APIs|Vos API}}</text>
+  <text class="sd-zone" x="372" y="204">{{Project C|Projet C}}</text>
+  <rect class="sd-fleet" x="360" y="216" width="156" height="158" rx="14"/>
+  <path class="sd-line sd-plain" d="M438 274V314"/>
+  <rect class="sd-gate" x="372" y="230" width="132" height="44" rx="10"/>
+  <g class="sd-logo" transform="translate(380 237) scale(0.117188)">{{logo}}</g>
+  <text class="sd-t" x="456" y="257">Gateway</text>
+  <rect class="sd-box" x="372" y="314" width="132" height="44" rx="10"/>
+  <text class="sd-t" x="438" y="341">{{Your APIs|Vos API}}</text>
+</svg>

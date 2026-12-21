@@ -1,0 +1,31 @@
+<svg class="soaig-diagram" viewBox="0 0 520 330" role="img" aria-label="{{The control plane and its gateways run in the Kubernetes cluster of the project, next to its APIs. Requests go from the clients to the gateways, then to the APIs. PostgreSQL stays where you run it.|Le control plane et ses gateways tournent dans le cluster Kubernetes du projet, à côté de ses API. Les requêtes vont des clients aux gateways, puis aux API. PostgreSQL reste là où vous l’exploitez.}}">
+  <rect class="sd-fleet" x="136" y="30" width="380" height="294" rx="14"/>
+  <text class="sd-zone" x="136" y="18">{{Kubernetes cluster of the project|Cluster Kubernetes du projet}}</text>
+  <path class="sd-line sd-plain" d="M112 80H156"/>
+  <path class="sd-line sd-config" d="M226 110V198"/>
+  <path class="sd-head" d="M219 192L226 202L233 192Z"/>
+  <path class="sd-line" d="M112 236C134 236 134 224 156 224"/>
+  <path class="sd-dot" d="M112 236C134 236 134 224 156 224"/>
+  <path class="sd-line" d="M296 224C330 224 330 236 366 236"/>
+  <path class="sd-dot" d="M296 224C330 224 330 236 366 236"/>
+  <path class="sd-line" d="M112 236C134 236 134 292 156 292"/>
+  <path class="sd-dot" d="M112 236C134 236 134 292 156 292"/>
+  <path class="sd-line" d="M296 292C330 292 330 236 366 236"/>
+  <path class="sd-dot" d="M296 292C330 292 330 236 366 236"/>
+  <text class="sd-s sd-start" x="240" y="148">{{Signed snapshot|Snapshot signé}}</text>
+  <rect class="sd-box" x="4" y="53" width="108" height="54" rx="10"/>
+  <text class="sd-t" x="58" y="85">PostgreSQL</text>
+  <rect class="sd-box" x="156" y="48" width="140" height="62" rx="10"/>
+  <text class="sd-t" x="226" y="76">Control plane</text>
+  <text class="sd-s" x="226" y="93">{{private service|service privé}}</text>
+  <rect class="sd-box" x="4" y="209" width="108" height="54" rx="10"/>
+  <text class="sd-t" x="58" y="241">Clients</text>
+  <rect class="sd-box" x="366" y="209" width="134" height="54" rx="10"/>
+  <text class="sd-t" x="433" y="241">{{Your APIs|Vos API}}</text>
+  <rect class="sd-gate" x="156" y="202" width="140" height="44" rx="10"/>
+  <g class="sd-logo" transform="translate(164 209) scale(0.117188)">{{logo}}</g>
+  <text class="sd-t" x="240" y="229">Gateway</text>
+  <rect class="sd-gate" x="156" y="270" width="140" height="44" rx="10"/>
+  <g class="sd-logo" transform="translate(164 277) scale(0.117188)">{{logo}}</g>
+  <text class="sd-t" x="240" y="297">Gateway</text>
+</svg>
