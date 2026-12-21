@@ -10,7 +10,7 @@ hide: [navigation, toc]
 **So** **AI** **G**ateway
 { .soaig-meaning }
 
-# All your APIs.<br>One door.
+# All your APIs.<br><span class="soaig-glow">One door.</span>
 
 Soaig is the minimalist, native AI gateway. First an API gateway that keeps its promises, then
 the same rules for your AI agents.
@@ -125,7 +125,7 @@ with the keys, rights and quotas you already have.
 
 </div>
 
-<!-- diagram: mcp -->
+<!-- diagram: agent -->
 
 </div>
 

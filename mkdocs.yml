@@ -18,10 +18,11 @@ theme:
   language: en
   logo: assets/soaig-logo-dark.svg
   favicon: assets/soaig-icon.svg
-  # Served with the site (privacy plugin), no call to Google Fonts by the visitors
+  # Variable fonts (overrides/main.html), served with the site (privacy plugin): no call to
+  # Google Fonts by the visitors
   font:
-    text: Inter
-    code: JetBrains Mono
+    text: Geist
+    code: Geist Mono
   palette:
     - media: "(prefers-color-scheme: light)"
       scheme: default
