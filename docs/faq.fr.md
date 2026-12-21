@@ -28,6 +28,10 @@ description: "Questions fréquentes sur Soaig : état du projet, licence, Kong, 
     Lua s'exécute dans NGINX, sans appel à un autre processus à chaque requête. D'autres langages sont
     prévus après la v1.0 grâce à une exécution externe, pour les plugins plus lourds.
 
+??? question "Où poser une question ?"
+    Sur [Discord](https://discord.gg/WNWESv4jex). Pour un bug, ouvrez une
+    [issue](https://github.com/soaig-org/soaig-core/issues).
+
 ??? question "Que veut dire Soaig ?"
     « So AI Gateway » : **So**, **AI**, **G**ateway.
 

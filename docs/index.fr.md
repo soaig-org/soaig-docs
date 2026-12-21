@@ -148,6 +148,6 @@ Un ouistiti, pas un gorille : un petit cœur qui fait bien son travail, et des p
 Essayez-le sur votre machine, dites-nous ce qui manque.
 
 [Essayer Soaig](getting-started.md){ .md-button .md-button--primary }
-[Contribuer](contributing.md){ .md-button }
+[:fontawesome-brands-discord: Rejoindre le Discord](https://discord.gg/WNWESv4jex){ .md-button }
 
 </div>

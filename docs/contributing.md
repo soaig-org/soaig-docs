@@ -17,6 +17,7 @@ Soaig is starting, and an opinion today weighs more than a patch in a year.
 
 ## How to help
 
+- **Join the conversation**: questions, ideas and progress are on [Discord](https://discord.gg/WNWESv4jex).
 - **Tell us about your use case**: which APIs, which agents, which constraints. Open an
   [issue](https://github.com/soaig-org/soaig-core/issues).
 - **Write code**: tests are part of each change, and coverage must stay above 95%.

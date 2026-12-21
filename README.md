@@ -7,7 +7,7 @@
 
 <h1 align="center">soaig-docs</h1>
 
-<p align="center">Source of <a href="https://soaig.org">soaig.org</a>, the website and documentation of Soaig.</p>
+<p align="center">Source of <a href="https://soaig.org">soaig.org</a>, the website and documentation of Soaig.<br>Questions and ideas are welcome on <a href="https://discord.gg/WNWESv4jex">Discord</a>.</p>
 
 Built with [Material for MkDocs](https://squidfunk.github.io/mkdocs-material/) and published on GitHub
 Pages by the [Docs workflow](.github/workflows/docs.yml), on each push to `main` and once a day.

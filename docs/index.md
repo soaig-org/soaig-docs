@@ -148,6 +148,6 @@ A marmoset, not a gorilla: a small core that does its job, and plugins for the r
 Try it on your machine, tell us what is missing.
 
 [Try Soaig](getting-started.md){ .md-button .md-button--primary }
-[Contribute](contributing.md){ .md-button }
+[:fontawesome-brands-discord: Join us on Discord](https://discord.gg/WNWESv4jex){ .md-button }
 
 </div>

@@ -17,6 +17,7 @@ Soaig démarre, et un avis donné aujourd'hui pèse plus qu'un correctif dans un
 
 ## Comment aider
 
+- **Rejoignez la discussion** : questions, idées et avancement sont sur [Discord](https://discord.gg/WNWESv4jex).
 - **Racontez votre cas d'usage** : quelles API, quels agents, quelles contraintes. Ouvrez une
   [issue](https://github.com/soaig-org/soaig-core/issues).
 - **Écrivez du code** : les tests font partie de chaque changement, et la couverture doit rester au-dessus

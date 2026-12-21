@@ -25,4 +25,5 @@ The [features](features.md) page says what already works.
 ## Follow and influence
 
 Progress is visible in the [soaig-org repositories](https://github.com/soaig-org). An idea or a
-need we have missed? [Open an issue](https://github.com/soaig-org/soaig-core/issues).
+need we have missed? [Open an issue](https://github.com/soaig-org/soaig-core/issues)
+or tell us on [Discord](https://discord.gg/WNWESv4jex).

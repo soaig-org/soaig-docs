@@ -25,4 +25,5 @@ La page [Fonctionnalités](features.md) dit ce qui marche déjà.
 ## Suivre et influencer
 
 L'avancement est visible dans les [dépôts de soaig-org](https://github.com/soaig-org). Une idée ou
-un besoin oublié ? [Ouvrez une issue](https://github.com/soaig-org/soaig-core/issues).
+un besoin oublié ? [Ouvrez une issue](https://github.com/soaig-org/soaig-core/issues)
+ou parlez-en sur [Discord](https://discord.gg/WNWESv4jex).
