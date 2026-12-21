@@ -23,11 +23,12 @@ manages the configuration, and only the control plane touches the database.
 
 1. The router picks the route from the host, the path, the method and the headers.
 2. The access plugins identify the consumer, then apply its rights and its quotas.
-3. The balancer picks a target and forwards the request.
+3. The balancer picks a healthy target and forwards the request.
 4. The response goes through the plugins and is sent to the client.
 5. Metrics and logs are recorded after the response.
 
-None of these steps queries a database or the control plane.
+None of these steps queries PostgreSQL or the control plane. When quotas are shared, the gateways count
+together through Redis or Valkey, and each one counts alone if it stops.
 
 ## Configuration without interruption
 

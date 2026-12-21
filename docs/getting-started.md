@@ -16,7 +16,7 @@ cd soaig-core
 ./start.sh
 ```
 
-This starts a gateway, the control plane, PostgreSQL and a test API, with the configuration of
+This starts a gateway, the control plane, PostgreSQL, Valkey and a test API, with the configuration of
 [`examples/orders.yaml`](https://github.com/soaig-org/soaig-core/blob/main/examples/orders.yaml): one
 route, an API key, a quota and metrics.
 
@@ -99,5 +99,4 @@ A gateway can run alone, from a file, without a database:
 | `./start.sh stop` | Stops everything and keeps the data |
 | `./start.sh reset` | Stops everything and deletes the data |
 
-The settings of the gateway and of the control plane are listed in the
-[README of soaig-core](https://github.com/soaig-org/soaig-core#settings).
+Next: health checks, HTTPS and shared quotas, in [Operating Soaig](operations.md).

@@ -18,7 +18,8 @@ column gives the planned step, see the [roadmap](roadmap.md).
 | Declarative files | YAML kept in Git, with a dry run | Available |
 | Workspaces | One space per team or environment | Available |
 | Standalone mode | A gateway and a file, without control plane or database | Available |
-| Health checks | Failing targets are set aside | Planned |
+| Health checks | Targets that fail get no traffic until they recover | Available |
+| Circuit breaker, gRPC and TCP services | | Planned |
 | Admin portal | Web interface on top of the Admin API | v1.0 |
 
 ## Security and traffic
@@ -26,11 +27,15 @@ column gives the planned step, see the [roadmap](roadmap.md).
 | Feature | What it does | Status |
 | --- | --- | --- |
 | API keys | Several keys per consumer, with an expiry date. Only their hash is stored | Available |
+| JWT | Tokens checked with the public keys of their issuer | Available |
+| IP restriction | Addresses allowed or denied | Available |
 | Groups | Routes allowed or denied by consumer group | Available |
-| Rate limiting | Quotas per consumer, address, header or route, on each gateway | Available |
+| Rate limiting | Quotas per consumer, address, header or route, on each gateway or shared between them | Available |
 | CORS | Calls from browsers on another origin | Available |
-| Quotas shared between gateways | One counter for the whole fleet | Planned |
-| JWT, IP restriction, transformations | More [plugins](plugins.md) | v0.1 |
+| Request size | A largest body for each API | Available |
+| Transformations | Headers and URL parameters added, replaced or removed | Available |
+| HTTPS | Certificates by host, renewed without restart | Available |
+| Automatic certificates (ACME) | Obtained and renewed by Soaig | Planned |
 | Users, roles and audit log | Who can change what, and who did | v1.0 |
 | OpenID Connect, request validation, WAF | More [plugins](plugins.md) | v1.0 |
 
@@ -41,7 +46,8 @@ column gives the planned step, see the [roadmap](roadmap.md).
 | Prometheus | Metrics by route and service, with a Grafana dashboard in development | Available |
 | Access log | JSON on the standard output | Available |
 | State of the gateways | Read through the [Admin API](admin-api.md) | Available |
-| OpenTelemetry | Traces and logs | v0.1 |
+| OpenTelemetry | Traces sent to your collector | Available |
+| Log shipping | Access log sent in batches to an HTTP address | Available |
 
 ## AI gateway
 

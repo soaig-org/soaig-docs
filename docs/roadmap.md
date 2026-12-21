@@ -12,7 +12,7 @@ The [features](features.md) page says what already works.
 | Phase | Version | Content | Status |
 | --- | --- | --- | --- |
 | 0. Foundations | | Repositories, continuous integration, this site | Done |
-| 1. Gateway | v0.1 | Gateway, control plane, Admin API, essential plugins, plugin template | In progress |
+| 1. Gateway | v0.1 | Gateway, control plane, Admin API, essential plugins, health checks, shared quotas, plugin template | In progress |
 | 2. Portal | v1.0 | Admin portal, fleet view, users and roles, WAF, marketplace, Helm chart | Planned |
 | 3. AI | after v1.0 | REST to MCP, MCP proxy, LLM gateway, portal assistant | Planned |
 

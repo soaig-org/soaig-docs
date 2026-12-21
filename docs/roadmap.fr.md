@@ -12,7 +12,7 @@ La page [Fonctionnalités](features.md) dit ce qui marche déjà.
 | Phase | Version | Contenu | État |
 | --- | --- | --- | --- |
 | 0. Socle | | Dépôts, intégration continue, ce site | Fait |
-| 1. Gateway | v0.1 | Gateway, control plane, Admin API, plugins essentiels, gabarit de plugin | En cours |
+| 1. Gateway | v0.1 | Gateway, control plane, Admin API, plugins essentiels, contrôles de santé, quotas partagés, gabarit de plugin | En cours |
 | 2. Portail | v1.0 | Portail d'admin, vue de la flotte, utilisateurs et rôles, WAF, marketplace, chart Helm | Prévu |
 | 3. IA | après la v1.0 | REST vers MCP, proxy MCP, LLM Gateway, assistant du portail | Prévu |
 

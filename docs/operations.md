@@ -1,0 +1,71 @@
+---
+description: "Operate Soaig: health checks, HTTPS certificates by host, quotas shared between gateways, load balancers and settings."
+---
+
+# Operating Soaig
+
+## Health checks
+
+An upstream shares the traffic between several targets. With a health check, a target that fails gets no
+traffic until it recovers.
+
+```yaml
+upstreams:
+  - name: orders
+    targets:
+      - { host: orders-1.internal, port: 8080 }
+      - { host: orders-2.internal, port: 8080 }
+    health_check:
+      path: /health
+
+services:
+  - name: orders
+    host: orders.internal
+    upstream: orders
+```
+
+A service uses it with `upstream`. Its `host` stays required: it is the name sent to your API.
+
+| Setting | Default | Meaning |
+| --- | --- | --- |
+| `path` | `/` | Path to call. Any status below 400 is a success |
+| `interval`, `timeout` | `5`, `2` | Seconds between two checks, and seconds to wait for an answer |
+| `unhealthy_after` | `3` | Failures in a row before a target loses its traffic |
+| `healthy_after` | `2` | Successes in a row before it gets traffic again |
+| `protocol`, `host` | `http`, the target | Protocol, and name for the `Host` header and the certificate |
+
+Each gateway runs its own checks. When every target fails, they all get traffic again.
+
+## HTTPS
+
+| Variable | What it gives |
+| --- | --- |
+| `SOAIG_TLS_CERTIFICATE`, `SOAIG_TLS_KEY` | Files of the default certificate. They open port 8443 |
+| `SOAIG_CERTIFICATES_DIR` | Folder of the certificates by host: `<name>/tls.crt` and `<name>/tls.key` |
+
+Replace a file to renew a certificate: the gateway applies it within 10 seconds, without restart. Obtaining
+certificates automatically (ACME) is not available yet.
+
+## Quotas shared between gateways
+
+By default, each gateway counts on its own. To count together:
+
+1. Set `SOAIG_REDIS_URL` on every gateway, with the address of a Redis or a Valkey, such as
+   `rediss://user:password@redis:6379/0`. Redis Cluster is not supported yet.
+2. Set `shared: true` on the [rate-limiting](plugins.md#rate-limiting) plugin.
+
+The gateways synchronize in the background, so a limit can be passed by the requests of a quarter of a
+second. If Redis stops, the traffic goes on and each gateway counts alone.
+
+## Behind a load balancer
+
+Set `SOAIG_TRUSTED_PROXIES` to the addresses of your load balancers, such as `10.0.0.0/8`. The gateway then
+reads the address of the client in `X-Forwarded-For`. It ignores this header from anyone else.
+
+## All the settings
+
+The variables of the gateway and of the control plane are listed in the
+[README of soaig-core](https://github.com/soaig-org/soaig-core#settings).
+
+!!! warning "Two ports to keep private"
+    The Admin API (8001) and the status port of the gateway (8100) must not be reachable from the internet.

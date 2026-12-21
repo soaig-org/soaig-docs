@@ -16,7 +16,7 @@ cd soaig-core
 ./start.sh
 ```
 
-Cette commande lance une gateway, le control plane, PostgreSQL et une API de test, avec la configuration
+Cette commande lance une gateway, le control plane, PostgreSQL, Valkey et une API de test, avec la configuration
 d'[`examples/orders.yaml`](https://github.com/soaig-org/soaig-core/blob/main/examples/orders.yaml) : une
 route, une clé d'API, un quota et des métriques.
 
@@ -100,5 +100,4 @@ Une gateway peut tourner seule, depuis un fichier, sans base de données :
 | `./start.sh stop` | Arrête tout et garde les données |
 | `./start.sh reset` | Arrête tout et supprime les données |
 
-Les réglages de la gateway et du control plane sont listés dans le
-[README de soaig-core](https://github.com/soaig-org/soaig-core#settings).
+La suite : contrôles de santé, HTTPS et quotas partagés, dans [Exploiter Soaig](operations.md).

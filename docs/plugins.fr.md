@@ -9,10 +9,10 @@ besoin.
 
 <!-- diagram: request -->
 
-## Plugins disponibles
-
-Ils sont livrés avec la gateway, dans les sources de
+Treize sont livrés avec la gateway, dans les sources de
 [soaig-core](https://github.com/soaig-org/soaig-core/tree/main/plugins).
+
+## Accès
 
 ### key-auth
 
@@ -26,6 +26,23 @@ Identifie le consumer depuis une clé d'API.
 
 `soaigctl key` génère une clé et son hash. Seul le hash va dans la configuration.
 
+### jwt
+
+Identifie le consumer depuis un jeton signé (JWT), vérifié avec les clés publiques de son émetteur.
+
+| Réglage | Défaut | Sens |
+| --- | --- | --- |
+| `issuer` | obligatoire | Émetteur attendu, le champ `iss` |
+| `jwks_uri` ou `public_key` | obligatoire | Adresse des clés publiques de l'émetteur, ou une clé au format PEM |
+| `algorithms` | `RS256`, `ES256` | Signatures acceptées, aussi `RS384`, `RS512`, `PS256`, `ES384` et `EdDSA` |
+| `audiences` |  | Audiences acceptées, le champ `aud`. À remplir quand l'émetteur sert plusieurs API |
+| `consumer_claim` | `sub` | Champ comparé au `custom_id` des consumers |
+| `consumer_required` | `true` | Refuse les jetons valides qui ne correspondent à aucun consumer |
+| `leeway` | `10` | Secondes de décalage d'horloge acceptées |
+| `hide_credentials` | `false` | Retire le jeton avant d'appeler votre API |
+
+Les jetons signés avec un secret partagé ne sont pas pris en charge.
+
 ### acl
 
 Autorise ou refuse les consumers selon leurs groupes. Au moins un réglage est obligatoire.
@@ -35,15 +52,30 @@ Autorise ou refuse les consumers selon leurs groupes. Au moins un réglage est o
 | `allow` | Seuls les consumers d'un de ces groupes passent |
 | `deny` | Les consumers d'un de ces groupes sont refusés, même si `allow` les laisse entrer |
 
+### ip-restriction
+
+Autorise ou refuse des adresses, comme `192.0.2.7` ou `10.0.0.0/8`. Au moins un réglage est obligatoire.
+
+| Réglage | Sens |
+| --- | --- |
+| `allow` | Seules ces adresses passent |
+| `deny` | Ces adresses sont refusées, même si `allow` les laisse entrer |
+
+Derrière un répartiteur de charge, réglez d'abord `SOAIG_TRUSTED_PROXIES`, voir
+[Exploiter Soaig](operations.md#derriere-un-repartiteur-de-charge).
+
+## Trafic
+
 ### rate-limiting
 
-Limite les requêtes sur des fenêtres glissantes. Chaque gateway compte de son côté.
+Limite les requêtes sur des fenêtres glissantes.
 
 | Réglage | Défaut | Sens |
 | --- | --- | --- |
 | `limits` | obligatoire | Une à quatre limites, chacune avec une `window` (`second`, `minute`, `hour`, `day`) et une `limit`. Toutes s'appliquent |
 | `by` | `consumer` | Ce qui est compté : `consumer`, `ip`, `header` ou `route` |
 | `header_name` | | En-tête qui sert à compter, quand `by` vaut `header` |
+| `shared` | `false` | Compte ensemble les requêtes de toutes les gateways, voir [Exploiter Soaig](operations.md#quotas-partages-entre-gateways) |
 | `hide_headers` | `false` | N'envoie pas les en-têtes RateLimit |
 
 Les requêtes sans consumer ou sans l'en-tête sont comptées par adresse IP.
@@ -59,6 +91,17 @@ plugins:
         - { window: day, limit: 10000 }
 ```
 
+### request-size-limiting
+
+Refuse les requêtes dont le corps est trop gros.
+
+| Réglage | Défaut | Sens |
+| --- | --- | --- |
+| `max_bytes` | obligatoire | Taille maximale du corps, en octets |
+
+`SOAIG_MAX_BODY_SIZE`, 10 Mo par défaut, est la limite de toute la gateway : ce plugin ne peut que descendre
+en dessous.
+
 ### cors
 
 Permet aux navigateurs d'appeler une API depuis une autre origine.
@@ -71,6 +114,44 @@ Permet aux navigateurs d'appeler une API depuis une autre origine.
 | `exposed_headers` | | En-têtes de réponse que les scripts peuvent lire |
 | `credentials` | `false` | Autorise les cookies et l'autorisation. Refusé avec l'origine `*` |
 | `max_age` | `600` | Secondes pendant lesquelles un navigateur garde la réponse préliminaire |
+
+## Transformation
+
+### request-transformer
+
+Change les en-têtes et les paramètres d'URL d'une requête avant qu'elle n'atteigne votre API.
+
+| Réglage | Sens |
+| --- | --- |
+| `headers.remove` | En-têtes à retirer |
+| `headers.set` | En-têtes à ajouter ou à remplacer |
+| `query.remove` | Paramètres à retirer |
+| `query.set` | Paramètres à ajouter ou à remplacer |
+
+```yaml
+plugins:
+  - name: orders-version
+    plugin: request-transformer
+    route: orders
+    config:
+      headers:
+        set: { X-Api-Version: "2" }
+      query:
+        remove: [debug]
+```
+
+Les en-têtes que la gateway écrit elle-même, comme `Host` ou `X-Forwarded-For`, sont refusés.
+
+### response-transformer
+
+Change les en-têtes d'une réponse avant qu'elle n'atteigne le client.
+
+| Réglage | Sens |
+| --- | --- |
+| `headers.remove` | En-têtes à retirer |
+| `headers.set` | En-têtes à ajouter ou à remplacer |
+
+## Observabilité
 
 ### correlation-id
 
@@ -90,18 +171,40 @@ Expose les métriques des requêtes à Prometheus, sur `/metrics` au port d'éta
 | --- | --- | --- |
 | `per_consumer` | `false` | Ajoute une étiquette par consumer. À éviter avec des milliers de consumers : chacun crée de nouvelles séries |
 
+### opentelemetry
+
+Envoie une trace des requêtes à un collecteur OpenTelemetry, en OTLP/HTTP.
+
+| Réglage | Défaut | Sens |
+| --- | --- | --- |
+| `endpoint` | obligatoire | Adresse pour les traces, comme `http://collector:4318/v1/traces` |
+| `headers` |  | En-têtes à envoyer, comme `Authorization` |
+| `service_name` | `soaig` | Nom de la gateway dans les traces |
+| `sampling_ratio` | `1` | Part des traces à enregistrer, de 0 à 1. Une trace commencée par le client garde sa propre décision |
+| `batch_size`, `flush_interval` | `200`, `1` | Taille maximale d'un lot, et secondes d'attente avant son envoi |
+
+### http-log
+
+Envoie le journal d'accès à une adresse HTTP, par lots, sous forme de tableau JSON.
+
+| Réglage | Défaut | Sens |
+| --- | --- | --- |
+| `url` | obligatoire | Adresse qui reçoit les entrées |
+| `headers` |  | En-têtes à envoyer, comme `Authorization` |
+| `batch_size`, `flush_interval` | `200`, `1` | Taille maximale d'un lot, et secondes d'attente avant son envoi |
+
 ## À venir
 
 | Plugin | Prévu pour |
 | --- | --- |
-| JWT, restriction d'IP, taille des requêtes, transformations, OpenTelemetry, envoi des journaux | v0.1 |
 | OpenID Connect, mTLS, validation des requêtes, cache, bascule de trafic, WAF | v1.0 |
 | [MCP et LLM](ai-gateway.md) | Phase 3 |
 
 ## Où s'applique un plugin
 
 Un plugin se rattache à tout un workspace, à un service, à une route ou à un consumer. Un consumer peut se
-combiner avec un service ou une route. `rate-limiting` est le seul plugin officiel qui accepte un consumer.
+combiner avec un service ou une route. Parmi les plugins officiels,
+`rate-limiting`, `request-size-limiting` et les deux transformers acceptent un consumer.
 
 ## Écrire un plugin
 

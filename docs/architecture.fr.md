@@ -23,11 +23,12 @@ la configuration, et lui seul touche à la base de données.
 
 1. Le routeur choisit la route selon l'hôte, le chemin, la méthode et les en-têtes.
 2. Les plugins d'accès identifient le consumer, puis appliquent ses droits et ses quotas.
-3. Le répartiteur choisit une cible et lui transmet la requête.
+3. Le répartiteur choisit une cible en bonne santé et lui transmet la requête.
 4. La réponse passe par les plugins et part vers le client.
 5. Les métriques et les journaux sont enregistrés après la réponse.
 
-Aucune de ces étapes n'interroge une base de données ou le control plane.
+Aucune de ces étapes n'interroge PostgreSQL ou le control plane. Quand les quotas sont partagés, les gateways
+comptent ensemble grâce à Redis ou Valkey, et chacune compte seule s'il s'arrête.
 
 ## Configuration sans interruption
 

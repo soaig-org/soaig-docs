@@ -18,7 +18,8 @@ la dernière colonne donne l'étape prévue, voir la [feuille de route](roadmap.
 | Fichiers déclaratifs | YAML gardé dans Git, avec simulation | Disponible |
 | Workspaces | Un espace par équipe ou par environnement | Disponible |
 | Mode autonome | Une gateway et un fichier, sans control plane ni base de données | Disponible |
-| Contrôles de santé | Les cibles en panne sont mises de côté | Prévu |
+| Contrôles de santé | Une cible en panne ne reçoit plus de trafic avant son rétablissement | Disponible |
+| Disjoncteur, services gRPC et TCP | | Prévu |
 | Portail d'admin | Interface web au-dessus de l'Admin API | v1.0 |
 
 ## Sécurité et trafic
@@ -26,11 +27,15 @@ la dernière colonne donne l'étape prévue, voir la [feuille de route](roadmap.
 | Fonction | Ce qu'elle fait | État |
 | --- | --- | --- |
 | Clés d'API | Plusieurs clés par consumer, avec une date d'expiration. Seul leur hash est gardé | Disponible |
+| JWT | Jetons vérifiés avec les clés publiques de leur émetteur | Disponible |
+| Restriction d'IP | Adresses autorisées ou refusées | Disponible |
 | Groupes | Routes autorisées ou refusées selon le groupe du consumer | Disponible |
-| Rate limiting | Quotas par consumer, adresse, en-tête ou route, sur chaque gateway | Disponible |
+| Rate limiting | Quotas par consumer, adresse, en-tête ou route, sur chaque gateway ou partagés entre elles | Disponible |
 | CORS | Appels depuis un navigateur sur une autre origine | Disponible |
-| Quotas partagés entre gateways | Un seul compteur pour toute la flotte | Prévu |
-| JWT, restriction d'IP, transformations | D'autres [plugins](plugins.md) | v0.1 |
+| Taille des requêtes | Un corps maximal pour chaque API | Disponible |
+| Transformations | En-têtes et paramètres d'URL ajoutés, remplacés ou retirés | Disponible |
+| HTTPS | Certificats par hôte, renouvelés sans redémarrage | Disponible |
+| Certificats automatiques (ACME) | Obtenus et renouvelés par Soaig | Prévu |
 | Utilisateurs, rôles et journal d'audit | Qui peut changer quoi, et qui l'a fait | v1.0 |
 | OpenID Connect, validation des requêtes, WAF | D'autres [plugins](plugins.md) | v1.0 |
 
@@ -41,7 +46,8 @@ la dernière colonne donne l'étape prévue, voir la [feuille de route](roadmap.
 | Prometheus | Métriques par route et par service, avec un tableau Grafana en développement | Disponible |
 | Journal d'accès | JSON sur la sortie standard | Disponible |
 | État des gateways | Lu par l'[Admin API](admin-api.md) | Disponible |
-| OpenTelemetry | Traces et journaux | v0.1 |
+| OpenTelemetry | Traces envoyées à votre collecteur | Disponible |
+| Envoi des journaux | Journal d'accès envoyé par lots à une adresse HTTP | Disponible |
 
 ## AI Gateway
 
