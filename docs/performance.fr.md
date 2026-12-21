@@ -42,7 +42,7 @@ marge : c'est elle qui limitait le débit. Les autres programmes du Mac étaient
 
 - **Lisez le ratio, pas le débit.** Docker tourne dans une machine virtuelle sur ce Mac, et le générateur de
   charge partage l'ordinateur avec les gateways. Un serveur donnera d'autres chiffres.
-- **L'écart avec quota vient d'un plugin de Kong, dans un seul mode.** Il ne dit pas que Soaig est trois fois plus
+- **L'écart avec quota ne concerne qu'un plugin de Kong, dans un seul mode.** Il ne dit pas que Soaig est trois fois plus
   rapide en général : sans plugin, l'écart est d'environ un tiers.
 - Kong n'a pas été optimisé. Un expert peut en tirer davantage.
 - HTTPS, les gros corps, les API lentes, amd64 et les tests longs ne sont pas mesurés.
