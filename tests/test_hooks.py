@@ -1,11 +1,17 @@
 """Unit tests of the MkDocs hooks (hooks/)."""
 
+import io
+import json
+import subprocess
 from types import SimpleNamespace
 
+import asset_versions
 import french_spacing
+import llms
 import project_stats
 import pytest
 import seo
+import source_maps
 import tables
 
 import diagrams
@@ -70,3 +76,120 @@ def test_questions_of_the_faq_are_read_as_text():
     html = '<details class="question"><summary>Is it <b>free</b>?</summary><p>Yes &amp; open.</p></details>'
     seo.on_page_content(html, page)
     assert page.meta["faq"] == [{"question": "Is it free ?", "answer": "Yes & open."}]
+
+
+def test_stylesheet_address_changes_with_its_content(tmp_path):
+    stylesheet = tmp_path / "theme.css"
+
+    def address(content):
+        stylesheet.write_text(content, encoding="utf-8")
+        site = SimpleNamespace(docs_dir=tmp_path, extra_css=["theme.css", "https://example.org/other.css"])
+        return asset_versions.on_config(site).extra_css
+
+    first, other = address("a {}")
+    assert first.startswith("theme.css?v=")
+    assert first == address("a {}")[0] != address("b {}")[0]
+    assert other == "https://example.org/other.css"
+
+
+def test_summary_for_assistants_lists_the_english_pages_by_section(tmp_path):
+    def page(title, section):
+        return SimpleNamespace(
+            title=title,
+            parent=SimpleNamespace(title=section),
+            is_homepage=section is None,
+            canonical_url=f"https://example.org/{title}/",
+            meta={"description": f"About {title}."},
+        )
+
+    site = SimpleNamespace(
+        site_name="Soaig", site_url="https://example.org/", repo_url="https://example.org/code", site_dir=tmp_path
+    )
+    pages = [page("home", None), page("start", "Guides"), page("security", "Reference")]
+    llms.on_nav(SimpleNamespace(pages=pages), SimpleNamespace(theme={"language": "en"}))
+    llms.on_nav(SimpleNamespace(pages=[page("accueil", None)]), SimpleNamespace(theme={"language": "fr"}))
+    llms.on_post_build(site)
+
+    summary = (tmp_path / "llms.txt").read_text(encoding="utf-8")
+    assert "## Guides\n\n- [start](https://example.org/start/): About start.\n\n## Reference" in summary
+    assert "[home]" not in summary
+    assert "accueil" not in summary
+
+
+def test_source_maps_are_not_published(tmp_path):
+    (tmp_path / "assets").mkdir()
+    (tmp_path / "assets/bundle.js").touch()
+    (tmp_path / "assets/bundle.js.map").touch()
+    source_maps.on_post_build({"site_dir": tmp_path})
+    assert [path.name for path in tmp_path.rglob("*.*")] == ["bundle.js"]
+
+
+def _stats_site(language="en"):
+    return SimpleNamespace(
+        theme={"language": language}, extra={"github_repo": "org/core", "docker_images": ["org/gateway", "org/plane"]}
+    )
+
+
+@pytest.fixture
+def network(monkeypatch):
+    """Answers of GitHub and Docker Hub by address; any other address is out of reach."""
+    answers, requests = {}, []
+
+    def urlopen(request, timeout):
+        requests.append(request)
+        if request.full_url not in answers:
+            raise OSError("unreachable")
+        return io.BytesIO(json.dumps(answers[request.full_url]).encode())
+
+    monkeypatch.setattr(project_stats.urllib.request, "urlopen", urlopen)
+    project_stats._stats.cache_clear()
+    yield SimpleNamespace(answers=answers, requests=requests)
+    project_stats._stats.cache_clear()
+
+
+def test_counters_are_read_once_and_pulls_are_added_up(network, monkeypatch):
+    monkeypatch.setenv("GITHUB_TOKEN", "from-the-workflow")
+    network.answers.update(
+        {
+            "https://api.github.com/repos/org/core": {"stargazers_count": 1_500, "forks_count": 3},
+            "https://api.github.com/repos/org/core/releases/latest": {"tag_name": "v0.1.0"},
+            "https://hub.docker.com/v2/repositories/org/gateway/": {"pull_count": 40},
+            "https://hub.docker.com/v2/repositories/org/plane/": {"pull_count": 2},
+        }
+    )
+    context = project_stats.on_page_context({}, None, _stats_site(), None)
+    html = project_stats.on_page_markdown("<!-- project-stats -->", None, _stats_site("fr"))
+
+    assert context["stats"] == {"stars": "1.5k", "forks": "3", "release": "v0.1.0", "pulls": "42"}
+    assert "étoiles GitHub" in html
+    assert 'href="https://github.com/org/core/releases"' in html
+    assert len(network.requests) == 4
+    sent_to = {request.host for request in network.requests if request.has_header("Authorization")}
+    assert sent_to == {"api.github.com"}
+
+
+def test_counters_out_of_reach_are_not_made_up(network):
+    html = project_stats.on_page_markdown("<!-- project-stats -->", None, _stats_site())
+    assert html.count("Soon") == 2
+    assert "hub.docker.com" not in html
+    assert project_stats.on_page_markdown("No counter", None, _stats_site()) == "No counter"
+
+
+def _dates_of(path):
+    page = SimpleNamespace(meta={}, file=SimpleNamespace(abs_src_path=str(path)))
+    seo.on_page_markdown("", page)
+    return page.meta
+
+
+def test_dates_of_a_page_are_its_first_and_last_commits(monkeypatch):
+    log = SimpleNamespace(stdout="2026-03-01T10:00:00Z\n2026-02-01T10:00:00Z\n2026-01-01T10:00:00Z\n")
+    monkeypatch.setattr(seo.subprocess, "run", lambda *args, **options: log)
+    assert _dates_of("dated.md") == {"date_published": "2026-01-01T10:00:00Z", "date_modified": "2026-03-01T10:00:00Z"}
+
+
+def test_page_without_history_has_no_date(monkeypatch):
+    def fail(*args, **options):
+        raise subprocess.CalledProcessError(128, "git")
+
+    monkeypatch.setattr(seo.subprocess, "run", fail)
+    assert _dates_of("unknown.md") == {}

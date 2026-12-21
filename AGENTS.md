@@ -47,7 +47,7 @@ Both checks must pass before a pull request. CI runs the same ones. Never skip a
 - Look at a visual change in both schemes, on a desktop and on a phone (390 pixels wide).
 - No call to a third party from the browser: fonts and counters are read while the site is built.
 - No JavaScript when CSS is enough. Animations stop with `prefers-reduced-motion`.
-- A new hook comes with its tests in `tests/test_hooks.py`.
+- A new hook comes with its tests in `tests/test_hooks.py`: `tools/check.sh` fails under 95% of coverage.
 
 ## When a version of soaig-core is released
 
