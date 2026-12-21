@@ -6,7 +6,7 @@ description: "Ce que Soaig fait aujourd'hui et ce qui vient ensuite : gestion d'
 # Fonctionnalités
 
 **Disponible** veut dire que la fonction marche dans les sources de
-[soaig-core](https://github.com/soaig-org/soaig-core). Aucune version n'est encore publiée. Pour les autres,
+[soaig-core](https://github.com/soaig-org/soaig-core). Pour les autres,
 la dernière colonne donne l'étape prévue, voir la [feuille de route](roadmap.md).
 
 ## Gestion des API

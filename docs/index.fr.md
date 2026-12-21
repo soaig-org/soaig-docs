@@ -18,7 +18,7 @@ les mêmes règles pour vos agents IA.
 [Essayer Soaig](getting-started.md){ .md-button .md-button--primary }
 [Voir le code](https://github.com/soaig-org/soaig-core){ .md-button }
 
-Open source. En développement, aucune version publiée pour l'instant.
+Open source. En développement, pas encore prêt pour la production.
 { .soaig-hero__status }
 
 </div>

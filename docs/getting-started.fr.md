@@ -6,8 +6,8 @@ description: "Lancez Soaig avec Docker en quelques minutes, appelez une API prot
 # Démarrer
 
 !!! warning "Version de développement"
-    Aucune image n'est encore publiée : `start.sh` construit Soaig depuis ses sources et n'a besoin que
-    de Docker. Ne l'utilisez pas en production.
+    `start.sh` construit Soaig depuis ses sources, pour l'essayer et y travailler. Ne l'utilisez pas en
+    production.
 
 Il vous faut Git, Docker avec Compose v2, et les ports 8000, 8001 et 8100 libres sur votre machine.
 
@@ -69,8 +69,7 @@ plugins:
         - { window: second, limit: 20 }
 ```
 
-`soaigctl` le vérifie, montre ce qui changerait, puis l'applique. D'ici la première version, construisez-le
-avec Go :
+`soaigctl` le vérifie, montre ce qui changerait, puis l'applique. Construisez-le avec Go :
 
 ```bash
 go build -o /usr/local/bin/soaigctl ./cmd/soaigctl

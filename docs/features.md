@@ -6,7 +6,7 @@ description: "What Soaig does today and what comes next: API management, securit
 # Features
 
 **Available** means that the feature works in the sources of
-[soaig-core](https://github.com/soaig-org/soaig-core). No version is released yet. For the others, the last
+[soaig-core](https://github.com/soaig-org/soaig-core). For the others, the last
 column gives the planned step, see the [roadmap](roadmap.md).
 
 ## API management

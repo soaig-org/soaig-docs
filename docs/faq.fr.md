@@ -6,7 +6,7 @@ description: "Questions fréquentes sur Soaig : état du projet, licence, Kong, 
 # FAQ
 
 ??? question "Puis-je utiliser Soaig en production ?"
-    Pas encore. Aucune version n'est publiée. La [feuille de route](roadmap.md) montre ce qui arrive en
+    Pas encore. Les premières versions servent à l'essayer et à nous dire ce qui manque. La [feuille de route](roadmap.md) montre ce qui arrive en
     premier.
 
 ??? question "Tout est vraiment open source ?"

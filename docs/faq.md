@@ -6,7 +6,7 @@ description: "Frequently asked questions about Soaig: status, license, Kong, dat
 # FAQ
 
 ??? question "Can I use Soaig in production?"
-    Not yet. No version has been released. The [roadmap](roadmap.md) shows what comes first.
+    Not yet. The first versions are there to try it and to tell us what is missing. The [roadmap](roadmap.md) shows what comes first.
 
 ??? question "Is everything really open source?"
     Yes. The gateway, the control plane, the admin portal and the official plugins are under the Apache

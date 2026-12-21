@@ -18,7 +18,7 @@ the same rules for your AI agents.
 [Try Soaig](getting-started.md){ .md-button .md-button--primary }
 [See the code](https://github.com/soaig-org/soaig-core){ .md-button }
 
-Open source. In development, no version released yet.
+Open source. In development, not ready for production yet.
 { .soaig-hero__status }
 
 </div>
