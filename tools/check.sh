@@ -7,4 +7,5 @@ cd "$(dirname "$0")/.."
 
 tools/check-translations.sh "$@"
 uv run mkdocs build --strict
-uv run pytest --quiet
+uv run pytest --quiet --cov --cov-report=term --cov-report=json
+uv run python tools/coverage_badge.py .cache/coverage.json site/badges/coverage.json

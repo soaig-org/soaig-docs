@@ -7,6 +7,12 @@
 
 <h1 align="center">soaig-docs</h1>
 
+<p align="center">
+  <a href="https://soaig.org"><img src="https://img.shields.io/badge/product-Soaig-1B1F3B" alt="Product: Soaig"></a>
+  <a href="https://github.com/soaig-org/soaig-docs/actions/workflows/docs.yml?query=branch%3Amain"><img src="https://github.com/soaig-org/soaig-docs/actions/workflows/docs.yml/badge.svg?branch=main" alt="CI"></a>
+  <a href="https://github.com/soaig-org/soaig-docs/actions/workflows/docs.yml?query=branch%3Amain"><img src="https://img.shields.io/endpoint?url=https%3A%2F%2Fsoaig.org%2Fbadges%2Fcoverage.json" alt="Unit test coverage of the hooks"></a>
+</p>
+
 <p align="center">Source of <a href="https://soaig.org">soaig.org</a>, the website and documentation of Soaig.<br>Questions and ideas are welcome on <a href="https://discord.gg/WNWESv4jex">Discord</a>.</p>
 
 Built with [Material for MkDocs](https://squidfunk.github.io/mkdocs-material/) and published on GitHub
@@ -28,7 +34,8 @@ uv run lefthook install
 
 This installs the Git hooks: format, lint and search for secrets (with
 [gitleaks](https://github.com/gitleaks/gitleaks), if you have it) before a commit, `tools/check.sh` before a push. It checks the
-translations, builds the site in strict mode, then tests it. CI runs the same commands. Commit messages follow
+translations, builds the site in strict mode, then tests it. The unit tests must cover 95% of the hooks: the site publishes
+the measure for the badge above. CI runs the same commands. Commit messages follow
 [Conventional Commits](https://www.conventionalcommits.org/), such as `docs: explain the shared quotas`.
 
 | Folder | Content |

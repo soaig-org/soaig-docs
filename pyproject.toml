@@ -12,7 +12,14 @@ dependencies = [
 ]
 
 [dependency-groups]
-dev = ["lefthook==2.3.3", "pytest", "ruff", "rumdl", "yamllint"]
+dev = [
+    "lefthook==2.3.3",
+    "pytest",
+    "pytest-cov>=7.1.0",
+    "ruff",
+    "rumdl",
+    "yamllint",
+]
 
 [tool.uv]
 package = false
@@ -26,6 +33,18 @@ select = ["E", "F", "W", "I", "B", "C4", "N", "PTH", "RUF", "SIM", "UP"]
 [tool.pytest.ini_options]
 pythonpath = ["hooks"]
 testpaths = ["tests"]
+
+[tool.coverage.run]
+source = ["hooks"]
+data_file = ".cache/coverage"
+
+[tool.coverage.report]
+fail_under = 95
+show_missing = true
+skip_covered = true
+
+[tool.coverage.json]
+output = ".cache/coverage.json"
 
 [tool.rumdl]
 flavor = "mkdocs"
