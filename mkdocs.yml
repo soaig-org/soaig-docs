@@ -1,0 +1,180 @@
+site_name: Soaig
+site_description: >-
+  Soaig, the open source API gateway that speaks MCP: manage your APIs, open them to AI
+  agents, keep control of both
+site_author: Ludovic Toinel
+site_url: https://soaig.org/
+repo_url: https://github.com/soaig-org/soaig-core
+repo_name: soaig-org/soaig-core
+edit_uri: https://github.com/soaig-org/soaig-docs/edit/main/docs/
+copyright: >-
+  Copyright &copy; 2026 <a href="https://ludovic.toinel.com">Ludovic Toinel</a>
+  · Open source under the <a href="https://github.com/soaig-org/soaig-docs/blob/main/LICENSE">Apache 2.0 license</a>
+
+theme:
+  name: material
+  # Page metadata, counters of the header, icons of the tabs, bilingual 404 page
+  custom_dir: overrides
+  language: en
+  logo: assets/soaig-logo-dark.svg
+  favicon: assets/soaig-icon.svg
+  # Served with the site (privacy plugin), no call to Google Fonts by the visitors
+  font:
+    text: Inter
+    code: JetBrains Mono
+  palette:
+    - media: "(prefers-color-scheme: light)"
+      scheme: default
+      primary: custom
+      accent: custom
+      toggle:
+        icon: material/weather-night
+        name: Switch to dark mode
+    - media: "(prefers-color-scheme: dark)"
+      scheme: slate
+      primary: custom
+      accent: custom
+      toggle:
+        icon: material/weather-sunny
+        name: Switch to light mode
+  features:
+    - navigation.tabs
+    - navigation.footer
+    - navigation.sections
+    - navigation.top
+    - content.action.edit
+    - content.code.copy
+    - search.highlight
+    - search.suggest
+  icon:
+    repo: fontawesome/brands/github
+    edit: material/pencil-outline
+
+exclude_docs: |
+  requirements.txt
+
+plugins:
+  - search:
+      lang: [en, fr]
+  # English at the root, French under /fr/: page.md and its translation page.fr.md.
+  # To add a language: a new entry here, then page.<locale>.md files (a page not translated
+  # yet is shown in English), the strings of overrides/ and the locale in tools/check-translations.sh
+  - i18n:
+      docs_structure: suffix
+      fallback_to_default: true
+      reconfigure_material: true
+      reconfigure_search: true
+      languages:
+        - locale: en
+          name: English
+          default: true
+          build: true
+        - locale: fr
+          name: Français
+          build: true
+          site_description: >-
+            Soaig, la gateway API open source qui parle MCP : gérez vos API, ouvrez-les aux
+            agents IA, gardez le contrôle des deux
+          copyright: >-
+            Copyright &copy; 2026 <a href="https://ludovic.toinel.com">Ludovic Toinel</a>
+            · Open source sous <a href="https://github.com/soaig-org/soaig-docs/blob/main/LICENSE">licence Apache 2.0</a>
+          theme:
+            palette:
+              - media: "(prefers-color-scheme: light)"
+                scheme: default
+                primary: custom
+                accent: custom
+                toggle:
+                  icon: material/weather-night
+                  name: Passer en mode sombre
+              - media: "(prefers-color-scheme: dark)"
+                scheme: slate
+                primary: custom
+                accent: custom
+                toggle:
+                  icon: material/weather-sunny
+                  name: Passer en mode clair
+          nav_translations:
+            Home: Accueil
+            Discover: Découvrir
+            Features: Fonctionnalités
+            Roadmap: Feuille de route
+            Documentation: Documentation
+            Overview: Vue d'ensemble
+            Getting started: Démarrer
+            AI gateway and MCP: AI Gateway et MCP
+            Extend: Étendre
+            Plugins: Plugins
+            Marketplace: Marketplace
+            Technical: Technique
+            Architecture: Architecture
+            Security: Sécurité
+            Performance and stability: Performance et stabilité
+            Community: Communauté
+            Contributing: Contribuer
+            FAQ: FAQ
+  # Downloads the fonts at build time: no external CDN. Mermaid is not used on this site
+  - privacy:
+      assets_exclude:
+        - unpkg.com/mermaid*
+
+extra:
+  generator: false
+  # Repository and images behind the counters, read at build time by overrides/hooks/project_stats.py
+  github_repo: soaig-org/soaig-core
+  docker_images:
+    - ltoinel/soaig-gateway
+    - ltoinel/soaig-control-plane
+  social:
+    - icon: fontawesome/brands/github
+      link: https://github.com/soaig-org
+      name: Soaig on GitHub
+
+hooks:
+  - overrides/hooks/project_stats.py
+  - overrides/hooks/seo.py
+  - overrides/hooks/french_spacing.py
+  - overrides/hooks/source_maps.py
+
+extra_css:
+  - stylesheets/extra.css
+
+validation:
+  links:
+    anchors: warn
+
+markdown_extensions:
+  - admonition
+  - attr_list
+  - md_in_html
+  - tables
+  - toc:
+      permalink: true
+  - pymdownx.details
+  - pymdownx.highlight:
+      anchor_linenums: true
+  - pymdownx.inlinehilite
+  - pymdownx.superfences
+  - pymdownx.emoji:
+      emoji_index: !!python/name:material.extensions.emoji.twemoji
+      emoji_generator: !!python/name:material.extensions.emoji.to_svg
+
+nav:
+  - Home: index.md
+  - Discover:
+      - Features: features.md
+      - Roadmap: roadmap.md
+  - Documentation:
+      - Overview: docs.md
+      - Getting started: getting-started.md
+      - AI gateway and MCP: ai-gateway.md
+  - Extend:
+      - Plugins: plugins.md
+      - Marketplace: marketplace.md
+  - Technical:
+      - Architecture: architecture.md
+      - Security: security.md
+      - Performance and stability: performance.md
+  - Community:
+      - Contributing: contributing.md
+      - FAQ: faq.md

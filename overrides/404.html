@@ -1,0 +1,25 @@
+{#- Page not found (one page for the whole site, at its root): in English then in French -#}
+{% extends "main.html" %}
+{% block site_meta %}
+  {{ super() }}
+  <meta name="robots" content="noindex">
+{% endblock %}
+{% block htmltitle %}
+  <title>Page not found / Page introuvable - {{ config.site_name }}</title>
+{% endblock %}
+{% block content %}
+  <h1>Page not found</h1>
+  <p>This page does not exist or was moved.</p>
+  <ul>
+    <li><a href="{{ config.site_url }}">Home</a></li>
+    <li><a href="{{ config.site_url }}docs/">Documentation</a></li>
+  </ul>
+  <div lang="fr">
+    <h2>Page introuvable</h2>
+    <p>Cette page n'existe pas ou a été déplacée.</p>
+    <ul>
+      <li><a href="{{ config.site_url }}fr/">Accueil</a></li>
+      <li><a href="{{ config.site_url }}fr/docs/">Documentation</a></li>
+    </ul>
+  </div>
+{% endblock %}

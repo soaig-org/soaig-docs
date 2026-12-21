@@ -1,0 +1,35 @@
+{#-
+  Theme override: the GitHub repository with its stars and forks, then the Docker image with
+  its pulls. The counts are read at build time (overrides/hooks/project_stats.py): without
+  Material's `data-md-component="source"`, the browser never calls the GitHub API.
+  Shown in the header from 60em and in the menu drawer below.
+-#}
+<a href="{{ config.repo_url }}" title="{{ lang.t('source') }}" class="md-source">
+  <div class="md-source__icon md-icon">
+    {% include ".icons/fontawesome/brands/github.svg" %}
+  </div>
+  <div class="md-source__repository{% if stats and stats.stars %} md-source__repository--active{% endif %}">
+    {{ config.repo_name }}
+    {% if stats and stats.stars %}
+    <ul class="md-source__facts">
+      {% if stats.release %}<li class="md-source__fact md-source__fact--version">{{ stats.release }}</li>{% endif %}
+      <li class="md-source__fact md-source__fact--stars">{{ stats.stars }}</li>
+      <li class="md-source__fact md-source__fact--forks">{{ stats.forks }}</li>
+    </ul>
+    {% endif %}
+  </div>
+</a>
+{#- Hidden until the image is published on Docker Hub -#}
+{% if stats and stats.pulls %}
+<a href="https://hub.docker.com/r/{{ config.extra.docker_images[0] }}" title="Docker Hub" class="md-source soaig-docker">
+  <div class="md-source__icon md-icon">
+    {% include ".icons/fontawesome/brands/docker.svg" %}
+  </div>
+  <div class="md-source__repository md-source__repository--active">
+    {{ config.extra.docker_images[0] }}
+    <ul class="md-source__facts">
+      <li class="md-source__fact md-source__fact--pulls">{{ stats.pulls }} pulls</li>
+    </ul>
+  </div>
+</a>
+{% endif %}

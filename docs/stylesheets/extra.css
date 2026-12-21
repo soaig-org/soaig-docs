@@ -1,0 +1,316 @@
+/* Navy of the logo (docs/assets/soaig-logo.svg), with an orange accent */
+:root,
+[data-md-color-scheme="default"],
+[data-md-color-scheme="slate"] {
+  --md-primary-fg-color: #1B1F3B;
+  --md-primary-fg-color--light: #46508F;
+  --md-primary-fg-color--dark: #12152A;
+  --soaig-orange: #FF9F45;
+}
+
+/* Links and accents: #B45309 on white = 5:1 */
+[data-md-color-scheme="default"] {
+  --md-accent-fg-color: #8F4207;
+  --md-typeset-a-color: #B45309;
+  --soaig-tint: #FDF6EC;
+}
+
+[data-md-color-scheme="slate"] {
+  --md-hue: 234;
+  --md-accent-fg-color: #FFC078;
+  --md-typeset-a-color: #F7A654;
+  --soaig-tint: #232846;
+}
+
+/* ===== Header ===== */
+
+/* Tabs: a darker band of their own, the current tab underlined in orange */
+.md-tabs {
+  background-color: var(--md-primary-fg-color--dark);
+}
+
+.md-tabs__link {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35em;
+}
+
+.md-tabs__icon {
+  display: inline-flex;
+}
+
+.md-tabs__icon svg {
+  width: 0.9rem;
+  height: 0.9rem;
+  fill: currentColor;
+}
+
+.md-tabs__item--active {
+  box-shadow: inset 0 -0.15rem 0 var(--soaig-orange);
+}
+
+.md-header__button.md-logo img {
+  width: 1.7rem;
+  height: 1.7rem;
+}
+
+/* GitHub and Docker blocks side by side (overrides/partials/source.html) */
+@media screen and (min-width: 60em) {
+  .md-header__source {
+    display: flex;
+    align-items: center;
+    gap: 0.8rem;
+    width: auto;
+    max-width: none;
+  }
+
+  .md-header__source .md-source {
+    width: 11.7rem;
+  }
+}
+
+/* Not enough room for both next to the search box: the pulls stay in the menu drawer and
+   on the home page */
+@media screen and (min-width: 60em) and (max-width: 87.49em) {
+  .md-header__source .soaig-docker {
+    display: none;
+  }
+}
+
+/* Docker Hub pulls, styled like Material's GitHub facts, with a download arrow */
+.md-source__fact--pulls::before {
+  -webkit-mask-image: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M5 20h14v-2H5zM19 9h-4V3H9v6H5l7 7z"/></svg>');
+  mask-image: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M5 20h14v-2H5zM19 9h-4V3H9v6H5l7 7z"/></svg>');
+}
+
+/* Language switch: the code of the active language (EN, FR) instead of an icon */
+.md-header__button.soaig-lang {
+  min-width: 2.2rem;
+  padding: 0.25rem 0.4rem;
+  border: 1px solid currentColor;
+  border-radius: 0.2rem;
+  font-size: 0.7rem;
+  font-weight: 700;
+  line-height: 1.2;
+  letter-spacing: 0.05em;
+  color: inherit;
+  background: transparent;
+  cursor: pointer;
+}
+
+.md-header__button.soaig-lang:hover,
+.md-header__button.soaig-lang:focus-visible {
+  color: var(--md-primary-fg-color);
+  background-color: #FFFFFF;
+}
+
+.md-select__link[aria-current="true"] {
+  font-weight: 700;
+}
+
+/* ===== Navigation ===== */
+
+.md-nav--primary .md-nav__link--active,
+.md-nav--secondary .md-nav__link--active {
+  font-weight: 600;
+}
+
+/* ===== Footer ===== */
+
+.md-copyright__highlight a {
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+
+/* ===== Typography ===== */
+
+.md-typeset h1,
+.md-typeset h2,
+.md-typeset h3 {
+  letter-spacing: -0.02em;
+}
+
+.md-typeset h1 {
+  color: var(--md-default-fg-color);
+  font-weight: 700;
+}
+
+.md-typeset h2 {
+  font-weight: 600;
+}
+
+/* ===== Home page ===== */
+
+.md-typeset .soaig-hero {
+  padding: 1rem 0 0.4rem;
+  text-align: center;
+}
+
+.md-typeset .soaig-hero > p {
+  max-width: 34rem;
+  margin: 0.8rem auto;
+  font-size: 0.9rem;
+}
+
+.md-typeset .soaig-hero h1 {
+  margin: 0.4rem auto 0;
+  max-width: 34rem;
+  font-size: clamp(1.7rem, 5vw, 2.6rem);
+  line-height: 1.12;
+}
+
+.md-typeset .soaig-hero h1 .headerlink {
+  display: none;
+}
+
+.md-typeset .soaig-hero .md-button {
+  margin: 0.2rem;
+}
+
+/* The primary button in orange: navy on #FF9F45 = 8:1 */
+.md-typeset .md-button--primary,
+.md-typeset .md-button--primary:is(:hover, :focus) {
+  border-color: var(--soaig-orange);
+  background-color: var(--soaig-orange);
+  color: #12152A;
+}
+
+.md-typeset .md-button--primary:is(:hover, :focus) {
+  border-color: #FFB56E;
+  background-color: #FFB56E;
+}
+
+.md-typeset .md-button:not(.md-button--primary) {
+  color: var(--md-default-fg-color);
+}
+
+/* One logo per color scheme (docs/index.md: #only-light and #only-dark) */
+.md-typeset .soaig-hero > p:first-child {
+  margin: 0 auto;
+}
+
+/* No edit button beside the logo */
+.md-content__inner:has(.soaig-hero) > .md-content__button {
+  display: none;
+}
+
+/* Counters (overrides/hooks/project_stats.py) */
+.md-typeset .soaig-stats {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  max-width: 42rem;
+  margin: 1.6rem auto 2.4rem;
+  border: 1px solid var(--md-default-fg-color--lightest);
+  border-radius: 0.6rem;
+  background-color: var(--soaig-tint);
+}
+
+.md-typeset .soaig-stat {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 0.8rem 0.4rem;
+  color: var(--md-default-fg-color);
+}
+
+.md-typeset .soaig-stat + .soaig-stat {
+  border-left: 1px solid var(--md-default-fg-color--lightest);
+}
+
+.md-typeset a.soaig-stat:is(:hover, :focus-visible) .soaig-stat__label {
+  text-decoration: underline;
+}
+
+.soaig-stat__value {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+  font-size: 1.1rem;
+  font-weight: 700;
+  line-height: 1.4;
+  white-space: nowrap;
+}
+
+.md-typeset .soaig-stat__value .twemoji {
+  height: 1rem;
+  color: var(--soaig-orange);
+}
+
+.soaig-stat__label {
+  font-size: 0.65rem;
+  color: var(--md-default-fg-color--light);
+}
+
+.soaig-stat--soon .soaig-stat__value {
+  color: var(--md-default-fg-color--light);
+  font-weight: 500;
+}
+
+/* The path of a request, from the clients to the APIs */
+.md-typeset .soaig-flow {
+  display: grid;
+  grid-template-columns: 1fr auto 1.3fr auto 1fr;
+  align-items: center;
+  gap: 0.7rem;
+  margin: 1.4rem 0;
+}
+
+.md-typeset .soaig-flow p {
+  margin: 0;
+}
+
+.soaig-flow__arrow {
+  color: var(--soaig-orange);
+  font-size: 1.3rem;
+  font-weight: 700;
+  text-align: center;
+}
+
+.soaig-flow__box {
+  height: 100%;
+  padding: 0.8rem;
+  border: 1px solid var(--md-default-fg-color--lightest);
+  border-radius: 0.6rem;
+  font-size: 0.72rem;
+  text-align: center;
+}
+
+.md-typeset .soaig-flow__box strong {
+  display: block;
+  font-size: 0.85rem;
+}
+
+.soaig-flow__box--gateway {
+  border: 2px solid var(--soaig-orange);
+  background-color: var(--soaig-tint);
+}
+
+.md-typeset .grid.cards > ul > li {
+  border-radius: 0.6rem;
+}
+
+.md-typeset .grid.cards .twemoji.lg {
+  color: var(--md-typeset-a-color);
+}
+
+@media screen and (max-width: 44.984375em) {
+  .md-typeset .soaig-stats {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  .md-typeset .soaig-stat:nth-child(3) {
+    border-left: 0;
+  }
+
+  .md-typeset .soaig-stat:nth-child(n + 3) {
+    border-top: 1px solid var(--md-default-fg-color--lightest);
+  }
+
+  .md-typeset .soaig-flow {
+    grid-template-columns: 1fr;
+  }
+
+  .soaig-flow__arrow {
+    transform: rotate(90deg);
+  }
+}
