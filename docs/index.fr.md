@@ -24,6 +24,11 @@ pour les personnes, les services et les agents. Open source.
 
 <!-- project-stats -->
 
+!!! info "L'API Gateway d'abord, l'IA ensuite"
+    Soaig est en début de développement et aucune version n'est encore publiée. Le projet commence par
+    une API Gateway qui tient ses promesses. Les fonctions MCP et LLM viennent après, voir la
+    [feuille de route](roadmap.md).
+
 <div class="soaig-flow" markdown>
 <div class="soaig-flow__box" markdown>
 **Clients**
@@ -45,7 +50,7 @@ API REST, serveurs MCP, fournisseurs de LLM
 
 -   **Native**
 
-    MCP et les LLM sont gérés par la gateway elle-même, avec l'authentification, les quotas et les
+    MCP et les LLM seront gérés par la gateway elle-même, avec l'authentification, les quotas et les
     journaux de vos API.
 
     [AI Gateway et MCP](ai-gateway.md)
@@ -65,7 +70,3 @@ API REST, serveurs MCP, fournisseurs de LLM
     [Contribuer](contributing.md)
 
 </div>
-
-!!! info "En début de développement"
-    Aucune version n'est encore publiée. La gateway arrive d'abord, les fonctions IA ensuite : voir la
-    [feuille de route](roadmap.md).
