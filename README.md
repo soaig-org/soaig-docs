@@ -1,5 +1,8 @@
 <p align="center">
-  <img src="docs/assets/soaig-icon.svg" width="96" alt="Soaig">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/soaig-org/.github/main/assets/soaig-logo-dark.svg">
+    <img src="https://raw.githubusercontent.com/soaig-org/.github/main/assets/soaig-logo.svg" width="120" alt="Soaig">
+  </picture>
 </p>
 
 <h1 align="center">soaig-docs</h1>

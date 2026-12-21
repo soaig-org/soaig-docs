@@ -326,3 +326,9 @@
     transform: rotate(90deg);
   }
 }
+
+/* Setting names stay on one line in tables */
+.md-typeset table:not([class]) td:first-child code {
+  white-space: nowrap;
+  word-break: normal;
+}

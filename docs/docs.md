@@ -4,15 +4,16 @@ description: "Soaig documentation: where to start, the vocabulary of the gateway
 
 # Documentation
 
-The documentation grows with the code. The reference of the Admin API and of the plugins will be
-published here with the first version.
+The documentation grows with the code: it describes what works in the sources today, and says so when a
+feature is only planned.
 
 ## Where to start
 
-- See what Soaig needs to run: [Getting started](getting-started.md)
+- Start Soaig in a few minutes: [Getting started](getting-started.md)
+- Change the configuration: [Admin API](admin-api.md)
 - Understand how it works: [Architecture](architecture.md)
 - Open an API to AI agents: [AI gateway and MCP](ai-gateway.md)
-- Write a plugin: [Plugins](plugins.md)
+- Set up or write a plugin: [Plugins](plugins.md)
 - Take part: [Contributing](contributing.md)
 
 ## Vocabulary

@@ -1,56 +1,51 @@
 ---
-description: "What Soaig does: API management, security, observability, admin portal and AI gateway, with the phase in which each feature arrives."
+description: "What Soaig does today and what comes next: API management, security, observability, admin portal and AI gateway."
 ---
 
 # Features
 
-The last column gives the phase in which each feature arrives. Nothing is released yet, see the
-[roadmap](roadmap.md).
+**Available** means that the feature works in the sources of
+[soaig-core](https://github.com/soaig-org/soaig-core). No version is released yet. For the others, the last
+column gives the planned step, see the [roadmap](roadmap.md).
 
 ## API management
 
-| Feature | What it does | Planned for |
+| Feature | What it does | Status |
 | --- | --- | --- |
-| Services and routes | Routing by host, path, method and header to your upstream APIs | v0.1 |
-| Load balancing | Several targets per service, health checks, retries | v0.1 |
-| Consumers | One identity per client of your APIs, with groups | v0.1 |
-| Live configuration | A new configuration is swapped in without restarting or dropping a request | v0.1 |
-| Standalone mode | One gateway container and one file, without control plane or database | v0.1 |
-| Workspaces | One space per team or environment | v1.0 |
-| Declarative configuration | YAML versioned in Git, diff and dry run before applying, rollback | v1.0 |
+| Services and routes | Routing by host, wildcard, path prefix, method and header | Available |
+| Load balancing | Weights, retries, connection reuse, streams and WebSocket | Available |
+| Live configuration | A new configuration is applied within seconds, without dropping requests | Available |
+| Declarative files | YAML kept in Git, with a dry run | Available |
+| Workspaces | One space per team or environment | Available |
+| Standalone mode | A gateway and a file, without control plane or database | Available |
+| Health checks | Failing targets are set aside | Planned |
+| Admin portal | Web interface on top of the Admin API | v1.0 |
 
 ## Security and traffic
 
-| Feature | What it does | Planned for |
+| Feature | What it does | Status |
 | --- | --- | --- |
-| API tokens | Several tokens per consumer, with expiry and rotation without downtime | v0.1 |
-| Rate limiting | Quotas per consumer, group, IP or route, over several time windows at once | v0.1 |
-| JWT, ACL, CORS, IP restriction | The usual controls, each one a [plugin](plugins.md) | v0.1 |
-| OpenID Connect and mTLS | Identity from your provider or from a client certificate | v1.0 |
-| Request validation | Only what the OpenAPI document describes gets through | v1.0 |
-| WAF | Optional, with the OWASP Core Rule Set, in detection or blocking mode | v1.0 |
+| API keys | Several keys per consumer, with an expiry date. Only their hash is stored | Available |
+| Groups | Routes allowed or denied by consumer group | Available |
+| Rate limiting | Quotas per consumer, address, header or route, on each gateway | Available |
+| CORS | Calls from browsers on another origin | Available |
+| Quotas shared between gateways | One counter for the whole fleet | Planned |
+| JWT, IP restriction, transformations | More [plugins](plugins.md) | v0.1 |
+| Users, roles and audit log | Who can change what, and who did | v1.0 |
+| OpenID Connect, request validation, WAF | More [plugins](plugins.md) | v1.0 |
 
 ## Observability
 
-| Feature | What it does | Planned for |
+| Feature | What it does | Status |
 | --- | --- | --- |
-| Prometheus and OpenTelemetry | Metrics, traces and logs, sent after the response | v0.1 |
-| Fleet view | State, latency and worker load of each gateway, live | v1.0 |
-
-## Admin portal
-
-A web application, served by the control plane and turned off with one setting. It only uses the
-public Admin API, so everything it does can be scripted.
-
-| Feature | What it does | Planned for |
-| --- | --- | --- |
-| Management | Services, routes, consumers and plugins, with the equivalent API call and YAML | v1.0 |
-| History | Diff and rollback of each change | v1.0 |
-| Assistant | Describe a change, review the diff, approve. It never has more rights than you | Phase 3 |
+| Prometheus | Metrics by route and service, with a Grafana dashboard in development | Available |
+| Access log | JSON on the standard output | Available |
+| State of the gateways | Read through the [Admin API](admin-api.md) | Available |
+| OpenTelemetry | Traces and logs | v0.1 |
 
 ## AI gateway
 
-| Feature | What it does | Planned for |
+| Feature | What it does | Status |
 | --- | --- | --- |
 | REST to MCP | An API with an OpenAPI document becomes an MCP server | Phase 3 |
 | MCP proxy | Authentication, quotas and logs in front of existing MCP servers | Phase 3 |

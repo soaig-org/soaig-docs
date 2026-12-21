@@ -102,6 +102,7 @@ plugins:
             Documentation: Documentation
             Overview: Vue d'ensemble
             Getting started: Démarrer
+            Admin API: Admin API
             AI gateway and MCP: AI Gateway et MCP
             Extend: Étendre
             Plugins: Plugins
@@ -167,6 +168,7 @@ nav:
   - Documentation:
       - Overview: docs.md
       - Getting started: getting-started.md
+      - Admin API: admin-api.md
       - AI gateway and MCP: ai-gateway.md
   - Extend:
       - Plugins: plugins.md

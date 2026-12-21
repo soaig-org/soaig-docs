@@ -1,56 +1,51 @@
 ---
-description: "Ce que fait Soaig : gestion d'API, sécurité, observabilité, portail d'admin et AI Gateway, avec la phase d'arrivée de chaque fonction."
+description: "Ce que Soaig fait aujourd'hui et ce qui vient ensuite : gestion d'API, sécurité, observabilité, portail d'admin et AI Gateway."
 ---
 
 # Fonctionnalités
 
-La dernière colonne donne la phase d'arrivée de chaque fonction. Rien n'est encore publié, voir la
-[feuille de route](roadmap.md).
+**Disponible** veut dire que la fonction marche dans les sources de
+[soaig-core](https://github.com/soaig-org/soaig-core). Aucune version n'est encore publiée. Pour les autres,
+la dernière colonne donne l'étape prévue, voir la [feuille de route](roadmap.md).
 
 ## Gestion des API
 
-| Fonction | Ce qu'elle fait | Prévu pour |
+| Fonction | Ce qu'elle fait | État |
 | --- | --- | --- |
-| Services et routes | Routage par hôte, chemin, méthode et en-tête vers vos API | v0.1 |
-| Répartition de charge | Plusieurs cibles par service, contrôles de santé, nouvelles tentatives | v0.1 |
-| Consumers | Une identité par client de vos API, avec des groupes | v0.1 |
-| Configuration à chaud | Une nouvelle configuration s'applique sans redémarrage ni requête perdue | v0.1 |
-| Mode autonome | Un conteneur gateway et un fichier, sans control plane ni base de données | v0.1 |
-| Workspaces | Un espace par équipe ou par environnement | v1.0 |
-| Configuration déclarative | YAML versionné dans Git, diff et simulation avant application, retour arrière | v1.0 |
+| Services et routes | Routage par hôte, joker, préfixe de chemin, méthode et en-tête | Disponible |
+| Répartition de charge | Poids, nouvelles tentatives, réutilisation des connexions, flux et WebSocket | Disponible |
+| Configuration à chaud | Une nouvelle configuration s'applique en quelques secondes, sans requête perdue | Disponible |
+| Fichiers déclaratifs | YAML gardé dans Git, avec simulation | Disponible |
+| Workspaces | Un espace par équipe ou par environnement | Disponible |
+| Mode autonome | Une gateway et un fichier, sans control plane ni base de données | Disponible |
+| Contrôles de santé | Les cibles en panne sont mises de côté | Prévu |
+| Portail d'admin | Interface web au-dessus de l'Admin API | v1.0 |
 
 ## Sécurité et trafic
 
-| Fonction | Ce qu'elle fait | Prévu pour |
+| Fonction | Ce qu'elle fait | État |
 | --- | --- | --- |
-| Jetons d'API | Plusieurs jetons par consumer, avec expiration et rotation sans coupure | v0.1 |
-| Rate limiting | Quotas par consumer, groupe, IP ou route, sur plusieurs fenêtres de temps à la fois | v0.1 |
-| JWT, ACL, CORS, restriction d'IP | Les contrôles habituels, chacun sous forme de [plugin](plugins.md) | v0.1 |
-| OpenID Connect et mTLS | Identité issue de votre fournisseur ou d'un certificat client | v1.0 |
-| Validation des requêtes | Seul ce que décrit le document OpenAPI passe | v1.0 |
-| WAF | Optionnel, avec l'OWASP Core Rule Set, en détection ou en blocage | v1.0 |
+| Clés d'API | Plusieurs clés par consumer, avec une date d'expiration. Seul leur hash est gardé | Disponible |
+| Groupes | Routes autorisées ou refusées selon le groupe du consumer | Disponible |
+| Rate limiting | Quotas par consumer, adresse, en-tête ou route, sur chaque gateway | Disponible |
+| CORS | Appels depuis un navigateur sur une autre origine | Disponible |
+| Quotas partagés entre gateways | Un seul compteur pour toute la flotte | Prévu |
+| JWT, restriction d'IP, transformations | D'autres [plugins](plugins.md) | v0.1 |
+| Utilisateurs, rôles et journal d'audit | Qui peut changer quoi, et qui l'a fait | v1.0 |
+| OpenID Connect, validation des requêtes, WAF | D'autres [plugins](plugins.md) | v1.0 |
 
 ## Observabilité
 
-| Fonction | Ce qu'elle fait | Prévu pour |
+| Fonction | Ce qu'elle fait | État |
 | --- | --- | --- |
-| Prometheus et OpenTelemetry | Métriques, traces et journaux, envoyés après la réponse | v0.1 |
-| Vue de la flotte | État, latence et charge des workers de chaque gateway, en direct | v1.0 |
-
-## Portail d'admin
-
-Une application web servie par le control plane, désactivable par un réglage. Elle n'utilise que
-l'Admin API publique : tout ce qu'elle fait peut donc être scripté.
-
-| Fonction | Ce qu'elle fait | Prévu pour |
-| --- | --- | --- |
-| Gestion | Services, routes, consumers et plugins, avec l'appel d'API et le YAML équivalents | v1.0 |
-| Historique | Diff et retour arrière de chaque changement | v1.0 |
-| Assistant | Décrivez un changement, relisez le diff, validez. Il n'a jamais plus de droits que vous | Phase 3 |
+| Prometheus | Métriques par route et par service, avec un tableau Grafana en développement | Disponible |
+| Journal d'accès | JSON sur la sortie standard | Disponible |
+| État des gateways | Lu par l'[Admin API](admin-api.md) | Disponible |
+| OpenTelemetry | Traces et journaux | v0.1 |
 
 ## AI Gateway
 
-| Fonction | Ce qu'elle fait | Prévu pour |
+| Fonction | Ce qu'elle fait | État |
 | --- | --- | --- |
 | REST vers MCP | Une API dotée d'un document OpenAPI devient un serveur MCP | Phase 3 |
 | Proxy MCP | Authentification, quotas et journaux devant des serveurs MCP existants | Phase 3 |

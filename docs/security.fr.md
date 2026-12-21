@@ -5,7 +5,8 @@ description: "La sécurité de Soaig : plans séparés, mTLS, jetons hachés, im
 # Sécurité
 
 !!! note "Objectifs de conception"
-    Les mesures ci-dessous sont des critères d'acceptation de la v1.0. Aucune n'a encore été auditée.
+    Les mesures ci-dessous sont des critères d'acceptation de la v1.0. Les coffres et le journal d'audit ne
+    sont pas encore construits, et rien n'a été audité par un tiers.
 
 ## Dès la conception
 

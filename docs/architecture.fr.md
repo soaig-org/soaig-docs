@@ -19,15 +19,15 @@ Portail d'admin ──► Control plane ──► Gateways ──► Vos API
 | --- | --- | --- |
 | Gateway | OpenResty (NGINX et LuaJIT) | Exécute les plugins et transmet les requêtes |
 | Control plane | Go, PostgreSQL | Vérifie et garde la configuration, sert l'Admin API |
-| Portail d'admin | Application web | Client de l'Admin API, embarqué dans le control plane, désactivable |
+| Portail d'admin | Application web | Client de l'Admin API, embarqué dans le control plane, prévu pour la v1.0 |
 
 ## Le chemin d'une requête
 
 1. Le routeur choisit la route selon l'hôte, le chemin, la méthode et les en-têtes.
 2. Les plugins d'accès identifient le consumer, puis appliquent ses droits et ses quotas.
-3. Le répartiteur choisit une cible en bonne santé et lui transmet la requête.
-4. La réponse passe par les plugins de transformation et part vers le client.
-5. Les métriques, traces et journaux partent après la réponse.
+3. Le répartiteur choisit une cible et lui transmet la requête.
+4. La réponse passe par les plugins et part vers le client.
+5. Les métriques et les journaux sont enregistrés après la réponse.
 
 Aucune de ces étapes n'interroge une base de données ou le control plane.
 
@@ -42,5 +42,5 @@ une gateway peut même redémarrer sans lui.
 
 ## Sur Kubernetes
 
-Les gateways trouvent le control plane par son nom DNS et prouvent leur identité avec le jeton de leur
-ServiceAccount. Les nouveaux pods rejoignent la flotte d'eux-mêmes quand la charge augmente.
+Cette partie est prévue, pas encore construite. Les gateways trouveront le control plane par son nom DNS et prouveront leur identité avec le jeton de leur
+ServiceAccount. Les nouveaux pods rejoindront la flotte d'eux-mêmes quand la charge augmente.

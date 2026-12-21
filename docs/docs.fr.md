@@ -4,15 +4,16 @@ description: "Documentation de Soaig : par où commencer, le vocabulaire de la g
 
 # Documentation
 
-La documentation grandit avec le code. La référence de l'Admin API et des plugins sera publiée ici
-avec la première version.
+La documentation grandit avec le code : elle décrit ce qui marche aujourd'hui dans les sources, et le dit
+quand une fonction est seulement prévue.
 
 ## Par où commencer
 
-- Voir ce qu'il faut pour lancer Soaig : [Démarrer](getting-started.md)
+- Lancer Soaig en quelques minutes : [Démarrer](getting-started.md)
+- Changer la configuration : [Admin API](admin-api.md)
 - Comprendre son fonctionnement : [Architecture](architecture.md)
 - Ouvrir une API aux agents IA : [AI Gateway et MCP](ai-gateway.md)
-- Écrire un plugin : [Plugins](plugins.md)
+- Régler ou écrire un plugin : [Plugins](plugins.md)
 - Participer : [Contribuer](contributing.md)
 
 ## Vocabulaire

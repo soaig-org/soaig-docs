@@ -1,39 +1,104 @@
 ---
-description: "Démarrer avec Soaig : état des images, modes de déploiement et environnement de développement."
+description: "Lancez Soaig avec Docker en quelques minutes, appelez une API protégée, puis changez la configuration."
 ---
 
 # Démarrer
 
-!!! warning "Aucune image publiée pour l'instant"
-    Les images Docker ci-dessous arrivent avec la v0.1. D'ici là, suivez
-    [soaig-core](https://github.com/soaig-org/soaig-core) : son README indique ce qui se lance déjà
-    depuis les sources.
+!!! warning "Version de développement"
+    Aucune image n'est encore publiée : `start.sh` construit Soaig depuis ses sources et n'a besoin que
+    de Docker. Ne l'utilisez pas en production.
 
-## Choisir un mode
+## Lancer
+
+```bash
+git clone https://github.com/soaig-org/soaig-core
+cd soaig-core
+./start.sh
+```
+
+Cette commande lance une gateway, le control plane, PostgreSQL et une API de test, avec la configuration
+d'[`examples/orders.yaml`](https://github.com/soaig-org/soaig-core/blob/main/examples/orders.yaml) : une
+route, une clé d'API, un quota et des métriques.
+
+## Appeler l'API
+
+```bash
+curl -H 'X-API-Key: demo-key-do-not-use-in-production' http://localhost:8000/orders/42
+```
+
+Sans la clé, la gateway refuse la requête.
+
+| Adresse | Ce qu'elle sert |
+| --- | --- |
+| `http://localhost:8000` | La gateway |
+| `http://localhost:8001` | L'[Admin API](admin-api.md) |
+| `http://localhost:8100/metrics` | Les métriques de la gateway |
+
+## Changer la configuration
+
+La configuration est un fichier YAML que vous pouvez garder dans Git. Celui-ci pose un quota sur une API :
+
+```yaml
+format: soaig/v1
+
+services:
+  - name: orders
+    host: orders.internal
+    port: 8080
+
+routes:
+  - name: orders
+    service: orders
+    paths: [/orders]
+
+plugins:
+  - name: orders-quota
+    plugin: rate-limiting
+    route: orders
+    config:
+      limits:
+        - { window: second, limit: 20 }
+```
+
+`soaigctl` le vérifie, montre ce qui changerait, puis l'applique. D'ici la première version, construisez-le
+avec Go :
+
+```bash
+go build -o /usr/local/bin/soaigctl ./cmd/soaigctl
+export SOAIG_ADMIN_TOKEN=$(sed -n 's/^SOAIG_ADMIN_TOKEN=//p' deploy/dev/.env)
+
+soaigctl validate soaig.yaml
+soaigctl apply --dry-run soaig.yaml
+soaigctl apply soaig.yaml
+```
+
+!!! warning "Une section est complète"
+    Une section présente dans le fichier remplace l'existante : ce qu'elle ne liste pas est supprimé. Une
+    section absente n'est pas touchée. Regardez d'abord la simulation (`--dry-run`).
+
+Vous pouvez aussi changer un objet à la fois avec l'[Admin API](admin-api.md).
+
+## Sans control plane
+
+Une gateway peut tourner seule, depuis un fichier, sans base de données :
+
+```bash
+./start.sh --standalone
+```
 
 | Mode | Ce que vous lancez | Adapté à |
 | --- | --- | --- |
-| Autonome | La gateway et un fichier de configuration | Un premier essai, une petite installation, une configuration pilotée par Git |
-| Connecté | Des gateways, un control plane et PostgreSQL | La production, avec ou sans portail d'admin |
+| Autonome | La gateway et un fichier, lu au démarrage | Un premier essai, une petite installation |
+| Connecté | Des gateways, un control plane et PostgreSQL | Plusieurs gateways, des changements sans redémarrage |
 
-En mode autonome, la gateway lit son fichier et n'a besoin de rien d'autre. En mode connecté, elle
-reçoit sa configuration du control plane, et continue de servir s'il s'arrête.
+## Autres commandes
 
-## Les images
-
-| Image | Contenu |
+| Commande | Effet |
 | --- | --- |
-| `ltoinel/soaig-gateway` | La gateway et les plugins officiels |
-| `ltoinel/soaig-control-plane` | L'Admin API et le portail d'admin |
+| `./start.sh --obs` | Lance aussi Prometheus et Grafana |
+| `./start.sh logs` | Suit les journaux |
+| `./start.sh stop` | Arrête tout et garde les données |
+| `./start.sh reset` | Arrête tout et supprime les données |
 
-Les deux images porteront le même numéro de version, pour amd64 et arm64.
-
-## Environnement de développement
-
-Les sources seront livrées avec un script `start.sh` qui lance tout le projet dans des conteneurs.
-Docker est le seul prérequis : ni Go, ni Lua, ni Node ne sont à installer.
-
-## Ensuite
-
-- [Architecture](architecture.md) : le rôle de chaque composant
-- [Plugins](plugins.md) : les règles que vous pouvez appliquer
+Les réglages de la gateway et du control plane sont listés dans le
+[README de soaig-core](https://github.com/soaig-org/soaig-core#settings).

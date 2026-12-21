@@ -5,7 +5,8 @@ description: "Security of Soaig: separated planes, mTLS, hashed tokens, signed i
 # Security
 
 !!! note "Design goals"
-    The measures below are acceptance criteria of v1.0. None of them has been audited yet.
+    The measures below are acceptance criteria of v1.0. Vaults and the audit log are not built yet, and
+    nothing has been audited by a third party.
 
 ## By design
 

@@ -1,39 +1,103 @@
 ---
-description: "Get started with Soaig: status of the images, deployment modes and development environment."
+description: "Start Soaig with Docker in a few minutes, call a protected API, then change the configuration."
 ---
 
 # Getting started
 
-!!! warning "No image published yet"
-    The Docker images below arrive with v0.1. Until then, follow
-    [soaig-core](https://github.com/soaig-org/soaig-core): its README says what can already be run
-    from the sources.
+!!! warning "Development version"
+    No image is published yet: `start.sh` builds Soaig from its sources, and only needs Docker.
+    Do not use it in production.
 
-## Choose a mode
+## Start
+
+```bash
+git clone https://github.com/soaig-org/soaig-core
+cd soaig-core
+./start.sh
+```
+
+This starts a gateway, the control plane, PostgreSQL and a test API, with the configuration of
+[`examples/orders.yaml`](https://github.com/soaig-org/soaig-core/blob/main/examples/orders.yaml): one
+route, an API key, a quota and metrics.
+
+## Call the API
+
+```bash
+curl -H 'X-API-Key: demo-key-do-not-use-in-production' http://localhost:8000/orders/42
+```
+
+Without the key, the gateway refuses the request.
+
+| Address | What it serves |
+| --- | --- |
+| `http://localhost:8000` | The gateway |
+| `http://localhost:8001` | The [Admin API](admin-api.md) |
+| `http://localhost:8100/metrics` | The metrics of the gateway |
+
+## Change the configuration
+
+The configuration is a YAML file that you can keep in Git. This one puts a quota on an API:
+
+```yaml
+format: soaig/v1
+
+services:
+  - name: orders
+    host: orders.internal
+    port: 8080
+
+routes:
+  - name: orders
+    service: orders
+    paths: [/orders]
+
+plugins:
+  - name: orders-quota
+    plugin: rate-limiting
+    route: orders
+    config:
+      limits:
+        - { window: second, limit: 20 }
+```
+
+`soaigctl` checks it, shows what would change, then applies it. Until the first release, build it with Go:
+
+```bash
+go build -o /usr/local/bin/soaigctl ./cmd/soaigctl
+export SOAIG_ADMIN_TOKEN=$(sed -n 's/^SOAIG_ADMIN_TOKEN=//p' deploy/dev/.env)
+
+soaigctl validate soaig.yaml
+soaigctl apply --dry-run soaig.yaml
+soaigctl apply soaig.yaml
+```
+
+!!! warning "A section is complete"
+    A section that is present in the file replaces the existing one: what it does not list is deleted. A
+    section that is missing is left alone. Look at the dry run first.
+
+You can also change one object at a time with the [Admin API](admin-api.md).
+
+## Without a control plane
+
+A gateway can run alone, from a file, without a database:
+
+```bash
+./start.sh --standalone
+```
 
 | Mode | What you run | Suited to |
 | --- | --- | --- |
-| Standalone | The gateway and one configuration file | A first try, a small setup, configuration driven by Git |
-| Connected | Gateways, a control plane and PostgreSQL | Production, with or without the admin portal |
+| Standalone | The gateway and one file, read at startup | A first try, a small setup |
+| Connected | Gateways, a control plane and PostgreSQL | Several gateways, changes without restart |
 
-In standalone mode the gateway reads its file and needs nothing else. In connected mode it receives
-its configuration from the control plane, and keeps serving if the control plane stops.
+## Other commands
 
-## The images
-
-| Image | Content |
+| Command | Effect |
 | --- | --- |
-| `ltoinel/soaig-gateway` | The gateway and the official plugins |
-| `ltoinel/soaig-control-plane` | The Admin API and the admin portal |
+| `./start.sh --obs` | Also starts Prometheus and Grafana |
+| `./start.sh logs` | Follows the logs |
+| `./start.sh stop` | Stops everything and keeps the data |
+| `./start.sh reset` | Stops everything and deletes the data |
 
-Both images will carry the same version number, for amd64 and arm64.
-
-## Development environment
-
-The sources will come with a `start.sh` script that starts the whole project in containers. Docker is
-its only requirement: neither Go, Lua nor Node have to be installed.
-
-## Next
-
-- [Architecture](architecture.md): what each component does
-- [Plugins](plugins.md): the policies you can apply
+The settings of the gateway and of the control plane are listed in the
+[README of soaig-core](https://github.com/soaig-org/soaig-core#settings).

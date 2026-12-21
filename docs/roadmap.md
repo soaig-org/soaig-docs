@@ -5,12 +5,13 @@ description: "The Soaig roadmap: foundations, gateway v0.1, control plane and po
 # Roadmap
 
 Soaig is built in four phases. They come in this order, without announced dates.
+The [features](features.md) page says what already works.
 
 | Phase | Version | Content | Status |
 | --- | --- | --- | --- |
-| 0. Foundations | | Repositories, continuous integration, this site | In progress |
-| 1. Gateway | v0.1 | Routing, essential plugins, live configuration, standalone mode, plugin template | In progress |
-| 2. Portal | v1.0 | Admin portal, fleet view, workspaces and roles, WAF, marketplace, Helm chart | Planned |
+| 0. Foundations | | Repositories, continuous integration, this site | Done |
+| 1. Gateway | v0.1 | Gateway, control plane, Admin API, essential plugins, plugin template | In progress |
+| 2. Portal | v1.0 | Admin portal, fleet view, users and roles, WAF, marketplace, Helm chart | Planned |
 | 3. AI | after v1.0 | REST to MCP, MCP proxy, LLM gateway, portal assistant | Planned |
 
 ## After v1.0
