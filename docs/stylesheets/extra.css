@@ -912,3 +912,10 @@
   white-space: nowrap;
   word-break: normal;
 }
+
+/* The smallest screens keep the name of the site: Discord stays in the footer */
+@media screen and (max-width: 22.4em) {
+  .soaig-discord {
+    display: none;
+  }
+}

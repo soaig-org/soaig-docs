@@ -1,7 +1,12 @@
 {#-
   Theme override: the language switch shows the code of the active language (EN, FR)
-  instead of the translate icon.
+  instead of the translate icon. The Discord link of `extra.social` comes just before it.
 -#}
+{% for social in config.extra.social if "discord" in social.icon %}
+  <a href="{{ social.link }}" class="md-header__button md-icon soaig-discord" title="{{ social.name }}" aria-label="{{ social.name }}">
+    {% include ".icons/" ~ social.icon ~ ".svg" %}
+  </a>
+{% endfor %}
 {%- set active = config.theme.language -%}
 <div class="md-header__option">
   <div class="md-select">
