@@ -1,4 +1,5 @@
 ---
+title: "Marketplace de plugins pour API Gateway"
 description: "La marketplace de Soaig : un catalogue de plugins de la communauté hébergé sur GitHub, ouvert avec la v1.0."
 ---
 

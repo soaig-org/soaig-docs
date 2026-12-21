@@ -1,4 +1,5 @@
 ---
+title: "Architecture : gateway OpenResty et Go"
 description: "Le fonctionnement de Soaig : des gateways sans base de données, un control plane en Go, des snapshots signés envoyés en gRPC et mTLS."
 ---
 

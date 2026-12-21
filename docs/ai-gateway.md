@@ -1,5 +1,6 @@
 ---
-description: "Expose your REST APIs to AI agents over MCP, govern existing MCP servers and control the use of LLM providers with Soaig."
+title: "MCP and LLM gateway for AI agents (planned)"
+description: "Planned after v1.0: expose your REST APIs to AI agents over MCP, govern existing MCP servers and control the use of LLM providers with Soaig."
 ---
 
 # AI gateway and MCP

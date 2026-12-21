@@ -142,6 +142,7 @@ hooks:
   - overrides/hooks/tables.py
   - overrides/hooks/asset_versions.py
   - overrides/hooks/seo.py
+  - overrides/hooks/llms.py
   - overrides/hooks/french_spacing.py
   - overrides/hooks/source_maps.py
 

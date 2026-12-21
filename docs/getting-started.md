@@ -1,4 +1,5 @@
 ---
+title: "Getting started: an API gateway with Docker"
 description: "Start Soaig with Docker in a few minutes, call a protected API, then change the configuration."
 ---
 

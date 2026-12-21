@@ -1,4 +1,5 @@
 ---
+title: "Admin API: configure the gateway over REST"
 description: "The Soaig Admin API: authentication, resources, examples with curl and state of the gateways."
 ---
 

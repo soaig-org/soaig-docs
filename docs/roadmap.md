@@ -1,4 +1,5 @@
 ---
+title: "Roadmap: from API gateway to AI gateway"
 description: "The Soaig roadmap: foundations, gateway v0.1, control plane and portal v1.0, then the AI gateway."
 ---
 

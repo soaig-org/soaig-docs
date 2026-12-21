@@ -1,4 +1,5 @@
 ---
+title: "API gateway security: mTLS, signed images"
 description: "Security of Soaig: separated planes, mTLS, hashed tokens, signed images, and how to report a vulnerability."
 ---
 

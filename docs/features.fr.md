@@ -1,4 +1,5 @@
 ---
+title: "Fonctionnalités de l'API Gateway open source"
 description: "Ce que Soaig fait aujourd'hui et ce qui vient ensuite : gestion d'API, sécurité, observabilité, portail d'admin et AI Gateway."
 ---
 

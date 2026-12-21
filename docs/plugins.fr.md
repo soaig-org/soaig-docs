@@ -1,4 +1,5 @@
 ---
+title: "Plugins : JWT, quotas, CORS, OpenTelemetry"
 description: "Les plugins officiels de Soaig et leurs réglages, comment ils s'appliquent à une requête et comment écrire les vôtres en Lua."
 ---
 

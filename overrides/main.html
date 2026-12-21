@@ -30,7 +30,9 @@
       {% endif %}
     {% endfor %}
   {% endif %}
-  <link rel="icon" href="{{ config.theme.favicon | url }}">
+  <link rel="icon" href="{{ 'favicon.ico' | url }}" sizes="48x48">
+  <link rel="icon" href="{{ config.theme.favicon | url }}" type="image/svg+xml" sizes="any">
+  <link rel="apple-touch-icon" href="{{ 'assets/apple-touch-icon.png' | url }}">
 {% endblock %}
 
 {#- Variable fonts: every weight of the headings, where Material asks for 300, 400 and 700 -#}
@@ -60,7 +62,7 @@
   {% endif %}
   {% set share_description = page.meta.description if page and page.meta and page.meta.description else config.site_description %}
   {% set share_url = page.canonical_url if page and page.canonical_url else config.site_url %}
-  {% set share_image = config.site_url ~ "assets/soaig-share.png" %}
+  {% set share_image = config.site_url ~ "assets/soaig-share.jpg" %}
   <meta property="og:type" content="{{ 'website' if is_home else 'article' }}">
   <meta property="og:site_name" content="{{ config.site_name }}">
   <meta property="og:locale" content="{{ 'fr_FR' if french else 'en_US' }}">
@@ -71,12 +73,29 @@
   <meta property="og:image" content="{{ share_image }}">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
-  <meta property="og:image:alt" content="Soaig, the minimalist, native AI gateway: all your APIs, one door">
+  <meta property="og:image:alt" content="{{ "Soaig, l'AI Gateway native et minimaliste : toutes vos API, une seule porte" if french else "Soaig, the minimalist, native AI gateway: all your APIs, one door" }}">
   <meta name="twitter:card" content="summary_large_image">
   {% if page %}
     {% set author = {"@type": "Person", "name": config.site_author, "url": "https://ludovic.toinel.com"} %}
+    {% set home_url = config.site_url ~ ("fr/" if french else "") %}
+    {% set organization = {
+      "@type": "Organization",
+      "@id": config.site_url ~ "#organization",
+      "name": config.site_name,
+      "url": config.site_url,
+      "logo": config.site_url ~ "assets/soaig-icon.png",
+      "sameAs": config.extra.social | map(attribute="link") | list
+    } %}
     {% if is_home %}
-      {% set graph = [{
+      {% set graph = [organization, {
+        "@type": "WebSite",
+        "@id": config.site_url ~ "#website",
+        "name": config.site_name,
+        "alternateName": "So AI Gateway",
+        "url": config.site_url,
+        "inLanguage": ["en", "fr"],
+        "publisher": {"@id": config.site_url ~ "#organization"}
+      }, {
         "@type": "SoftwareSourceCode",
         "name": config.site_name,
         "description": share_description,
@@ -91,17 +110,24 @@
     {% else %}
       {% set article = {
         "@type": "TechArticle",
-        "headline": page.title | striptags,
+        "headline": page.meta.title or page.title | striptags,
         "description": share_description,
         "url": share_url,
         "image": share_image,
         "inLanguage": config.theme.language,
-        "author": author
+        "author": author,
+        "publisher": {"@id": config.site_url ~ "#organization"}
       } %}
       {% if page.meta.date_modified %}
         {% set article = dict(article, datePublished=page.meta.date_published, dateModified=page.meta.date_modified) %}
       {% endif %}
-      {% set graph = [article] %}
+      {% set graph = [article, organization, {
+        "@type": "BreadcrumbList",
+        "itemListElement": [
+          {"@type": "ListItem", "position": 1, "name": config.site_name, "item": home_url},
+          {"@type": "ListItem", "position": 2, "name": page.title | striptags, "item": share_url}
+        ]
+      }] %}
     {% endif %}
     {% if page.meta.faq %}
       {% set questions = [] %}

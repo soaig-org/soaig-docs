@@ -1,4 +1,5 @@
 ---
+title: "API gateway plugin marketplace"
 description: "The Soaig marketplace: a catalog of community plugins hosted on GitHub, opening with v1.0."
 ---
 

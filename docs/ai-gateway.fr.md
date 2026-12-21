@@ -1,5 +1,6 @@
 ---
-description: "Exposez vos API REST aux agents IA en MCP, encadrez des serveurs MCP existants et maîtrisez l'usage des fournisseurs de LLM avec Soaig."
+title: "Gateway MCP et LLM pour agents IA (prévu)"
+description: "Prévu après la v1.0 : exposez vos API REST aux agents IA en MCP, encadrez des serveurs MCP et maîtrisez l'usage des fournisseurs de LLM avec Soaig."
 ---
 
 # AI Gateway et MCP

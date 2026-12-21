@@ -1,6 +1,6 @@
 ---
-title: "Soaig : l'AI Gateway native et minimaliste"
-description: "Soaig est une AI Gateway open source et minimaliste : une seule porte devant vos API, avec authentification, quotas et métriques. MCP et les LLM viennent ensuite."
+title: "Soaig : API Gateway open source et AI Gateway native"
+description: "Soaig est une AI Gateway open source et minimaliste : une seule porte pour vos API, avec authentification, quotas et métriques. MCP et LLM ensuite."
 hide: [navigation, toc]
 ---
 

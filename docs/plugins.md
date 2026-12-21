@@ -1,4 +1,5 @@
 ---
+title: "Plugins: JWT, rate limiting, CORS, OpenTelemetry"
 description: "The official Soaig plugins and their settings, how plugins apply to a request and how to write your own in Lua."
 ---
 

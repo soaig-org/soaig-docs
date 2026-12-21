@@ -1,4 +1,5 @@
 ---
+title: "FAQ : licence, Kong, base de données, MCP"
 description: "Questions fréquentes sur Soaig : état du projet, licence, Kong, base de données, MCP, langages des plugins."
 ---
 

@@ -27,8 +27,7 @@
           <span class="md-ellipsis">
             {% if page.is_homepage or page.url == "fr/" %}
               {#- The name is enough -#}
-            {% elif page.meta and page.meta.title %}
-              {{ page.meta.title }}
+            {#- The title of the menu: the one of the metadata is written for the search engines -#}
             {% else %}
               {{ page.title }}
             {% endif %}

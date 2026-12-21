@@ -1,4 +1,5 @@
 ---
+title: "API gateway features: security, routing, metrics"
 description: "What Soaig does today and what comes next: API management, security, observability, admin portal and AI gateway."
 ---
 

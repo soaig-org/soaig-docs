@@ -1,4 +1,5 @@
 ---
+title: "Sécurité de la gateway : mTLS, images signées"
 description: "La sécurité de Soaig : plans séparés, mTLS, jetons hachés, images signées, et comment signaler une vulnérabilité."
 ---
 

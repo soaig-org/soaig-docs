@@ -1,4 +1,5 @@
 ---
+title: "Feuille de route : de l'API Gateway à l'IA"
 description: "La feuille de route de Soaig : socle, gateway v0.1, control plane et portail v1.0, puis AI Gateway."
 ---
 

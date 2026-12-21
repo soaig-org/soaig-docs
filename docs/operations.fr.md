@@ -1,4 +1,5 @@
 ---
+title: "Exploiter la gateway : TLS, santé, quotas"
 description: "Exploiter Soaig : contrôles de santé, certificats HTTPS par hôte, quotas partagés entre gateways, répartiteurs de charge et réglages."
 ---
 

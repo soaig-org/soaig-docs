@@ -1,4 +1,5 @@
 ---
+title: "API gateway architecture: OpenResty and Go"
 description: "How Soaig works: gateways without a database, a Go control plane, signed configuration snapshots over gRPC and mTLS."
 ---
 

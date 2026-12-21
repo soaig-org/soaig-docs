@@ -1,4 +1,5 @@
 ---
+title: "Documentation de l'API Gateway"
 description: "Documentation de Soaig : par où commencer, le vocabulaire de la gateway et la liste des pages."
 ---
 
