@@ -139,6 +139,7 @@ extra:
 hooks:
   - overrides/hooks/project_stats.py
   - overrides/hooks/diagrams.py
+  - overrides/hooks/tables.py
   - overrides/hooks/asset_versions.py
   - overrides/hooks/seo.py
   - overrides/hooks/french_spacing.py

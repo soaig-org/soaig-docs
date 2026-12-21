@@ -34,7 +34,7 @@
   <text class="sd-t" x="448" y="346">{{LLM providers|Modèles d’IA}}</text>
   <rect class="sd-gate" x="200" y="40" width="120" height="294" rx="18"/>
   <g class="sd-logo" transform="translate(214 52) scale(0.359375)">{{logo}}</g>
-  <text class="sd-name" x="260" y="166">Soaig</text>
+  <text class="sd-name" x="260" y="165">So<tspan>ai</tspan>g</text>
   <rect class="sd-chip" x="212" y="182" width="96" height="28" rx="14"/>
   <text class="sd-s" x="260" y="201">{{Identity|Identité}}</text>
   <rect class="sd-chip" x="212" y="218" width="96" height="28" rx="14"/>

@@ -38,6 +38,8 @@
   {% set text = config.theme.font.text %}
   {% set code = config.theme.font.code %}
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family={{ text | replace(' ', '+') }}:wght@400..700&family={{ code | replace(' ', '+') }}:wght@400..600&display=swap">
+  {#- Only the letters of the name: a file of a few kilobytes -#}
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Unbounded:wght@400..700&text=Soaig&display=swap">
   <style>:root{--md-text-font:"{{ text }}";--md-code-font:"{{ code }}"}</style>
 {% endblock %}
 
