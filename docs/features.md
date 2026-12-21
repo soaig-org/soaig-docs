@@ -17,7 +17,7 @@ column gives the planned step, see the [roadmap](roadmap.md).
 | Load balancing | Weights, retries, connection reuse, streams and WebSocket | Available |
 | Live configuration | A new configuration is applied within seconds, without dropping requests | Available |
 | Declarative files | YAML kept in Git, with a dry run | Available |
-| Workspaces | One space per team or environment | Available |
+| Workspaces | A separate configuration for each team. [Every gateway serves them all](deployment.md#choose) | Available |
 | Standalone mode | A gateway and a file, without control plane or database | Available |
 | Health checks | Targets that fail get no traffic until they recover | Available |
 | Circuit breaker, gRPC and TCP services | | Planned |
@@ -45,7 +45,7 @@ column gives the planned step, see the [roadmap](roadmap.md).
 
 | Feature | What it does | Status |
 | --- | --- | --- |
-| Prometheus | Metrics by route and service, with a Grafana dashboard in development | Available |
+| Prometheus | Metrics by route and service, with a ready-made Grafana dashboard | Available |
 | Access log | JSON on the standard output | Available |
 | State of the gateways | Read through the [Admin API](admin-api.md) | Available |
 | OpenTelemetry | Traces sent to your collector | Available |

@@ -42,5 +42,6 @@ can even restart without it.
 
 ## On Kubernetes
 
-This part is planned, not built yet. The gateways will find the control plane by its DNS name and will prove their identity with the token of their
-ServiceAccount. New pods will join the fleet on their own when the load grows.
+This part comes with the Helm chart, which is not published yet. The gateways find the control plane by its DNS name and
+prove their identity with the token of their ServiceAccount. New pods join the fleet on their own when the load grows.
+See [where to run the control plane](deployment.md).

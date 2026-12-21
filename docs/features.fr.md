@@ -17,7 +17,7 @@ la dernière colonne donne l'étape prévue, voir la [feuille de route](roadmap.
 | Répartition de charge | Poids, nouvelles tentatives, réutilisation des connexions, flux et WebSocket | Disponible |
 | Configuration à chaud | Une nouvelle configuration s'applique en quelques secondes, sans requête perdue | Disponible |
 | Fichiers déclaratifs | YAML gardé dans Git, avec simulation | Disponible |
-| Workspaces | Un espace par équipe ou par environnement | Disponible |
+| Workspaces | Une configuration séparée pour chaque équipe. [Chaque gateway les sert toutes](deployment.md#choisir) | Disponible |
 | Mode autonome | Une gateway et un fichier, sans control plane ni base de données | Disponible |
 | Contrôles de santé | Une cible en panne ne reçoit plus de trafic avant son rétablissement | Disponible |
 | Disjoncteur, services gRPC et TCP | | Prévu |
@@ -45,7 +45,7 @@ la dernière colonne donne l'étape prévue, voir la [feuille de route](roadmap.
 
 | Fonction | Ce qu'elle fait | État |
 | --- | --- | --- |
-| Prometheus | Métriques par route et par service, avec un tableau Grafana en développement | Disponible |
+| Prometheus | Métriques par route et par service, avec un tableau de bord Grafana prêt à l'emploi | Disponible |
 | Journal d'accès | JSON sur la sortie standard | Disponible |
 | État des gateways | Lu par l'[Admin API](admin-api.md) | Disponible |
 | OpenTelemetry | Traces envoyées à votre collecteur | Disponible |

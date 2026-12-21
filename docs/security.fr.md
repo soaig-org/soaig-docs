@@ -6,8 +6,8 @@ description: "La sécurité de Soaig : plans séparés, mTLS, jetons hachés, im
 # Sécurité
 
 !!! note "Objectifs de conception"
-    Les mesures ci-dessous sont des critères d'acceptation de la v1.0. Les coffres et le journal d'audit ne
-    sont pas encore construits, et rien n'a été audité par un tiers.
+    Les mesures ci-dessous sont des critères d'acceptation de la v1.0. Les coffres ne sont pas
+    encore construits, le journal d'audit arrive avec la prochaine version, et rien n'a été audité par un tiers.
 
 ## Dès la conception
 
@@ -23,9 +23,9 @@ description: "La sécurité de Soaig : plans séparés, mTLS, jetons hachés, im
 
 ## Livraison
 
-Les images seront signées avec cosign et publiées avec leur SBOM et leur provenance. Les dépendances sont
-épinglées et mises à jour par Dependabot. Les conteneurs tournent sans privilèges root, sur un système de
-fichiers en lecture seule.
+Le workflow de publication signe les images avec cosign, et les publie avec leur SBOM et leur provenance. Les
+dépendances sont épinglées et mises à jour par Dependabot. Les conteneurs tournent sans privilèges root, et acceptent
+un système de fichiers en lecture seule.
 
 ## Limite connue
 

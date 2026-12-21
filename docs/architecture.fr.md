@@ -42,5 +42,6 @@ une gateway peut même redémarrer sans lui.
 
 ## Sur Kubernetes
 
-Cette partie est prévue, pas encore construite. Les gateways trouveront le control plane par son nom DNS et prouveront leur identité avec le jeton de leur
-ServiceAccount. Les nouveaux pods rejoindront la flotte d'eux-mêmes quand la charge augmente.
+Cette partie arrive avec le chart Helm, qui n'est pas encore publié. Les gateways trouvent le control plane par son nom
+DNS et prouvent leur identité avec le jeton de leur ServiceAccount. Les nouveaux pods rejoignent la flotte d'eux-mêmes
+quand la charge augmente. Voyez [où placer le control plane](deployment.md).
