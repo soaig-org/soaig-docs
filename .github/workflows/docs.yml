@@ -30,6 +30,9 @@ jobs:
 
       - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
 
+      - name: Secrets, in the whole history
+        run: go run github.com/zricethezav/gitleaks/v8@v8.30.1 git --redact --no-banner --verbose
+
       - name: Format and lint every file
         run: uv run lefthook run pre-commit --all-files
 

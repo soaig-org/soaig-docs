@@ -3,6 +3,11 @@
 pre-commit:
   parallel: true
   jobs:
+    # Skipped here when gitleaks is not installed: CI checks the whole history
+    - name: secrets
+      run: gitleaks git --pre-commit --staged --redact --no-banner
+      skip:
+        - run: "! command -v gitleaks"
     - name: python format
       glob: "*.py"
       run: uv run ruff format --check {staged_files}

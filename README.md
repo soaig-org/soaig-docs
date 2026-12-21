@@ -26,7 +26,8 @@ uv run mkdocs serve
 uv run lefthook install
 ```
 
-This installs the Git hooks: format and lint before a commit, `tools/check.sh` before a push. It checks the
+This installs the Git hooks: format, lint and search for secrets (with
+[gitleaks](https://github.com/gitleaks/gitleaks), if you have it) before a commit, `tools/check.sh` before a push. It checks the
 translations, builds the site in strict mode, then tests it. CI runs the same commands. Commit messages follow
 [Conventional Commits](https://www.conventionalcommits.org/), such as `docs: explain the shared quotas`.
 

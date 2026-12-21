@@ -25,16 +25,9 @@ uv run lefthook run pre-commit --all-files    # format and lint
 tools/check.sh                                # translations, strict build, tests
 ```
 
-Both checks must pass before a pull request. CI runs the same ones.
+Both checks must pass before a pull request. CI runs the same ones. Never skip a test to make them pass.
 
-## Rules
-
-### Commits and pull requests
-
-- [Conventional Commits](https://www.conventionalcommits.org/), checked by a Git hook: `type: subject`, 72 characters
-  at most, in the imperative mood. Types: `feat`, `fix`, `docs`, `test`, `refactor`, `perf`, `build`, `ci`, `chore`.
-- `main` only changes through a pull request with a green CI. One subject per pull request.
-- Never bypass a hook (`--no-verify`), and never skip a test to make a check pass.
+## Rules of this repository
 
 ### Content
 
@@ -55,9 +48,20 @@ Both checks must pass before a pull request. CI runs the same ones.
 - No call to a third party from the browser: fonts and counters are read while the site is built.
 - No JavaScript when CSS is enough. Animations stop with `prefers-reduced-motion`.
 - A new hook comes with its tests in `tests/test_hooks.py`.
-- Keep the site minimalist: no dependency or page without a clear need.
 
 ## When a version of soaig-core is released
 
 Update, in both languages: the tag in `getting-started`, the version in `features`, the state in `roadmap` and in
 `diagrams/roadmap.html`, then the pages of the features that changed.
+
+## Rules of every Soaig repository
+
+- **Commits** follow [Conventional Commits](https://www.conventionalcommits.org/): `type: subject` or `type(scope): subject`, 72 characters at most. Types: feat, fix, docs, test, refactor, perf, build, ci, chore. One subject for each commit.
+- **Branches**: `main` only changes through a pull request whose checks pass. Never force push to it.
+- **Hooks**: run `lefthook install` once. Do not bypass them with `--no-verify`.
+- **Clean code**: small functions with one purpose, names that explain, no dead code. A comment says why, not what.
+- **Tests** come with the code, and a bug fix comes with a test that fails without it.
+- **Minimalism**: prefer less code, and add a dependency only when there is no reasonable way without it.
+- **Security**: never commit a secret, not even for tests. Certificates and development tokens are generated on the machine, and [gitleaks](https://github.com/gitleaks/gitleaks) checks every commit. GitHub Actions are pinned by commit SHA, with the smallest permissions.
+- **Documentation** is in simple English, changes with the code, and never announces what does not exist or a number that was not measured.
+- **License**: Apache 2.0. Do not add code under an incompatible one.
