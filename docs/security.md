@@ -6,8 +6,8 @@ description: "Security of Soaig: separated planes, mTLS, hashed tokens, signed i
 # Security
 
 !!! note "Design goals"
-    The measures below are acceptance criteria of v1.0. Vaults and the audit log are not built yet, and
-    nothing has been audited by a third party.
+    The measures below are acceptance criteria of v1.0. Vaults are not built yet, the audit log
+    comes with the next version, and nothing has been audited by a third party.
 
 ## By design
 
@@ -23,8 +23,9 @@ description: "Security of Soaig: separated planes, mTLS, hashed tokens, signed i
 
 ## Delivery
 
-Images will be signed with cosign and published with their SBOM and provenance. Dependencies are pinned
-and updated by Dependabot. Containers run without root privileges, on a read-only file system.
+The release workflow signs the images with cosign, and publishes them with their SBOM and their provenance.
+Dependencies are pinned and updated by Dependabot. Containers run without root privileges, and accept a read-only
+file system.
 
 ## Known limit
 
