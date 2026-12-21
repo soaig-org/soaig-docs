@@ -36,6 +36,24 @@ La même action existe dans l'Admin API, elle peut donc être automatisée.
 Soaig décide qui peut appeler quel outil, par consumer ou par groupe. Les descriptions des outils
 tiers sont épinglées : un changement que personne n'a approuvé n'est pas transmis aux agents.
 
+## MCP Apps
+
+[MCP Apps](https://modelcontextprotocol.io/seps/1865-mcp-apps-interactive-user-interfaces-for-mcp) est une extension
+officielle de MCP. Un outil peut venir avec une interface, une petite page web que l'application de chat ouvre
+dans un bac à sable, au sein de la conversation. L'utilisateur y choisit une date, remplit un formulaire ou lit
+un graphique sans en sortir.
+
+<!-- diagram: app -->
+
+Ce que fera Soaig :
+
+- **Transporter les interfaces** : les ressources `ui://` de vos serveurs MCP parviendront aux applications qui les
+  prennent en charge.
+- **Contrôler chaque action** : un clic qui appelle un outil passera par la même clé, les mêmes droits et le même
+  quota qu'un appel de l'agent.
+
+Une application qui ne prend pas en charge MCP Apps reçoit toujours la réponse en texte de l'outil.
+
 ## LLM Gateway
 
 <!-- diagram: llm -->

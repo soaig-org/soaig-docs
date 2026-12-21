@@ -110,6 +110,19 @@ request, and changes its configuration without dropping the ones in progress.
 
 </div>
 
+<div class="soaig-section" markdown>
+
+## At home among your tools
+
+Soaig speaks open standards. Keep your dashboards, your database and your identity provider: it plugs into them.
+
+<!-- diagram: integrations -->
+
+The names belong to their owners, who neither sponsor nor endorse Soaig.
+{ .soaig-hub__notice }
+
+</div>
+
 <div class="soaig-section soaig-section--split" markdown>
 <div markdown>
 
@@ -126,6 +139,25 @@ with the keys, rights and quotas you already have.
 </div>
 
 <!-- diagram: agent -->
+
+</div>
+
+<div class="soaig-section soaig-section--split" markdown>
+<div markdown>
+
+Coming with the AI gateway
+{ .soaig-tag }
+
+## Your application, inside the conversation
+
+With MCP Apps, an agent does not only answer with text: it opens your interface in the chat. Soaig will
+carry it, and each click that calls a tool will pass the same checks as the agent.
+
+[Discover MCP Apps](ai-gateway.md#mcp-apps){ .soaig-more }
+
+</div>
+
+<!-- diagram: app -->
 
 </div>
 

@@ -466,3 +466,168 @@
     animation: none;
   }
 }
+
+/* The interface of an application in a conversation (diagrams/app.html) */
+.soaig-app {
+  display: grid;
+  gap: 0.7rem;
+  padding: 0.8rem;
+  border: 1px solid var(--md-default-fg-color--lightest);
+  border-radius: 0.8rem;
+  background-color: var(--md-default-bg-color);
+  font-size: 0.7rem;
+}
+
+.soaig-app__bar {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0.2rem 0.6rem;
+  padding-bottom: 0.5rem;
+  border-bottom: 1px solid var(--md-default-fg-color--lightest);
+}
+
+.soaig-app__days {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 0.5rem;
+  text-align: center;
+}
+
+.soaig-app__days > span {
+  padding: 0.5rem 0.2rem;
+  border: 1px solid var(--md-default-fg-color--lightest);
+  border-radius: 0.5rem;
+}
+
+.soaig-app__days > .soaig-app__chosen {
+  border-color: var(--soaig-orange);
+  box-shadow: inset 0 0 0 1px var(--soaig-orange);
+  font-weight: 600;
+}
+
+.soaig-app__button {
+  justify-self: end;
+  padding: 0.3rem 0.9rem;
+  border-radius: 1rem;
+  background-color: var(--soaig-orange);
+  color: var(--soaig-ink);
+  font-weight: 600;
+}
+
+/* The software around Soaig (diagrams/integrations.html) */
+.soaig-hub {
+  --soaig-hub-gap: 2.4rem;
+
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  gap: 1.2rem var(--soaig-hub-gap);
+  margin: 1.8rem 0 1rem;
+}
+
+.md-typeset ul.soaig-hub__side:not([hidden]) {
+  display: grid;
+  gap: 0.8rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.md-typeset .soaig-hub__side li:nth-child(n) {
+  position: relative;
+  display: flex;
+  flex-wrap: wrap;
+  align-content: center;
+  gap: 0.4rem;
+  min-height: 4.2rem;
+  margin: 0;
+  padding: 0.6rem 0.8rem;
+  border: 1px solid var(--md-default-fg-color--lightest);
+  border-radius: 0.8rem;
+  background-color: var(--soaig-tint);
+}
+
+.soaig-hub__side li > span {
+  flex-basis: 100%;
+  color: var(--md-default-fg-color--light);
+  font-size: 0.65rem;
+}
+
+.soaig-hub :is(li, p) > strong {
+  padding: 0.1rem 0.6rem;
+  border: 1px solid var(--soaig-orange);
+  border-radius: 1rem;
+  background-color: var(--md-default-bg-color);
+  font-size: 0.7rem;
+  font-weight: 600;
+}
+
+.soaig-hub :is(li, p) > .soaig-hub__next {
+  border-style: dashed;
+  border-color: var(--md-default-fg-color--light);
+  font-weight: 400;
+}
+
+/* The wire between a card and the gateway */
+.soaig-hub__side li::before {
+  content: "";
+  position: absolute;
+  top: 50%;
+  left: 100%;
+  width: var(--soaig-hub-gap);
+  border-top: 2px dotted var(--soaig-orange);
+}
+
+.soaig-hub__gate ~ .soaig-hub__side li::before {
+  right: 100%;
+  left: auto;
+}
+
+.soaig-hub__gate {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  padding: 1.2rem;
+  border: 1.5px solid var(--soaig-orange);
+  border-radius: 1rem;
+  background-color: var(--soaig-ink);
+  color: #FFFFFF;
+}
+
+.soaig-hub__gate svg {
+  width: 4rem;
+}
+
+.md-typeset .soaig-hub__legend {
+  grid-column: 1 / -1;
+  margin: 0;
+  font-size: 0.65rem;
+  text-align: center;
+}
+
+.md-typeset .soaig-section > .soaig-hub__notice {
+  color: var(--md-default-fg-color--light);
+  font-size: 0.6rem;
+}
+
+@media screen and (max-width: 44.984375em) {
+  .soaig-hub {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .soaig-hub__gate {
+    flex-direction: row;
+    order: -1;
+    padding: 0.6rem;
+  }
+
+  .soaig-hub__gate svg {
+    width: 2.4rem;
+  }
+
+  .soaig-hub__side li::before {
+    display: none;
+  }
+}

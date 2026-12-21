@@ -1,0 +1,13 @@
+<div class="soaig-chat" role="img" aria-label="{{Example: a user asks to change the delivery of order 42. The agent calls the plan_delivery tool through Soaig, then the interface of your application opens in the conversation, with the days to choose from.|Exemple : un utilisateur demande à changer la livraison de la commande 42. L'agent appelle l'outil plan_delivery à travers Soaig, puis l'interface de votre application s'ouvre dans la conversation, avec les jours à choisir.}}">
+  <p class="soaig-chat__user">{{Deliver my order 42 another day.|Livre ma commande 42 un autre jour.}}</p>
+  <div class="soaig-chat__call">
+    <div><svg viewBox="0 0 256 256" aria-hidden="true">{{logo}}</svg><code>plan_delivery(42)</code></div>
+    <span>{{key|clé}}</span><span>{{rights|droits}}</span><span>quota</span>
+  </div>
+  <div class="soaig-app">
+    <div class="soaig-app__bar"><strong>{{Your application|Votre application}}</strong><code>ui://orders/delivery</code></div>
+    <strong>{{Choose a day|Choisissez un jour}}</strong>
+    <div class="soaig-app__days"><span>{{Tue|Mar.}} 12</span><span class="soaig-app__chosen">{{Wed|Mer.}} 13</span><span>{{Thu|Jeu.}} 14</span></div>
+    <span class="soaig-app__button">{{Confirm|Confirmer}}</span>
+  </div>
+</div>
