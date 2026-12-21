@@ -189,6 +189,18 @@
   margin: 0 auto;
 }
 
+/* What the name stands for, its letters in bold: So AI Gateway */
+.md-typeset .soaig-hero > .soaig-meaning {
+  margin: 0 auto;
+  color: var(--md-default-fg-color--light);
+  font-size: 0.8rem;
+  letter-spacing: 0.02em;
+}
+
+.md-typeset .soaig-meaning strong {
+  color: var(--md-typeset-a-color);
+}
+
 /* No edit button beside the logo */
 .md-content__inner:has(.soaig-hero) > .md-content__button {
   display: none;

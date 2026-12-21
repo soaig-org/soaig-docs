@@ -9,6 +9,9 @@ hide: [navigation, toc]
 ![Soaig, le ouistiti](assets/soaig-logo.svg#only-light){ width="150" height="150" }
 ![Soaig, le ouistiti](assets/soaig-logo-dark.svg#only-dark){ width="150" height="150" }
 
+**So** **AI** **G**ateway
+{ .soaig-meaning }
+
 # La gateway API open source qui parle MCP
 
 Gérez vos API. Ouvrez-les aux agents IA. Gardez le contrôle des deux, avec les mêmes règles

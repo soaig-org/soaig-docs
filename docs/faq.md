@@ -27,5 +27,8 @@ description: "Frequently asked questions about Soaig: status, license, Kong, dat
     Lua runs inside NGINX, without a call to another process on each request. Other languages are planned
     after v1.0 through an external runner, for heavier plugins.
 
+??? question "What does Soaig mean?"
+    "So AI Gateway": **So**, **AI**, **G**ateway.
+
 ??? question "What is the mascot of Soaig?"
     A marmoset: one of the smallest monkeys, light and quick.

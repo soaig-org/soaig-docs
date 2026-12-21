@@ -9,6 +9,9 @@ hide: [navigation, toc]
 ![Soaig, the marmoset](assets/soaig-logo.svg#only-light){ width="150" height="150" }
 ![Soaig, the marmoset](assets/soaig-logo-dark.svg#only-dark){ width="150" height="150" }
 
+**So** **AI** **G**ateway
+{ .soaig-meaning }
+
 # The open source API gateway that speaks MCP
 
 Manage your APIs. Open them to AI agents. Keep control of both, with one set of policies

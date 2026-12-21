@@ -28,5 +28,8 @@ description: "Questions fréquentes sur Soaig : état du projet, licence, Kong, 
     Lua s'exécute dans NGINX, sans appel à un autre processus à chaque requête. D'autres langages sont
     prévus après la v1.0 grâce à une exécution externe, pour les plugins plus lourds.
 
+??? question "Que veut dire Soaig ?"
+    « So AI Gateway » : **So**, **AI**, **G**ateway.
+
 ??? question "Quelle est la mascotte de Soaig ?"
     Un ouistiti : l'un des plus petits singes, léger et rapide.
