@@ -1,0 +1,46 @@
+<svg class="soaig-diagram" viewBox="0 0 520 398" role="img" aria-label="{{The control plane stores the configuration in PostgreSQL and sends a signed snapshot to each gateway. Requests only go from the clients to the gateways, then to your APIs.|Le control plane garde la configuration dans PostgreSQL et envoie un snapshot signé à chaque gateway. Les requêtes vont seulement des clients aux gateways, puis à vos API.}}">
+  <text class="sd-zone" x="4" y="16">{{Administration|Administration}}</text>
+  <text class="sd-zone" x="4" y="200">{{Traffic|Trafic}}</text>
+  <path class="sd-sep" d="M4 180H516"/>
+  <path class="sd-line sd-plain" d="M134 84C165 84 165 84 196 84"/>
+  <path class="sd-line sd-plain" d="M324 84C355 84 355 84 386 84"/>
+  <rect class="sd-box" x="4" y="56" width="130" height="56" rx="10"/>
+  <text class="sd-t" x="69" y="81">Admin API</text>
+  <text class="sd-s" x="69" y="98">{{soaigctl, files|soaigctl, fichiers}}</text>
+  <rect class="sd-box" x="196" y="50" width="128" height="68" rx="10"/>
+  <text class="sd-t" x="260" y="81">Control plane</text>
+  <text class="sd-s" x="260" y="98">Go</text>
+  <rect class="sd-box" x="386" y="56" width="130" height="56" rx="10"/>
+  <text class="sd-t" x="451" y="81">PostgreSQL</text>
+  <text class="sd-s" x="451" y="98">{{configuration|configuration}}</text>
+  <path class="sd-line sd-config" d="M260 118V222"/>
+  <path class="sd-head" d="M253 214L260 224L267 214Z"/>
+  <text class="sd-s sd-start" x="272" y="146">{{Signed snapshot|Snapshot signé}}</text>
+  <text class="sd-s sd-start" x="272" y="164">gRPC, mTLS</text>
+  <path class="sd-line" d="M134 307C162 307 162 252 190 252"/>
+  <path class="sd-dot" d="M134 307C162 307 162 252 190 252"/>
+  <path class="sd-line" d="M330 252C358 252 358 307 386 307"/>
+  <path class="sd-dot" d="M330 252C358 252 358 307 386 307"/>
+  <path class="sd-line" d="M134 307C162 307 162 306 190 306"/>
+  <path class="sd-dot" d="M134 307C162 307 162 306 190 306"/>
+  <path class="sd-line" d="M330 306C358 306 358 307 386 307"/>
+  <path class="sd-dot" d="M330 306C358 306 358 307 386 307"/>
+  <path class="sd-line" d="M134 307C162 307 162 360 190 360"/>
+  <path class="sd-dot" d="M134 307C162 307 162 360 190 360"/>
+  <path class="sd-line" d="M330 360C358 360 358 307 386 307"/>
+  <path class="sd-dot" d="M330 360C358 360 358 307 386 307"/>
+  <rect class="sd-fleet" x="180" y="224" width="160" height="166" rx="14"/>
+  <rect class="sd-gate" x="190" y="233" width="140" height="44" rx="10"/>
+  <g class="sd-logo" transform="translate(198 240) scale(0.117188)">{{logo}}</g>
+  <text class="sd-t" x="274" y="260">Gateway</text>
+  <rect class="sd-gate" x="190" y="285" width="140" height="44" rx="10"/>
+  <g class="sd-logo" transform="translate(198 292) scale(0.117188)">{{logo}}</g>
+  <text class="sd-t" x="274" y="312">Gateway</text>
+  <rect class="sd-gate" x="190" y="337" width="140" height="44" rx="10"/>
+  <g class="sd-logo" transform="translate(198 344) scale(0.117188)">{{logo}}</g>
+  <text class="sd-t" x="274" y="364">Gateway</text>
+  <rect class="sd-box" x="4" y="280" width="130" height="54" rx="10"/>
+  <text class="sd-t" x="69" y="312">Clients</text>
+  <rect class="sd-box" x="386" y="280" width="130" height="54" rx="10"/>
+  <text class="sd-t" x="451" y="312">{{Your APIs|Vos API}}</text>
+</svg>

@@ -35,10 +35,17 @@ English is at the root of the site and French under `/fr/`. Each page has one fi
 To add a language, for example Spanish:
 
 1. Add the `es` locale to the `i18n` plugin in `mkdocs.yml`, with the titles of the navigation.
-2. Add its labels to `overrides/hooks/project_stats.py`, and its Open Graph locale and home page address
+2. Add its labels to `overrides/hooks/project_stats.py`, its texts to `overrides/diagrams/` and its code to
+   `_LANGUAGES` in `overrides/hooks/diagrams.py`, and its Open Graph locale and home page address
    to `overrides/main.html`.
 3. Create the `docs/*.es.md` files. A missing page is shown in English.
 4. Add `es` to `locales` in `tools/check-translations.sh` once every page is translated.
+
+## Diagrams
+
+`<!-- diagram: name -->` in a page shows `overrides/diagrams/name.svg` (or `.html`). One file serves every
+language: `{{Your API|Votre API}}` holds the English and the French text. The colors come from the classes at the
+end of `docs/stylesheets/extra.css`, for the light and the dark scheme.
 
 ## Counters
 

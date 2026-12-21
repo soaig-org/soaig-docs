@@ -1,0 +1,31 @@
+<svg class="soaig-diagram" viewBox="0 0 520 240" role="img" aria-label="{{An AI agent calls Soaig over MCP. Soaig shows the operations of your REST API as tools: reading ones are on, writing ones are off until you enable them.|Un agent IA appelle Soaig en MCP. Soaig présente les opérations de votre API REST comme des outils : celles de lecture sont activées, celles d’écriture restent désactivées tant que vous ne les activez pas.}}">
+  <path class="sd-line" d="M118 120C147 120 147 120 176 120"/>
+  <path class="sd-dot" d="M118 120C147 120 147 120 176 120"/>
+  <path class="sd-line" d="M364 120C392 120 392 120 420 120"/>
+  <path class="sd-dot" d="M364 120C392 120 392 120 420 120"/>
+  <rect class="sd-box" x="4" y="92" width="114" height="56" rx="10"/>
+  <text class="sd-t" x="61" y="117">{{AI agent|Agent IA}}</text>
+  <text class="sd-s" x="61" y="134">MCP</text>
+  <rect class="sd-box" x="420" y="92" width="96" height="56" rx="10"/>
+  <text class="sd-t" x="468" y="117">{{Your API|Votre API}}</text>
+  <text class="sd-s" x="468" y="134">REST</text>
+  <rect class="sd-gate" x="176" y="4" width="188" height="232" rx="16"/>
+  <g class="sd-logo" transform="translate(190 12) scale(0.171875)">{{logo}}</g>
+  <text class="sd-t sd-start" x="244" y="40">{{MCP tools|Outils MCP}}</text>
+  <rect class="sd-chip" x="190" y="66" width="160" height="32" rx="8"/>
+  <text class="sd-code" x="202" y="86">list_orders</text>
+  <rect class="sd-switch sd-on" x="314" y="74" width="28" height="16" rx="8"/>
+  <circle class="sd-knob" cx="334" cy="82" r="5.5"/>
+  <rect class="sd-chip" x="190" y="106" width="160" height="32" rx="8"/>
+  <text class="sd-code" x="202" y="126">get_order</text>
+  <rect class="sd-switch sd-on" x="314" y="114" width="28" height="16" rx="8"/>
+  <circle class="sd-knob" cx="334" cy="122" r="5.5"/>
+  <rect class="sd-chip" x="190" y="146" width="160" height="32" rx="8"/>
+  <text class="sd-code sd-off" x="202" y="166">create_order</text>
+  <rect class="sd-switch" x="314" y="154" width="28" height="16" rx="8"/>
+  <circle class="sd-knob" cx="322" cy="162" r="5.5"/>
+  <rect class="sd-chip" x="190" y="186" width="160" height="32" rx="8"/>
+  <text class="sd-code sd-off" x="202" y="206">delete_order</text>
+  <rect class="sd-switch" x="314" y="194" width="28" height="16" rx="8"/>
+  <circle class="sd-knob" cx="322" cy="202" r="5.5"/>
+</svg>

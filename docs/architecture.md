@@ -7,11 +7,7 @@ description: "How Soaig works: gateways without a database, a Go control plane, 
 Soaig separates the traffic from its administration. The gateways serve requests, the control plane
 manages the configuration, and only the control plane touches the database.
 
-```text
-Admin portal ──► Control plane ──► Gateways ──► Your APIs
-(optional)       Admin API, Go     NGINX, Lua   and MCP servers
-                 PostgreSQL        no database
-```
+<!-- diagram: architecture -->
 
 ## Components
 
@@ -22,6 +18,8 @@ Admin portal ──► Control plane ──► Gateways ──► Your APIs
 | Admin portal | Web application | Client of the Admin API, embedded in the control plane, planned for v1.0 |
 
 ## The path of a request
+
+<!-- diagram: request -->
 
 1. The router picks the route from the host, the path, the method and the headers.
 2. The access plugins identify the consumer, then apply its rights and its quotas.

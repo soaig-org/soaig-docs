@@ -6,6 +6,8 @@ description: "The official Soaig plugins and their settings, how plugins apply t
 
 Authentication, quotas, metrics: every policy of Soaig is a plugin. You enable the ones you need.
 
+<!-- diagram: request -->
+
 ## Available plugins
 
 They come with the gateway, in the sources of

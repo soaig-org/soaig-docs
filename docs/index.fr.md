@@ -1,72 +1,153 @@
 ---
 title: "Soaig : l'AI Gateway native et minimaliste"
-description: "Soaig est une AI Gateway open source et minimaliste : vos API, serveurs MCP et fournisseurs de LLM derrière une seule porte, avec les mêmes règles."
+description: "Soaig est une AI Gateway open source et minimaliste : une seule porte devant vos API, avec authentification, quotas et métriques. MCP et les LLM viennent ensuite."
 hide: [navigation, toc]
 ---
 
 <div class="soaig-hero" markdown>
-
-![Soaig, le ouistiti](assets/soaig-logo.svg#only-light){ width="150" height="150" }
-![Soaig, le ouistiti](assets/soaig-logo-dark.svg#only-dark){ width="150" height="150" }
+<div class="soaig-hero__text" markdown>
 
 **So** **AI** **G**ateway
 { .soaig-meaning }
 
-# L'AI Gateway native et minimaliste
+# Toutes vos API.<br>Une seule porte.
 
-Vos API, serveurs MCP et fournisseurs de LLM derrière une seule porte, avec les mêmes règles
-pour les personnes, les services et les agents. Open source.
+Soaig est l'AI Gateway native et minimaliste. D'abord une API Gateway qui tient ses promesses, puis
+les mêmes règles pour vos agents IA.
 
-[Démarrer](getting-started.md){ .md-button .md-button--primary }
-[Voir la feuille de route](roadmap.md){ .md-button }
+[Essayer Soaig](getting-started.md){ .md-button .md-button--primary }
+[Voir le code](https://github.com/soaig-org/soaig-core){ .md-button }
+
+Open source. En développement, aucune version publiée pour l'instant.
+{ .soaig-hero__status }
 
 </div>
+
+<!-- diagram: one-door -->
+
+</div>
+
+<div class="soaig-facts" markdown>
+<div markdown="span">**1 conteneur** et un fichier suffisent pour démarrer</div>
+<div markdown="span">**0 base de données** sur le chemin d'une requête</div>
+<div markdown="span">**100 % open source** sans édition payante</div>
+</div>
+
+<div class="soaig-section" markdown>
+
+## Arrêtez de reconstruire la même porte
+
+Authentification, quotas, logs : sans gateway, chaque équipe les réécrit dans chaque service. Avec Soaig,
+vous les réglez une fois, devant tous.
+
+<div class="soaig-compare" markdown>
+<div markdown>
+
+**Sans gateway**
+
+<!-- diagram: without -->
+
+</div>
+<div markdown>
+
+**Avec Soaig**
+
+<!-- diagram: with -->
+
+</div>
+</div>
+</div>
+
+<div class="soaig-section" markdown>
+
+## Chaque requête montre patte blanche
+
+Chaque contrôle est un plugin. Activez ceux dont vous avez besoin, pour une API ou pour toutes.
+Votre code ne reçoit que les requêtes qui ont passé la porte.
+
+<!-- diagram: request -->
+
+[Voir les plugins](plugins.md){ .soaig-more }
+
+</div>
+
+<div class="soaig-section soaig-section--split" markdown>
+<div markdown>
+
+## Une API protégée en quelques commandes
+
+Un script lance Soaig avec Docker, à côté d'une API de test qui a déjà sa clé, son quota et ses
+métriques. À vous ensuite : un fichier YAML dans Git, ou l'Admin API.
+
+[Suivre le guide](getting-started.md){ .soaig-more }
+
+</div>
+<div markdown>
+
+```bash
+git clone https://github.com/soaig-org/soaig-core
+cd soaig-core && ./start.sh
+curl -H 'X-API-Key: demo-key-do-not-use-in-production' \
+  http://localhost:8000/orders/42
+```
+
+</div>
+</div>
+
+<div class="soaig-section soaig-section--split" markdown>
+<div markdown>
+
+## Le control plane s'arrête. Vos API continuent.
+
+Chaque gateway garde sa configuration en mémoire et sur disque. Elle n'interroge aucune base de données
+pour servir une requête, et change de configuration sans couper celles en cours.
+
+[Découvrir l'architecture](architecture.md){ .soaig-more }
+
+</div>
+
+<!-- diagram: architecture -->
+
+</div>
+
+<div class="soaig-section soaig-section--split" markdown>
+<div markdown>
+
+Prochaine étape
+{ .soaig-tag }
+
+## Vos API, prêtes pour les agents IA
+
+Votre API REST deviendra un ensemble d'outils MCP, sans la réécrire. Vous choisirez ce que les agents
+peuvent faire, avec les clés, les droits et les quotas que vous avez déjà.
+
+[Voir l'AI Gateway](ai-gateway.md){ .soaig-more }
+
+</div>
+
+<!-- diagram: mcp -->
+
+</div>
+
+<div class="soaig-section" markdown>
+
+## Construit au grand jour, étape par étape
+
+Un ouistiti, pas un gorille : un petit cœur qui fait bien son travail, et des plugins pour le reste.
+
+<!-- diagram: roadmap -->
 
 <!-- project-stats -->
 
-!!! info "L'API Gateway d'abord, l'IA ensuite"
-    Soaig est en début de développement et aucune version n'est encore publiée. Le projet commence par
-    une API Gateway qui tient ses promesses. Les fonctions MCP et LLM viennent après, voir la
-    [feuille de route](roadmap.md).
-
-<div class="soaig-flow" markdown>
-<div class="soaig-flow__box" markdown>
-**Clients**
-Applications, partenaires, agents IA
-</div>
-<div class="soaig-flow__arrow" aria-hidden="true">→</div>
-<div class="soaig-flow__box soaig-flow__box--gateway" markdown>
-**Soaig**
-Authentification, quotas, routage, journaux
-</div>
-<div class="soaig-flow__arrow" aria-hidden="true">→</div>
-<div class="soaig-flow__box" markdown>
-**Vos services**
-API REST, serveurs MCP, fournisseurs de LLM
-</div>
 </div>
 
-<div class="grid cards" markdown>
+<div class="soaig-final" markdown>
 
--   **Native**
+## Ouvrez la porte
 
-    MCP et les LLM seront gérés par la gateway elle-même, avec l'authentification, les quotas et les
-    journaux de vos API.
+Essayez-le sur votre machine, dites-nous ce qui manque.
 
-    [AI Gateway et MCP](ai-gateway.md)
-
--   **Minimaliste**
-
-    Un ouistiti, pas un gorille. Un conteneur et un fichier suffisent pour démarrer. Le reste est un
-    plugin que vous choisissez d'activer.
-
-    [Architecture](architecture.md)
-
--   **Open source**
-
-    Gateway, control plane, portail et plugins officiels sous licence Apache 2.0. Aucune fonction
-    réservée à une édition payante.
-
-    [Contribuer](contributing.md)
+[Essayer Soaig](getting-started.md){ .md-button .md-button--primary }
+[Contribuer](contributing.md){ .md-button }
 
 </div>

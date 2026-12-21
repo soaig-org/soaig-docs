@@ -1,0 +1,41 @@
+<svg class="soaig-diagram" viewBox="0 0 460 292" role="img" aria-label="{{Without a gateway: every client calls every service, and each service has its own authentication, quotas and logs.|Sans gateway : chaque client appelle chaque service, et chaque service a son authentification, ses quotas et ses logs.}}">
+  <path class="sd-line sd-mess" d="M100 48C195 48 195 48 290 48"/>
+  <path class="sd-line sd-mess" d="M100 48C195 48 195 144 290 144"/>
+  <path class="sd-line sd-mess" d="M100 48C195 48 195 240 290 240"/>
+  <path class="sd-line sd-mess" d="M100 144C195 144 195 48 290 48"/>
+  <path class="sd-line sd-mess" d="M100 144C195 144 195 144 290 144"/>
+  <path class="sd-line sd-mess" d="M100 144C195 144 195 240 290 240"/>
+  <path class="sd-line sd-mess" d="M100 240C195 240 195 48 290 48"/>
+  <path class="sd-line sd-mess" d="M100 240C195 240 195 144 290 144"/>
+  <path class="sd-line sd-mess" d="M100 240C195 240 195 240 290 240"/>
+  <rect class="sd-box" x="4" y="25" width="96" height="46" rx="10"/>
+  <text class="sd-t" x="52" y="53">Web</text>
+  <rect class="sd-box" x="4" y="121" width="96" height="46" rx="10"/>
+  <text class="sd-t" x="52" y="149">Mobile</text>
+  <rect class="sd-box" x="4" y="217" width="96" height="46" rx="10"/>
+  <text class="sd-t" x="52" y="245">{{Partner|Partenaire}}</text>
+  <rect class="sd-box" x="290" y="10" width="166" height="80" rx="10"/>
+  <text class="sd-t" x="373" y="36">{{Orders|Commandes}}</text>
+  <rect class="sd-chip sd-bad" x="297" y="52" width="46" height="24" rx="12"/>
+  <text class="sd-xs" x="320" y="68">{{Auth|Auth}}</text>
+  <rect class="sd-chip sd-bad" x="347" y="52" width="56" height="24" rx="12"/>
+  <text class="sd-xs" x="375" y="68">Quotas</text>
+  <rect class="sd-chip sd-bad" x="407" y="52" width="42" height="24" rx="12"/>
+  <text class="sd-xs" x="428" y="68">Logs</text>
+  <rect class="sd-box" x="290" y="106" width="166" height="80" rx="10"/>
+  <text class="sd-t" x="373" y="132">{{Payments|Paiements}}</text>
+  <rect class="sd-chip sd-bad" x="297" y="148" width="46" height="24" rx="12"/>
+  <text class="sd-xs" x="320" y="164">{{Auth|Auth}}</text>
+  <rect class="sd-chip sd-bad" x="347" y="148" width="56" height="24" rx="12"/>
+  <text class="sd-xs" x="375" y="164">Quotas</text>
+  <rect class="sd-chip sd-bad" x="407" y="148" width="42" height="24" rx="12"/>
+  <text class="sd-xs" x="428" y="164">Logs</text>
+  <rect class="sd-box" x="290" y="202" width="166" height="80" rx="10"/>
+  <text class="sd-t" x="373" y="228">Stock</text>
+  <rect class="sd-chip sd-bad" x="297" y="244" width="46" height="24" rx="12"/>
+  <text class="sd-xs" x="320" y="260">{{Auth|Auth}}</text>
+  <rect class="sd-chip sd-bad" x="347" y="244" width="56" height="24" rx="12"/>
+  <text class="sd-xs" x="375" y="260">Quotas</text>
+  <rect class="sd-chip sd-bad" x="407" y="244" width="42" height="24" rx="12"/>
+  <text class="sd-xs" x="428" y="260">Logs</text>
+</svg>

@@ -12,6 +12,8 @@ authentication, quotas and logs you already have also apply to agents.
 
 ## Three ways to serve MCP
 
+<!-- diagram: mcp -->
+
 | Mode | What it does | Use it to |
 | --- | --- | --- |
 | Convert | Builds MCP tools from the OpenAPI document of a service, and turns each tool call into a REST request | Open an existing API to agents |
@@ -34,6 +36,8 @@ Soaig decides who can call which tool, by consumer or by group. The descriptions
 are pinned: a change that nobody approved is not passed on to agents.
 
 ## LLM gateway
+
+<!-- diagram: llm -->
 
 One address in front of several model providers. Your applications use a Soaig token, and the keys of
 the providers never leave the gateway.

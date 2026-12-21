@@ -1,0 +1,7 @@
+<ol class="soaig-steps" aria-label="{{The checks of a request|Les contrôles d'une requête}}">
+  <li><span class="soaig-steps__top">{{Request|Requête}}</span><strong>GET /orders/42</strong><span>{{with its API key|avec sa clé d'API}}</span></li>
+  <li class="soaig-steps__rule"><span class="soaig-steps__top">key-auth</span><strong>{{Who are you?|Qui êtes-vous&nbsp;?}}</strong><span class="soaig-steps__no">{{Unknown: 401|Inconnu&nbsp;: 401}}</span></li>
+  <li class="soaig-steps__rule"><span class="soaig-steps__top">acl</span><strong>{{May you come in?|Pouvez-vous entrer&nbsp;?}}</strong><span class="soaig-steps__no">{{Denied: 403|Refusé&nbsp;: 403}}</span></li>
+  <li class="soaig-steps__rule"><span class="soaig-steps__top">rate-limiting</span><strong>{{Not too often?|Pas trop souvent&nbsp;?}}</strong><span class="soaig-steps__no">{{Over quota: 429|Quota dépassé&nbsp;: 429}}</span></li>
+  <li class="soaig-steps__end"><span class="soaig-steps__top">{{Your API|Votre API}}</span><strong>200 OK</strong><span>{{already checked|déjà contrôlée}}</span></li>
+</ol>

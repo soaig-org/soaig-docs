@@ -1,0 +1,48 @@
+<svg class="soaig-diagram" viewBox="0 0 520 410" role="img" aria-label="{{Web apps, mobile apps, partners and, next, AI agents go through Soaig to reach your APIs and, next, MCP servers and LLM providers.|Les sites web, les applis mobiles, les partenaires et, ensuite, les agents IA passent par Soaig pour atteindre vos API et, ensuite, les serveurs MCP et les modèles d’IA.}}">
+  <path class="sd-line" d="M140 33C170 33 170 120 200 120"/>
+  <path class="sd-dot" d="M140 33C170 33 170 120 200 120"/>
+  <path class="sd-line" d="M140 109C170 109 170 160 200 160"/>
+  <path class="sd-dot" d="M140 109C170 109 170 160 200 160"/>
+  <path class="sd-line" d="M140 185C170 185 170 200 200 200"/>
+  <path class="sd-dot" d="M140 185C170 185 170 200 200 200"/>
+  <path class="sd-line sd-next" d="M140 309C170 309 170 240 200 240"/>
+  <path class="sd-line" d="M320 115C350 115 350 33 380 33"/>
+  <path class="sd-dot" d="M320 115C350 115 350 33 380 33"/>
+  <path class="sd-line" d="M320 148C350 148 350 109 380 109"/>
+  <path class="sd-dot" d="M320 148C350 148 350 109 380 109"/>
+  <path class="sd-line" d="M320 181C350 181 350 185 380 185"/>
+  <path class="sd-dot" d="M320 181C350 181 350 185 380 185"/>
+  <path class="sd-line sd-next" d="M320 214C350 214 350 273 380 273"/>
+  <path class="sd-line sd-next" d="M320 247C350 247 350 341 380 341"/>
+  <rect class="sd-box" x="4" y="10" width="136" height="46" rx="10"/>
+  <text class="sd-t" x="72" y="38">{{Web apps|Sites web}}</text>
+  <rect class="sd-box" x="4" y="86" width="136" height="46" rx="10"/>
+  <text class="sd-t" x="72" y="114">{{Mobile apps|Applis mobiles}}</text>
+  <rect class="sd-box" x="4" y="162" width="136" height="46" rx="10"/>
+  <text class="sd-t" x="72" y="190">{{Partners|Partenaires}}</text>
+  <rect class="sd-box sd-next" x="4" y="286" width="136" height="46" rx="10"/>
+  <text class="sd-t" x="72" y="314">{{AI agents|Agents IA}}</text>
+  <rect class="sd-box" x="380" y="10" width="136" height="46" rx="10"/>
+  <text class="sd-t" x="448" y="38">{{Orders API|API Commandes}}</text>
+  <rect class="sd-box" x="380" y="86" width="136" height="46" rx="10"/>
+  <text class="sd-t" x="448" y="114">{{Payments API|API Paiements}}</text>
+  <rect class="sd-box" x="380" y="162" width="136" height="46" rx="10"/>
+  <text class="sd-t" x="448" y="190">{{Stock API|API Stock}}</text>
+  <rect class="sd-box sd-next" x="380" y="250" width="136" height="46" rx="10"/>
+  <text class="sd-t" x="448" y="278">{{MCP servers|Serveurs MCP}}</text>
+  <rect class="sd-box sd-next" x="380" y="318" width="136" height="46" rx="10"/>
+  <text class="sd-t" x="448" y="346">{{LLM providers|Modèles d’IA}}</text>
+  <rect class="sd-gate" x="200" y="40" width="120" height="294" rx="18"/>
+  <g class="sd-logo" transform="translate(214 52) scale(0.359375)">{{logo}}</g>
+  <text class="sd-name" x="260" y="166">Soaig</text>
+  <rect class="sd-chip" x="212" y="182" width="96" height="28" rx="14"/>
+  <text class="sd-s" x="260" y="201">{{Identity|Identité}}</text>
+  <rect class="sd-chip" x="212" y="218" width="96" height="28" rx="14"/>
+  <text class="sd-s" x="260" y="237">{{Rights|Droits}}</text>
+  <rect class="sd-chip" x="212" y="254" width="96" height="28" rx="14"/>
+  <text class="sd-s" x="260" y="273">{{Quotas|Quotas}}</text>
+  <rect class="sd-chip" x="212" y="290" width="96" height="28" rx="14"/>
+  <text class="sd-s" x="260" y="309">{{Metrics|Métriques}}</text>
+  <path class="sd-line sd-next" d="M130 394H164"/>
+  <text class="sd-s sd-start" x="174" y="399">{{Next: the AI gateway|Ensuite : l’AI Gateway}}</text>
+</svg>

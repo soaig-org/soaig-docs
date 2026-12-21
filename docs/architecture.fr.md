@@ -7,11 +7,7 @@ description: "Le fonctionnement de Soaig : des gateways sans base de données, u
 Soaig sépare le trafic de son administration. Les gateways servent les requêtes, le control plane gère
 la configuration, et lui seul touche à la base de données.
 
-```text
-Portail d'admin ──► Control plane ──► Gateways ──► Vos API
-(optionnel)         Admin API, Go     NGINX, Lua   et serveurs MCP
-                    PostgreSQL        sans base
-```
+<!-- diagram: architecture -->
 
 ## Composants
 
@@ -22,6 +18,8 @@ Portail d'admin ──► Control plane ──► Gateways ──► Vos API
 | Portail d'admin | Application web | Client de l'Admin API, embarqué dans le control plane, prévu pour la v1.0 |
 
 ## Le chemin d'une requête
+
+<!-- diagram: request -->
 
 1. Le routeur choisit la route selon l'hôte, le chemin, la méthode et les en-têtes.
 2. Les plugins d'accès identifient le consumer, puis appliquent ses droits et ses quotas.

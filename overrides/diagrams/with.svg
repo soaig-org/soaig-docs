@@ -1,0 +1,34 @@
+<svg class="soaig-diagram" viewBox="0 0 460 292" role="img" aria-label="{{With Soaig: every client goes through one gateway, which holds the authentication, quotas and logs of all the services.|Avec Soaig : chaque client passe par une seule gateway, qui porte l’authentification, les quotas et les logs de tous les services.}}">
+  <path class="sd-line" d="M100 48C138 48 138 146 176 146"/>
+  <path class="sd-dot" d="M100 48C138 48 138 146 176 146"/>
+  <path class="sd-line" d="M294 146C322 146 322 48 350 48"/>
+  <path class="sd-dot" d="M294 146C322 146 322 48 350 48"/>
+  <path class="sd-line" d="M100 144C138 144 138 146 176 146"/>
+  <path class="sd-dot" d="M100 144C138 144 138 146 176 146"/>
+  <path class="sd-line" d="M294 146C322 146 322 144 350 144"/>
+  <path class="sd-dot" d="M294 146C322 146 322 144 350 144"/>
+  <path class="sd-line" d="M100 240C138 240 138 146 176 146"/>
+  <path class="sd-dot" d="M100 240C138 240 138 146 176 146"/>
+  <path class="sd-line" d="M294 146C322 146 322 240 350 240"/>
+  <path class="sd-dot" d="M294 146C322 146 322 240 350 240"/>
+  <rect class="sd-box" x="4" y="25" width="96" height="46" rx="10"/>
+  <text class="sd-t" x="52" y="53">Web</text>
+  <rect class="sd-box" x="4" y="121" width="96" height="46" rx="10"/>
+  <text class="sd-t" x="52" y="149">Mobile</text>
+  <rect class="sd-box" x="4" y="217" width="96" height="46" rx="10"/>
+  <text class="sd-t" x="52" y="245">{{Partner|Partenaire}}</text>
+  <rect class="sd-box" x="350" y="25" width="106" height="46" rx="10"/>
+  <text class="sd-t" x="403" y="53">{{Orders|Commandes}}</text>
+  <rect class="sd-box" x="350" y="121" width="106" height="46" rx="10"/>
+  <text class="sd-t" x="403" y="149">{{Payments|Paiements}}</text>
+  <rect class="sd-box" x="350" y="217" width="106" height="46" rx="10"/>
+  <text class="sd-t" x="403" y="245">Stock</text>
+  <rect class="sd-gate" x="176" y="50" width="118" height="192" rx="16"/>
+  <g class="sd-logo" transform="translate(203 56) scale(0.25)">{{logo}}</g>
+  <rect class="sd-chip" x="192" y="128" width="86" height="26" rx="13"/>
+  <text class="sd-s" x="235" y="146">{{Auth|Auth}}</text>
+  <rect class="sd-chip" x="192" y="162" width="86" height="26" rx="13"/>
+  <text class="sd-s" x="235" y="180">Quotas</text>
+  <rect class="sd-chip" x="192" y="196" width="86" height="26" rx="13"/>
+  <text class="sd-s" x="235" y="214">Logs</text>
+</svg>

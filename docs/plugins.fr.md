@@ -7,6 +7,8 @@ description: "Les plugins officiels de Soaig et leurs réglages, comment ils s'a
 Authentification, quotas, métriques : chaque règle de Soaig est un plugin. Vous activez ceux dont vous avez
 besoin.
 
+<!-- diagram: request -->
+
 ## Plugins disponibles
 
 Ils sont livrés avec la gateway, dans les sources de

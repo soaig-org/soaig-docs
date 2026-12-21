@@ -7,6 +7,8 @@ description: "The Soaig roadmap: foundations, gateway v0.1, control plane and po
 Soaig is built in four phases. They come in this order, without announced dates.
 The [features](features.md) page says what already works.
 
+<!-- diagram: roadmap -->
+
 | Phase | Version | Content | Status |
 | --- | --- | --- | --- |
 | 0. Foundations | | Repositories, continuous integration, this site | Done |

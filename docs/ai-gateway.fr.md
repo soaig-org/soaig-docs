@@ -12,6 +12,8 @@ authentification, vos quotas et vos journaux s'appliquent donc aussi aux agents.
 
 ## Trois façons de servir du MCP
 
+<!-- diagram: mcp -->
+
 | Mode | Ce qu'il fait | Pour |
 | --- | --- | --- |
 | Conversion | Construit des outils MCP depuis le document OpenAPI d'un service, et traduit chaque appel d'outil en requête REST | Ouvrir une API existante aux agents |
@@ -34,6 +36,8 @@ Soaig décide qui peut appeler quel outil, par consumer ou par groupe. Les descr
 tiers sont épinglées : un changement que personne n'a approuvé n'est pas transmis aux agents.
 
 ## LLM Gateway
+
+<!-- diagram: llm -->
 
 Une seule adresse devant plusieurs fournisseurs de modèles. Vos applications utilisent un jeton Soaig,
 et les clés des fournisseurs ne quittent jamais la gateway.

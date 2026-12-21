@@ -7,6 +7,8 @@ description: "La feuille de route de Soaig : socle, gateway v0.1, control plane 
 Soaig se construit en quatre phases. Elles s'enchaînent dans cet ordre, sans date annoncée.
 La page [Fonctionnalités](features.md) dit ce qui marche déjà.
 
+<!-- diagram: roadmap -->
+
 | Phase | Version | Contenu | État |
 | --- | --- | --- | --- |
 | 0. Socle | | Dépôts, intégration continue, ce site | Fait |
