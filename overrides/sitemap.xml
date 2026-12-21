@@ -14,7 +14,7 @@
     {%- endif %}
     <url>
         <loc>{{ file.page.canonical_url | e }}</loc>
-    {#- Date of the last commit of the page (overrides/hooks/seo.py) -#}
+    {#- Date of the last commit of the page (hooks/seo.py) -#}
     {%- if file.page.meta and file.page.meta.date_modified %}
         <lastmod>{{ file.page.meta.date_modified }}</lastmod>
     {%- endif %}

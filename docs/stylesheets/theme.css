@@ -1,0 +1,78 @@
+/* Ink, the navy of the logo (docs/assets/soaig-logo.svg) pushed darker, with an orange accent.
+   Violet and pink only appear as light: glows and gradients, never as a text or a fill */
+:root,
+[data-md-color-scheme="default"],
+[data-md-color-scheme="slate"] {
+  --md-primary-fg-color: #0B0D1C;
+  --md-primary-fg-color--light: #46508F;
+  --md-primary-fg-color--dark: #0B0D1C;
+  --md-footer-bg-color: #0B0D1C;
+  --md-footer-bg-color--dark: #080A16;
+  --soaig-ink: #0B0D1C;
+  --soaig-orange: #FF9F45;
+  --soaig-pink: #FF7A9C;
+  --soaig-violet: #9C86FF;
+  --soaig-gradient: linear-gradient(100deg, var(--soaig-orange), var(--soaig-pink) 50%, var(--soaig-violet));
+}
+
+/* Links and accents: #B45309 on white = 5:1 */
+[data-md-color-scheme="default"] {
+  --md-accent-fg-color: #8F4207;
+  --md-typeset-a-color: #B45309;
+  --soaig-tint: #F8F7FF;
+  --soaig-ready-bg: #E2F5EA;
+  --soaig-ready-fg: #14653A;
+}
+
+[data-md-color-scheme="slate"] {
+  --md-hue: 234;
+  --md-accent-fg-color: #FFC078;
+  --md-typeset-a-color: #F7A654;
+  --soaig-tint: #14172D;
+  --soaig-ready-bg: #12352B;
+  --soaig-ready-fg: #7FE3AE;
+  --md-default-bg-color: #0B0D1C;
+  --md-default-bg-color--light: #0B0D1CB3;
+  --md-code-bg-color: #14172B;
+}
+
+/* ===== Navigation ===== */
+
+.md-nav--primary .md-nav__link--active,
+.md-nav--secondary .md-nav__link--active {
+  font-weight: 600;
+}
+
+/* ===== Footer ===== */
+
+.md-copyright__highlight a {
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+
+/* ===== Typography ===== */
+
+.md-typeset h1,
+.md-typeset h2,
+.md-typeset h3 {
+  letter-spacing: -0.03em;
+}
+
+.md-typeset h1 {
+  color: var(--md-default-fg-color);
+  font-weight: 600;
+}
+
+.md-typeset .md-button {
+  border-width: 1px;
+  border-radius: 2rem;
+  font-weight: 600;
+}
+
+.md-typeset :is(pre > code, .admonition, details) {
+  border-radius: 0.6rem;
+}
+
+.md-typeset h2 {
+  font-weight: 600;
+}

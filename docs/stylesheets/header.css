@@ -1,0 +1,149 @@
+/* ===== Header ===== */
+
+.md-header--shadow {
+  box-shadow: 0 1px 0 rgb(255 255 255 / 10%);
+}
+
+/* The current tab is underlined in orange */
+.md-tabs {
+  background-color: var(--soaig-ink);
+  box-shadow: inset 0 -1px 0 rgb(255 255 255 / 8%);
+}
+
+@media screen and (min-width: 60em) {
+  .md-search__form {
+    border-radius: 1rem;
+    background-color: rgb(255 255 255 / 8%);
+  }
+
+  [data-md-toggle="search"]:checked ~ .md-header .md-search__form {
+    border-radius: 0.6rem 0.6rem 0 0;
+  }
+}
+
+.md-tabs__link {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35em;
+}
+
+.md-tabs__icon {
+  display: inline-flex;
+}
+
+.md-tabs__icon svg {
+  width: 0.9rem;
+  height: 0.9rem;
+  fill: currentColor;
+}
+
+.md-tabs__item--active {
+  box-shadow: inset 0 -0.15rem 0 var(--soaig-orange);
+}
+
+.md-header__button.md-logo img {
+  width: 1.7rem;
+  height: 1.7rem;
+}
+
+/* GitHub and Docker blocks side by side (overrides/partials/source.html) */
+@media screen and (min-width: 60em) {
+  .md-header__source {
+    display: flex;
+    align-items: center;
+    gap: 0.8rem;
+    width: auto;
+    max-width: none;
+  }
+
+  .md-header__source .md-source {
+    width: 11.7rem;
+  }
+}
+
+/* Not enough room for both next to the search box: the pulls stay in the menu drawer and
+   on the home page */
+@media screen and (min-width: 60em) and (max-width: 87.49em) {
+  .md-header__source .soaig-docker {
+    display: none;
+  }
+}
+
+/* Docker Hub pulls, styled like Material's GitHub facts, with a download arrow */
+.md-source__fact--pulls::before {
+  -webkit-mask-image: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M5 20h14v-2H5zM19 9h-4V3H9v6H5l7 7z"/></svg>');
+  mask-image: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M5 20h14v-2H5zM19 9h-4V3H9v6H5l7 7z"/></svg>');
+}
+
+/* Language switch: the code of the active language (EN, FR) instead of an icon */
+.md-header__button.soaig-lang {
+  min-width: 2.2rem;
+  padding: 0.25rem 0.4rem;
+  border: 1px solid currentColor;
+  border-radius: 0.2rem;
+  font-size: 0.7rem;
+  font-weight: 700;
+  line-height: 1.2;
+  letter-spacing: 0.05em;
+  color: inherit;
+  background: transparent;
+  cursor: pointer;
+}
+
+.md-header__button.soaig-lang:hover,
+.md-header__button.soaig-lang:focus-visible {
+  color: var(--md-primary-fg-color);
+  background-color: #FFFFFF;
+}
+
+.md-select__link[aria-current="true"] {
+  font-weight: 700;
+}
+
+/* ===== The name in the header (overrides/partials/header.html) ===== */
+
+.soaig-name,
+.md-nav--primary > .md-nav__title[for="__drawer"],
+.soaig-diagram .sd-name {
+  font-family: Unbounded, var(--md-text-font-family);
+  font-weight: 400;
+}
+
+.soaig-name {
+  margin-left: 0.2rem;
+  padding: 0.4rem;
+  border-radius: 0.4rem;
+  font-size: 0.95rem;
+  line-height: 1;
+  letter-spacing: -0.02em;
+  transition: opacity 0.2s;
+}
+
+.soaig-name b,
+.soaig-diagram .sd-name tspan {
+  font-weight: 700;
+}
+
+.soaig-name:hover {
+  opacity: 0.75;
+}
+
+/* No room for the title of the page next to the name on a phone */
+@media screen and (max-width: 44.984375em) {
+  .md-header__title {
+    visibility: hidden;
+  }
+}
+
+@media screen and (min-width: 76.25em) {
+  .soaig-name {
+    margin-left: -0.3rem;
+  }
+}
+
+/* The smallest screens keep the name of the site: Discord stays in the footer */
+@media screen and (max-width: 22.4em) {
+  .md-header .soaig-discord {
+    display: none;
+  }
+}

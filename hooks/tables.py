@@ -1,4 +1,4 @@
-"""MkDocs hook: marks up the tables of the pages for docs/stylesheets/extra.css.
+"""MkDocs hook: marks up the tables of the pages for docs/stylesheets/tables.css.
 
 - `soaig-table--settings` for the tables of settings (name, default value, meaning).
 - `data-label` repeats the header in each cell: on a small screen, a row becomes a card.

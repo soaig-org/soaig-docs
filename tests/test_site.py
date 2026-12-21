@@ -1,0 +1,120 @@
+"""Checks of the built site (site/, written by `mkdocs build`)."""
+
+import json
+import re
+from html.parser import HTMLParser
+from pathlib import Path
+from urllib.parse import unquote, urljoin, urlsplit
+from xml.etree import ElementTree
+
+import pytest
+
+ROOT = Path(__file__).parents[1]
+SITE = ROOT / "site"
+ORIGIN = "https://soaig.org/"
+PAGES = sorted(path for path in SITE.rglob("index.html"))
+
+
+class Page(HTMLParser):
+    """What the checks need of an HTML page."""
+
+    def __init__(self, path):
+        super().__init__()
+        self.url = ORIGIN + path.parent.relative_to(SITE).as_posix().removeprefix(".")
+        self.url = self.url.rstrip("/") + "/"
+        self.title, self.meta, self.canonical = "", {}, None
+        self.ids, self.links, self.headings, self.images_without_text = set(), [], 0, []
+        self.structured_data = []
+        self._inside = None
+        self.feed(path.read_text(encoding="utf-8"))
+
+    def handle_starttag(self, tag, attributes):
+        attributes = dict(attributes)
+        if "id" in attributes:
+            self.ids.add(attributes["id"])
+        if tag == "h1":
+            self.headings += 1
+        elif tag == "img" and "alt" not in attributes:
+            self.images_without_text.append(attributes.get("src"))
+        elif tag == "meta" and "name" in attributes:
+            self.meta[attributes["name"]] = attributes.get("content")
+        elif tag == "link" and attributes.get("rel") == "canonical":
+            self.canonical = attributes["href"]
+        self.links += [attributes[name] for name in ("href", "src") if attributes.get(name)]
+        if tag == "title" and not self.title:
+            self._inside = "title"
+        elif tag == "script" and attributes.get("type") == "application/ld+json":
+            self._inside = "data"
+
+    def handle_data(self, data):
+        if self._inside == "title":
+            self.title += data
+        elif self._inside == "data":
+            self.structured_data.append(json.loads(data))
+
+    def handle_endtag(self, tag):
+        self._inside = None
+
+
+@pytest.fixture(scope="session")
+def pages():
+    assert PAGES, "Build the site first: uv run mkdocs build --strict"
+    return {page.url: page for page in map(Page, PAGES)}
+
+
+def test_every_page_is_in_the_sitemap(pages):
+    sitemap = ElementTree.parse(SITE / "sitemap.xml")
+    addresses = [node.text for node in sitemap.iter("{http://www.sitemaps.org/schemas/sitemap/0.9}loc")]
+    assert sorted(addresses) == sorted(pages)
+
+
+def test_every_page_has_its_own_metadata(pages):
+    for url, page in pages.items():
+        assert page.canonical == url
+        assert page.headings == 1, url
+        assert len(page.title) <= 60, page.title
+        assert 60 <= len(page.meta["description"]) <= 160, url
+        assert page.structured_data, url
+    for values in ([page.title for page in pages.values()], [page.meta["description"] for page in pages.values()]):
+        assert len(values) == len(set(values))
+
+
+def test_every_image_has_a_text(pages):
+    assert not {url: page.images_without_text for url, page in pages.items() if page.images_without_text}
+
+
+def test_internal_links_lead_somewhere(pages):
+    broken = []
+    for url, page in pages.items():
+        for link in page.links:
+            target = urlsplit(urljoin(url, link))
+            if f"{target.scheme}://{target.netloc}/" != ORIGIN:
+                continue
+            address = ORIGIN + unquote(target.path).lstrip("/")
+            if address in pages:
+                fragment = unquote(target.fragment)
+                # "__" anchors belong to the scripts of the theme
+                if fragment and not fragment.startswith("__") and fragment not in pages[address].ids:
+                    broken.append((url, link))
+            elif not (SITE / address.removeprefix(ORIGIN)).is_file():
+                broken.append((url, link))
+    assert not broken
+
+
+def test_sources_of_the_theme_are_not_published():
+    published = {path.suffix for path in SITE.rglob("*") if path.is_file()}
+    assert not published & {".py", ".md", ".map"}
+    assert not (SITE / "diagrams").exists()
+
+
+def test_every_language_shows_the_same_commands():
+    """A sample changed in one language only is a mistake that nobody sees."""
+    block = re.compile(r"^```(?:bash|yaml)\n(.*?)^```", re.M | re.S)
+
+    def samples(path):
+        without_comments = re.sub(r"\s*#.*", "", "\n".join(block.findall(path.read_text(encoding="utf-8"))))
+        return without_comments.split()
+
+    for french in (ROOT / "docs").glob("*.fr.md"):
+        english = french.with_name(french.name.replace(".fr.md", ".md"))
+        assert samples(english) == samples(french), english.name

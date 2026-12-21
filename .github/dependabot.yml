@@ -1,8 +1,8 @@
 version: 2
 updates:
-  # MkDocs and its plugins
-  - package-ecosystem: pip
-    directory: /docs
+  # MkDocs, its plugins and the tools of the checks
+  - package-ecosystem: uv
+    directory: /
     schedule:
       interval: monthly
     cooldown:

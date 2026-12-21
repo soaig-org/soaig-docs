@@ -1,0 +1,119 @@
+/* ===== Tables (hooks/tables.py) ===== */
+
+.md-typeset .soaig-table {
+  width: 100%;
+  margin: 1.2rem 0 1.6rem;
+  border: 1px solid var(--md-default-fg-color--lightest);
+  border-spacing: 0;
+  border-radius: 0.6rem;
+  font-size: 0.72rem;
+  line-height: 1.5;
+  overflow: hidden;
+}
+
+.md-typeset .soaig-table :is(th, td) {
+  padding: 0.55rem 0.8rem;
+  text-align: left;
+  vertical-align: baseline;
+}
+
+.md-typeset .soaig-table th {
+  background-color: var(--soaig-tint);
+  color: var(--md-default-fg-color--light);
+  font-size: 0.65rem;
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+.md-typeset .soaig-table td {
+  border-top: 1px solid var(--md-default-fg-color--lightest);
+}
+
+.md-typeset .soaig-table tbody tr:hover {
+  background-color: var(--soaig-tint);
+}
+
+/* The name of the row stands out, and its settings are never cut */
+.md-typeset .soaig-table td:first-child {
+  font-weight: 600;
+}
+
+.md-typeset .soaig-table td:first-child code {
+  white-space: nowrap;
+  word-break: normal;
+}
+
+/* Same columns from one table to the next on a page */
+.md-typeset .soaig-table td:first-child,
+.md-typeset .soaig-table th:first-child {
+  width: 27%;
+}
+
+.md-typeset .soaig-table--settings[data-columns="3"] :is(th, td):nth-child(2) {
+  width: 22%;
+}
+
+.md-typeset .soaig-table--status :is(th, td):last-child {
+  width: 6.5rem;
+  white-space: nowrap;
+}
+
+.md-typeset .soaig-badge {
+  display: inline-block;
+  padding: 0.05rem 0.55rem;
+  border: 1px solid var(--soaig-line);
+  border-radius: 1rem;
+  font-size: 0.62rem;
+  font-weight: 500;
+}
+
+.md-typeset .soaig-badge--ready {
+  border-color: transparent;
+  background-color: var(--soaig-ready-bg);
+  color: var(--soaig-ready-fg);
+}
+
+.md-typeset .soaig-badge--current {
+  border-color: var(--soaig-orange);
+}
+
+/* On a phone, each row is a card: its name, then the other columns with their title */
+@media screen and (max-width: 44.984375em) {
+  .md-typeset .soaig-table,
+  .md-typeset .soaig-table :is(tbody, tr, td) {
+    display: block;
+    width: auto;
+  }
+
+  .md-typeset .soaig-table thead {
+    display: none;
+  }
+
+  .md-typeset .soaig-table tr {
+    padding: 0.7rem 0.8rem;
+  }
+
+  .md-typeset .soaig-table tr + tr {
+    border-top: 1px solid var(--md-default-fg-color--lightest);
+  }
+
+  .md-typeset .soaig-table td:nth-child(n) {
+    width: auto !important;
+    padding: 0.1rem 0;
+    border: 0;
+    white-space: normal;
+  }
+
+  .md-typeset .soaig-table td:empty {
+    display: none;
+  }
+
+  .md-typeset .soaig-table:not([data-columns="2"]) td[data-label]::before {
+    content: attr(data-label) "\a0: ";
+    color: var(--md-default-fg-color--light);
+  }
+
+  .md-typeset .soaig-table--status td:last-child::before {
+    display: none;
+  }
+}

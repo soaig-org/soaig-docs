@@ -16,6 +16,19 @@ Soaig démarre, et un avis donné aujourd'hui pèse plus qu'un correctif dans un
 | [soaig-plugin-template](https://github.com/soaig-org/soaig-plugin-template) | Point de départ d'un plugin |
 | [soaig-docs](https://github.com/soaig-org/soaig-docs) | Ce site |
 
+## Votre première contribution
+
+1. Choisissez un sujet : une page à clarifier, un bug, ou une idée à discuter dans une
+   [issue](https://github.com/soaig-org/soaig-core/issues) avant d'écrire du code.
+2. Faites un fork du dépôt et suivez son README. Pour le code, `./start.sh` dans soaig-core lance tout avec
+   Docker et recharge vos changements. `./start.sh test` lance les tests.
+3. Ouvrez une pull request sur un seul sujet, qui dit pourquoi le changement est utile. Signez vos commits
+   avec `git commit -s`.
+
+Le [guide de contribution](https://github.com/soaig-org/.github/blob/main/CONTRIBUTING.md) donne les détails, en anglais,
+et les [décisions d'architecture](https://github.com/soaig-org/soaig-core/blob/main/docs/adr/README.md) expliquent
+les choix du projet.
+
 ## Comment aider
 
 - **Rejoignez la discussion** : questions, idées et avancement sont sur [Discord](https://discord.gg/WNWESv4jex).

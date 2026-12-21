@@ -51,9 +51,6 @@ theme:
     repo: fontawesome/brands/github
     edit: material/pencil-outline
 
-exclude_docs: |
-  requirements.txt
-
 plugins:
   - search:
       lang: [en, fr]
@@ -123,7 +120,7 @@ plugins:
 
 extra:
   generator: false
-  # Repository and images behind the counters, read at build time by overrides/hooks/project_stats.py
+  # Repository and images behind the counters, read at build time by hooks/project_stats.py
   github_repo: soaig-org/soaig-core
   docker_images:
     - ltoinel/soaig-gateway
@@ -137,17 +134,22 @@ extra:
       name: Soaig on Discord
 
 hooks:
-  - overrides/hooks/project_stats.py
-  - overrides/hooks/diagrams.py
-  - overrides/hooks/tables.py
-  - overrides/hooks/asset_versions.py
-  - overrides/hooks/seo.py
-  - overrides/hooks/llms.py
-  - overrides/hooks/french_spacing.py
-  - overrides/hooks/source_maps.py
+  - hooks/project_stats.py
+  - hooks/diagrams.py
+  - hooks/tables.py
+  - hooks/asset_versions.py
+  - hooks/seo.py
+  - hooks/llms.py
+  - hooks/french_spacing.py
+  - hooks/source_maps.py
 
+# In this order: a file may refine the ones before it
 extra_css:
-  - stylesheets/extra.css
+  - stylesheets/theme.css
+  - stylesheets/header.css
+  - stylesheets/home.css
+  - stylesheets/diagrams.css
+  - stylesheets/tables.css
 
 validation:
   links:

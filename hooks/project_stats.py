@@ -24,12 +24,20 @@ _MARKER = "<!-- project-stats -->"
 
 _LABELS = {
     "en": {
-        "strip": "The project in figures", "stars": "GitHub stars", "pulls": "Docker pulls",
-        "release": "latest release", "license": "license", "soon": "Soon",
+        "strip": "The project in figures",
+        "stars": "GitHub stars",
+        "pulls": "Docker pulls",
+        "release": "latest release",
+        "license": "license",
+        "soon": "Soon",
     },
     "fr": {
-        "strip": "Le projet en chiffres", "stars": "étoiles GitHub", "pulls": "pulls Docker",
-        "release": "dernière version", "license": "licence", "soon": "Bientôt",
+        "strip": "Le projet en chiffres",
+        "stars": "étoiles GitHub",
+        "pulls": "pulls Docker",
+        "release": "dernière version",
+        "license": "licence",
+        "soon": "Bientôt",
     },
 }
 
@@ -64,7 +72,7 @@ def _github(path):
     return _get(f"https://api.github.com/repos/{path}", headers)
 
 
-@functools.lru_cache(maxsize=None)
+@functools.cache
 def _stats(repo, images):
     """One read per build, shared by every language."""
     repository = _github(repo)
@@ -88,7 +96,7 @@ def _strip(config, language):
     docker = f"https://hub.docker.com/r/{config.extra['docker_images'][0]}"
     tiles = [
         # Unlike an image or a release, the repository exists: no count means a failed read
-        (":fontawesome-brands-github:", stats["stars"] or "–", text["stars"], repo),
+        (":fontawesome-brands-github:", stats["stars"] or "-", text["stars"], repo),
         # No link to an image that is not published yet
         (":fontawesome-brands-docker:", stats["pulls"], text["pulls"], docker if stats["pulls"] else None),
         (":material-tag-outline:", stats["release"], text["release"], f"{repo}/releases" if stats["release"] else None),
@@ -97,12 +105,21 @@ def _strip(config, language):
     items = []
     for icon, value, label, link in tiles:
         state = "" if value else " soaig-stat--soon"
-        body = (f'<span class="soaig-stat__value">{icon} {value or text["soon"]}</span>'
-                f'<span class="soaig-stat__label">{label}</span>')
-        tag = f'<a class="soaig-stat{state}" href="{link}">{body}</a>' if link else f'<span class="soaig-stat{state}">{body}</span>'
+        body = (
+            f'<span class="soaig-stat__value">{icon} {value or text["soon"]}</span>'
+            f'<span class="soaig-stat__label">{label}</span>'
+        )
+        tag = (
+            f'<a class="soaig-stat{state}" href="{link}">{body}</a>'
+            if link
+            else f'<span class="soaig-stat{state}">{body}</span>'
+        )
         items.append(tag)
-    return (f'<div class="soaig-stats" role="group" aria-label="{text["strip"]}" markdown="span">'
-            + "".join(items) + "</div>")
+    return (
+        f'<div class="soaig-stats" role="group" aria-label="{text["strip"]}" markdown="span">'
+        + "".join(items)
+        + "</div>"
+    )
 
 
 def on_page_markdown(markdown, page, config, **kwargs):

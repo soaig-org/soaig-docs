@@ -1,0 +1,27 @@
+# Git hooks, installed by `uv run lefthook install`. CI runs the same commands.
+
+pre-commit:
+  parallel: true
+  jobs:
+    - name: python format
+      glob: "*.py"
+      run: uv run ruff format --check {staged_files}
+    - name: python lint
+      glob: "*.py"
+      run: uv run ruff check {staged_files}
+    - name: markdown
+      glob: "*.md"
+      run: uv run rumdl check {staged_files}
+    - name: yaml
+      glob: "*.{yml,yaml}"
+      run: uv run yamllint --strict {staged_files}
+
+commit-msg:
+  jobs:
+    - name: conventional commit
+      run: tools/check-commit-message.sh {1}
+
+pre-push:
+  jobs:
+    - name: site
+      run: tools/check.sh

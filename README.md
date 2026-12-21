@@ -14,18 +14,33 @@ Pages by the [Docs workflow](.github/workflows/docs.yml), on each push to `main`
 
 ## Preview
 
-```bash
-python3 -m venv .venv
-.venv/bin/pip install -r docs/requirements.txt
-.venv/bin/mkdocs serve
-```
-
-Before a pull request, run what the workflow runs:
+With [uv](https://docs.astral.sh/uv/), which installs Python and the versions of `uv.lock`:
 
 ```bash
-tools/check-translations.sh
-.venv/bin/mkdocs build --strict
+uv run mkdocs serve
 ```
+
+## Work on the site
+
+```bash
+uv run lefthook install
+```
+
+This installs the Git hooks: format and lint before a commit, `tools/check.sh` before a push. It checks the
+translations, builds the site in strict mode, then tests it. CI runs the same commands. Commit messages follow
+[Conventional Commits](https://www.conventionalcommits.org/), such as `docs: explain the shared quotas`.
+
+| Folder | Content |
+| --- | --- |
+| `docs/` | Pages in Markdown, stylesheets and images |
+| `diagrams/` | Diagrams of the pages |
+| `hooks/` | MkDocs hooks: diagrams, tables, counters, metadata for the search engines |
+| `overrides/` | Templates that extend the Material theme |
+| `tests/` | Tests of the hooks and of the built site |
+| `tools/` | Checks run by the Git hooks and by CI |
+
+To contribute, read the [guide](https://github.com/soaig-org/.github/blob/main/CONTRIBUTING.md) shared by every
+repository of Soaig.
 
 ## Translations
 
@@ -35,22 +50,22 @@ English is at the root of the site and French under `/fr/`. Each page has one fi
 To add a language, for example Spanish:
 
 1. Add the `es` locale to the `i18n` plugin in `mkdocs.yml`, with the titles of the navigation.
-2. Add its labels to `overrides/hooks/project_stats.py`, its texts to `overrides/diagrams/` and its code to
-   `_LANGUAGES` in `overrides/hooks/diagrams.py`, and its Open Graph locale and home page address
+2. Add its labels to `hooks/project_stats.py`, its texts to `diagrams/` and its code to
+   `_LANGUAGES` in `hooks/diagrams.py`, and its Open Graph locale and home page address
    to `overrides/main.html`.
 3. Create the `docs/*.es.md` files. A missing page is shown in English.
 4. Add `es` to `locales` in `tools/check-translations.sh` once every page is translated.
 
 ## Diagrams
 
-`<!-- diagram: name -->` in a page shows `overrides/diagrams/name.svg` (or `.html`). One file serves every
-language: `{{Your API|Votre API}}` holds the English and the French text. The colors come from the classes at the
-end of `docs/stylesheets/extra.css`, for the light and the dark scheme.
+`<!-- diagram: name -->` in a page shows `diagrams/name.svg` (or `.html`). One file serves every
+language: `{{Your API|Votre API}}` holds the English and the French text. The colors come from the classes of
+`docs/stylesheets/diagrams.css`, for the light and the dark scheme.
 
 ## Counters
 
 The GitHub stars, Docker Hub pulls and latest release are read while the site is built, by
-`overrides/hooks/project_stats.py`. The browser of a visitor never calls GitHub or Docker Hub. A Docker or release counter
+`hooks/project_stats.py`. The browser of a visitor never calls GitHub or Docker Hub. A Docker or release counter
 without data shows "Soon" on the home page and is left out of the header.
 
 ## License

@@ -1,0 +1,262 @@
+/* ===== Diagrams (diagrams) ===== */
+
+:root,
+[data-md-color-scheme="default"] {
+  --soaig-line: #A5ABCB;
+  --soaig-gate: #0B0D1C;
+}
+
+[data-md-color-scheme="slate"] {
+  --soaig-line: #525B92;
+  --soaig-gate: #0B0D1C;
+}
+
+.md-typeset .soaig-diagram {
+  display: block;
+  overflow: visible;
+  width: 100%;
+  max-width: 30rem;
+  height: auto;
+  margin: 0 auto;
+}
+
+.md-content__inner > .soaig-diagram {
+  margin: 1.4rem auto;
+}
+
+.soaig-diagram text {
+  fill: var(--md-default-fg-color);
+  font-family: var(--md-text-font-family);
+  font-size: 13px;
+  text-anchor: middle;
+}
+
+.soaig-diagram .sd-t { font-size: 15px; font-weight: 600; }
+.soaig-diagram .sd-xs { font-size: 12px; }
+.soaig-diagram .sd-name { fill: #FFFFFF; font-size: 19px; }
+.soaig-diagram .sd-start { text-anchor: start; }
+.soaig-diagram .sd-zone { fill: var(--md-typeset-a-color); font-weight: 700; text-anchor: start; }
+.soaig-diagram .sd-code { font-family: var(--md-code-font-family); text-anchor: start; }
+
+.sd-box { fill: var(--md-default-bg-color); stroke: var(--soaig-line); stroke-width: 1.5; }
+.sd-gate {
+  fill: var(--soaig-gate);
+  stroke: var(--soaig-orange);
+  stroke-width: 2;
+  filter: drop-shadow(0 0 10px rgb(124 98 255 / 55%));
+}
+.sd-fleet { fill: var(--md-default-bg-color); stroke: var(--soaig-orange); stroke-dasharray: 3 4; }
+.sd-chip { fill: #262B52; }
+.sd-chip.sd-bad { fill: #F9DCD3; }
+.sd-logo { color: #FFFFFF; }
+
+/* Text on the navy of the gateway */
+.soaig-diagram :is(.sd-gate, .sd-chip:not(.sd-bad), .sd-logo) + text,
+.soaig-diagram .sd-code { fill: #FFFFFF; }
+.soaig-diagram .sd-bad + text { fill: #7A2410; }
+.soaig-diagram .sd-code.sd-off { fill: #B9BFDD; }
+
+.sd-switch { fill: #6A74AE; }
+.sd-switch.sd-on { fill: var(--soaig-orange); }
+.sd-knob { fill: #FFFFFF; }
+
+.sd-line { fill: none; stroke: var(--soaig-line); stroke-width: 1.8; }
+.sd-line.sd-mess { stroke: #D9694A; opacity: 0.6; }
+.sd-line.sd-config { stroke: var(--soaig-orange); stroke-dasharray: 6 5; }
+.sd-head { fill: var(--soaig-orange); }
+.sd-sep { stroke: var(--soaig-line); stroke-dasharray: 2 5; }
+.sd-next { stroke-dasharray: 5 5; }
+
+/* A request on its way: one round dash that travels along the line */
+.sd-dot {
+  fill: none;
+  stroke: var(--soaig-orange);
+  stroke-width: 6;
+  stroke-linecap: round;
+  stroke-dasharray: 0.1 200;
+  stroke-dashoffset: 0;
+  animation: soaig-request 3.2s linear infinite;
+}
+
+.sd-dot:nth-of-type(4n) { animation-delay: -1.1s; }
+.sd-dot:nth-of-type(6n) { animation-delay: -2.2s; }
+
+@keyframes soaig-request {
+  to { stroke-dashoffset: -200.1; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sd-dot { display: none; }
+}
+
+/* The checks of a request, and the phases of the roadmap */
+.md-typeset ol:is(.soaig-steps, .soaig-road):not([hidden]) {
+  display: grid;
+  grid-auto-columns: minmax(0, 1fr);
+  grid-auto-flow: column;
+  gap: 1.3rem;
+  margin: 1.4rem 0;
+  padding: 0;
+  list-style: none;
+}
+
+.md-typeset .soaig-steps li:nth-child(n) {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  margin: 0;
+  padding: 0.7rem 0.5rem;
+  border: 1.5px solid var(--soaig-line);
+  border-radius: 0.6rem;
+  font-size: 0.65rem;
+  text-align: center;
+}
+
+.md-typeset .soaig-steps strong {
+  font-size: 0.75rem;
+  line-height: 1.3;
+}
+
+.soaig-steps__top {
+  color: var(--md-default-fg-color--light);
+}
+
+.soaig-steps li > :last-child {
+  margin-top: auto;
+}
+
+.md-typeset .soaig-steps li + li::before {
+  content: "\2192";
+  position: absolute;
+  top: 50%;
+  left: -1.3rem;
+  width: 1.3rem;
+  color: var(--md-typeset-a-color);
+  font-size: 0.9rem;
+  font-weight: 700;
+  line-height: 0;
+}
+
+.md-typeset .soaig-steps .soaig-steps__rule {
+  border-color: var(--soaig-violet);
+  background-color: var(--soaig-ink);
+  box-shadow: 0 0.4rem 1.6rem -0.4rem rgb(124 98 255 / 55%);
+  color: #FFFFFF;
+}
+
+.soaig-steps__rule .soaig-steps__top {
+  color: #FFC078;
+  font-family: var(--md-code-font-family);
+}
+
+.soaig-steps__no {
+  color: #FFB9A3;
+}
+
+.md-typeset ol.soaig-road:not([hidden]) {
+  gap: 0;
+}
+
+.md-typeset .soaig-road li:nth-child(n) {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+  padding-top: 1.4rem;
+  font-size: 0.7rem;
+  text-align: center;
+}
+
+.md-typeset .soaig-road strong {
+  font-size: 0.8rem;
+}
+
+.soaig-road li::before {
+  content: "";
+  position: absolute;
+  z-index: 1;
+  top: 0.1rem;
+  left: calc(50% - 0.4rem);
+  width: 0.8rem;
+  height: 0.8rem;
+  box-sizing: border-box;
+  border: 2px solid var(--soaig-line);
+  border-radius: 50%;
+  background-color: var(--md-default-bg-color);
+}
+
+.soaig-road li + li::after {
+  content: "";
+  position: absolute;
+  top: calc(0.5rem - 1px);
+  right: 50%;
+  width: 100%;
+  border-top: 2px solid var(--soaig-line);
+}
+
+.soaig-road :is(.soaig-road--done, .soaig-road--now)::before,
+.soaig-road .soaig-road--now::after {
+  border-color: var(--soaig-orange);
+}
+
+.soaig-road .soaig-road--done::before {
+  background-color: var(--soaig-orange);
+}
+
+@media screen and (max-width: 44.984375em) {
+  .md-typeset .soaig-stats {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  .md-typeset .soaig-stat:nth-child(3) {
+    border-left: 0;
+  }
+
+  .md-typeset .soaig-stat:nth-child(n + 3) {
+    border-top: 1px solid var(--md-default-fg-color--lightest);
+  }
+
+  .md-typeset :is(.soaig-hero, .soaig-section--split, .soaig-compare) {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .md-typeset .soaig-section--split:nth-of-type(even) > :first-child {
+    order: 0;
+  }
+
+  .md-typeset .soaig-section {
+    margin: 3.2rem 0;
+  }
+
+  .soaig-chat__call > div {
+    flex-basis: 100%;
+  }
+
+  .md-typeset .soaig-facts {
+    grid-template-columns: 1fr;
+    gap: 0.7rem;
+  }
+
+  .md-typeset .soaig-road li:nth-child(n) {
+    padding-inline: 0;
+    font-size: 0.6rem;
+  }
+
+  .md-typeset .soaig-road strong {
+    font-size: 0.6rem;
+    line-height: 1.3;
+    overflow-wrap: normal;
+    word-break: normal;
+  }
+
+  .md-typeset ol.soaig-steps:not([hidden]) {
+    grid-auto-flow: row;
+  }
+
+  .md-typeset .soaig-steps li + li::before {
+    top: -0.65rem;
+    left: 50%;
+    transform: translateX(-50%) rotate(90deg);
+  }
+}

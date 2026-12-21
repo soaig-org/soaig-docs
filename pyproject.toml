@@ -1,0 +1,40 @@
+# Tools of the site: `uv sync` installs the exact versions of uv.lock
+[project]
+name = "soaig-docs"
+version = "0"
+description = "Website and documentation of Soaig"
+license = "Apache-2.0"
+requires-python = ">=3.13"
+dependencies = [
+  "mkdocs>=1.6.1,<2",
+  "mkdocs-material>=9.8.2,<10",
+  "mkdocs-static-i18n>=1.3.1,<2",
+]
+
+[dependency-groups]
+dev = ["lefthook==2.3.3", "pytest", "ruff", "rumdl", "yamllint"]
+
+[tool.uv]
+package = false
+
+[tool.ruff]
+line-length = 120
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B", "C4", "N", "PTH", "RUF", "SIM", "UP"]
+
+[tool.pytest.ini_options]
+pythonpath = ["hooks"]
+testpaths = ["tests"]
+
+[tool.rumdl]
+flavor = "mkdocs"
+disable = [
+  "MD013", # long lines: tables and addresses cannot be wrapped
+  "MD025", # the title of the metadata is written for the search engines, next to the one of the page
+  "MD026", # sentences as titles, on the home page
+  "MD033", # HTML around some blocks, for the layout
+  "MD036", # labels in bold
+  "MD041", # README files start with the logo
+  "MD051", # anchors are checked by mkdocs build --strict, for every language
+]

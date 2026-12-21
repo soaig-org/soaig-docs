@@ -1,4 +1,4 @@
-"""MkDocs hook: puts the diagrams of overrides/diagrams/ in the pages.
+"""MkDocs hook: puts the diagrams of diagrams/ in the pages.
 
 `<!-- diagram: name -->` becomes the content of name.svg or name.html. The diagrams are inlined
 rather than linked, so that they follow the font and the color scheme of the site.
@@ -13,12 +13,12 @@ import pathlib
 import re
 
 _LANGUAGES = ("en", "fr")
-_ROOT = pathlib.Path(__file__).resolve().parents[2]
+_ROOT = pathlib.Path(__file__).resolve().parents[1]
 _MARKER = re.compile(r"<!-- diagram: ([\w-]+) -->")
 _TEXT = re.compile(r"\{\{([^{}]*)\}\}")
 
 
-@functools.lru_cache(maxsize=None)
+@functools.cache
 def _logo():
     svg = (_ROOT / "docs/assets/soaig-logo.svg").read_text(encoding="utf-8")
     svg = re.sub(r"<metadata>.*?</metadata>|</?svg[^>]*>", "", svg, flags=re.S)
@@ -26,9 +26,9 @@ def _logo():
 
 
 def _render(name, language):
-    source = next((_ROOT / "overrides/diagrams").glob(f"{name}.*"), None)
+    source = next((_ROOT / "diagrams").glob(f"{name}.*"), None)
     if source is None:
-        raise ValueError(f"No diagram named {name} in overrides/diagrams")
+        raise ValueError(f"No diagram named {name} in diagrams")
 
     def text(match):
         if match[1] == "logo":
@@ -46,5 +46,5 @@ def on_page_content(html, page, config, **kwargs):
 
 
 def on_serve(server, config, builder, **kwargs):
-    server.watch(str(_ROOT / "overrides/diagrams"))
+    server.watch(str(_ROOT / "diagrams"))
     return server

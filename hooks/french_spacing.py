@@ -6,7 +6,7 @@ with a colon on a narrow screen.
 
 import re
 
-_SIGN = re.compile(r"""(?<=[\w)\]*`»]) (?=[:;?!%](?:[\s".,)]|$))""", re.M)
+_SIGN = re.compile(r"""(?<=[\w)\]*`»%]) (?=[:;?!%](?:[\s".,)]|$))""", re.M)
 
 
 def on_page_markdown(markdown, page, config, **kwargs):

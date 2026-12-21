@@ -9,6 +9,8 @@ description: "Lancez Soaig avec Docker en quelques minutes, appelez une API prot
     Aucune image n'est encore publiée : `start.sh` construit Soaig depuis ses sources et n'a besoin que
     de Docker. Ne l'utilisez pas en production.
 
+Il vous faut Git, Docker avec Compose v2, et les ports 8000, 8001 et 8100 libres sur votre machine.
+
 ## Lancer
 
 ```bash
@@ -27,7 +29,12 @@ route, une clé d'API, un quota et des métriques.
 curl -H 'X-API-Key: demo-key-do-not-use-in-production' http://localhost:8000/orders/42
 ```
 
-Sans la clé, la gateway refuse la requête.
+L'API de test répond par une description de la requête reçue. Sans la clé, la gateway répond à sa place,
+avec un statut `401` :
+
+```json
+{"error": {"code": "unauthorized", "message": "An API key is required."}}
+```
 
 | Adresse | Ce qu'elle sert |
 | --- | --- |
@@ -37,7 +44,8 @@ Sans la clé, la gateway refuse la requête.
 
 ## Changer la configuration
 
-La configuration est un fichier YAML que vous pouvez garder dans Git. Celui-ci pose un quota sur une API :
+La configuration est un fichier YAML que vous pouvez garder dans Git. Celui-ci pose un quota sur une API.
+Remplacez `orders.internal` et `8080` par l'adresse de la vôtre :
 
 ```yaml
 format: soaig/v1
@@ -100,5 +108,14 @@ Une gateway peut tourner seule, depuis un fichier, sans base de données :
 | `./start.sh logs` | Suit les journaux |
 | `./start.sh stop` | Arrête tout et garde les données |
 | `./start.sh reset` | Arrête tout et supprime les données |
+
+## Si le démarrage échoue
+
+- `Docker is not running` : démarrez Docker, puis relancez le script.
+- `The gateway has no configuration` : `./start.sh logs` dit pourquoi.
+- Vous voulez repartir de zéro : `./start.sh reset`, qui supprime les données, puis `./start.sh`.
+
+Toujours bloqué ? Demandez sur [Discord](https://discord.gg/WNWESv4jex) ou ouvrez une
+[issue](https://github.com/soaig-org/soaig-core/issues).
 
 La suite : contrôles de santé, HTTPS et quotas partagés, dans [Exploiter Soaig](operations.md).

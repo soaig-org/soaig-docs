@@ -14,18 +14,20 @@ import subprocess
 
 log = logging.getLogger("mkdocs.hooks.seo")
 
-_QUESTION = re.compile(
-    r'<details class="question"[^>]*>\s*<summary>(.*?)</summary>(.*?)</details>', re.S)
+_QUESTION = re.compile(r'<details class="question"[^>]*>\s*<summary>(.*?)</summary>(.*?)</details>', re.S)
 _TAG = re.compile(r"<[^>]+>")
 
 
-@functools.lru_cache(maxsize=None)
+@functools.cache
 def _git_dates(path):
     """(first, last) commit dates of a file, ISO 8601; None outside a git checkout."""
     try:
         out = subprocess.run(
             ["git", "log", "--follow", "--format=%cI", "--", path],
-            capture_output=True, text=True, check=True, timeout=30,
+            capture_output=True,
+            text=True,
+            check=True,
+            timeout=30,
         ).stdout.split()
     except (OSError, subprocess.SubprocessError) as error:
         log.info("No git dates for %s: %s", path, error)
