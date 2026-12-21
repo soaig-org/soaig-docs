@@ -228,6 +228,9 @@
     radial-gradient(34rem 22rem at 74% 42%, rgb(124 98 255 / 42%), transparent 70%),
     radial-gradient(26rem 17rem at 88% 88%, rgb(255 122 156 / 24%), transparent 70%),
     radial-gradient(28rem 18rem at 12% 0%, rgb(255 159 69 / 20%), transparent 70%);
+  /* No hard edge above and below, where the page is dark too */
+  -webkit-mask-image: linear-gradient(transparent 3rem, #000 45%, #000 55%, transparent calc(100% - 3rem));
+  mask-image: linear-gradient(transparent 3rem, #000 45%, #000 55%, transparent calc(100% - 3rem));
   animation: soaig-drift 16s ease-in-out infinite alternate;
 }
 
