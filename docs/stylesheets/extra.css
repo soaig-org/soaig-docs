@@ -181,8 +181,18 @@
   line-height: 1.08;
 }
 
-.md-typeset :is(.soaig-hero, .soaig-final) .headerlink {
+/* The hidden permalink would shift a centered title, or wrap to a line of its own */
+.md-typeset :is(.soaig-hero, .soaig-section, .soaig-final) .headerlink {
   display: none;
+}
+
+/* No last line of a single word */
+.md-typeset :is(.soaig-hero, .soaig-section, .soaig-final) :is(h1, h2, p) {
+  text-wrap: balance;
+}
+
+[data-md-color-scheme="slate"] .md-typeset .soaig-section h2 {
+  color: #FFFFFF;
 }
 
 .md-typeset .soaig-hero p {
