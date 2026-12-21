@@ -35,9 +35,10 @@ column gives the planned step, see the [roadmap](roadmap.md).
 | CORS | Calls from browsers on another origin | Available |
 | Request size | A largest body for each API | Available |
 | Transformations | Headers and URL parameters added, replaced or removed | Available |
+| Mock responses | A fixed answer in place of an API that does not exist yet | Next version |
 | HTTPS | Certificates by host, renewed without restart | Available |
 | Automatic certificates (ACME) | Obtained and renewed by Soaig | Planned |
-| Users, roles and audit log | Who can change what, and who did | v1.0 |
+| Users, roles and audit log | Who can change what, and who did | Next version |
 | OpenID Connect, request validation, WAF | More [plugins](plugins.md) | v1.0 |
 
 ## Observability

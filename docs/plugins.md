@@ -149,6 +149,32 @@ Changes the headers of a response before it reaches the client.
 | `headers.remove` | Headers to remove |
 | `headers.set` | Headers to add or replace |
 
+### mock
+
+!!! note "Coming with the next version"
+    This plugin is written, but it is not in the 0.1.0 images.
+
+Answers with a fixed response, without calling your API. Use it to work on an application before the API exists.
+
+| Setting | Default | Meaning |
+| --- | --- | --- |
+| `status` | `200` | Status of the response, from 200 to 599 |
+| `headers` |  | Headers of the response. A body is sent as `application/json`, unless you set `Content-Type` |
+| `body` |  | Text of the response |
+| `delay` | `0` | Milliseconds to wait before the answer, 60000 at most, to imitate a slow API |
+
+```yaml
+plugins:
+  - name: orders-mock
+    plugin: mock
+    route: orders
+    config:
+      body: '{"id": 42, "status": "shipped"}'
+      delay: 200
+```
+
+It runs last: authentication, quotas and CORS still apply. Each route gives a single answer.
+
 ## Observability
 
 ### correlation-id
