@@ -77,6 +77,10 @@
   border-color: var(--soaig-orange);
 }
 
+/* The French colon comes after a no-break space */
+:root { --soaig-colon: ": "; }
+:root:lang(fr) { --soaig-colon: "\a0: "; }
+
 /* On a phone, each row is a card: its name, then the other columns with their title */
 @media screen and (max-width: 44.984375em) {
   .md-typeset .soaig-table,
@@ -109,7 +113,7 @@
   }
 
   .md-typeset .soaig-table:not([data-columns="2"]) td[data-label]::before {
-    content: attr(data-label) "\a0: ";
+    content: attr(data-label) var(--soaig-colon);
     color: var(--md-default-fg-color--light);
   }
 
