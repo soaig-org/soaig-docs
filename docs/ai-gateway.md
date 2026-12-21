@@ -36,6 +36,22 @@ The same action exists in the Admin API, so it can be automated.
 Soaig decides who can call which tool, by consumer or by group. The descriptions of third-party tools
 are pinned: a change that nobody approved is not passed on to agents.
 
+## MCP Apps
+
+[MCP Apps](https://modelcontextprotocol.io/seps/1865-mcp-apps-interactive-user-interfaces-for-mcp) is an official
+extension of MCP. A tool can come with an interface, a small web page that the chat application opens in a
+sandbox, inside the conversation. The user picks a date, fills in a form or reads a chart without leaving it.
+
+<!-- diagram: app -->
+
+What Soaig will do:
+
+- **Carry the interfaces**: the `ui://` resources of your MCP servers will reach the applications that support them.
+- **Check each action**: a click that calls a tool will go through the same key, rights and quota as a call of the
+  agent.
+
+An application that does not support MCP Apps still receives the text answer of the tool.
+
 ## LLM gateway
 
 <!-- diagram: llm -->
