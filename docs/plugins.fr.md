@@ -152,6 +152,32 @@ Change les en-têtes d'une réponse avant qu'elle n'atteigne le client.
 | `headers.remove` | En-têtes à retirer |
 | `headers.set` | En-têtes à ajouter ou à remplacer |
 
+### mock
+
+!!! note "À venir avec la prochaine version"
+    Ce plugin est écrit, mais il n'est pas dans les images 0.1.0.
+
+Renvoie une réponse fixe, sans appeler votre API. Il permet de travailler sur une application avant que l'API existe.
+
+| Réglage | Défaut | Sens |
+| --- | --- | --- |
+| `status` | `200` | Statut de la réponse, de 200 à 599 |
+| `headers` |  | En-têtes de la réponse. Un corps est envoyé en `application/json`, sauf si vous réglez `Content-Type` |
+| `body` |  | Texte de la réponse |
+| `delay` | `0` | Millisecondes à attendre avant de répondre, 60000 au plus, pour imiter une API lente |
+
+```yaml
+plugins:
+  - name: orders-mock
+    plugin: mock
+    route: orders
+    config:
+      body: '{"id": 42, "status": "shipped"}'
+      delay: 200
+```
+
+Il passe en dernier : l'authentification, les quotas et CORS s'appliquent toujours. Chaque route donne une seule réponse.
+
 ## Observabilité
 
 ### correlation-id

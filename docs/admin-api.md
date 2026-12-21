@@ -11,7 +11,7 @@ running control plane at `/openapi.yaml`.
 
 !!! warning "Keep it private"
     The Admin API speaks plain HTTP. Keep it on a private network or behind a TLS proxy. It has one
-    administrator token for now: users and roles come later.
+    administrator token for now: [users and roles](#users-and-roles) come with the next version.
 
 ## First call
 
@@ -39,6 +39,31 @@ They live under `/v1/workspaces/{workspace}/`. Each one can be listed, created, 
 
 `PUT /v1/workspaces/{workspace}/config` applies a whole file at once. With `?dry_run=true`, it only lists
 the changes.
+
+## Users and roles
+
+!!! note "Coming with the next version"
+    This part is written, but it is not in the 0.1.0 images.
+
+Each person gets an account, with a role in each workspace. The role of the workspace `*` applies to all of them.
+
+| Who | What they can do |
+| --- | --- |
+| Administrator | Everything: users, workspaces and every configuration |
+| `editor` | Change the configuration of a workspace |
+| `viewer` | Read it |
+
+The administrator token creates the first account. The audit log then tells who changed what, with the content before
+and after:
+
+```bash
+curl -X POST http://localhost:8001/v1/users \
+  -H "Authorization: Bearer $SOAIG_ADMIN_TOKEN" \
+  -d '{"name": "ada", "password": "change me at once", "roles": {"default": "editor"}}'
+curl "http://localhost:8001/v1/audit?workspace=default" -H "Authorization: Bearer $SOAIG_ADMIN_TOKEN"
+```
+
+A script uses a token with a name and an end date, which has the rights of its user.
 
 ## Checked before it is saved
 

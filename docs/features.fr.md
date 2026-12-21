@@ -35,9 +35,10 @@ la dernière colonne donne l'étape prévue, voir la [feuille de route](roadmap.
 | CORS | Appels depuis un navigateur sur une autre origine | Disponible |
 | Taille des requêtes | Un corps maximal pour chaque API | Disponible |
 | Transformations | En-têtes et paramètres d'URL ajoutés, remplacés ou retirés | Disponible |
+| Réponses simulées | Une réponse fixe à la place d'une API qui n'existe pas encore | Prochaine version |
 | HTTPS | Certificats par hôte, renouvelés sans redémarrage | Disponible |
 | Certificats automatiques (ACME) | Obtenus et renouvelés par Soaig | Prévu |
-| Utilisateurs, rôles et journal d'audit | Qui peut changer quoi, et qui l'a fait | v1.0 |
+| Utilisateurs, rôles et journal d'audit | Qui peut changer quoi, et qui l'a fait | Prochaine version |
 | OpenID Connect, validation des requêtes, WAF | D'autres [plugins](plugins.md) | v1.0 |
 
 ## Observabilité

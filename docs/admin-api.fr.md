@@ -11,7 +11,8 @@ par un control plane lancé, à l'adresse `/openapi.yaml`.
 
 !!! warning "Gardez-la privée"
     L'Admin API parle HTTP en clair. Laissez-la sur un réseau privé ou derrière un proxy TLS. Elle n'a pour
-    l'instant qu'un jeton d'administrateur : les utilisateurs et les rôles viendront plus tard.
+    l'instant qu'un jeton d'administrateur : les
+    [utilisateurs et les rôles](#utilisateurs-et-roles) arrivent avec la prochaine version.
 
 ## Premier appel
 
@@ -40,6 +41,31 @@ supprimée.
 
 `PUT /v1/workspaces/{workspace}/config` applique un fichier entier d'un coup. Avec `?dry_run=true`, il
 liste seulement les changements.
+
+## Utilisateurs et rôles
+
+!!! note "À venir avec la prochaine version"
+    Cette partie est écrite, mais elle n'est pas dans les images 0.1.0.
+
+Chaque personne reçoit un compte, avec un rôle dans chaque workspace. Le rôle du workspace `*` vaut pour tous.
+
+| Qui | Ce que la personne peut faire |
+| --- | --- |
+| Administrateur | Tout : les utilisateurs, les workspaces et chaque configuration |
+| `editor` | Changer la configuration d'un workspace |
+| `viewer` | La lire |
+
+Le jeton d'administrateur crée le premier compte. Le journal d'audit dit ensuite qui a changé quoi, avec le contenu
+avant et après :
+
+```bash
+curl -X POST http://localhost:8001/v1/users \
+  -H "Authorization: Bearer $SOAIG_ADMIN_TOKEN" \
+  -d '{"name": "ada", "password": "change me at once", "roles": {"default": "editor"}}'
+curl "http://localhost:8001/v1/audit?workspace=default" -H "Authorization: Bearer $SOAIG_ADMIN_TOKEN"
+```
+
+Un script utilise un jeton qui porte un nom et une date de fin, avec les droits de son utilisateur.
 
 ## Vérifiée avant d'être enregistrée
 
