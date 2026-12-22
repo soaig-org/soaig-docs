@@ -50,6 +50,7 @@ la dernière colonne donne l'étape prévue, voir la [feuille de route](roadmap.
 | État des gateways | Lu par l'[Admin API](admin-api.md) | Disponible |
 | OpenTelemetry | Traces envoyées à votre collecteur | Disponible |
 | Envoi des journaux | Journal d'accès envoyé par lots à une adresse HTTP | Disponible |
+| Échanges complets | Requêtes et réponses, corps compris, envoyées à Fluent Bit | Prochaine version |
 
 ## AI Gateway
 

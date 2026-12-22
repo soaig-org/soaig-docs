@@ -119,6 +119,8 @@ d'identité : il s'y branche.
 
 <!-- diagram: integrations -->
 
+[Brancher vos outils](integrations.md){ .soaig-more }
+
 Les noms appartiennent à leurs propriétaires, qui ne parrainent ni ne recommandent Soaig.
 { .soaig-hub__notice }
 

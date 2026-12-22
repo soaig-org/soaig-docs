@@ -325,3 +325,61 @@
   border-radius: 0 4px 4px 0;
   background-color: var(--bar);
 }
+
+/* The official plugins (diagrams/plugins.html) */
+.soaig-catalog {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr));
+  gap: 0.8rem;
+  margin: 1.4rem 0;
+}
+
+.soaig-catalog > section {
+  padding: 0.8rem;
+  border: 1px solid var(--md-default-fg-color--lightest);
+  border-radius: 0.8rem;
+  background-color: var(--soaig-tint);
+}
+
+.md-typeset .soaig-catalog ul:not([hidden]) {
+  display: block;
+  margin: 0.4rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.md-typeset .soaig-catalog li:nth-child(n) {
+  margin: 0;
+}
+
+.md-typeset .soaig-catalog a {
+  display: block;
+  padding: 0.35rem 0.5rem;
+  border-radius: 0.5rem;
+  color: var(--md-typeset-color);
+}
+
+.md-typeset .soaig-catalog a:is(:hover, :focus-visible) {
+  background-color: var(--md-default-bg-color);
+}
+
+.md-typeset .soaig-catalog a code {
+  padding: 0;
+  background: none;
+  color: var(--md-typeset-a-color);
+  font-weight: 600;
+}
+
+.soaig-catalog a > span {
+  display: block;
+  font-size: 0.7rem;
+}
+
+.soaig-catalog em {
+  color: var(--md-default-fg-color--light);
+  font-style: normal;
+}
+
+.soaig-catalog em::before {
+  content: "· ";
+}

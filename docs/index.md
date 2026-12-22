@@ -118,6 +118,8 @@ Soaig speaks open standards. Keep your dashboards, your database and your identi
 
 <!-- diagram: integrations -->
 
+[Connect your tools](integrations.md){ .soaig-more }
+
 The names belong to their owners, who neither sponsor nor endorse Soaig.
 { .soaig-hub__notice }
 
