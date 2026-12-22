@@ -63,6 +63,47 @@ second. If Redis stops, the traffic goes on and each gateway counts alone.
 Set `SOAIG_TRUSTED_PROXIES` to the addresses of your load balancers, such as `10.0.0.0/8`. The gateway then
 reads the address of the client in `X-Forwarded-For`. It ignores this header from anyone else.
 
+## Timeouts and retries
+
+A service has its timeouts, in milliseconds, and its number of retries. A route can replace each of them:
+
+```yaml
+services:
+  - name: orders
+    host: orders.internal
+    connect_timeout: 2000
+    read_timeout: 10000
+    retries: 2
+
+routes:
+  - name: orders
+    service: orders
+    paths: [/orders]
+  - name: reports
+    service: orders
+    paths: [/reports]
+    read_timeout: 120000
+    retries: 0
+```
+
+!!! note "After version 0.2.0"
+    Version 0.2.0 only accepts these settings on a service, and does not try again after a 502, 503 or 504. Both come
+    with the next version.
+
+| Setting | Default of a service | Meaning |
+| --- | --- | --- |
+| `connect_timeout` | `5000` | Longest wait to connect |
+| `write_timeout` | `60000` | Longest wait between two writes of the request |
+| `read_timeout` | `60000` | Longest wait without any byte of the answer |
+| `retries` | `2` | Other attempts after a failure, from 0 to 10 |
+
+The gateway tries again when it cannot connect, gets no answer in time, or gets a 502, 503 or 504. It uses another
+target of the upstream when there is one. If every attempt fails, the client gets the last failure.
+
+A `POST` or a `PATCH` that was already sent is never repeated: an order is not placed twice.
+
+Timeouts apply to each attempt. With a `read_timeout` of 10 seconds and 2 retries, a client can wait 30 seconds.
+
 ## Largest request body
 
 A service refuses a body above 10 MB, unless you set its own limit, in bytes:
