@@ -10,7 +10,7 @@ besoin.
 
 <!-- diagram: request -->
 
-Quinze sont livrés avec la version 0.2.0. Pour les relier à Prometheus, à Grafana ou à votre fournisseur d'identité,
+Dix-neuf sont livrés avec la version 0.3.0. Pour les relier à Prometheus, à Grafana ou à votre fournisseur d'identité,
 voyez les [intégrations](integrations.md).
 
 <!-- diagram: plugins -->
@@ -197,7 +197,7 @@ Appelle un fournisseur de LLM avec une clé qui reste dans la gateway, et compte
 | `stream_usage` | `true` | Demande la consommation des flux. À désactiver seulement pour un service qui refuse `stream_options` |
 
 Seuls passent les appels dont les tokens peuvent être comptés. La clé ouvrirait aussi les fichiers et les lots de
-votre compte : ceux-là reçoivent un 404.
+votre compte : ceux-là reçoivent un 404. Un champ écrit deux fois, ou `Model` à la place de `model`, reçoit un 400.
 
 ### token-budget
 
