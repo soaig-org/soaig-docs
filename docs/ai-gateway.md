@@ -127,7 +127,8 @@ The format does not change: Soaig does not translate from one provider to anothe
 | Google Gemini | `openai` | `generativelanguage.googleapis.com`, `/v1beta/openai` |
 | Mistral | `openai` | `api.mistral.ai`, `/v1`, with `stream_usage: false` |
 | Azure OpenAI | `openai` | `<resource>.openai.azure.com`, `/openai/v1` |
-| A server compatible with OpenAI | `openai` | Its address |
+| Ollama, on your own machine | `openai` | Its address with the port 11434 and the protocol `http`, `/v1`, without `secret` |
+| Another server compatible with OpenAI | `openai` | Its address |
 
 These settings come from the documentation of each provider. The automatic tests use a false provider, not the real
 ones.
