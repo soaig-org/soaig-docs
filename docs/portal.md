@@ -150,8 +150,9 @@ list of plugins.
 ### Read what the WAF finds
 
 The page **Security** shows what the plugin [`waf`](plugins.md#waf) found in the last 24 hours: the suspicious requests by hour,
-the routes that they target, the rules that match the most and the last requests of each route. **Details** tells why a request
-looks like an attack: its rules, and the fields where they match. The values of the fields never leave the gateway.
+and the routes that they target. Choose a route to see the rules that match the most and its last requests. **Details** tells
+why a request looks like an attack: its rules, and the fields where they match. The values of the fields never leave the
+gateway.
 
 When you know that a request is harmless, choose **Ignore…** next to its rule. The portal proposes the field, and adds the
 exception to the plugin. When only attacks are left, change the `mode` of the plugin to `block`.

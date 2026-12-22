@@ -154,9 +154,9 @@ dans la liste des plugins.
 ### Lire ce que trouve le WAF
 
 La page **Sécurité** montre ce que le plugin [`waf`](plugins.md#waf) a trouvé depuis 24 heures : les requêtes suspectes par
-heure, les routes visées, les règles les plus touchées et les dernières requêtes de chaque route. **Détails** explique pourquoi
-une requête ressemble à une attaque : ses règles, et les champs où elles s'appliquent. La valeur des champs ne quitte jamais la
-gateway.
+heure, et les routes visées. Choisissez une route pour voir les règles les plus touchées et ses dernières requêtes. **Détails**
+explique pourquoi une requête ressemble à une attaque : ses règles, et les champs où elles s'appliquent. La valeur des champs
+ne quitte jamais la gateway.
 
 Quand vous savez qu'une requête est sans danger, choisissez **Ignorer…** à côté de sa règle. Le portail propose le champ, puis
 ajoute l'exception au plugin. Quand il ne reste que des attaques, passez le `mode` du plugin à `block`.
