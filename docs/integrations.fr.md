@@ -72,9 +72,6 @@ plugins:
 
 ## Échanges complets : Fluent Bit
 
-!!! note "À venir avec la prochaine version"
-    Ce plugin est écrit, mais il n'est pas dans les images 0.1.0.
-
 Gardez les requêtes et les réponses, puis envoyez-les partout où Fluent Bit sait écrire. Cet exemple laisse de côté les
 corps, qui peuvent contenir des données personnelles :
 

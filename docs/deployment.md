@@ -62,7 +62,7 @@ docker run -d --name soaig-control-plane --restart unless-stopped \
   -p 8005:8005 -p 127.0.0.1:8001:8001 \
   -e SOAIG_DATABASE_URL -e SOAIG_ADMIN_TOKEN \
   -v "$PWD/certs/control-plane:/etc/soaig/tls:ro" \
-  ltoinel/soaig-control-plane:0.1.0
+  ltoinel/soaig-control-plane:0.2.0
 ```
 
 !!! warning "Keep the Admin API private"
@@ -79,7 +79,7 @@ sudo chown -R 65532:65532 orders-1
 docker run -d --name soaig-gateway --restart unless-stopped -p 8000:8000 \
   -e SOAIG_CONTROL_PLANE=soaig.example.com:8005 \
   -v "$PWD/orders-1:/etc/soaig/tls:ro" -v soaig-state:/var/lib/soaig \
-  ltoinel/soaig-gateway:0.1.0
+  ltoinel/soaig-gateway:0.2.0
 ```
 
 The volume keeps the last configuration: the gateway can restart even when the control plane is down.

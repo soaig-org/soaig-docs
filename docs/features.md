@@ -6,7 +6,7 @@ description: "What Soaig does today and what comes next: API management, securit
 # Features
 
 **Available** means that the feature works in
-[version 0.1.0](https://github.com/soaig-org/soaig-core/releases/tag/v0.1.0). For the others, the last
+[version 0.2.0](https://github.com/soaig-org/soaig-core/releases/tag/v0.2.0). For the others, the last
 column gives the planned step, see the [roadmap](roadmap.md).
 
 ## API management
@@ -21,7 +21,7 @@ column gives the planned step, see the [roadmap](roadmap.md).
 | Standalone mode | A gateway and a file, without control plane or database | Available |
 | Health checks | Targets that fail get no traffic until they recover | Available |
 | Circuit breaker, gRPC and TCP services | | Planned |
-| Admin portal | Web interface on top of the Admin API | v1.0 |
+| Admin portal | [Web interface](admin-api.md#the-portal) to see the traffic and edit the configuration | Available |
 
 ## Security and traffic
 
@@ -33,12 +33,12 @@ column gives the planned step, see the [roadmap](roadmap.md).
 | Groups | Routes allowed or denied by consumer group | Available |
 | Rate limiting | Quotas per consumer, address, header or route, on each gateway or shared between them | Available |
 | CORS | Calls from browsers on another origin | Available |
-| Request size | A largest body for each API | Available |
+| Request size | A [largest body](operations.md#largest-request-body) for each API | Available |
 | Transformations | Headers and URL parameters added, replaced or removed | Available |
-| Mock responses | A fixed answer in place of an API that does not exist yet | Next version |
+| Mock responses | A fixed answer in place of an API that does not exist yet | Available |
 | HTTPS | Certificates by host, renewed without restart | Available |
 | Automatic certificates (ACME) | Obtained and renewed by Soaig | Planned |
-| Users, roles and audit log | Who can change what, and who did | Next version |
+| Users, roles and audit log | [Who can change what](admin-api.md#users-and-roles), and who did | Available |
 | OpenID Connect, request validation, WAF | More [plugins](plugins.md) | v1.0 |
 
 ## Observability
@@ -47,10 +47,10 @@ column gives the planned step, see the [roadmap](roadmap.md).
 | --- | --- | --- |
 | Prometheus | Metrics by route and service, with a ready-made Grafana dashboard | Available |
 | Access log | JSON on the standard output | Available |
-| State of the gateways | Read through the [Admin API](admin-api.md) | Available |
+| State of the gateways | In the portal and the [Admin API](admin-api.md) | Available |
 | OpenTelemetry | Traces sent to your collector | Available |
 | Log shipping | Access log sent in batches to an HTTP address | Available |
-| Whole exchanges | Requests and responses, bodies included, sent to Fluent Bit | Next version |
+| Whole exchanges | Requests and responses, bodies included, sent to Fluent Bit | Available |
 
 ## AI gateway
 

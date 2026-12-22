@@ -10,9 +10,14 @@ Le control plane sert une API REST, que `soaigctl` utilise aussi. Son contrat co
 par un control plane lancé, à l'adresse `/openapi.yaml`.
 
 !!! warning "Gardez-la privée"
-    L'Admin API parle HTTP en clair. Laissez-la sur un réseau privé ou derrière un proxy TLS. Elle n'a pour
-    l'instant qu'un jeton d'administrateur : les
-    [utilisateurs et les rôles](#utilisateurs-et-roles) arrivent avec la prochaine version.
+    L'Admin API parle HTTP en clair. Laissez-la sur un réseau privé ou derrière un proxy TLS.
+    `SOAIG_ADMIN_ALLOWED_IPS` limite aussi qui peut l'atteindre, comme `10.0.0.0/8,192.0.2.7`.
+
+## Le portail
+
+Le control plane sert aussi une interface web, à l'adresse `/portal/` : <http://localhost:8001/portal/> en développement.
+Elle montre le trafic des gateways et change leur configuration, avec la même API. Connectez-vous avec le jeton
+d'administrateur, puis créez un compte pour chaque personne. `SOAIG_PORTAL=off` la désactive.
 
 ## Premier appel
 
@@ -44,9 +49,6 @@ liste seulement les changements.
 
 ## Utilisateurs et rôles
 
-!!! note "À venir avec la prochaine version"
-    Cette partie est écrite, mais elle n'est pas dans les images 0.1.0.
-
 Chaque personne reçoit un compte, avec un rôle dans chaque workspace. Le rôle du workspace `*` vaut pour tous.
 
 | Qui | Ce que la personne peut faire |
@@ -66,6 +68,10 @@ curl "http://localhost:8001/v1/audit?workspace=default" -H "Authorization: Beare
 ```
 
 Un script utilise un jeton qui porte un nom et une date de fin, avec les droits de son utilisateur.
+
+!!! warning "Les workspaces partagent les routes"
+    Les workspaces partagent les hôtes et les chemins des gateways : la route d'un `editor` peut prendre le trafic d'un
+    autre workspace. Ne donnez ce rôle qu'aux personnes à qui vous confieriez toute la gateway.
 
 !!! warning "Un viewer lit aussi les secrets"
     Un secret écrit dans les réglages d'un plugin est gardé et renvoyé tel quel, voir

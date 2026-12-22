@@ -6,7 +6,7 @@ description: "Lancez Soaig avec Docker en quelques minutes, appelez une API prot
 # Démarrer
 
 !!! warning "Première version"
-    La version 0.1 sert à essayer Soaig. Ne l'utilisez pas encore en production.
+    La version 0.2 sert à essayer Soaig. Ne l'utilisez pas encore en production.
 
 Il vous faut Git, Docker avec Compose v2, et les ports 8000, 8001 et 8100 libres sur votre machine.
 
@@ -38,6 +38,7 @@ avec un statut `401` :
 | Adresse | Ce qu'elle sert |
 | --- | --- |
 | `http://localhost:8000` | La gateway |
+| `http://localhost:8001/portal/` | Le [portail d'admin](admin-api.md#le-portail). Son jeton est dans `deploy/dev/.env` |
 | `http://localhost:8001` | L'[Admin API](admin-api.md) |
 | `http://localhost:8100/metrics` | Les métriques de la gateway |
 
@@ -85,7 +86,7 @@ soaigctl apply soaig.yaml
     Une section présente dans le fichier remplace l'existante : ce qu'elle ne liste pas est supprimé. Une
     section absente n'est pas touchée. Regardez d'abord la simulation (`--dry-run`).
 
-Vous pouvez aussi changer un objet à la fois avec l'[Admin API](admin-api.md).
+Vous pouvez aussi changer un objet à la fois, dans le portail ou avec l'[Admin API](admin-api.md).
 
 ## Sans control plane
 
@@ -101,7 +102,7 @@ routes:
   - { name: httpbin, service: httpbin, paths: [/httpbin] }
 EOF
 docker run --rm -p 8000:8000 -e SOAIG_CONFIG=/soaig.yaml \
-  -v "$PWD/soaig.yaml:/soaig.yaml:ro" ltoinel/soaig-gateway:0.1.0
+  -v "$PWD/soaig.yaml:/soaig.yaml:ro" ltoinel/soaig-gateway:0.2.0
 ```
 
 Elle utilise le même port que `start.sh` : lancez d'abord `./start.sh stop`. Puis, dans un autre terminal :

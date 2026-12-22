@@ -6,7 +6,7 @@ description: "Ce que Soaig fait aujourd'hui et ce qui vient ensuite : gestion d'
 # Fonctionnalités
 
 **Disponible** veut dire que la fonction marche dans la
-[version 0.1.0](https://github.com/soaig-org/soaig-core/releases/tag/v0.1.0). Pour les autres,
+[version 0.2.0](https://github.com/soaig-org/soaig-core/releases/tag/v0.2.0). Pour les autres,
 la dernière colonne donne l'étape prévue, voir la [feuille de route](roadmap.md).
 
 ## Gestion des API
@@ -21,7 +21,7 @@ la dernière colonne donne l'étape prévue, voir la [feuille de route](roadmap.
 | Mode autonome | Une gateway et un fichier, sans control plane ni base de données | Disponible |
 | Contrôles de santé | Une cible en panne ne reçoit plus de trafic avant son rétablissement | Disponible |
 | Disjoncteur, services gRPC et TCP | | Prévu |
-| Portail d'admin | Interface web au-dessus de l'Admin API | v1.0 |
+| Portail d'admin | [Interface web](admin-api.md#le-portail) pour voir le trafic et changer la configuration | Disponible |
 
 ## Sécurité et trafic
 
@@ -33,12 +33,12 @@ la dernière colonne donne l'étape prévue, voir la [feuille de route](roadmap.
 | Groupes | Routes autorisées ou refusées selon le groupe du consumer | Disponible |
 | Rate limiting | Quotas par consumer, adresse, en-tête ou route, sur chaque gateway ou partagés entre elles | Disponible |
 | CORS | Appels depuis un navigateur sur une autre origine | Disponible |
-| Taille des requêtes | Un corps maximal pour chaque API | Disponible |
+| Taille des requêtes | Un [corps maximal](operations.md#taille-maximale-des-requetes) pour chaque API | Disponible |
 | Transformations | En-têtes et paramètres d'URL ajoutés, remplacés ou retirés | Disponible |
-| Réponses simulées | Une réponse fixe à la place d'une API qui n'existe pas encore | Prochaine version |
+| Réponses simulées | Une réponse fixe à la place d'une API qui n'existe pas encore | Disponible |
 | HTTPS | Certificats par hôte, renouvelés sans redémarrage | Disponible |
 | Certificats automatiques (ACME) | Obtenus et renouvelés par Soaig | Prévu |
-| Utilisateurs, rôles et journal d'audit | Qui peut changer quoi, et qui l'a fait | Prochaine version |
+| Utilisateurs, rôles et journal d'audit | [Qui peut changer quoi](admin-api.md#utilisateurs-et-roles), et qui l'a fait | Disponible |
 | OpenID Connect, validation des requêtes, WAF | D'autres [plugins](plugins.md) | v1.0 |
 
 ## Observabilité
@@ -50,7 +50,7 @@ la dernière colonne donne l'étape prévue, voir la [feuille de route](roadmap.
 | État des gateways | Lu par l'[Admin API](admin-api.md) | Disponible |
 | OpenTelemetry | Traces envoyées à votre collecteur | Disponible |
 | Envoi des journaux | Journal d'accès envoyé par lots à une adresse HTTP | Disponible |
-| Échanges complets | Requêtes et réponses, corps compris, envoyées à Fluent Bit | Prochaine version |
+| Échanges complets | Requêtes et réponses, corps compris, envoyées à Fluent Bit | Disponible |
 
 ## AI Gateway
 

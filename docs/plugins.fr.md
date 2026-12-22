@@ -10,8 +10,8 @@ besoin.
 
 <!-- diagram: request -->
 
-Treize sont livrés avec la version 0.1.0, et deux de plus avec la prochaine. Pour les relier à Prometheus, à Grafana ou à
-votre fournisseur d'identité, voyez les [intégrations](integrations.md).
+Quinze sont livrés avec la version 0.2.0. Pour les relier à Prometheus, à Grafana ou à votre fournisseur d'identité,
+voyez les [intégrations](integrations.md).
 
 <!-- diagram: plugins -->
 
@@ -102,8 +102,8 @@ Refuse les requêtes dont le corps est trop gros.
 | --- | --- | --- |
 | `max_bytes` | obligatoire | Taille maximale du corps, en octets |
 
-`SOAIG_MAX_BODY_SIZE`, 10 Mo par défaut, est la limite de toute la gateway : ce plugin ne peut que descendre
-en dessous.
+La [limite du service](operations.md#taille-maximale-des-requetes) s'applique dans tous les cas : ce plugin ne peut que
+descendre en dessous.
 
 ### cors
 
@@ -155,9 +155,6 @@ Change les en-têtes d'une réponse avant qu'elle n'atteigne le client.
 | `headers.set` | En-têtes à ajouter ou à remplacer |
 
 ### mock
-
-!!! note "À venir avec la prochaine version"
-    Ce plugin est écrit, mais il n'est pas dans les images 0.1.0.
 
 Renvoie une réponse fixe, sans appeler votre API. Il permet de travailler sur une application avant que l'API existe.
 
@@ -223,9 +220,6 @@ Envoie le journal d'accès à une adresse HTTP, par lots, sous forme de tableau 
 | `batch_size`, `flush_interval` | `200`, `1` | Taille maximale d'un lot, et secondes d'attente avant son envoi |
 
 ### fluent-bit
-
-!!! note "À venir avec la prochaine version"
-    Ce plugin est écrit, mais il n'est pas dans les images 0.1.0.
 
 Envoie chaque requête et sa réponse, en-têtes et corps compris, à l'entrée HTTP de Fluent Bit.
 

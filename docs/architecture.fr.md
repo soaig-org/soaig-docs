@@ -16,7 +16,7 @@ la configuration, et lui seul touche à la base de données.
 | --- | --- | --- |
 | Gateway | OpenResty (NGINX et LuaJIT) | Exécute les plugins et transmet les requêtes |
 | Control plane | Go, PostgreSQL | Vérifie et garde la configuration, sert l'Admin API |
-| Portail d'admin | Application web | Client de l'Admin API, embarqué dans le control plane, prévu pour la v1.0 |
+| Portail d'admin | Application web | Client de l'Admin API, embarqué dans le control plane |
 
 ## Le chemin d'une requête
 

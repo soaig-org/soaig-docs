@@ -6,8 +6,8 @@ description: "Security of Soaig: separated planes, mTLS, hashed tokens, signed i
 # Security
 
 !!! note "Design goals"
-    The measures below are acceptance criteria of v1.0. Vaults are not built yet, the audit log
-    comes with the next version, and nothing has been audited by a third party.
+    The measures below are acceptance criteria of v1.0. Vaults are not built yet, and
+    nothing has been audited by a third party.
 
 ## By design
 
@@ -30,6 +30,9 @@ file system.
 **Secrets in the configuration.** A secret written in the settings of a plugin, such as an `Authorization` header for
 `http-log`, is stored as it is. Anyone who can read the configuration can read it. Give these secrets the smallest rights
 you can. Later, a configuration will point to a vault instead.
+
+**Workspaces share the routes.** A role protects the configuration of a workspace, not its traffic: an `editor` can create a
+route that takes the traffic of another one. See [users and roles](admin-api.md#users-and-roles).
 
 **Plugins are not isolated.**
 LuaJIT does not isolate the memory of plugins from each other. A restricted environment prevents

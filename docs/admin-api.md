@@ -10,8 +10,14 @@ The control plane serves a REST API, which `soaigctl` uses too. Its full contrac
 running control plane at `/openapi.yaml`.
 
 !!! warning "Keep it private"
-    The Admin API speaks plain HTTP. Keep it on a private network or behind a TLS proxy. It has one
-    administrator token for now: [users and roles](#users-and-roles) come with the next version.
+    The Admin API speaks plain HTTP. Keep it on a private network or behind a TLS proxy.
+    `SOAIG_ADMIN_ALLOWED_IPS` also limits who can reach it, such as `10.0.0.0/8,192.0.2.7`.
+
+## The portal
+
+The control plane also serves a web interface, at `/portal/`: <http://localhost:8001/portal/> in development. It shows the
+traffic of the gateways and edits their configuration, through the same API. Sign in with the administrator token, then
+create an account for each person. `SOAIG_PORTAL=off` disables it.
 
 ## First call
 
@@ -42,9 +48,6 @@ the changes.
 
 ## Users and roles
 
-!!! note "Coming with the next version"
-    This part is written, but it is not in the 0.1.0 images.
-
 Each person gets an account, with a role in each workspace. The role of the workspace `*` applies to all of them.
 
 | Who | What they can do |
@@ -64,6 +67,10 @@ curl "http://localhost:8001/v1/audit?workspace=default" -H "Authorization: Beare
 ```
 
 A script uses a token with a name and an end date, which has the rights of its user.
+
+!!! warning "Workspaces share the routes"
+    Workspaces share the hosts and the paths of the gateways: the route of an `editor` can take the traffic of another
+    workspace. Only give this role to people that you trust with the whole gateway.
 
 !!! warning "A viewer reads the secrets too"
     A secret written in the settings of a plugin is stored and returned as it is, see

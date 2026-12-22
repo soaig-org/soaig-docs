@@ -374,12 +374,3 @@
   display: block;
   font-size: 0.7rem;
 }
-
-.soaig-catalog em {
-  color: var(--md-default-fg-color--light);
-  font-style: normal;
-}
-
-.soaig-catalog em::before {
-  content: "· ";
-}
