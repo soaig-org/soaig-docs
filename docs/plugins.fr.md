@@ -325,7 +325,7 @@ Envoie chaque requête et sa réponse, en-têtes et corps compris, à l'entrée 
 | Plugin | Prévu pour |
 | --- | --- |
 | OpenID Connect, mTLS, validation des requêtes, cache, bascule de trafic, WAF | v1.0 |
-| [Proxy MCP, vos propres MCP Apps](ai-gateway.md) | Phase 3 |
+| [Proxy MCP, vos propres MCP Apps](ai-gateway.md) | Prévu |
 
 ## Où s'applique un plugin
 

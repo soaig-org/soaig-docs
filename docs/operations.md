@@ -86,10 +86,6 @@ routes:
     retries: 0
 ```
 
-!!! note "After version 0.2.0"
-    Version 0.2.0 only accepts these settings on a service, and does not try again after a 502, 503 or 504. Both come
-    with the next version.
-
 | Setting | Default of a service | Meaning |
 | --- | --- | --- |
 | `connect_timeout` | `5000` | Longest wait to connect |
@@ -129,6 +125,13 @@ A body sent without its length is stored up to the ceiling before it is refused.
 2. Start the new version of the control plane. It updates the schema by itself. If that fails, nothing changes and it does
    not start.
 3. Start the new version of the gateways. The others keep serving meanwhile.
+4. Use the new plugins and settings once every gateway runs the new version. An older gateway refuses a configuration
+   that contains them, and keeps the previous one.
+
+!!! warning "From 0.2.0 to 0.3.0"
+    The gateway now also tries again after a 502, 503 or 504: a service that fails can receive a `GET` up to 3 times. Set
+    `retries: 0` on a service or a route to turn it off. Bodies up to 1 MB now stay in memory, so the gateway can use
+    more of it.
 
 ## All the settings
 

@@ -18,7 +18,7 @@ the same rules for your AI agents.
 [Try Soaig](getting-started.md){ .md-button .md-button--primary }
 [See the code](https://github.com/soaig-org/soaig-core){ .md-button }
 
-Open source. Version 0.2 to try, not ready for production yet.
+Open source. Version 0.3 to try, not ready for production yet.
 { .soaig-hero__status }
 
 </div>
@@ -147,13 +147,13 @@ with the keys, rights and quotas you already have.
 <div class="soaig-section soaig-section--split" markdown>
 <div markdown>
 
-Coming with the AI gateway
+MCP Apps
 { .soaig-tag }
 
 ## Your application, inside the conversation
 
-With MCP Apps, an agent does not only answer with text: it opens your interface in the chat. Soaig will
-carry it, and each click that calls a tool will pass the same checks as the agent.
+With MCP Apps, an agent does not only answer with text. Today, Soaig shows the answer of your API as a table or as
+fields, inside the chat. Next, it will open the interfaces that you wrote.
 
 [Discover MCP Apps](ai-gateway.md#mcp-apps){ .soaig-more }
 

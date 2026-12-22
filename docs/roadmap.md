@@ -1,21 +1,31 @@
 ---
 title: "Roadmap: from API gateway to AI gateway"
-description: "The Soaig roadmap: foundations, gateway v0.1, control plane and portal v1.0, then the AI gateway."
+description: "The Soaig roadmap: API gateway, admin portal and AI gateway are here. The WAF comes next, then the plugin marketplace."
 ---
 
 # Roadmap
 
-Soaig is built in four phases. They come in this order, without announced dates.
+Soaig is built step by step, in this order. No date is announced: a step is released when it works.
 The [features](features.md) page says what already works.
 
 <!-- diagram: roadmap -->
 
-| Phase | Version | Content | Status |
+| Step | Version | Content | Status |
 | --- | --- | --- | --- |
-| 0. Foundations | | Repositories, continuous integration, this site | Done |
 | 1. Gateway | v0.1 | Gateway, control plane, Admin API, essential plugins, health checks, shared quotas, plugin template | Done |
-| 2. Portal | v1.0 | Since v0.2: admin portal, fleet view, users and roles, Helm chart. To come: WAF, marketplace | In progress |
-| 3. AI | after v1.0 | Already there: first LLM gateway, REST to MCP, first MCP App. To come: MCP proxy, your own MCP Apps, LLM fallback, portal assistant | In progress |
+| 2. Portal | v0.2 | Admin portal, fleet view, users and roles, audit log, Helm chart | Done |
+| 3. AI gateway | v0.3 | [LLM gateway](ai-gateway.md#llm-gateway), [REST to MCP](ai-gateway.md#exposing-an-api-in-one-click), first [MCP App](ai-gateway.md#mcp-apps). Also clusters of gateways and single sign-on | Done |
+| 4. WAF | | Attacks detected, then blocked, before they reach your APIs | Next |
+| 5. Marketplace | | A [catalog of plugins](marketplace.md) from the community | Planned |
+
+Version 1.0 comes after these steps, once the gateway is ready for production.
+
+## The AI gateway goes on
+
+- MCP proxy, in front of the MCP servers that you already have.
+- Your own interfaces in MCP Apps.
+- Fallback to another LLM provider after an error or a limit.
+- An assistant in the portal.
 
 ## After v1.0
 

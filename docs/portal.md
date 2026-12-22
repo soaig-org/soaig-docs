@@ -10,7 +10,7 @@ configuration without writing a file.
 
 <!-- screenshot: fleet | The fleet page: requests per second, errors, and the state of three gateways -->
 
-The screenshots show version 0.2.0, with the APIs of an imaginary shop. Click one to see it in full size.
+The screenshots show version 0.3.0, with the APIs of an imaginary shop. Click one to see it in full size.
 
 ## Sign in
 
@@ -26,6 +26,9 @@ The first time, nobody has an account yet:
 3. Open **Users** and [create your own account](#users-and-roles), as an administrator.
 4. Sign out, then sign in with your name and your password.
 
+When the control plane knows [the provider of your company](admin-api.md#single-sign-on), the page also has a button to
+sign in with it.
+
 Keep the administrator token for emergencies: it belongs to nobody, so the audit log cannot tell who used it. A session
 ends after 12 hours, or when you close the tab.
 
@@ -33,7 +36,7 @@ ends after 12 hours, or when you close the tab.
 
 The menu on the left has three parts:
 
-- **Fleet**: the gateways and their traffic.
+- **Fleet**, **Infrastructure** and **Clusters**: the gateways, their traffic, and what they serve.
 - **Workspace**: the APIs and their rules. The list at the top changes the workspace.
 - **Users** and **Audit log**: who can do what, and who did it. Only an administrator sees **Users**.
 
@@ -66,6 +69,19 @@ Choose a gateway to see its details.
 
 **Health of the targets** shows which addresses of your APIs answer. Here, `catalog-2` is down: the gateway sends its
 traffic to `catalog-1`.
+
+## See the whole platform
+
+**Infrastructure** draws the platform on one page: the control plane, the gateways, the services of each workspace and the
+consumers that use them.
+
+<!-- screenshot: infrastructure | The infrastructure map: three gateways, the services of the shop and an active consumer -->
+
+A service shows the last 5xx answer of the past two minutes, or the targets that are down. A consumer appears for five
+minutes after a request with its key or its token. The list at the top keeps a single workspace.
+
+**Clusters** groups the gateways by project. You choose there which workspaces each cluster serves, see
+[Separate the projects](deployment.md#separate-the-projects).
 
 ## Publish an API
 
@@ -124,10 +140,22 @@ Add the `rate-limiting` plugin to the route, with one or more limits.
 
 <!-- screenshot: quota | The settings of a quota: 250 requests per second and one million per day -->
 
-By default, each consumer has its own quota. To stop a plugin for a while, clear **Enabled** and save.
+By default, each consumer has its own quota. To stop a plugin for a while, use its switch in the
+list of plugins.
 
 !!! warning "Deleting a plugin can open an API"
     Without its `key-auth` plugin, a route answers everyone.
+
+## Offer an API to AI agents
+
+On the page of a service, choose **Expose as MCP**, then give the OpenAPI document of your API. Each operation becomes a
+tool.
+
+<!-- screenshot: agents | The tools of the catalog API: the two operations that read are selected -->
+
+Only the operations that read are selected. **Table or fields** adds an [interface](ai-gateway.md#mcp-apps) to the answer.
+The next page gives the address and the configuration to copy into your agent. See
+[AI gateway and MCP](ai-gateway.md#exposing-an-api-in-one-click).
 
 ## Change everything at once
 

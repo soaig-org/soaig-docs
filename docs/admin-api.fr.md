@@ -69,6 +69,30 @@ curl "http://localhost:8001/v1/audit?workspace=default" -H "Authorization: Beare
 
 Un script utilise un jeton qui porte un nom et une date de fin, avec les droits de son utilisateur.
 
+### Authentification unique
+
+Chacun peut aussi ouvrir le portail avec son compte d'entreprise, grâce au fournisseur OpenID Connect de celle-ci :
+
+1. Chez le fournisseur, créez un client avec l'adresse de retour `<SOAIG_PUBLIC_URL>/v1/session/oidc/callback`.
+
+2. Donnez ces variables au control plane, puis relancez-le :
+
+    | Variable | Sens |
+    | --- | --- |
+    | `SOAIG_OIDC_ISSUER` | Adresse du fournisseur |
+    | `SOAIG_OIDC_CLIENT_ID`, `SOAIG_OIDC_CLIENT_SECRET` | Ce que le fournisseur vous a donné pour Soaig |
+    | `SOAIG_PUBLIC_URL` | Adresse du control plane dans les navigateurs, en HTTPS |
+    | `SOAIG_OIDC_NAME` | Nom sur le bouton du portail, `SSO` par défaut |
+    | `SOAIG_OIDC_GROUPS_CLAIM` | Champ du jeton d'identité qui liste les groupes, `groups` par défaut |
+
+3. Donnez des droits aux groupes du fournisseur. Une personne qui n'en a aucun ne peut pas se connecter :
+
+```bash
+curl -X PUT http://localhost:8001/v1/groups/platform-team \
+  -H "Authorization: Bearer $SOAIG_ADMIN_TOKEN" \
+  -d '{"administrator": false, "roles": {"default": "editor"}}'
+```
+
 !!! warning "Les workspaces partagent les routes"
     Les workspaces partagent les hôtes et les chemins des gateways : la route d'un `editor` peut prendre le trafic d'un
     autre workspace. Ne donnez ce rôle qu'aux personnes à qui vous confieriez toute la gateway.
@@ -88,6 +112,8 @@ gateways appliquent en quelques secondes.
 | Adresse | Ce qu'elle indique |
 | --- | --- |
 | `GET /v1/data-planes` | Les gateways et leur état |
+| `GET /v1/clusters` | Les [clusters de gateways](deployment.md#separer-les-projets) et leurs workspaces |
+| `GET /v1/activity` | Quels services répondent, et quels consumers les utilisent |
 | `GET /v1/snapshot` | La version de la configuration active |
 | `GET /v1/plugins` | Les plugins disponibles et le schéma de leur configuration |
 | `GET /healthz`, `GET /readyz` | Si le processus tourne, si la base de données répond |

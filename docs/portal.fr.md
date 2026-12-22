@@ -10,7 +10,7 @@ Le portail est l'interface web de Soaig. Vous y suivez le trafic de vos gateways
 
 <!-- screenshot: fleet | La page Flotte : requêtes par seconde, erreurs et état de trois gateways -->
 
-Les copies d'écran montrent la version 0.2.0, avec les API d'une boutique imaginaire. Cliquez sur l'une d'elles pour la
+Les copies d'écran montrent la version 0.3.0, avec les API d'une boutique imaginaire. Cliquez sur l'une d'elles pour la
 voir en grand.
 
 ## Se connecter
@@ -27,6 +27,9 @@ La première fois, personne n'a encore de compte :
 3. Ouvrez **Utilisateurs** et [créez votre compte](#utilisateurs-et-roles), en tant qu'administrateur.
 4. Déconnectez-vous, puis reconnectez-vous avec votre nom et votre mot de passe.
 
+Quand le control plane connaît [le fournisseur de votre entreprise](admin-api.md#authentification-unique), la page a aussi
+un bouton pour se connecter avec lui.
+
 Gardez le jeton d'administrateur pour les urgences : il n'appartient à personne, et le journal d'audit ne peut donc pas
 dire qui s'en est servi. Une session se termine au bout de 12 heures, ou quand vous fermez l'onglet.
 
@@ -34,7 +37,7 @@ dire qui s'en est servi. Une session se termine au bout de 12 heures, ou quand v
 
 Le menu de gauche a trois parties :
 
-- **Flotte** : les gateways et leur trafic.
+- **Flotte**, **Infrastructure** et **Clusters** : les gateways, leur trafic, et ce qu'elles servent.
 - **Workspace** : les API et leurs règles. La liste, en haut, change de workspace.
 - **Utilisateurs** et **Journal d'audit** : qui peut faire quoi, et qui l'a fait. Seul un administrateur voit
   **Utilisateurs**.
@@ -69,6 +72,19 @@ Choisissez une gateway pour voir son détail.
 
 **Santé des cibles** montre quelles adresses de vos API répondent. Ici, `catalog-2` est en panne : la gateway envoie son
 trafic à `catalog-1`.
+
+## Voir toute la plateforme
+
+**Infrastructure** dessine la plateforme sur une page : le control plane, les gateways, les services de chaque workspace et
+les consumers qui les utilisent.
+
+<!-- screenshot: infrastructure | La carte de l'infrastructure : trois gateways, les services de la boutique et un consumer actif -->
+
+Un service montre la dernière réponse 5xx des deux dernières minutes, ou les cibles en panne. Un consumer apparaît pendant
+cinq minutes après une requête faite avec sa clé ou son jeton. La liste, en haut, garde un seul workspace.
+
+**Clusters** regroupe les gateways par projet. Vous y choisissez les workspaces que sert chaque cluster, voyez
+[Séparer les projets](deployment.md#separer-les-projets).
 
 ## Publier une API
 
@@ -128,10 +144,22 @@ Ajoutez le plugin `rate-limiting` à la route, avec une ou plusieurs limites.
 
 <!-- screenshot: quota | Les réglages d'un quota : 250 requêtes par seconde et un million par jour -->
 
-Par défaut, chaque consumer a son propre quota. Pour suspendre un plugin, décochez **Activé** et enregistrez.
+Par défaut, chaque consumer a son propre quota. Pour suspendre un plugin, utilisez son interrupteur
+dans la liste des plugins.
 
 !!! warning "Supprimer un plugin peut ouvrir une API"
     Sans son plugin `key-auth`, une route répond à tout le monde.
+
+## Offrir une API aux agents IA
+
+Sur la page d'un service, choisissez **Exposer en MCP**, puis donnez le document OpenAPI de votre API. Chaque opération
+devient un outil.
+
+<!-- screenshot: agents | Les outils de l'API catalog : les deux opérations de lecture sont choisies -->
+
+Seules les opérations de lecture sont choisies. **Tableau ou fiche** ajoute une [interface](ai-gateway.md#mcp-apps) à la
+réponse. La page suivante donne l'adresse et la configuration à copier dans votre agent. Voyez
+[AI Gateway et MCP](ai-gateway.md#exposer-une-api-en-un-clic).
 
 ## Tout changer d'un coup
 

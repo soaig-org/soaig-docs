@@ -1,21 +1,31 @@
 ---
 title: "Feuille de route : de l'API Gateway à l'IA"
-description: "La feuille de route de Soaig : socle, gateway v0.1, control plane et portail v1.0, puis AI Gateway."
+description: "La feuille de route de Soaig : l'API Gateway, le portail et l'AI Gateway sont là. Le WAF vient ensuite, puis la marketplace."
 ---
 
 # Feuille de route
 
-Soaig se construit en quatre phases. Elles s'enchaînent dans cet ordre, sans date annoncée.
+Soaig se construit étape par étape, dans cet ordre. Aucune date n'est annoncée : une étape sort quand elle marche.
 La page [Fonctionnalités](features.md) dit ce qui marche déjà.
 
 <!-- diagram: roadmap -->
 
-| Phase | Version | Contenu | État |
+| Étape | Version | Contenu | État |
 | --- | --- | --- | --- |
-| 0. Socle | | Dépôts, intégration continue, ce site | Fait |
 | 1. Gateway | v0.1 | Gateway, control plane, Admin API, plugins essentiels, contrôles de santé, quotas partagés, gabarit de plugin | Fait |
-| 2. Portail | v1.0 | Depuis la v0.2 : portail d'admin, vue de la flotte, utilisateurs et rôles, chart Helm. À venir : WAF, marketplace | En cours |
-| 3. IA | après la v1.0 | Déjà là : première LLM Gateway, REST vers MCP, première MCP App. À venir : proxy MCP, vos propres MCP Apps, repli entre LLM, assistant du portail | En cours |
+| 2. Portail | v0.2 | Portail d'admin, vue de la flotte, utilisateurs et rôles, journal d'audit, chart Helm | Fait |
+| 3. AI Gateway | v0.3 | [LLM Gateway](ai-gateway.md#llm-gateway), [REST vers MCP](ai-gateway.md#exposer-une-api-en-un-clic), première [MCP App](ai-gateway.md#mcp-apps). Aussi les clusters de gateways et l'authentification unique | Fait |
+| 4. WAF | | Les attaques détectées, puis bloquées, avant d'atteindre vos API | Prochaine étape |
+| 5. Marketplace | | Un [catalogue de plugins](marketplace.md) de la communauté | Prévu |
+
+La version 1.0 vient après ces étapes, quand la gateway sera prête pour la production.
+
+## La suite de l'AI Gateway
+
+- Proxy MCP, devant les serveurs MCP que vous avez déjà.
+- Vos propres interfaces dans les MCP Apps.
+- Repli vers un autre fournisseur de LLM après une erreur ou une limite.
+- Un assistant dans le portail.
 
 ## Après la v1.0
 

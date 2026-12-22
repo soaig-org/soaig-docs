@@ -31,7 +31,7 @@ from pathlib import Path
 from PIL import Image
 from playwright.sync_api import sync_playwright
 
-VERSION = "0.2.0"
+VERSION = "0.3.0"
 HERE = Path(__file__).parent
 IMAGES = HERE.parents[1] / "docs/assets/portal"
 ADMIN_API = "http://localhost:18001"
@@ -188,6 +188,18 @@ def configuration(page):
     page.locator(".form-footer").scroll_into_view_if_needed()
 
 
+def infrastructure(page):
+    open_path(page, "infrastructure")
+    page.locator('main a[href*="/consumers/"]').first.wait_for()
+
+
+def agents(page):
+    open_path(page, f"w/{WORKSPACE}/services/catalog/+mcp")
+    page.locator("textarea").fill((HERE / "catalog.openapi.yaml").read_text())
+    page.locator("main button.primary").click()
+    page.locator(".mcp-tools").wait_for()
+
+
 def user(page):
     open_path(page, "users/lucas")
 
@@ -215,6 +227,8 @@ SCREENS = {
     "plugins": plugins,
     "quota": quota,
     "configuration": configuration,
+    "infrastructure": infrastructure,
+    "agents": agents,
     "user": user,
     "account": account,
     "key": key,

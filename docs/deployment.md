@@ -22,8 +22,7 @@ both cases, your traffic never goes through it.
 !!! warning "Separate the projects with clusters"
     A gateway that names no cluster receives the whole configuration of its control plane, all workspaces included. If
     the gateway of one project must not serve the routes of another, put it in a cluster: it then only receives the
-    workspaces that an administrator gave to this cluster. The commands are in
-    [soaig-core](https://github.com/soaig-org/soaig-core#share-a-control-plane-between-projects).
+    workspaces that an administrator gave to this cluster. See [Separate the projects](#separate-the-projects).
 
 ## Central control plane
 
@@ -95,6 +94,33 @@ curl -H "Authorization: Bearer $SOAIG_ADMIN_TOKEN" http://localhost:8001/v1/data
 
 The answer lists `orders-1` and its state, `healthy` when it runs the last configuration. Then change the configuration with the [Admin API](admin-api.md).
 
+### Separate the projects
+
+A cluster is a group of gateways that serve the same workspaces. On the machine of the administrator, create the
+[workspace](admin-api.md) `payments`, then declare a cluster and issue its certificate:
+
+```bash
+curl -X PUT http://localhost:8001/v1/clusters/payments \
+  -H "Authorization: Bearer $SOAIG_ADMIN_TOKEN" \
+  -d '{"workspaces": ["payments"]}'
+soaigctl certs --dir certs --cluster payments
+```
+
+All the gateways of the cluster share `certs/payments`. On each server of the project, give the name of the cluster to the
+gateway:
+
+```bash
+sudo chown -R 65532:65532 payments
+docker run -d --name soaig-gateway --restart unless-stopped -p 8000:8000 \
+  -e SOAIG_CONTROL_PLANE=soaig.example.com:8005 -e SOAIG_CLUSTER=payments \
+  -v "$PWD/payments:/etc/soaig/tls:ro" -v soaig-state:/var/lib/soaig \
+  ltoinel/soaig-gateway:0.3.0
+```
+
+The gateway receives the content of its workspaces and nothing else. The certificate proves the name, so a project cannot
+join the cluster of another. A cluster that nobody declared appears in the portal when it connects, and receives an empty
+configuration.
+
 ### With Helm
 
 The same chart can install the central control plane in one cluster, and the gateways of each project in theirs. Follow
@@ -108,6 +134,10 @@ renew it yourself.
 
 The [Helm chart](https://github.com/soaig-org/soaig-charts/tree/main/charts/soaig) installs both. It needs Kubernetes 1.30
 or later, and a PostgreSQL database that already exists.
+
+!!! note "The chart installs version 0.2.0"
+    Version 0.1.1 of the chart comes before Soaig 0.3.0. Clusters, single sign-on and the AI plugins come with its next
+    version.
 
 <!-- diagram: cluster -->
 

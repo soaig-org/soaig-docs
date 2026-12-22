@@ -17,6 +17,9 @@ description: "Security of Soaig: separated planes, mTLS, hashed tokens, signed i
 - **Signed configuration**: a gateway refuses a snapshot whose signature is not valid.
 - **Tokens shown once**: only the hash of an API token is stored. Its `soaig_` prefix lets secret
   scanners spot it in a repository.
+- **Projects kept apart**: the gateways of a [cluster](deployment.md#separate-the-projects) only receive its workspaces,
+  and a certificate or a Kubernetes account proves their name.
+- **Keys of LLM providers in files**: they stay in the gateway, never in the configuration.
 - **Audit log**: each change of configuration is recorded with its author.
 
 ## Delivery
@@ -32,7 +35,8 @@ file system.
 you can. Later, a configuration will point to a vault instead.
 
 **Workspaces share the routes.** A role protects the configuration of a workspace, not its traffic: an `editor` can create a
-route that takes the traffic of another one. See [users and roles](admin-api.md#users-and-roles).
+route that takes the traffic of another one on the same gateways. Put the projects in
+[clusters](deployment.md#separate-the-projects) to avoid it. See [users and roles](admin-api.md#users-and-roles).
 
 **Plugins are not isolated.**
 LuaJIT does not isolate the memory of plugins from each other. A restricted environment prevents
