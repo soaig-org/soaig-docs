@@ -65,6 +65,10 @@ curl "http://localhost:8001/v1/audit?workspace=default" -H "Authorization: Beare
 
 A script uses a token with a name and an end date, which has the rights of its user.
 
+!!! warning "A viewer reads the secrets too"
+    A secret written in the settings of a plugin is stored and returned as it is, see
+    [the known limits](security.md#known-limits).
+
 ## Checked before it is saved
 
 A change is checked as a whole. A configuration that a gateway could not run is refused, with the list of

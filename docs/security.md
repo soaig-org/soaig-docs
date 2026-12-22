@@ -17,8 +17,6 @@ description: "Security of Soaig: separated planes, mTLS, hashed tokens, signed i
 - **Signed configuration**: a gateway refuses a snapshot whose signature is not valid.
 - **Tokens shown once**: only the hash of an API token is stored. Its `soaig_` prefix lets secret
   scanners spot it in a repository.
-- **Secrets by reference**: configurations point to a vault instead of holding secrets, which are masked in
-  the logs.
 - **Audit log**: each change of configuration is recorded with its author.
 
 ## Delivery
@@ -27,8 +25,13 @@ The release workflow signs the images with cosign, and publishes them with their
 Dependencies are pinned and updated by Dependabot. Containers run without root privileges, and accept a read-only
 file system.
 
-## Known limit
+## Known limits
 
+**Secrets in the configuration.** A secret written in the settings of a plugin, such as an `Authorization` header for
+`http-log`, is stored as it is. Anyone who can read the configuration can read it. Give these secrets the smallest rights
+you can. Later, a configuration will point to a vault instead.
+
+**Plugins are not isolated.**
 LuaJIT does not isolate the memory of plugins from each other. A restricted environment prevents
 accidents, not hostile code: a plugin loaded in the gateway must be trusted.
 

@@ -67,6 +67,10 @@ curl "http://localhost:8001/v1/audit?workspace=default" -H "Authorization: Beare
 
 Un script utilise un jeton qui porte un nom et une date de fin, avec les droits de son utilisateur.
 
+!!! warning "Un viewer lit aussi les secrets"
+    Un secret écrit dans les réglages d'un plugin est gardé et renvoyé tel quel, voir
+    [les limites connues](security.md#limites-connues).
+
 ## Vérifiée avant d'être enregistrée
 
 Un changement est vérifié dans son ensemble. Une configuration qu'une gateway ne pourrait pas exécuter est
