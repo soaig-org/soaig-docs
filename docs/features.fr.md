@@ -14,7 +14,7 @@ la dernière colonne donne l'étape prévue, voir la [feuille de route](roadmap.
 | Fonction | Ce qu'elle fait | État |
 | --- | --- | --- |
 | Services et routes | Routage par hôte, joker, préfixe de chemin, méthode et en-tête | Disponible |
-| Répartition de charge | Poids, nouvelles tentatives, réutilisation des connexions, flux et WebSocket | Disponible |
+| Répartition de charge | Poids, [délais et nouvelles tentatives](operations.md#delais-et-nouvelles-tentatives) par service ou par route, réutilisation des connexions, flux et WebSocket | Disponible |
 | Configuration à chaud | Une nouvelle configuration s'applique en quelques secondes, sans requête perdue | Disponible |
 | Fichiers déclaratifs | YAML gardé dans Git, avec simulation | Disponible |
 | Workspaces | Une configuration séparée pour chaque équipe. [Chaque gateway les sert toutes](deployment.md#choisir) | Disponible |

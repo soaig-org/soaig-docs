@@ -64,6 +64,45 @@ seconde. Si Redis s'arrête, le trafic continue et chaque gateway compte seule.
 Donnez à `SOAIG_TRUSTED_PROXIES` les adresses de vos répartiteurs, comme `10.0.0.0/8`. La gateway lit alors
 l'adresse du client dans `X-Forwarded-For`. Elle ignore cet en-tête s'il vient de quelqu'un d'autre.
 
+## Délais et nouvelles tentatives
+
+Un service a ses délais, en millisecondes, et son nombre de nouvelles tentatives. Une route peut remplacer chacun d'eux :
+
+```yaml
+services:
+  - name: orders
+    host: orders.internal
+    connect_timeout: 2000
+    read_timeout: 10000
+    retries: 2
+
+routes:
+  - name: orders
+    service: orders
+    paths: [/orders]
+  - name: reports
+    service: orders
+    paths: [/reports]
+    read_timeout: 120000
+    retries: 0
+```
+
+| Réglage | Défaut d'un service | Sens |
+| --- | --- | --- |
+| `connect_timeout` | `5000` | Attente maximale pour se connecter |
+| `write_timeout` | `60000` | Attente maximale entre deux écritures de la requête |
+| `read_timeout` | `60000` | Attente maximale sans aucun octet de la réponse |
+| `retries` | `2` | Autres tentatives après un échec, de 0 à 10 |
+
+La gateway réessaie quand elle ne peut pas se connecter, n'a pas de réponse à temps, ou reçoit un 502, 503 ou 504.
+Elle utilise une autre cible de l'upstream quand il y en a une. Si toutes les tentatives échouent, le client reçoit le
+dernier échec.
+
+Un `POST` ou un `PATCH` déjà envoyé n'est jamais répété : une commande n'est pas passée deux fois.
+
+Les délais s'appliquent à chaque tentative. Avec un `read_timeout` de 10 secondes et 2 nouvelles tentatives, un client
+peut attendre 30 secondes.
+
 ## Taille maximale des requêtes
 
 Un service refuse un corps de plus de 10 Mo, sauf si vous lui donnez sa propre limite, en octets :
