@@ -192,7 +192,7 @@ Calls an LLM provider with a key that stays in the gateway, and counts the token
 | `stream_usage` | `true` | Asks for the consumption of the streams. Turn it off only for a service that refuses `stream_options` |
 
 Only the calls whose tokens can be counted pass. The key would also open the files and the batches of your account:
-those get a 404.
+those get a 404. A field written twice, or `Model` in place of `model`, gets a 400.
 
 ### token-budget
 
