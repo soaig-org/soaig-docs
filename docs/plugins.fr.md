@@ -106,8 +106,9 @@ n'y a rien d'autre à installer.
 | `on_failure` | `refuse` | Avec `block`, une requête reçoit un 503 quand le moteur ne répond pas. `pass` l'accepte |
 | `timeout` | `2000` | Millisecondes d'attente du moteur |
 
-Commencez par `detect` et lisez les journaux de la gateway. Quand une requête sans danger est prise pour une attaque, sa
-ligne donne le numéro de la règle et le champ. Recopiez-les dans une exception, puis passez à `block` :
+Commencez par `detect` et ouvrez la page **Sécurité** du [portail](portal.md#lire-ce-que-trouve-le-waf). Quand une requête
+sans danger est prise pour une attaque, ignorez la règle depuis cette page, puis passez à `block`. Les journaux de la gateway
+donnent aussi le numéro de la règle et le champ, pour écrire l'exception vous-même :
 
 ```yaml
 plugins:

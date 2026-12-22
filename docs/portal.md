@@ -147,6 +147,18 @@ list of plugins.
 !!! warning "Deleting a plugin can open an API"
     Without its `key-auth` plugin, a route answers everyone.
 
+### Read what the WAF finds
+
+The page **Security** shows what the plugin [`waf`](plugins.md#waf) found in the last 24 hours: the suspicious requests by hour,
+the routes that they target, the rules that match the most and the last requests of each route. **Details** tells why a request
+looks like an attack: its rules, and the fields where they match. The values of the fields never leave the gateway.
+
+When you know that a request is harmless, choose **Ignore…** next to its rule. The portal proposes the field, and adds the
+exception to the plugin. When only attacks are left, change the `mode` of the plugin to `block`.
+
+The gateways keep these findings in memory, and a gateway that restarts forgets its own. For a longer history, or to receive an
+alert, use the metric `soaig_waf_requests_total` in Prometheus, or send the logs with `http-log` or `fluent-bit`.
+
 ## Offer an API to AI agents
 
 On the page of a service, choose **Expose as MCP**, then give the OpenAPI document of your API. Each operation becomes a

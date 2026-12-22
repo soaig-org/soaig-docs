@@ -104,8 +104,9 @@ is nothing else to install.
 | `on_failure` | `refuse` | With `block`, a request gets a 503 when the engine does not answer. `pass` accepts it |
 | `timeout` | `2000` | Milliseconds to wait for the engine |
 
-Start with `detect` and read the logs of the gateway. When a harmless request is taken for an attack, its line gives the
-number of the rule and the field. Copy them into an exception, then change to `block`:
+Start with `detect` and open the page **Security** of the [portal](portal.md#read-what-the-waf-finds). When a harmless request
+is taken for an attack, ignore the rule from there, then change to `block`. The logs of the gateway also give the number of the
+rule and the field, to write the exception yourself:
 
 ```yaml
 plugins:
