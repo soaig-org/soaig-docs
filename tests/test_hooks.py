@@ -10,6 +10,7 @@ import french_spacing
 import llms
 import project_stats
 import pytest
+import screenshots
 import seo
 import source_maps
 import tables
@@ -49,6 +50,19 @@ def test_diagram_is_in_the_language_of_the_page():
 def test_unknown_diagram_stops_the_build():
     with pytest.raises(ValueError, match="No diagram named nothing"):
         diagrams.on_page_content("<!-- diagram: nothing -->", None, config("en"))
+
+
+def test_screenshot_exists_in_each_color_scheme():
+    page = SimpleNamespace(url="fr/portal/")
+    html = screenshots.on_page_content('<!-- screenshot: fleet | La "flotte" -->', page, config("fr"))
+    for scheme in ("light", "dark"):
+        assert f'class="soaig-shot__{scheme}" href="../../assets/portal/fr/fleet-{scheme}.webp"' in html
+    assert html.count('alt="La &quot;flotte&quot;"') == 2
+
+
+def test_missing_screenshot_stops_the_build():
+    with pytest.raises(ValueError, match="No screenshot assets/portal/en/nothing"):
+        screenshots.on_page_content("<!-- screenshot: nothing | Nothing -->", SimpleNamespace(url=""), config("en"))
 
 
 def _table(headers, *rows):

@@ -42,7 +42,7 @@ the measure for the badge above. CI runs the same commands. Commit messages foll
 | --- | --- |
 | `docs/` | Pages in Markdown, stylesheets and images |
 | `diagrams/` | Diagrams of the pages |
-| `hooks/` | MkDocs hooks: diagrams, tables, counters, metadata for the search engines |
+| `hooks/` | MkDocs hooks: diagrams, screenshots, tables, counters, metadata for the search engines |
 | `overrides/` | Templates that extend the Material theme |
 | `tests/` | Tests of the hooks and of the built site |
 | `tools/` | Checks run by the Git hooks and by CI |
@@ -69,6 +69,12 @@ To add a language, for example Spanish:
 `<!-- diagram: name -->` in a page shows `diagrams/name.svg` (or `.html`). One file serves every
 language: `{{Your API|Votre API}}` holds the English and the French text. The colors come from the classes of
 `docs/stylesheets/diagrams.css`, for the light and the dark scheme.
+
+## Screenshots of the portal
+
+`<!-- screenshot: name | text -->` shows an image of `docs/assets/portal/`, in the language and the color scheme of the
+page. The text describes it. Nobody takes them by hand: `tools/screenshots/capture.py` starts the published images of
+Soaig in Docker, fills them with an example, and takes all of them again. Give it names to take only some.
 
 ## Counters
 

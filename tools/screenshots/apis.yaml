@@ -1,0 +1,13 @@
+# The APIs of the demonstration: fixed answers, and refunds that fail to show some errors.
+format: soaig/v1
+
+services:
+  - { name: api, host: nowhere.internal }
+
+routes:
+  - { name: everything, service: api, paths: [/] }
+  - { name: refunds, service: api, paths: [/refunds] }
+
+plugins:
+  - { name: answer, plugin: mock, route: everything, config: { body: '{"status": "ok"}' } }
+  - { name: failure, plugin: mock, route: refunds, config: { status: 503 } }

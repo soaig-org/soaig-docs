@@ -1,0 +1,306 @@
+#!/usr/bin/env -S uv run --script
+# /// script
+# requires-python = ">=3.13"
+# dependencies = ["pillow==12.1.0", "playwright==1.63.0"]
+# ///
+"""Takes the screenshots of the portal manual (docs/portal.md), in each language and color scheme.
+
+It starts the published images with compose.yaml, fills them with an online shop, sends real
+traffic, then writes docs/assets/portal/<language>/<name>-<scheme>.webp. It needs Docker.
+
+Usage: tools/screenshots/capture.py [name...]
+Without a name, it takes all of them, in about six minutes: the chart of the fleet covers five.
+PLAYWRIGHT_CHROMIUM is the path of a browser, to use instead of the one of Playwright.
+"""
+
+import http.client
+import io
+import itertools
+import json
+import math
+import os
+import secrets
+import subprocess
+import sys
+import threading
+import time
+import urllib.error
+import urllib.request
+from pathlib import Path
+
+from PIL import Image
+from playwright.sync_api import sync_playwright
+
+VERSION = "0.2.0"
+HERE = Path(__file__).parent
+IMAGES = HERE.parents[1] / "docs/assets/portal"
+ADMIN_API = "http://localhost:18001"
+PORTAL = f"{ADMIN_API}/portal/"
+GATEWAY_PORTS = (18101, 18102, 18103)
+VARIANTS = list(itertools.product(("en", "fr"), ("light", "dark")))
+SCREEN = {"width": 1280, "height": 800}
+CHART_SECONDS = 310
+WORKSPACE = "production"
+NEW_KEY = "mobile-app-2027"
+
+ADMIN_TOKEN = secrets.token_hex(24)
+PASSWORDS = {name: secrets.token_urlsafe(18) for name in ("camille", "lucas", "sarah")}
+
+
+# ===== Platform =====
+
+
+def compose(*arguments):
+    environment = os.environ | {
+        "SOAIG_VERSION": VERSION,
+        "SOAIG_ADMIN_TOKEN": ADMIN_TOKEN,
+        "SOAIG_POSTGRES_PASSWORD": secrets.token_hex(24),
+    }
+    subprocess.run(["docker", "compose", "-f", HERE / "compose.yaml", *arguments], env=environment, check=True)
+
+
+def call(method, path, body=None, token=ADMIN_TOKEN):
+    """Calls the Admin API. A text is sent as it is, anything else as JSON."""
+    data = body.encode() if isinstance(body, str) else body and json.dumps(body).encode()
+    request = urllib.request.Request(ADMIN_API + path, data, {"Authorization": f"Bearer {token}"}, method=method)
+    try:
+        with urllib.request.urlopen(request) as response:
+            content = response.read()
+    except urllib.error.HTTPError as error:
+        sys.exit(f"{method} {path}: {error.code} {error.read().decode()}")
+    return json.loads(content) if content else None
+
+
+def sign_in(name):
+    return call("POST", "/v1/session", {"name": name, "password": PASSWORDS[name]})["token"]
+
+
+def fill():
+    """Creates the shop as its team would do it, so that the audit log has a history.
+
+    Returns the session of the administrator and the API key of a consumer.
+    """
+    for workspace in (WORKSPACE, "staging"):
+        call("POST", "/v1/workspaces", {"name": workspace})
+    rights = {
+        "camille": {"administrator": True},
+        "lucas": {"roles": {"*": "viewer", WORKSPACE: "editor", "staging": "editor"}},
+        "sarah": {"roles": {WORKSPACE: "viewer"}},
+    }
+    for name, right in rights.items():
+        call("POST", "/v1/users", {"name": name, "password": PASSWORDS[name], **right})
+
+    camille, lucas = sign_in("camille"), sign_in("lucas")
+    shop = f"/v1/workspaces/{WORKSPACE}"
+    call("PUT", f"{shop}/config", (HERE / "shop.yaml").read_text(), camille)
+    for consumer in ("web-shop", "acme"):
+        call("POST", f"{shop}/keys", {"name": f"{consumer}-2026", "consumer": consumer}, lucas)
+    key = call("POST", f"{shop}/keys", {"name": "mobile-app-2026", "consumer": "mobile-app"}, lucas)["key"]
+    quota = {
+        "name": "orders-quota",
+        "plugin": "rate-limiting",
+        "route": "orders",
+        "config": {"limits": [{"window": "second", "limit": 250}, {"window": "day", "limit": 1_000_000}]},
+    }
+    call("PUT", f"{shop}/plugins/orders-quota", quota, lucas)
+    for name, days in (("ci-deployment", 90), ("laptop", 30)):
+        expiry = time.strftime("%Y-%m-%dT00:00:00Z", time.gmtime(time.time() + days * 86_400))
+        call("POST", "/v1/me/tokens", {"name": name, "expires_at": expiry}, camille)
+    return camille, key
+
+
+def send_traffic(port, key):
+    """Calls the APIs through a gateway, with a rate that goes up and down. Never returns."""
+    paths = ["/orders/42", "/catalog/shoes", "/orders", "/catalog", "/payments/7"] * 12 + ["/payments/refunds"]
+    connection = http.client.HTTPConnection("localhost", port)
+    for path in itertools.cycle(paths):
+        started = time.monotonic()
+        try:
+            connection.request("GET", path, headers={"Host": "api.example.com", "X-API-Key": key})
+            connection.getresponse().read()
+        except OSError:
+            connection.close()
+            time.sleep(1)
+        rate = 45 + 18 * math.sin(started / 40 + port) + 7 * math.sin(started / 13)
+        time.sleep(max(0, 1 / rate - (time.monotonic() - started)))
+
+
+# ===== Screens: each function brings a page to the state to show =====
+
+
+def open_path(page, path):
+    page.goto(PORTAL + path)
+    page.locator("h1").wait_for()
+    page.wait_for_load_state("networkidle")
+
+
+def sign_in_page(page):
+    page.evaluate("sessionStorage.clear()")
+    page.goto(PORTAL)
+    page.locator(".link").click()
+
+
+def palette(page):
+    open_path(page, f"w/{WORKSPACE}/routes")
+    page.keyboard.press("Control+k")
+    page.get_by_role("combobox").last.fill("orders")
+
+
+def new_service(page):
+    open_path(page, f"w/{WORKSPACE}/services/+new")
+    fields = page.locator("form input")
+    fields.nth(0).fill("invoices")
+    fields.nth(1).fill("invoices.internal")
+    fields.nth(2).fill("8080")
+
+
+def route(page):
+    open_path(page, f"w/{WORKSPACE}/routes/orders")
+
+
+def plugins(page):
+    open_path(page, f"w/{WORKSPACE}/plugins/+new")
+    page.locator(".catalog").first.wait_for()
+
+
+def quota(page):
+    open_path(page, f"w/{WORKSPACE}/plugins/orders-quota")
+
+
+def key(page):
+    keys = f"/v1/workspaces/{WORKSPACE}/keys"
+    if any(existing["name"] == NEW_KEY for existing in call("GET", keys)["items"]):
+        call("DELETE", f"{keys}/{NEW_KEY}")
+    open_path(page, f"w/{WORKSPACE}/keys/+new")
+    page.locator("form input").first.fill(NEW_KEY)
+    page.locator("form select").first.select_option("mobile-app")
+    page.locator("form button[type=submit]").click()
+    page.get_by_role("dialog").locator("code").wait_for()
+
+
+def configuration(page):
+    open_path(page, f"w/{WORKSPACE}/+configuration")
+    file = page.locator("textarea")
+    yaml = file.input_value()
+    file.fill(yaml.replace("limit: 250", "limit: 400").replace("web-shop-2026", "web-shop-2027"))
+    page.locator(".form-footer .primary").click()
+    page.locator(".changes").wait_for()
+    page.locator(".form-footer").scroll_into_view_if_needed()
+
+
+def user(page):
+    open_path(page, "users/lucas")
+
+
+def account(page):
+    open_path(page, "account")
+
+
+def audit(page):
+    open_path(page, f"audit?workspace={WORKSPACE}")
+
+
+def change(page):
+    open_path(page, f"audit?workspace={WORKSPACE}&kind=plugin&name=orders-quota")
+    page.locator(".row-actions button").first.click()
+
+
+SCREENS = {
+    # The log first: the screen of the key adds changes to it
+    "audit": audit,
+    "change": change,
+    "palette": palette,
+    "service": new_service,
+    "route": route,
+    "plugins": plugins,
+    "quota": quota,
+    "configuration": configuration,
+    "user": user,
+    "account": account,
+    "key": key,
+    # Last: it closes the session
+    "sign-in": sign_in_page,
+}
+# They need the traffic that one page has seen for a while.
+FLEET_SCREENS = ("fleet", "gateway")
+
+
+# ===== Captures =====
+
+
+def save(page, name, language, scheme):
+    page.wait_for_timeout(400)  # the end of the transitions
+    target = IMAGES / language / f"{name}-{scheme}.webp"
+    target.parent.mkdir(parents=True, exist_ok=True)
+    Image.open(io.BytesIO(page.screenshot())).save(target, quality=86, method=6)
+    print(target.relative_to(IMAGES), f"{target.stat().st_size // 1024} KB")
+
+
+def new_page(browser, token, language, scheme):
+    context = browser.new_context(
+        viewport=SCREEN, device_scale_factor=2, locale=language, timezone_id="Europe/Paris", color_scheme=scheme
+    )
+    settings = {"soaig.language": language, "soaig.theme": scheme, "soaig.workspace": WORKSPACE}
+    context.add_init_script(
+        f"for (const [key, value] of Object.entries({json.dumps(settings)})) localStorage.setItem(key, value);"
+    )
+    page = context.new_page()
+    page.goto(PORTAL)
+    page.evaluate("token => sessionStorage.setItem('soaig.token', token)", token)
+    page.set_default_timeout(20_000)
+    return page
+
+
+def capture_screens(pages, names):
+    """Takes a screen in every variant before the next one: the first ones do not see what the last ones change."""
+    for name in names:
+        for (language, scheme), page in pages.items():
+            SCREENS[name](page)
+            if name != "sign-in":
+                page.locator(".configuration-state[data-complete=true]").wait_for()
+            save(page, name, language, scheme)
+
+
+def capture_fleet(page, names):
+    """Stays in the same page, which would forget the traffic if it was loaded again."""
+    for name in names:
+        if name == "gateway":
+            page.locator("tbody a").first.click()
+            page.evaluate("scrollTo(0, 120)")  # down to the health of the targets
+        for language, scheme in VARIANTS:
+            preferences = page.locator(".preferences select")
+            preferences.nth(0).select_option(language)
+            preferences.nth(1).select_option(scheme)
+            chart = page.locator(".chart-plot").bounding_box()
+            page.mouse.move(chart["x"] + chart["width"] * 0.72, chart["y"] + chart["height"] / 2)
+            save(page, name, language, scheme)
+
+
+def main(names):
+    unknown = set(names) - {*SCREENS, *FLEET_SCREENS}
+    if unknown:
+        sys.exit(f"Unknown screens: {', '.join(sorted(unknown))}")
+    screens = [name for name in SCREENS if not names or name in names]
+    fleet_screens = [name for name in FLEET_SCREENS if not names or name in names]
+    try:
+        compose("up", "--detach", "--wait", "postgres", "control-plane", "paris-1", "paris-2", "frankfurt-1", "apis")
+        token, key = fill()
+        for port in GATEWAY_PORTS:
+            threading.Thread(target=send_traffic, args=(port, key), daemon=True).start()
+        with sync_playwright() as playwright:
+            browser = playwright.chromium.launch(executable_path=os.environ.get("PLAYWRIGHT_CHROMIUM"))
+            started = time.monotonic()
+            if fleet_screens:
+                fleet = new_page(browser, token, "en", "light")
+                open_path(fleet, "")
+            pages = {(language, scheme): new_page(browser, token, language, scheme) for language, scheme in VARIANTS}
+            capture_screens(pages, screens)
+            if fleet_screens:
+                fleet.wait_for_timeout(max(0, CHART_SECONDS - (time.monotonic() - started)) * 1000)
+                capture_fleet(fleet, fleet_screens)
+    finally:
+        compose("down", "--volumes")
+
+
+if __name__ == "__main__":
+    main(sys.argv[1:])

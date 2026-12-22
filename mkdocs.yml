@@ -100,6 +100,7 @@ plugins:
             Documentation: Documentation
             Overview: Vue d'ensemble
             Getting started: Démarrer
+            Admin portal: Portail d'administration
             Admin API: Admin API
             Deployment: Déploiement
             Operating Soaig: Exploiter Soaig
@@ -138,6 +139,7 @@ extra:
 hooks:
   - hooks/project_stats.py
   - hooks/diagrams.py
+  - hooks/screenshots.py
   - hooks/tables.py
   - hooks/asset_versions.py
   - hooks/seo.py
@@ -152,6 +154,7 @@ extra_css:
   - stylesheets/home.css
   - stylesheets/diagrams.css
   - stylesheets/tables.css
+  - stylesheets/screenshots.css
 
 validation:
   links:
@@ -181,6 +184,7 @@ nav:
   - Documentation:
       - Overview: docs.md
       - Getting started: getting-started.md
+      - Admin portal: portal.md
       - Admin API: admin-api.md
       - Deployment: deployment.md
       - Operating Soaig: operations.md
