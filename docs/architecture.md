@@ -16,7 +16,7 @@ manages the configuration, and only the control plane touches the database.
 | --- | --- | --- |
 | Gateway | OpenResty (NGINX and LuaJIT) | Runs the plugins and forwards the requests |
 | Control plane | Go, PostgreSQL | Checks and stores the configuration, serves the Admin API |
-| Admin portal | Web application | Client of the Admin API, embedded in the control plane, planned for v1.0 |
+| Admin portal | Web application | Client of the Admin API, embedded in the control plane |
 
 ## The path of a request
 

@@ -63,10 +63,36 @@ second. If Redis stops, the traffic goes on and each gateway counts alone.
 Set `SOAIG_TRUSTED_PROXIES` to the addresses of your load balancers, such as `10.0.0.0/8`. The gateway then
 reads the address of the client in `X-Forwarded-For`. It ignores this header from anyone else.
 
+## Largest request body
+
+A service refuses a body above 10 MB, unless you set its own limit, in bytes:
+
+```yaml
+services:
+  - name: files
+    host: files.internal
+    max_body_size: 52428800
+```
+
+| Variable of the gateway | Default | Meaning |
+| --- | --- | --- |
+| `SOAIG_MAX_BODY_SIZE` | `10m` | Limit of a service without `max_body_size` |
+| `SOAIG_BODY_SIZE_CEILING` | `100m` | Largest `max_body_size` that the gateway applies |
+
+A body sent without its length is stored up to the ceiling before it is refused.
+
+## Update
+
+1. Save the database, for example with `pg_dump`: going back to an older version is not supported once its schema has
+   changed.
+2. Start the new version of the control plane. It updates the schema by itself. If that fails, nothing changes and it does
+   not start.
+3. Start the new version of the gateways. The others keep serving meanwhile.
+
 ## All the settings
 
 The variables of the gateway and of the control plane are listed in the
 [README of soaig-core](https://github.com/soaig-org/soaig-core#settings).
 
 !!! warning "Two ports to keep private"
-    The Admin API (8001) and the status port of the gateway (8100) must not be reachable from the internet.
+    The Admin API and the portal (8001) and the status port of the gateway (8100) must not be reachable from the internet.

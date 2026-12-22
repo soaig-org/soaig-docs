@@ -71,9 +71,6 @@ plugins:
 
 ## Whole exchanges: Fluent Bit
 
-!!! note "Coming with the next version"
-    This plugin is written, but it is not in the 0.1.0 images.
-
 Keep the requests and the responses, then send them wherever Fluent Bit can. This example leaves out the bodies, which may
 hold personal data:
 

@@ -64,10 +64,36 @@ seconde. Si Redis s'arrête, le trafic continue et chaque gateway compte seule.
 Donnez à `SOAIG_TRUSTED_PROXIES` les adresses de vos répartiteurs, comme `10.0.0.0/8`. La gateway lit alors
 l'adresse du client dans `X-Forwarded-For`. Elle ignore cet en-tête s'il vient de quelqu'un d'autre.
 
+## Taille maximale des requêtes
+
+Un service refuse un corps de plus de 10 Mo, sauf si vous lui donnez sa propre limite, en octets :
+
+```yaml
+services:
+  - name: files
+    host: files.internal
+    max_body_size: 52428800
+```
+
+| Variable de la gateway | Défaut | Sens |
+| --- | --- | --- |
+| `SOAIG_MAX_BODY_SIZE` | `10m` | Limite d'un service sans `max_body_size` |
+| `SOAIG_BODY_SIZE_CEILING` | `100m` | Plus grand `max_body_size` que la gateway applique |
+
+Un corps envoyé sans sa longueur est stocké jusqu'à ce plafond avant d'être refusé.
+
+## Mettre à jour
+
+1. Sauvegardez la base, par exemple avec `pg_dump` : revenir à une version plus ancienne n'est pas pris en charge une fois
+   son schéma modifié.
+2. Lancez la nouvelle version du control plane. Il met le schéma à jour tout seul. En cas d'échec, rien ne change et il ne
+   démarre pas.
+3. Lancez la nouvelle version des gateways. Les autres continuent de servir pendant ce temps.
+
 ## Tous les réglages
 
 Les variables de la gateway et du control plane sont listées dans le
 [README de soaig-core](https://github.com/soaig-org/soaig-core#settings).
 
 !!! warning "Deux ports à garder privés"
-    L'Admin API (8001) et le port d'état de la gateway (8100) ne doivent pas être joignables depuis internet.
+    L'Admin API et le portail (8001) et le port d'état de la gateway (8100) ne doivent pas être joignables depuis internet.

@@ -7,7 +7,7 @@ description: "La sécurité de Soaig : plans séparés, mTLS, jetons hachés, im
 
 !!! note "Objectifs de conception"
     Les mesures ci-dessous sont des critères d'acceptation de la v1.0. Les coffres ne sont pas
-    encore construits, le journal d'audit arrive avec la prochaine version, et rien n'a été audité par un tiers.
+    encore construits, et rien n'a été audité par un tiers.
 
 ## Dès la conception
 
@@ -30,6 +30,9 @@ un système de fichiers en lecture seule.
 **Les secrets dans la configuration.** Un secret écrit dans les réglages d'un plugin, comme un en-tête `Authorization`
 pour `http-log`, est gardé tel quel. Toute personne qui peut lire la configuration peut le lire. Donnez à ces secrets le
 moins de droits possible. Plus tard, une configuration pointera vers un coffre à la place.
+
+**Les workspaces partagent les routes.** Un rôle protège la configuration d'un workspace, pas son trafic : un `editor` peut
+créer une route qui prend le trafic d'un autre. Voir [les utilisateurs et les rôles](admin-api.md#utilisateurs-et-roles).
 
 **Les plugins ne sont pas isolés.**
 LuaJIT n'isole pas la mémoire des plugins entre eux. Un environnement restreint évite les accidents, pas

@@ -9,8 +9,8 @@ Authentication, quotas, metrics: every policy of Soaig is a plugin. You enable t
 
 <!-- diagram: request -->
 
-Thirteen come with version 0.1.0, and two more with the next one. To connect them to Prometheus, Grafana or your identity
-provider, see [Integrations](integrations.md).
+Fifteen come with version 0.2.0. To connect them to Prometheus, Grafana or your identity provider, see
+[Integrations](integrations.md).
 
 <!-- diagram: plugins -->
 
@@ -100,7 +100,7 @@ Refuses requests whose body is too large.
 | --- | --- | --- |
 | `max_bytes` | required | Largest body, in bytes |
 
-`SOAIG_MAX_BODY_SIZE`, 10 MB by default, is the limit of the whole gateway: this plugin can only go below it.
+The [limit of the service](operations.md#largest-request-body) applies in any case: this plugin can only go below it.
 
 ### cors
 
@@ -152,9 +152,6 @@ Changes the headers of a response before it reaches the client.
 | `headers.set` | Headers to add or replace |
 
 ### mock
-
-!!! note "Coming with the next version"
-    This plugin is written, but it is not in the 0.1.0 images.
 
 Answers with a fixed response, without calling your API. Use it to work on an application before the API exists.
 
@@ -220,9 +217,6 @@ Sends the access log to an HTTP address, in batches, as a JSON array.
 | `batch_size`, `flush_interval` | `200`, `1` | Largest batch, and seconds to wait before sending it |
 
 ### fluent-bit
-
-!!! note "Coming with the next version"
-    This plugin is written, but it is not in the 0.1.0 images.
 
 Sends each request and its response, headers and bodies included, to the HTTP input of Fluent Bit.
 
