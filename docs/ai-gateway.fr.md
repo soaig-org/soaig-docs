@@ -217,10 +217,16 @@ Le format ne change pas : Soaig ne traduit pas d'un fournisseur à l'autre.
 | Google Gemini | `openai` | `generativelanguage.googleapis.com`, `/v1beta/openai` |
 | Mistral | `openai` | `api.mistral.ai`, `/v1`, avec `stream_usage: false` |
 | Azure OpenAI | `openai` | `<resource>.openai.azure.com`, `/openai/v1` |
-| Un serveur compatible avec OpenAI | `openai` | Son adresse |
+| Ollama, sur votre propre machine | `openai` | Son adresse avec le port 11434 et le protocole `http`, `/v1`, sans `secret` |
+| Un autre serveur compatible avec OpenAI | `openai` | Son adresse |
 
 Ces réglages viennent de la documentation de chaque fournisseur. Les tests automatiques utilisent un faux
-fournisseur, pas les vrais.
+fournisseur. Parmi les vrais, seul Ollama a été essayé, à la main.
+
+!!! tip "Avec Ollama"
+    Laissez `stream_usage` actif, sinon les tokens des flux ne sont pas comptés. Quand Ollama n'écoute que sur
+    `127.0.0.1`, il répond 403 aux noms qu'il ne connaît pas : utilisez une adresse IP, `localhost`, ou
+    `host.docker.internal` depuis Docker Desktop.
 
 ### Suivre les tokens
 

@@ -11,7 +11,8 @@ feature is only planned.
 ## Where to start
 
 - Start Soaig in a few minutes: [Getting started](getting-started.md)
-- Change the configuration: [Admin API](admin-api.md)
+- Use the web interface: [Admin portal](portal.md)
+- Change the configuration from a script: [Admin API](admin-api.md)
 - Understand how it works: [Architecture](architecture.md)
 - Open an API to AI agents: [AI gateway and MCP](ai-gateway.md)
 - Use it in a chat: [Connect ChatGPT, Claude and Gemini](connect-ai-apps.md)

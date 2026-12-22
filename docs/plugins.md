@@ -191,7 +191,7 @@ Calls an LLM provider with a key that stays in the gateway, and counts the token
 | `secret` | | Name of the file that holds the key, in `SOAIG_SECRETS_DIR/<workspace>` |
 | `models` | all | Models that clients may call |
 | `aliases` | | Names that clients may use in place of a model, such as `fast` |
-| `stream_usage` | `true` | Asks for the consumption of the streams. Turn it off for a service that refuses `stream_options` |
+| `stream_usage` | `true` | Asks for the consumption of the streams. Turn it off only for a service that refuses `stream_options` |
 
 Only the calls whose tokens can be counted pass. The key would also open the files and the batches of your account:
 those get a 404.

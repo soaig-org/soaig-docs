@@ -11,7 +11,8 @@ quand une fonction est seulement prévue.
 ## Par où commencer
 
 - Lancer Soaig en quelques minutes : [Démarrer](getting-started.md)
-- Changer la configuration : [Admin API](admin-api.md)
+- Utiliser l'interface web : [Portail d'administration](portal.md)
+- Changer la configuration depuis un script : [Admin API](admin-api.md)
 - Comprendre son fonctionnement : [Architecture](architecture.md)
 - Ouvrir une API aux agents IA : [AI Gateway et MCP](ai-gateway.md)
 - L'utiliser dans un chat : [Connecter ChatGPT, Claude et Gemini](connect-ai-apps.md)

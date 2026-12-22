@@ -1,0 +1,210 @@
+---
+title: "Portail d'administration : le manuel illustré"
+description: "Utiliser le portail de Soaig : suivre le trafic, publier et protéger une API, gérer les clés, les utilisateurs et le journal d'audit."
+---
+
+# Portail d'administration
+
+Le portail est l'interface web de Soaig. Vous y suivez le trafic de vos gateways, et vous changez leur configuration sans
+écrire de fichier.
+
+<!-- screenshot: fleet | La page Flotte : requêtes par seconde, erreurs et état de trois gateways -->
+
+Les copies d'écran montrent la version 0.2.0, avec les API d'une boutique imaginaire. Cliquez sur l'une d'elles pour la
+voir en grand.
+
+## Se connecter
+
+Le control plane sert le portail à l'adresse `/portal/`. Avec `./start.sh`, il se trouve sur
+<http://localhost:8001/portal/>. Pour lancer Soaig, voyez [Démarrer](getting-started.md).
+
+<!-- screenshot: sign-in | La page de connexion, avec le champ du jeton d'administrateur -->
+
+La première fois, personne n'a encore de compte :
+
+1. Choisissez **Se connecter avec le jeton d'administrateur**.
+2. Collez la valeur de `SOAIG_ADMIN_TOKEN`. Avec `./start.sh`, elle est dans `deploy/dev/.env`.
+3. Ouvrez **Utilisateurs** et [créez votre compte](#utilisateurs-et-roles), en tant qu'administrateur.
+4. Déconnectez-vous, puis reconnectez-vous avec votre nom et votre mot de passe.
+
+Gardez le jeton d'administrateur pour les urgences : il n'appartient à personne, et le journal d'audit ne peut donc pas
+dire qui s'en est servi. Une session se termine au bout de 12 heures, ou quand vous fermez l'onglet.
+
+## Se repérer
+
+Le menu de gauche a trois parties :
+
+- **Flotte** : les gateways et leur trafic.
+- **Workspace** : les API et leurs règles. La liste, en haut, change de workspace.
+- **Utilisateurs** et **Journal d'audit** : qui peut faire quoi, et qui l'a fait. Seul un administrateur voit
+  **Utilisateurs**.
+
+En bas, une ligne indique la version active de la configuration et le nombre de gateways qui l'utilisent. Après chaque
+changement, elle passe au vert quand toutes sont à jour, en quelques secondes. La langue et le thème, clair ou sombre, se
+règlent juste en dessous.
+
+<!-- screenshot: palette | La fenêtre de recherche, avec les objets dont le nom contient « orders » -->
+
+`Ctrl K`, ou `⌘K` sur un Mac, ouvre la recherche. Tapez quelques lettres d'une page, d'un objet ou d'une action comme
+« nouvelle route », puis `Entrée`. Le portail marche aussi sur un téléphone.
+
+## Suivre le trafic
+
+**Flotte** montre les requêtes par seconde, la part d'erreurs 5xx et les connexions ouvertes de toutes les gateways
+réunies. La page se met à jour toute seule. Passez le pointeur sur la courbe pour lire un instant précis.
+
+La courbe commence quand vous ouvrez le portail : il ne garde pas d'historique. Pour en avoir un, branchez
+[Prometheus et Grafana](integrations.md).
+
+| État | Sens |
+| --- | --- |
+| À jour | La gateway utilise la dernière configuration |
+| Mise à jour | Elle n'a pas encore appliqué la dernière |
+| Configuration refusée | Elle garde la précédente. Sa page dit pourquoi |
+| Hors ligne | Elle n'a rien envoyé depuis 30 secondes. Elle sert peut-être encore vos clients |
+
+Choisissez une gateway pour voir son détail.
+
+<!-- screenshot: gateway | La page d'une gateway : son trafic, sa version, sa mémoire et la santé de ses cibles -->
+
+**Santé des cibles** montre quelles adresses de vos API répondent. Ici, `catalog-2` est en panne : la gateway envoie son
+trafic à `catalog-1`.
+
+## Publier une API
+
+Deux objets suffisent : un **service** dit où se trouve votre API, une **route** dit quelles requêtes y vont.
+
+### 1. Créer le service
+
+Ouvrez **Services**, puis **Nouveau service**. Donnez-lui un nom, puis l'hôte et le port de votre API. Les autres champs
+ont une valeur par défaut.
+
+<!-- screenshot: service | Le formulaire d'un nouveau service, à côté du même service en YAML -->
+
+Le panneau de droite montre la même chose en YAML et en `curl`, pendant que vous tapez. Copiez-le pour recommencer depuis
+Git ou depuis un script.
+
+### 2. Créer la route
+
+Sur la page du service, choisissez **Nouvelle route** : le service est déjà rempli. Donnez un hôte, un chemin, ou les deux.
+
+<!-- screenshot: route | La route « orders » : son hôte, son chemin et ses méthodes -->
+
+**Retirer le chemin** enlève le chemin de la route avant d'appeler votre API : `/orders/42` arrive sous la forme `/42`.
+Décochez la case si votre API attend le chemin entier.
+
+Choisissez **Créer**. Les gateways servent votre API quelques secondes plus tard.
+
+### Répartir le trafic entre plusieurs adresses
+
+Créez un **upstream** avec les adresses de votre API, puis choisissez-le dans le service. Activez son contrôle de santé :
+une adresse qui ne répond plus ne reçoit plus de trafic jusqu'à son retour.
+
+## Protéger une API
+
+Chaque règle est un [plugin](plugins.md). Sur la page d'une route, choisissez **Nouveau plugin**, puis le plugin voulu.
+
+<!-- screenshot: plugins | Le catalogue des plugins, par catégorie -->
+
+Un plugin s'applique à un service, à une route ou à un consumer. Sans aucun des trois, il s'applique à tout le trafic du
+workspace.
+
+### Demander une clé d'API
+
+1. Sur la page de la route, ajoutez le plugin `key-auth`. Les appels sans clé reçoivent alors une réponse `401`.
+2. Dans **Consumers**, créez l'application qui appelle votre API.
+3. Sur sa page, choisissez **Nouvelle clé d'API**. Vous pouvez lui donner une date de fin.
+
+<!-- screenshot: key | La fenêtre qui montre une nouvelle clé d'API, une seule fois -->
+
+!!! warning "La clé ne s'affiche qu'une fois"
+    Copiez-la tout de suite. Soaig n'en garde que le hash : si vous la perdez, supprimez-la et créez-en une autre.
+
+L'application envoie sa clé dans l'en-tête `X-API-Key`.
+
+### Poser un quota
+
+Ajoutez le plugin `rate-limiting` à la route, avec une ou plusieurs limites.
+
+<!-- screenshot: quota | Les réglages d'un quota : 250 requêtes par seconde et un million par jour -->
+
+Par défaut, chaque consumer a son propre quota. Pour suspendre un plugin, décochez **Activé** et enregistrez.
+
+!!! warning "Supprimer un plugin peut ouvrir une API"
+    Sans son plugin `key-auth`, une route répond à tout le monde.
+
+## Tout changer d'un coup
+
+**Configuration** montre tout le workspace dans un fichier YAML, le même qu'avec `soaigctl`. Copiez-le pour le garder dans
+Git, ou modifiez-le sur place.
+
+<!-- screenshot: configuration | Le fichier du workspace, et la liste des changements avant leur application -->
+
+1. Modifiez le fichier, ou collez-en un autre.
+2. Choisissez **Voir les changements**. Rien n'est encore appliqué.
+3. Lisez la liste : ce qui est créé, modifié et supprimé.
+4. Choisissez **Appliquer ces changements**.
+
+Un objet retiré d'une section est supprimé. Une section retirée en entier reste telle quelle.
+
+## Workspaces
+
+Un workspace a ses propres services, routes, consumers et plugins, pour une équipe ou un environnement. Choisissez
+**Gérer** à côté de la liste des workspaces pour en créer un. Seul un workspace vide peut être supprimé.
+
+!!! warning "Les workspaces partagent les routes"
+    La route d'un workspace peut prendre le trafic d'un autre, si les deux utilisent le même hôte et le même chemin. Voyez
+    [les utilisateurs et les rôles](admin-api.md#utilisateurs-et-roles).
+
+## Utilisateurs et rôles
+
+Un administrateur crée un compte pour chaque personne dans **Utilisateurs**, puis lui transmet son mot de passe. Elle peut
+le changer depuis son compte.
+
+<!-- screenshot: user | Les droits d'un utilisateur : lecteur partout, éditeur dans deux workspaces -->
+
+| Droit | Ce que la personne peut faire |
+| --- | --- |
+| Administrateur | Tout, y compris les utilisateurs et les workspaces |
+| Éditeur | Changer la configuration d'un workspace |
+| Lecteur | La lire. Les formulaires sont verrouillés |
+
+**Tous les workspaces** donne un rôle général. Le rôle dans un workspace le remplace : Lucas lit tout, et ne modifie que
+`production` et `staging`. Supprimer un utilisateur ferme ses sessions et arrête ses jetons tout de suite.
+
+## Votre compte
+
+Votre nom, en bas du menu, ouvre votre compte. Vous y changez votre mot de passe, et vous y créez des jetons pour
+`soaigctl` et vos scripts.
+
+<!-- screenshot: account | La page du compte, avec deux jetons personnels et leur date de fin -->
+
+Un jeton a vos droits et une date de fin, à un an au plus. Comme une clé d'API, il ne s'affiche qu'une fois.
+
+## Qui a changé quoi
+
+**Journal d'audit** liste chaque changement, avec son auteur et sa date. Personne ne peut le modifier. Filtrez-le par
+workspace, type, nom ou auteur : l'adresse de la page garde le filtre, et vous pouvez l'envoyer à un collègue.
+
+<!-- screenshot: audit | Le journal d'audit du workspace, avec l'auteur de chaque changement -->
+
+**Détails** montre les valeurs avant et après.
+
+<!-- screenshot: change | Le détail d'un changement : un quota passe de 100 à 250 requêtes par seconde -->
+
+Le bouton **Historique** de chaque objet ouvre le journal de cet objet seul.
+
+## En cas de problème
+
+| Ce que vous voyez | Que faire |
+| --- | --- |
+| La configuration n'est pas valide | Rien n'a été enregistré. Le message est à côté du champ à corriger |
+| Supprimez d'abord le contenu du workspace | Retirez ses objets, par exemple avec des sections vides dans **Configuration** |
+| Vous pouvez lire ce workspace, pas le modifier | Demandez le rôle d'éditeur à un administrateur |
+| La session est terminée | Reconnectez-vous |
+| Trop de mots de passe faux | Attendez une minute. Un administrateur peut donner un nouveau mot de passe sur la page de l'utilisateur |
+| Aucune gateway pour l'instant | [Connectez une gateway](deployment.md) au control plane |
+| Plus personne ne peut se connecter | Utilisez le jeton d'administrateur |
+
+Tout ce que fait le portail passe par l'[Admin API](admin-api.md). `SOAIG_PORTAL=off` sur le control plane désactive le
+portail.

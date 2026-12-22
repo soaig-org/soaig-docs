@@ -214,10 +214,16 @@ The format does not change: Soaig does not translate from one provider to anothe
 | Google Gemini | `openai` | `generativelanguage.googleapis.com`, `/v1beta/openai` |
 | Mistral | `openai` | `api.mistral.ai`, `/v1`, with `stream_usage: false` |
 | Azure OpenAI | `openai` | `<resource>.openai.azure.com`, `/openai/v1` |
-| A server compatible with OpenAI | `openai` | Its address |
+| Ollama, on your own machine | `openai` | Its address with the port 11434 and the protocol `http`, `/v1`, without `secret` |
+| Another server compatible with OpenAI | `openai` | Its address |
 
-These settings come from the documentation of each provider. The automatic tests use a false provider, not the real
-ones.
+These settings come from the documentation of each provider. The automatic tests use a false provider. Among the
+real ones, only Ollama was tried, by hand.
+
+!!! tip "With Ollama"
+    Leave `stream_usage` on, or the tokens of the streams are not counted. When Ollama only listens on `127.0.0.1`, it
+    answers 403 to the names that it does not know: use an IP address, `localhost`, or `host.docker.internal` from
+    Docker Desktop.
 
 ### Following the tokens
 

@@ -13,6 +13,7 @@ Soaig démarre, et un avis donné aujourd'hui pèse plus qu'un correctif dans un
 | --- | --- |
 | [soaig-core](https://github.com/soaig-org/soaig-core) | Gateway, control plane, ligne de commande, plugins officiels |
 | [soaig-portal](https://github.com/soaig-org/soaig-portal) | Portail d'admin |
+| [soaig-charts](https://github.com/soaig-org/soaig-charts) | Chart Helm |
 | [soaig-plugin-template](https://github.com/soaig-org/soaig-plugin-template) | Point de départ d'un plugin |
 | [soaig-docs](https://github.com/soaig-org/soaig-docs) | Ce site |
 
