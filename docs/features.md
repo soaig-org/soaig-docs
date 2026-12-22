@@ -18,7 +18,7 @@ column gives the planned step, see the [roadmap](roadmap.md).
 | Live configuration | A new configuration is applied within seconds, without dropping requests | Available |
 | Declarative files | YAML kept in Git, with a dry run | Available |
 | Workspaces | A separate configuration for each team | Available |
-| Clusters | Gateways that only receive the [workspaces of their project](deployment.md#choose) | Available |
+| Clusters | Gateways that only receive the [workspaces of their project](deployment.md#separate-the-projects) | Available |
 | Helm chart | [Installation on Kubernetes](deployment.md#install-the-chart), 1.30 or later | Available |
 | Standalone mode | A gateway and a file, without control plane or database | Available |
 | Health checks | Targets that fail get no traffic until they recover | Available |
@@ -41,7 +41,7 @@ column gives the planned step, see the [roadmap](roadmap.md).
 | HTTPS | Certificates by host, renewed without restart | Available |
 | Automatic certificates (ACME) | Obtained and renewed by Soaig | Planned |
 | Users, roles and audit log | [Who can change what](admin-api.md#users-and-roles), and who did | Available |
-| Single sign-on | The portal opens with the accounts of your OpenID Connect provider, with roles by group | Available |
+| Single sign-on | The portal opens with [the accounts of your company](admin-api.md#single-sign-on), over OpenID Connect, with roles by group | Available |
 | OpenID Connect for your APIs, request validation, WAF | More [plugins](plugins.md) | v1.0 |
 
 ## Observability
@@ -51,6 +51,7 @@ column gives the planned step, see the [roadmap](roadmap.md).
 | Prometheus | Metrics by route and service, with a ready-made Grafana dashboard | Available |
 | Access log | JSON on the standard output | Available |
 | State of the gateways | In the portal and the [Admin API](admin-api.md) | Available |
+| Infrastructure map | [Gateways, services and active consumers](portal.md#see-the-whole-platform) on one page of the portal | Available |
 | OpenTelemetry | Traces sent to your collector | Available |
 | Log shipping | Access log sent in batches to an HTTP address | Available |
 | Whole exchanges | Requests and responses, bodies included, sent to Fluent Bit | Available |
@@ -60,12 +61,12 @@ column gives the planned step, see the [roadmap](roadmap.md).
 | Feature | What it does | Status |
 | --- | --- | --- |
 | REST to MCP | An API with an OpenAPI document [becomes an MCP server](ai-gateway.md#exposing-an-api-in-one-click) | Available |
-| MCP proxy | Authentication, quotas and logs in front of existing MCP servers | Phase 3 |
+| MCP proxy | Authentication, quotas and logs in front of existing MCP servers | Planned |
 | MCP Apps | The answer of a tool opens [as a table or as fields](ai-gateway.md#a-table-instead-of-json) in the conversation | Available |
-| Your own MCP Apps | The interfaces that you wrote open in the conversation, with the same checks | Phase 3 |
+| Your own MCP Apps | The interfaces that you wrote open in the conversation, with the same checks | Planned |
 | LLM gateway | [Model providers](ai-gateway.md#llm-gateway) called with a key that stays in the gateway | Available |
 | Token budgets | An amount of LLM tokens for each consumer, per day or per month | Available |
 | Agent guard | Agents that loop, or whose session is too long, are stopped | Available |
-| LLM fallback | Another provider after an error or a limit | Phase 3 |
+| LLM fallback | Another provider after an error or a limit | Planned |
 
 More in [AI gateway and MCP](ai-gateway.md).

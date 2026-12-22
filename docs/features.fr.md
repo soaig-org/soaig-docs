@@ -18,7 +18,7 @@ la dernière colonne donne l'étape prévue, voir la [feuille de route](roadmap.
 | Configuration à chaud | Une nouvelle configuration s'applique en quelques secondes, sans requête perdue | Disponible |
 | Fichiers déclaratifs | YAML gardé dans Git, avec simulation | Disponible |
 | Workspaces | Une configuration séparée pour chaque équipe | Disponible |
-| Clusters | Des gateways qui ne reçoivent que les [workspaces de leur projet](deployment.md#choisir) | Disponible |
+| Clusters | Des gateways qui ne reçoivent que les [workspaces de leur projet](deployment.md#separer-les-projets) | Disponible |
 | Chart Helm | [Installation sur Kubernetes](deployment.md#installer-le-chart), 1.30 ou plus | Disponible |
 | Mode autonome | Une gateway et un fichier, sans control plane ni base de données | Disponible |
 | Contrôles de santé | Une cible en panne ne reçoit plus de trafic avant son rétablissement | Disponible |
@@ -41,7 +41,7 @@ la dernière colonne donne l'étape prévue, voir la [feuille de route](roadmap.
 | HTTPS | Certificats par hôte, renouvelés sans redémarrage | Disponible |
 | Certificats automatiques (ACME) | Obtenus et renouvelés par Soaig | Prévu |
 | Utilisateurs, rôles et journal d'audit | [Qui peut changer quoi](admin-api.md#utilisateurs-et-roles), et qui l'a fait | Disponible |
-| Authentification unique | Le portail s'ouvre avec les comptes de votre fournisseur OpenID Connect, avec des rôles par groupe | Disponible |
+| Authentification unique | Le portail s'ouvre avec [les comptes de votre entreprise](admin-api.md#authentification-unique), en OpenID Connect, avec des rôles par groupe | Disponible |
 | OpenID Connect pour vos API, validation des requêtes, WAF | D'autres [plugins](plugins.md) | v1.0 |
 
 ## Observabilité
@@ -50,7 +50,8 @@ la dernière colonne donne l'étape prévue, voir la [feuille de route](roadmap.
 | --- | --- | --- |
 | Prometheus | Métriques par route et par service, avec un tableau de bord Grafana prêt à l'emploi | Disponible |
 | Journal d'accès | JSON sur la sortie standard | Disponible |
-| État des gateways | Lu par l'[Admin API](admin-api.md) | Disponible |
+| État des gateways | Dans le portail et l'[Admin API](admin-api.md) | Disponible |
+| Carte de l'infrastructure | [Gateways, services et consumers actifs](portal.md#voir-toute-la-plateforme) sur une page du portail | Disponible |
 | OpenTelemetry | Traces envoyées à votre collecteur | Disponible |
 | Envoi des journaux | Journal d'accès envoyé par lots à une adresse HTTP | Disponible |
 | Échanges complets | Requêtes et réponses, corps compris, envoyées à Fluent Bit | Disponible |
@@ -60,12 +61,12 @@ la dernière colonne donne l'étape prévue, voir la [feuille de route](roadmap.
 | Fonction | Ce qu'elle fait | État |
 | --- | --- | --- |
 | REST vers MCP | Une API dotée d'un document OpenAPI [devient un serveur MCP](ai-gateway.md#exposer-une-api-en-un-clic) | Disponible |
-| Proxy MCP | Authentification, quotas et journaux devant des serveurs MCP existants | Phase 3 |
+| Proxy MCP | Authentification, quotas et journaux devant des serveurs MCP existants | Prévu |
 | MCP Apps | La réponse d'un outil s'ouvre [en tableau ou en fiche](ai-gateway.md#un-tableau-a-la-place-du-json) dans la conversation | Disponible |
-| Vos propres MCP Apps | Les interfaces que vous avez écrites s'ouvrent dans la conversation, avec les mêmes contrôles | Phase 3 |
+| Vos propres MCP Apps | Les interfaces que vous avez écrites s'ouvrent dans la conversation, avec les mêmes contrôles | Prévu |
 | LLM Gateway | Des [fournisseurs de modèles](ai-gateway.md#llm-gateway) appelés avec une clé qui reste dans la gateway | Disponible |
 | Budgets de tokens | Un montant de tokens de LLM pour chaque consumer, par jour ou par mois | Disponible |
 | Garde des agents | Les agents qui tournent en boucle, ou dont la session est trop longue, sont arrêtés | Disponible |
-| Repli entre LLM | Un autre fournisseur après une erreur ou une limite | Phase 3 |
+| Repli entre LLM | Un autre fournisseur après une erreur ou une limite | Prévu |
 
 Plus de détails dans [AI Gateway et MCP](ai-gateway.md).

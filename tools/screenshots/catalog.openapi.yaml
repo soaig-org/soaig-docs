@@ -1,0 +1,22 @@
+# The API that the portal offers to AI agents, in the screenshots.
+openapi: 3.1.0
+info: { title: Catalog, version: "1.0" }
+paths:
+  /products:
+    get:
+      operationId: listProducts
+      summary: Lists the products, with their price and their stock.
+      parameters:
+        - { name: category, in: query, schema: { type: string }, description: Category of the products }
+      responses: { "200": { description: The products } }
+    post:
+      operationId: createProduct
+      summary: Adds a product to the catalog.
+      responses: { "201": { description: The product } }
+  /products/{id}:
+    get:
+      operationId: getProduct
+      summary: Reads a product.
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string } }
+      responses: { "200": { description: The product } }

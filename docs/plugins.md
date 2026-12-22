@@ -321,7 +321,7 @@ Sends each request and its response, headers and bodies included, to the HTTP in
 | Plugin | Planned for |
 | --- | --- |
 | OpenID Connect, mTLS, request validation, cache, traffic split, WAF | v1.0 |
-| [MCP proxy, your own MCP Apps](ai-gateway.md) | Phase 3 |
+| [MCP proxy, your own MCP Apps](ai-gateway.md) | Planned |
 
 ## Where a plugin applies
 

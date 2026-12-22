@@ -87,10 +87,6 @@ routes:
     retries: 0
 ```
 
-!!! note "Après la version 0.2.0"
-    La version 0.2.0 n'accepte ces réglages que sur un service, et ne réessaie pas après un 502, 503 ou 504. Les deux
-    arrivent avec la prochaine version.
-
 | Réglage | Défaut d'un service | Sens |
 | --- | --- | --- |
 | `connect_timeout` | `5000` | Attente maximale pour se connecter |
@@ -132,6 +128,13 @@ Un corps envoyé sans sa longueur est stocké jusqu'à ce plafond avant d'être 
 2. Lancez la nouvelle version du control plane. Il met le schéma à jour tout seul. En cas d'échec, rien ne change et il ne
    démarre pas.
 3. Lancez la nouvelle version des gateways. Les autres continuent de servir pendant ce temps.
+4. N'utilisez les nouveaux plugins et réglages qu'une fois toutes les gateways à jour. Une gateway plus ancienne refuse
+   une configuration qui en contient, et garde la précédente.
+
+!!! warning "De la 0.2.0 à la 0.3.0"
+    La gateway réessaie maintenant aussi après un 502, 503 ou 504 : un service en panne peut recevoir un `GET` jusqu'à 3
+    fois. Réglez `retries: 0` sur un service ou une route pour l'éviter. Les corps jusqu'à 1 Mo restent maintenant en
+    mémoire : la gateway peut donc en utiliser plus.
 
 ## Tous les réglages
 

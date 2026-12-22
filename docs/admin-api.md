@@ -68,6 +68,30 @@ curl "http://localhost:8001/v1/audit?workspace=default" -H "Authorization: Beare
 
 A script uses a token with a name and an end date, which has the rights of its user.
 
+### Single sign-on
+
+People can also open the portal with the account of their company, through its OpenID Connect provider:
+
+1. At the provider, create a client with the callback address `<SOAIG_PUBLIC_URL>/v1/session/oidc/callback`.
+
+2. Give these variables to the control plane, then restart it:
+
+    | Variable | Meaning |
+    | --- | --- |
+    | `SOAIG_OIDC_ISSUER` | Address of the provider |
+    | `SOAIG_OIDC_CLIENT_ID`, `SOAIG_OIDC_CLIENT_SECRET` | What the provider gave you for Soaig |
+    | `SOAIG_PUBLIC_URL` | Address of the control plane in the browsers, in HTTPS |
+    | `SOAIG_OIDC_NAME` | Name on the button of the portal, `SSO` by default |
+    | `SOAIG_OIDC_GROUPS_CLAIM` | Field of the identity token that lists the groups, `groups` by default |
+
+3. Give rights to the groups of the provider. A person who has none cannot sign in:
+
+```bash
+curl -X PUT http://localhost:8001/v1/groups/platform-team \
+  -H "Authorization: Bearer $SOAIG_ADMIN_TOKEN" \
+  -d '{"administrator": false, "roles": {"default": "editor"}}'
+```
+
 !!! warning "Workspaces share the routes"
     Workspaces share the hosts and the paths of the gateways: the route of an `editor` can take the traffic of another
     workspace. Only give this role to people that you trust with the whole gateway.
@@ -86,6 +110,8 @@ its problems. An accepted one publishes a new version, which the gateways apply 
 | Address | What it tells |
 | --- | --- |
 | `GET /v1/data-planes` | The gateways and their state |
+| `GET /v1/clusters` | The [clusters of gateways](deployment.md#separate-the-projects) and their workspaces |
+| `GET /v1/activity` | Which services answer, and which consumers use them |
 | `GET /v1/snapshot` | The version of the active configuration |
 | `GET /v1/plugins` | The available plugins and the schema of their configuration |
 | `GET /healthz`, `GET /readyz` | Whether the process runs, whether the database answers |
