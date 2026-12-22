@@ -14,15 +14,16 @@ projet. Dans les deux cas, votre trafic ne passe jamais par lui.
 | --- | --- | --- |
 | Qui l'exploite | Une équipe plateforme | L'équipe du projet |
 | Gateways | À plusieurs endroits, clusters ou serveurs | Dans le même cluster |
-| Configuration | La même sur toutes les gateways | La sienne |
+| Configuration | La même sur toutes les gateways, ou par cluster de gateways | La sienne |
 | À maintenir | Un control plane et un PostgreSQL | Un de chaque par projet |
 | Identité d'une gateway | Un certificat que vous émettez | Le compte de son pod, donné par Kubernetes |
 | S'installe avec | Docker ou Helm | Helm |
 
-!!! warning "Un control plane, une configuration"
-    Aujourd'hui, chaque gateway reçoit toute la configuration de son control plane, tous workspaces compris. Un
-    workspace sépare les noms, pas les gateways, et le jeton d'administration les ouvre tous. Si la gateway d'un projet
-    ne doit pas servir les routes d'un autre, donnez à chaque projet son propre control plane.
+!!! warning "Séparez les projets avec des clusters"
+    Une gateway qui ne nomme aucun cluster reçoit toute la configuration de son control plane, tous workspaces compris.
+    Si la gateway d'un projet ne doit pas servir les routes d'un autre, placez-la dans un cluster : elle ne reçoit alors
+    que les workspaces qu'un administrateur a donnés à ce cluster. Les commandes sont dans
+    [soaig-core](https://github.com/soaig-org/soaig-core#share-a-control-plane-between-projects), en anglais.
 
 ## Control plane centralisé
 
@@ -62,7 +63,7 @@ docker run -d --name soaig-control-plane --restart unless-stopped \
   -p 8005:8005 -p 127.0.0.1:8001:8001 \
   -e SOAIG_DATABASE_URL -e SOAIG_ADMIN_TOKEN \
   -v "$PWD/certs/control-plane:/etc/soaig/tls:ro" \
-  ltoinel/soaig-control-plane:0.2.0
+  ltoinel/soaig-control-plane:0.3.0
 ```
 
 !!! warning "Gardez l'Admin API privée"
@@ -79,7 +80,7 @@ sudo chown -R 65532:65532 orders-1
 docker run -d --name soaig-gateway --restart unless-stopped -p 8000:8000 \
   -e SOAIG_CONTROL_PLANE=soaig.example.com:8005 \
   -v "$PWD/orders-1:/etc/soaig/tls:ro" -v soaig-state:/var/lib/soaig \
-  ltoinel/soaig-gateway:0.2.0
+  ltoinel/soaig-gateway:0.3.0
 ```
 
 Le volume garde la dernière configuration : la gateway peut redémarrer même si le control plane est arrêté.

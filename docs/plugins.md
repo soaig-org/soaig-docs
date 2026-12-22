@@ -9,7 +9,7 @@ Authentication, quotas, metrics: every policy of Soaig is a plugin. You enable t
 
 <!-- diagram: request -->
 
-Fifteen come with version 0.2.0. To connect them to Prometheus, Grafana or your identity provider, see
+Nineteen come with version 0.3.0. To connect them to Prometheus, Grafana or your identity provider, see
 [Integrations](integrations.md).
 
 <!-- diagram: plugins -->
@@ -192,7 +192,7 @@ Calls an LLM provider with a key that stays in the gateway, and counts the token
 | `stream_usage` | `true` | Asks for the consumption of the streams. Turn it off only for a service that refuses `stream_options` |
 
 Only the calls whose tokens can be counted pass. The key would also open the files and the batches of your account:
-those get a 404.
+those get a 404. A field written twice, or `Model` in place of `model`, gets a 400.
 
 ### token-budget
 
