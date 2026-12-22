@@ -21,6 +21,8 @@
   width: 100%;
   height: auto;
   border-radius: calc(0.6rem - 1px);
+  /* While the image loads, only the edge shows its colors */
+  background-color: var(--md-default-bg-color);
 }
 
 [data-md-color-scheme="default"] .soaig-shot__dark,
