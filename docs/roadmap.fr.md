@@ -15,7 +15,7 @@ La page [Fonctionnalités](features.md) dit ce qui marche déjà.
 | 0. Socle | | Dépôts, intégration continue, ce site | Fait |
 | 1. Gateway | v0.1 | Gateway, control plane, Admin API, plugins essentiels, contrôles de santé, quotas partagés, gabarit de plugin | Fait |
 | 2. Portail | v1.0 | Depuis la v0.2 : portail d'admin, vue de la flotte, utilisateurs et rôles. À venir : WAF, marketplace, chart Helm | En cours |
-| 3. IA | après la v1.0 | Déjà là : première LLM Gateway, REST vers MCP. À venir : proxy MCP, MCP Apps, repli entre LLM, assistant du portail | En cours |
+| 3. IA | après la v1.0 | Déjà là : première LLM Gateway, REST vers MCP, première MCP App. À venir : proxy MCP, vos propres MCP Apps, repli entre LLM, assistant du portail | En cours |
 
 ## Après la v1.0
 

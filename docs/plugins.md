@@ -251,7 +251,8 @@ OpenAPI document, see [AI gateway](ai-gateway.md#exposing-an-api-in-one-click).
 
 Each tool has a `name`, a `description`, a `method` (`GET` by default) and a `path` with its arguments between braces.
 `input_schema` describes its arguments. `query` and `headers` say which arguments go there, and `body` which one is the
-JSON body. `enabled: false` hides a tool from the agents.
+JSON body. `enabled: false` hides a tool from the agents. `view: data` shows its answer
+[as a table or as fields](ai-gateway.md#a-table-instead-of-json) in the applications that support MCP Apps.
 
 It is bound to a service or to a route. [Prometheus](#prometheus) counts the calls of each tool.
 
@@ -318,7 +319,7 @@ Sends each request and its response, headers and bodies included, to the HTTP in
 | Plugin | Planned for |
 | --- | --- |
 | OpenID Connect, mTLS, request validation, cache, traffic split, WAF | v1.0 |
-| [MCP proxy, MCP Apps](ai-gateway.md) | Phase 3 |
+| [MCP proxy, your own MCP Apps](ai-gateway.md) | Phase 3 |
 
 ## Where a plugin applies
 

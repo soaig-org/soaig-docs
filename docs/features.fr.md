@@ -58,7 +58,8 @@ la dernière colonne donne l'étape prévue, voir la [feuille de route](roadmap.
 | --- | --- | --- |
 | REST vers MCP | Une API dotée d'un document OpenAPI [devient un serveur MCP](ai-gateway.md#exposer-une-api-en-un-clic) | Disponible |
 | Proxy MCP | Authentification, quotas et journaux devant des serveurs MCP existants | Phase 3 |
-| MCP Apps | Les interfaces de vos outils s'ouvrent dans la conversation, avec les mêmes contrôles | Phase 3 |
+| MCP Apps | La réponse d'un outil s'ouvre [en tableau ou en fiche](ai-gateway.md#un-tableau-a-la-place-du-json) dans la conversation | Disponible |
+| Vos propres MCP Apps | Les interfaces que vous avez écrites s'ouvrent dans la conversation, avec les mêmes contrôles | Phase 3 |
 | LLM Gateway | Des [fournisseurs de modèles](ai-gateway.md#llm-gateway) appelés avec une clé qui reste dans la gateway | Disponible |
 | Budgets de tokens | Un montant de tokens de LLM pour chaque consumer, par jour ou par mois | Disponible |
 | Garde des agents | Les agents qui tournent en boucle, ou dont la session est trop longue, sont arrêtés | Disponible |

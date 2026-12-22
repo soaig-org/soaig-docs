@@ -6,9 +6,9 @@ description: "Call LLM providers through Soaig, with a budget of tokens for each
 # AI gateway and MCP
 
 !!! note "What works today"
-    The [LLM gateway](#llm-gateway) and the [conversion of a REST API to MCP](#exposing-an-api-in-one-click) are
-    available. The parts marked as planned describe the design, see the [roadmap](roadmap.md): details may change
-    before they are released.
+    The [LLM gateway](#llm-gateway) and the [conversion of a REST API to MCP](#exposing-an-api-in-one-click), with
+    [an interface for its answers](#a-table-instead-of-json), are available. The parts marked as planned describe the
+    design, see the [roadmap](roadmap.md): details may change before they are released.
 
 The AI gateway is not a separate product. It is a family of plugins of the same gateway, so the
 authentication, quotas and logs you already have also apply to agents.
@@ -92,8 +92,10 @@ The model chooses its tools with their descriptions: read them again, and say wh
 ### Agents that can connect
 
 Soaig accepts the versions `2026-07-28`, `2025-11-25` and `2025-06-18` of MCP, over HTTP. The agent must be able to send
-a key or a token in a header. Sign in with OAuth is not there yet, and some hosted chat applications only connect that
-way.
+a key or a token in a header. Sign in with OAuth is not there yet, and some hosted chat applications cannot send a key:
+[ChatGPT](https://developers.openai.com/plugins/build/auth) only knows OAuth, and
+[claude.ai](https://claude.com/docs/connectors/building/authentication) accepts a key for some organizations only. They can
+still use a route that asks for nothing, for data that anyone may read.
 
 ## Access control for each tool
 
@@ -107,12 +109,31 @@ that nobody approved will not be passed on to agents.
 
 [MCP Apps](https://modelcontextprotocol.io/seps/1865-mcp-apps-interactive-user-interfaces-for-mcp) is an official
 extension of MCP. A tool can come with an interface, a small web page that the chat application opens in a
-sandbox, inside the conversation. The user picks a date, fills in a form or reads a chart without leaving it.
+sandbox, inside the conversation.
+
+### A table instead of JSON
+
+Soaig provides a first interface, for the APIs that have none. In the page **Expose as MCP** of the portal, choose it for
+a tool. In a declarative file, it is one line, `view: data`:
+
+```yaml
+tools:
+  - name: listOrders
+    description: Lists the orders, the most recent first.
+    path: /orders
+    view: data
+```
+
+The chat application then shows a list as a table that the user can sort, and an object as its fields. The page follows
+the theme of the application, loads nothing from elsewhere, and only reads: it changes nothing in your API.
+
+### Your own interfaces
+
+Planned: the user picks a date, fills in a form or reads a chart without leaving the conversation.
 
 <!-- diagram: app -->
 
-Soaig does not carry them yet. What it will do:
-
+- **Your page on your tool**: you will attach an interface to a tool of your API.
 - **Carry the interfaces**: the `ui://` resources of your MCP servers will reach the applications that support them.
 - **Check each action**: a click that calls a tool will go through the same key, rights and quota as a call of the
   agent.
