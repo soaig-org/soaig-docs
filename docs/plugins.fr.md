@@ -10,7 +10,7 @@ besoin.
 
 <!-- diagram: request -->
 
-Dix-neuf sont livrés avec la version 0.3.0. Pour les relier à Prometheus, à Grafana ou à votre fournisseur d'identité,
+Vingt sont livrés avec la version 0.4.0. Pour les relier à Prometheus, à Grafana ou à votre fournisseur d'identité,
 voyez les [intégrations](integrations.md).
 
 <!-- diagram: plugins -->
@@ -68,6 +68,49 @@ Autorise ou refuse des adresses, comme `192.0.2.7` ou `10.0.0.0/8`. Au moins un 
 
 Derrière un répartiteur de charge, réglez d'abord `SOAIG_TRUSTED_PROXIES`, voir
 [Exploiter Soaig](operations.md#derriere-un-repartiteur-de-charge).
+
+### waf
+
+Détecte les attaques dans les requêtes, comme les injections SQL et les scripts, puis les bloque. Les règles sont celles de
+l'[OWASP Core Rule Set](https://coreruleset.org), exécutées par [Coraza](https://coraza.io) dans l'image de la gateway. Il
+n'y a rien d'autre à installer.
+
+| Réglage | Défaut | Sens |
+| --- | --- | --- |
+| `mode` | `detect` | `detect` écrit les attaques dans les journaux et les laisse passer, `block` les refuse |
+| `paranoia_level` | `1` | De 1 à 4. Un niveau plus haut trouve plus d'attaques, mais aussi plus de requêtes sans danger |
+| `threshold` | `5` | Score à partir duquel une requête est une attaque. Une règle grave ajoute 5 points |
+| `exceptions` | `[]` | Règles à ignorer, partout ou dans un seul champ (`field`) |
+| `max_body_size` | `131072` | Plus gros corps à inspecter, en octets |
+| `on_large_body` | `refuse` | Avec `block`, un corps plus gros reçoit un 413. `pass` l'accepte sans l'inspecter |
+| `on_failure` | `refuse` | Avec `block`, une requête reçoit un 503 quand le moteur ne répond pas. `pass` l'accepte |
+| `timeout` | `2000` | Millisecondes d'attente du moteur |
+
+Commencez par `detect` et lisez les journaux de la gateway. Quand une requête sans danger est prise pour une attaque, sa
+ligne donne le numéro de la règle et le champ. Recopiez-les dans une exception, puis passez à `block` :
+
+```yaml
+plugins:
+  - name: firewall
+    plugin: waf
+    route: orders
+    config:
+      mode: block
+      exceptions:
+        - { rule: 942100, field: "ARGS:json.items.*.note" }
+```
+
+Une attaque reçoit un 403 avec le code `request_blocked`. `http-log` et `fluent-bit` envoient ce qui a été trouvé avec la
+requête. Les métriques `soaig_waf_requests_total` et `soaig_waf_duration_seconds` comptent les requêtes et leur temps
+d'inspection.
+
+!!! note "À quoi s'attendre"
+    - Une inspection prend du temps, davantage avec un gros corps. Activez le plugin là où il est utile, et mesurez.
+    - Seuls le JSON, le XML et les formulaires sont acceptés au départ. Pour les autres types, comme le PDF, ajoutez
+      l'exception `{ rule: 920420 }`.
+    - Les réponses de vos API ne sont pas inspectées.
+    - Les prompts parlent souvent de code et de commandes, qui ressemblent à des attaques. Laissez de côté les routes de
+      vos modèles.
 
 ## Trafic
 
@@ -324,14 +367,14 @@ Envoie chaque requête et sa réponse, en-têtes et corps compris, à l'entrée 
 
 | Plugin | Prévu pour |
 | --- | --- |
-| OpenID Connect, mTLS, validation des requêtes, cache, bascule de trafic, WAF | v1.0 |
+| OpenID Connect, mTLS, validation des requêtes, cache, bascule de trafic | v1.0 |
 | [Proxy MCP, vos propres MCP Apps](ai-gateway.md) | Prévu |
 
 ## Où s'applique un plugin
 
 Un plugin se rattache à tout un workspace, à un service, à une route ou à un consumer. Un consumer peut se
 combiner avec un service ou une route. Parmi les plugins officiels,
-`rate-limiting`, `request-size-limiting`, les deux transformers, `llm-proxy`, `token-budget` et `agent-guard`
+`waf`, `rate-limiting`, `request-size-limiting`, les deux transformers, `llm-proxy`, `token-budget` et `agent-guard`
 acceptent un consumer. Les plugins d'IA ne se rattachent jamais à tout un workspace.
 
 ## Écrire un plugin

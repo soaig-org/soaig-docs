@@ -32,6 +32,7 @@ column gives the planned step, see the [roadmap](roadmap.md).
 | API keys | Several keys per consumer, with an expiry date. Only their hash is stored | Available |
 | JWT | Tokens checked with the public keys of their issuer | Available |
 | IP restriction | Addresses allowed or denied | Available |
+| Web application firewall | Attacks [detected, then blocked](plugins.md#waf), with the rules of OWASP | Available |
 | Groups | Routes allowed or denied by consumer group | Available |
 | Rate limiting | Quotas per consumer, address, header or route, on each gateway or shared between them | Available |
 | CORS | Calls from browsers on another origin | Available |
@@ -42,7 +43,7 @@ column gives the planned step, see the [roadmap](roadmap.md).
 | Automatic certificates (ACME) | Obtained and renewed by Soaig | Planned |
 | Users, roles and audit log | [Who can change what](admin-api.md#users-and-roles), and who did | Available |
 | Single sign-on | The portal opens with [the accounts of your company](admin-api.md#single-sign-on), over OpenID Connect, with roles by group | Available |
-| OpenID Connect for your APIs, request validation, WAF | More [plugins](plugins.md) | v1.0 |
+| OpenID Connect for your APIs, request validation | More [plugins](plugins.md) | v1.0 |
 
 ## Observability
 

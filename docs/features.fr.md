@@ -32,6 +32,7 @@ la dernière colonne donne l'étape prévue, voir la [feuille de route](roadmap.
 | Clés d'API | Plusieurs clés par consumer, avec une date d'expiration. Seul leur hash est gardé | Disponible |
 | JWT | Jetons vérifiés avec les clés publiques de leur émetteur | Disponible |
 | Restriction d'IP | Adresses autorisées ou refusées | Disponible |
+| Pare-feu applicatif (WAF) | Attaques [détectées, puis bloquées](plugins.md#waf), avec les règles de l'OWASP | Disponible |
 | Groupes | Routes autorisées ou refusées selon le groupe du consumer | Disponible |
 | Rate limiting | Quotas par consumer, adresse, en-tête ou route, sur chaque gateway ou partagés entre elles | Disponible |
 | CORS | Appels depuis un navigateur sur une autre origine | Disponible |
@@ -42,7 +43,7 @@ la dernière colonne donne l'étape prévue, voir la [feuille de route](roadmap.
 | Certificats automatiques (ACME) | Obtenus et renouvelés par Soaig | Prévu |
 | Utilisateurs, rôles et journal d'audit | [Qui peut changer quoi](admin-api.md#utilisateurs-et-roles), et qui l'a fait | Disponible |
 | Authentification unique | Le portail s'ouvre avec [les comptes de votre entreprise](admin-api.md#authentification-unique), en OpenID Connect, avec des rôles par groupe | Disponible |
-| OpenID Connect pour vos API, validation des requêtes, WAF | D'autres [plugins](plugins.md) | v1.0 |
+| OpenID Connect pour vos API, validation des requêtes | D'autres [plugins](plugins.md) | v1.0 |
 
 ## Observabilité
 
