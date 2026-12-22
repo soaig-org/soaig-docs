@@ -362,7 +362,7 @@ Un plugin est un dossier de trois fichiers. Partez de
 | --- | --- |
 | `handler.lua` | Le code, qui n'utilise que le module `soaig` |
 | `schema.json` | Le JSON Schema de ses réglages, vérifié par l'Admin API et la ligne de commande |
-| `plugin.yaml` | Nom, version, phases, priorité, rattachements possibles, versions de Soaig compatibles |
+| `plugin.yaml` | Nom, version, phases, priorité, rattachements possibles, `protocols` (`http` seul par défaut, ajoutez `grpc` s'il n'a pas besoin du corps), versions de Soaig compatibles |
 
 Placez-le dans `/etc/soaig/plugins/<nom>` et autorisez-le sur la gateway avec
 `SOAIG_PLUGINS=bundled,<nom>`.

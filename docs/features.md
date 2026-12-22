@@ -15,6 +15,7 @@ column gives the planned step, see the [roadmap](roadmap.md).
 | --- | --- | --- |
 | Services and routes | Routing by host, wildcard, path prefix, method and header | Available |
 | Load balancing | Weights, [timeouts and retries](operations.md#timeouts-and-retries) by service or route, connection reuse, streams and WebSocket | Available |
+| gRPC | [Services and methods](operations.md#grpc-services), streams in both directions, errors of gRPC | Available |
 | Live configuration | A new configuration is applied within seconds, without dropping requests | Available |
 | Declarative files | YAML kept in Git, with a dry run | Available |
 | Workspaces | A separate configuration for each team | Available |
@@ -22,7 +23,7 @@ column gives the planned step, see the [roadmap](roadmap.md).
 | Helm chart | [Installation on Kubernetes](deployment.md#install-the-chart), 1.30 or later | Available |
 | Standalone mode | A gateway and a file, without control plane or database | Available |
 | Health checks | Targets that fail get no traffic until they recover | Available |
-| Circuit breaker, gRPC and TCP services | | Planned |
+| Circuit breaker, TCP services | | Planned |
 | Admin portal | [Web interface](portal.md) to see the traffic and edit the configuration | Available |
 
 ## Security and traffic

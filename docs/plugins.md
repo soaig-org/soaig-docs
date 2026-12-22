@@ -358,7 +358,7 @@ A plugin is a folder with three files. Start from
 | --- | --- |
 | `handler.lua` | The code, which only uses the `soaig` module |
 | `schema.json` | The JSON Schema of its settings, checked by the Admin API and the command line |
-| `plugin.yaml` | Name, version, phases, priority, where it can be bound, supported Soaig versions |
+| `plugin.yaml` | Name, version, phases, priority, where it can be bound, `protocols` (`http` alone by default, add `grpc` if it needs no body), supported Soaig versions |
 
 Put it in `/etc/soaig/plugins/<name>` and allow it on the gateway with `SOAIG_PLUGINS=bundled,<name>`.
 

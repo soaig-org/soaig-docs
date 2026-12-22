@@ -118,6 +118,44 @@ services:
 
 A body sent without its length is stored up to the ceiling before it is refused.
 
+## gRPC services
+
+Since version 0.4.0, a service can speak gRPC. Its protocol is `grpc`, or `grpcs` with TLS. A route takes a whole
+gRPC service, or one method:
+
+```yaml
+services:
+  - name: orders
+    protocol: grpc
+    host: orders.internal
+    port: 50051
+
+routes:
+  - name: orders
+    service: orders
+    paths: [/shop.v1.Orders]
+  - name: cancel
+    service: orders
+    paths: [/shop.v1.Orders/Cancel]
+```
+
+Clients connect to the usual ports of the gateway, with or without TLS. Update every gateway to 0.4.0 before you add the
+first gRPC service: an older one does not know this protocol.
+
+- **Plugins.** Keys, tokens, groups, quotas, logs and metrics work. A refusal is an error of gRPC, such as
+  `UNAUTHENTICATED`. The plugins that need a body or an HTTP answer do not work: `waf`, `request-size-limiting`, `mock` and
+  the AI plugins. The control plane refuses a configuration that puts one of them on a gRPC route.
+- **Streams.** They work in both directions. `read_timeout` ends a stream when the service sends nothing for 60 seconds:
+  raise it for the ones that stay silent longer, up to an hour. A client that keeps its side open and sends nothing for an
+  hour is cut too.
+- **Sizes.** The gateway does not limit them. Your gRPC server limits each message.
+- **Retries.** Only a connection that failed is tried again. A call that was sent is never repeated.
+- **Metrics.** The result of a call is counted as the HTTP status that means the same: `UNAVAILABLE` is a 503.
+
+In an upstream, a health check with `protocol: grpc` calls the standard service `grpc.health.v1.Health` of each target.
+
+gRPC-Web, for browsers, is not supported.
+
 ## Update
 
 1. Save the database, for example with `pg_dump`: going back to an older version is not supported once its schema has
