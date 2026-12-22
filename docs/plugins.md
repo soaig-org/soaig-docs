@@ -98,6 +98,7 @@ is nothing else to install.
 | `paranoia_level` | `1` | From 1 to 4. A higher level finds more attacks, and more harmless requests too |
 | `threshold` | `5` | Score that makes a request an attack. A serious rule adds 5 points |
 | `exceptions` | `[]` | Rules to ignore, everywhere or in one `field` |
+| `rules` | `[]` | Your own rules: a `name`, a `field`, a `pattern` to find in it, and a `score` of 5 by default |
 | `max_body_size` | `131072` | Largest body to inspect, in bytes |
 | `on_large_body` | `refuse` | With `block`, a larger body gets a 413. `pass` accepts it without inspection |
 | `on_failure` | `refuse` | With `block`, a request gets a 503 when the engine does not answer. `pass` accepts it |
@@ -116,6 +117,19 @@ plugins:
       exceptions:
         - { rule: 942100, field: "ARGS:json.items.*.note" }
 ```
+
+The rules of OWASP only change with the image of the gateway. Add your own beside them, in the portal or in YAML:
+
+```yaml
+    config:
+      rules:
+        - { name: scanner, field: "REQUEST_HEADERS:user-agent", pattern: "(?i)sqlmap|nikto" }
+        - { name: links, field: "ARGS:json.items.*.note", pattern: "https?://", score: 3 }
+```
+
+A rule adds its `score` to the ones of OWASP when its `pattern`, a [regular expression](https://pkg.go.dev/regexp/syntax),
+is in the `field`. `ARGS` holds every parameter of the URL and of the body, `REQUEST_FILENAME` the path. The
+[page of the plugin](https://github.com/soaig-org/soaig-core/blob/main/plugins/waf/README.md) lists the others.
 
 An attack gets a 403 with the code `request_blocked`. `http-log` and `fluent-bit` send what was found with the request, and
 the metrics `soaig_waf_requests_total` and `soaig_waf_duration_seconds` count the requests and their inspection time.

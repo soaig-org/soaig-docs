@@ -100,6 +100,7 @@ n'y a rien d'autre à installer.
 | `paranoia_level` | `1` | De 1 à 4. Un niveau plus haut trouve plus d'attaques, mais aussi plus de requêtes sans danger |
 | `threshold` | `5` | Score à partir duquel une requête est une attaque. Une règle grave ajoute 5 points |
 | `exceptions` | `[]` | Règles à ignorer, partout ou dans un seul champ (`field`) |
+| `rules` | `[]` | Vos propres règles : un nom (`name`), un champ (`field`), un motif à y trouver (`pattern`) et un `score`, 5 par défaut |
 | `max_body_size` | `131072` | Plus gros corps à inspecter, en octets |
 | `on_large_body` | `refuse` | Avec `block`, un corps plus gros reçoit un 413. `pass` l'accepte sans l'inspecter |
 | `on_failure` | `refuse` | Avec `block`, une requête reçoit un 503 quand le moteur ne répond pas. `pass` l'accepte |
@@ -118,6 +119,20 @@ plugins:
       exceptions:
         - { rule: 942100, field: "ARGS:json.items.*.note" }
 ```
+
+Les règles de l'OWASP ne changent qu'avec l'image de la gateway. Ajoutez les vôtres à côté, dans le portail ou en YAML :
+
+```yaml
+    config:
+      rules:
+        - { name: scanner, field: "REQUEST_HEADERS:user-agent", pattern: "(?i)sqlmap|nikto" }
+        - { name: links, field: "ARGS:json.items.*.note", pattern: "https?://", score: 3 }
+```
+
+Une règle ajoute son `score` à celui des règles de l'OWASP quand son `pattern`, une
+[expression régulière](https://pkg.go.dev/regexp/syntax), se trouve dans le `field`. `ARGS` contient tous les paramètres de
+l'URL et du corps, `REQUEST_FILENAME` le chemin. La
+[page du plugin](https://github.com/soaig-org/soaig-core/blob/main/plugins/waf/README.md) donne les autres.
 
 Une attaque reçoit un 403 avec le code `request_blocked`. `http-log` et `fluent-bit` envoient ce qui a été trouvé avec la
 requête. Les métriques `soaig_waf_requests_total` et `soaig_waf_duration_seconds` comptent les requêtes et leur temps
