@@ -17,7 +17,7 @@ running control plane at `/openapi.yaml`.
 
 The control plane also serves a web interface, at `/portal/`: <http://localhost:8001/portal/> in development. It shows the
 traffic of the gateways and edits their configuration, through the same API. Sign in with the administrator token, then
-create an account for each person. `SOAIG_PORTAL=off` disables it.
+create an account for each person. `SOAIG_PORTAL=off` disables it. Its [manual](portal.md) shows every screen.
 
 ## First call
 

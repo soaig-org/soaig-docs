@@ -1,0 +1,71 @@
+# The platform behind the screenshots of the portal, started by capture.py. The images are the
+# published ones: the manual shows what a reader gets. Nothing here is meant for production.
+name: soaig-screenshots
+
+x-gateway: &gateway
+  image: ltoinel/soaig-gateway:${SOAIG_VERSION:?set by capture.py}
+  volumes: [tls:/tls:ro]
+  depends_on:
+    control-plane: { condition: service_healthy }
+
+services:
+  certificates:
+    image: ltoinel/soaig-gateway:${SOAIG_VERSION}
+    user: root
+    entrypoint: [sh, -c]
+    command:
+      - |
+        soaigctl certs --dir /tls --host control-plane \
+          --data-plane paris-1 --data-plane paris-2 --data-plane frankfurt-1
+        chown -R 65532:65532 /tls
+    volumes: [tls:/tls]
+
+  postgres:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_USER: soaig
+      POSTGRES_PASSWORD: ${SOAIG_POSTGRES_PASSWORD}
+    healthcheck:
+      test: [CMD-SHELL, "pg_isready -U soaig -h 127.0.0.1"]
+      interval: 1s
+      retries: 30
+
+  control-plane:
+    image: ltoinel/soaig-control-plane:${SOAIG_VERSION}
+    user: "65532:65532"
+    ports: ["127.0.0.1:18001:8001"]
+    environment:
+      SOAIG_DATABASE_URL: postgres://soaig:${SOAIG_POSTGRES_PASSWORD}@postgres:5432/soaig?sslmode=disable
+      SOAIG_ADMIN_TOKEN: ${SOAIG_ADMIN_TOKEN}
+      SOAIG_TLS_DIR: /tls/control-plane
+    volumes: [tls:/tls:ro]
+    depends_on:
+      certificates: { condition: service_completed_successfully }
+      postgres: { condition: service_healthy }
+
+  paris-1:
+    <<: *gateway
+    ports: ["127.0.0.1:18101:8000"]
+    environment: { SOAIG_CONTROL_PLANE: "control-plane:8005", SOAIG_TLS_DIR: /tls/paris-1, SOAIG_WORKERS: "2" }
+
+  paris-2:
+    <<: *gateway
+    ports: ["127.0.0.1:18102:8000"]
+    environment: { SOAIG_CONTROL_PLANE: "control-plane:8005", SOAIG_TLS_DIR: /tls/paris-2, SOAIG_WORKERS: "2" }
+
+  frankfurt-1:
+    <<: *gateway
+    ports: ["127.0.0.1:18103:8000"]
+    environment: { SOAIG_CONTROL_PLANE: "control-plane:8005", SOAIG_TLS_DIR: /tls/frankfurt-1, SOAIG_WORKERS: "2" }
+
+  # Plays every API of shop.yaml. catalog-2 is missing on purpose: the manual shows a target that is down.
+  apis:
+    image: ltoinel/soaig-gateway:${SOAIG_VERSION}
+    environment: { SOAIG_CONFIG: /apis.yaml, SOAIG_HTTP_PORT: "8080", SOAIG_WORKERS: "1" }
+    volumes: ["./apis.yaml:/apis.yaml:ro"]
+    networks:
+      default:
+        aliases: [orders-1.internal, orders-2.internal, catalog-1.internal, payments.internal]
+
+volumes:
+  tls:

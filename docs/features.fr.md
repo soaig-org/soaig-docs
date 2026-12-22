@@ -18,10 +18,11 @@ la dernière colonne donne l'étape prévue, voir la [feuille de route](roadmap.
 | Configuration à chaud | Une nouvelle configuration s'applique en quelques secondes, sans requête perdue | Disponible |
 | Fichiers déclaratifs | YAML gardé dans Git, avec simulation | Disponible |
 | Workspaces | Une configuration séparée pour chaque équipe. [Chaque gateway les sert toutes](deployment.md#choisir) | Disponible |
+| Chart Helm | [Installation sur Kubernetes](deployment.md#installer-le-chart), 1.30 ou plus | Disponible |
 | Mode autonome | Une gateway et un fichier, sans control plane ni base de données | Disponible |
 | Contrôles de santé | Une cible en panne ne reçoit plus de trafic avant son rétablissement | Disponible |
 | Disjoncteur, services gRPC et TCP | | Prévu |
-| Portail d'admin | [Interface web](admin-api.md#le-portail) pour voir le trafic et changer la configuration | Disponible |
+| Portail d'admin | [Interface web](portal.md) pour voir le trafic et changer la configuration | Disponible |
 
 ## Sécurité et trafic
 

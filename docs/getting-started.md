@@ -38,7 +38,7 @@ in its place, with a `401` status:
 | Address | What it serves |
 | --- | --- |
 | `http://localhost:8000` | The gateway |
-| `http://localhost:8001/portal/` | The [admin portal](admin-api.md#the-portal). Its token is in `deploy/dev/.env` |
+| `http://localhost:8001/portal/` | The [admin portal](portal.md). Its token is in `deploy/dev/.env` |
 | `http://localhost:8001` | The [Admin API](admin-api.md) |
 | `http://localhost:8100/metrics` | The metrics of the gateway |
 
@@ -86,7 +86,7 @@ soaigctl apply soaig.yaml
     A section that is present in the file replaces the existing one: what it does not list is deleted. A
     section that is missing is left alone. Look at the dry run first.
 
-You can also change one object at a time in the portal or with the [Admin API](admin-api.md).
+You can also change one object at a time in the [portal](portal.md) or with the [Admin API](admin-api.md).
 
 ## Without a control plane
 

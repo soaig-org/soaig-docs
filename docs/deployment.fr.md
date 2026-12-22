@@ -17,7 +17,7 @@ projet. Dans les deux cas, votre trafic ne passe jamais par lui.
 | Configuration | La même sur toutes les gateways | La sienne |
 | À maintenir | Un control plane et un PostgreSQL | Un de chaque par projet |
 | Identité d'une gateway | Un certificat que vous émettez | Le compte de son pod, donné par Kubernetes |
-| État | Disponible | À venir avec le chart Helm |
+| S'installe avec | Docker ou Helm | Helm |
 
 !!! warning "Un control plane, une configuration"
     Aujourd'hui, chaque gateway reçoit toute la configuration de son control plane, tous workspaces compris. Un
@@ -94,11 +94,19 @@ curl -H "Authorization: Bearer $SOAIG_ADMIN_TOKEN" http://localhost:8001/v1/data
 
 La réponse liste `orders-1` et son état, `healthy` quand elle a la dernière configuration. Changez ensuite la configuration avec l'[Admin API](admin-api.md).
 
+### Avec Helm
+
+Le même chart peut installer le control plane centralisé dans un cluster, et les gateways de chaque projet dans le leur.
+Suivez [Control plane of the company](https://github.com/soaig-org/soaig-charts/tree/main/charts/soaig#control-plane-of-the-company),
+en anglais, qui donne les commandes pour les certificats.
+
+Les pods d'un projet partagent un seul certificat : le control plane les montre comme une seule gateway. Il dure un an, et
+vous le renouvelez vous-même.
+
 ## Dans le cluster Kubernetes du projet
 
-!!! note "À venir avec le chart Helm"
-    Le chart est écrit, mais pas encore publié. Cette partie décrit son fonctionnement. Les commandes viendront avec
-    lui.
+Le [chart Helm](https://github.com/soaig-org/soaig-charts/tree/main/charts/soaig) installe les deux. Il demande Kubernetes
+1.30 ou plus, et une base PostgreSQL qui existe déjà.
 
 <!-- diagram: cluster -->
 
@@ -107,6 +115,27 @@ La réponse liste `orders-1` et son état, `healthy` quand elle a la dernière c
   l'autoscaling rejoint les autres toute seule.
 - **PostgreSQL reste le vôtre** : le chart utilise une base existante, dans le cluster ou en dehors.
 - **L'Admin API reste à l'intérieur** : c'est un service privé du cluster.
+
+### Installer le chart
+
+Remplacez l'adresse par celle de votre base :
+
+```bash
+kubectl create namespace soaig
+kubectl --namespace soaig create secret generic soaig-database \
+  --from-literal=uri='postgres://user:password@host:5432/soaig'
+
+helm install soaig oci://registry-1.docker.io/ltoinel/soaig --namespace soaig \
+  --set controlPlane.database.existingSecret=soaig-database
+```
+
+Helm affiche ensuite comment joindre le portail et l'Admin API. Le chart a d'autres
+[exemples](https://github.com/soaig-org/soaig-charts/tree/main/examples) : HTTPS, quotas partagés et autoscaling, ou une base
+pour un essai.
+
+!!! warning "Gardez l'autorité des certificats"
+    `helm uninstall` laisse le secret `soaig-authority`. Sauvegardez-le avec la base : une nouvelle installation sur la
+    même base en a besoin.
 
 Sans PostgreSQL ni control plane, une gateway peut aussi tourner seule sur un fichier : voir
 [Démarrer](getting-started.md).

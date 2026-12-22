@@ -1,0 +1,41 @@
+# The workspace that the screenshots show: an online shop.
+format: soaig/v1
+workspace: production
+
+upstreams:
+  - name: orders-pool
+    targets:
+      - { host: orders-1.internal, port: 8080, weight: 2 }
+      - { host: orders-2.internal, port: 8080, weight: 1 }
+    health_check: { path: /health }
+  - name: catalog-pool
+    targets:
+      - { host: catalog-1.internal, port: 8080 }
+      - { host: catalog-2.internal, port: 8080 }
+    health_check: { path: /health }
+
+services:
+  - { name: orders, host: orders.internal, upstream: orders-pool }
+  - { name: catalog, host: catalog.internal, upstream: catalog-pool }
+  - { name: payments, host: payments.internal, port: 8080, retries: 0 }
+
+routes:
+  - { name: orders, service: orders, hosts: [api.example.com], paths: [/orders], methods: [GET, POST] }
+  - { name: catalog, service: catalog, hosts: [api.example.com], paths: [/catalog], methods: [GET] }
+  - { name: payments, service: payments, hosts: [api.example.com], paths: [/payments] }
+
+consumers:
+  - { name: mobile-app, groups: [first-party] }
+  - { name: web-shop, groups: [first-party] }
+  - { name: acme, custom_id: partner-042, groups: [partners] }
+
+plugins:
+  - { name: request-id, plugin: correlation-id }
+  - { name: metrics, plugin: prometheus }
+  - { name: orders-key, plugin: key-auth, route: orders }
+  - { name: payments-key, plugin: key-auth, route: payments }
+  - name: orders-quota
+    plugin: rate-limiting
+    route: orders
+    config: { limits: [{ window: second, limit: 100 }] }
+  - { name: catalog-cors, plugin: cors, route: catalog, config: { origins: ["https://shop.example.com"] } }

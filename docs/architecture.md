@@ -42,6 +42,6 @@ can even restart without it.
 
 ## On Kubernetes
 
-This part comes with the Helm chart, which is not published yet. The gateways find the control plane by its DNS name and
+With the [Helm chart](deployment.md#install-the-chart), the gateways find the control plane by its DNS name and
 prove their identity with the token of their ServiceAccount. New pods join the fleet on their own when the load grows.
 See [where to run the control plane](deployment.md).
