@@ -108,6 +108,9 @@ d'inspection.
     - Une inspection prend du temps, davantage avec un gros corps. Activez le plugin là où il est utile, et mesurez.
     - Seuls le JSON, le XML et les formulaires sont acceptés au départ. Pour les autres types, comme le PDF, ajoutez
       l'exception `{ rule: 920420 }`.
+    - Les routes qui ont ce plugin partagent un seul moteur. Ajoutez-leur `rate-limiting`, et réduisez `max_body_size` au
+      nécessaire : beaucoup de gros corps à la fois peuvent occuper tout le moteur.
+    - Les règles lisent moins bien certains endroits : les attributs d'un document XML et le contenu d'un fichier envoyé.
     - Les réponses de vos API ne sont pas inspectées.
     - Les prompts parlent souvent de code et de commandes, qui ressemblent à des attaques. Laissez de côté les routes de
       vos modèles.

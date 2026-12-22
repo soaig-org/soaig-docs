@@ -105,6 +105,9 @@ the metrics `soaig_waf_requests_total` and `soaig_waf_duration_seconds` count th
     - An inspection takes time, more with a large body. Turn the plugin on where it is useful, and measure.
     - Only JSON, XML and forms are accepted at first. For the other types, such as PDF, add the exception
       `{ rule: 920420 }`.
+    - The routes with this plugin share one engine. Add `rate-limiting` to them, and lower `max_body_size` to what they need:
+      many large bodies at once can keep the engine busy.
+    - The rules read less of some places: the attributes of an XML document and the content of an uploaded file.
     - The answers of your APIs are not inspected.
     - Prompts often speak of code and commands, which look like attacks. Leave the routes of your models out.
 
