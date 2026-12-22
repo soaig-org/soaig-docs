@@ -23,8 +23,9 @@ tools, and shows the [interface](ai-gateway.md#mcp-apps) of those that have one.
 Sign-in means OAuth: each person signs in with the account of your company, and the application never sees a password.
 
 !!! note "Where this comes from"
-    The documentation of each application, read on 22 December 2026. These products change often. We tried the interface
-    of Soaig with the official MCP libraries, not yet inside these applications.
+    The documentation of each application, read on 22 December 2026. These products change often. We tried a
+    public route and its interface in ChatGPT, on the same day. The other applications, and the sign-in from ChatGPT, were
+    not tried.
 
 ## Prepare the gateway
 
@@ -183,6 +184,11 @@ If your provider does not let applications register by themselves, create a clie
 If the form has a part **Request headers**, your organization can send a key: choose `x-api-key` and paste a Soaig key.
 Everyone who uses the connector shares it. See the
 [documentation of Claude](https://claude.com/docs/connectors/custom/add-unlisted).
+
+!!! warning "Claude may not reach a server without sign-in"
+    In our test, Claude received a correct answer to its first request, then stopped with the message "Couldn't reach the
+    MCP server". [Other MCP servers](https://github.com/anthropics/claude-ai-mcp/issues/1214) report the same since
+    November 2026.
 
 ### Gemini Enterprise
 

@@ -25,7 +25,8 @@ mot de passe.
 
 !!! note "D'où viennent ces informations"
     De la documentation de chaque application, lue le 22 décembre 2026. Ces produits changent souvent. Nous avons essayé
-    l'interface de Soaig avec les bibliothèques officielles de MCP, pas encore dans ces applications.
+    une route publique et son interface dans ChatGPT, le même jour. Les autres applications, et la connexion depuis ChatGPT,
+    n'ont pas été essayées.
 
 ## Préparer la gateway
 
@@ -188,6 +189,11 @@ Si votre fournisseur ne laisse pas les applications s'enregistrer seules, créez
 Si le formulaire a une partie **Request headers**, votre organisation peut envoyer une clé : choisissez `x-api-key` et
 collez une clé Soaig. Tous ceux qui utilisent le connecteur la partagent. Voir la
 [documentation de Claude](https://claude.com/docs/connectors/custom/add-unlisted).
+
+!!! warning "Claude peut ne pas joindre un serveur sans connexion"
+    Dans notre essai, Claude a reçu une réponse correcte à sa première requête, puis s'est arrêté avec le message
+    « Impossible de joindre le serveur MCP ». [D'autres serveurs MCP](https://github.com/anthropics/claude-ai-mcp/issues/1214)
+    signalent la même chose depuis novembre 2026.
 
 ### Gemini Enterprise
 
