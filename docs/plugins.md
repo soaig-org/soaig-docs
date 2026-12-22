@@ -38,6 +38,8 @@ Identifies the consumer from a signed token (JWT), checked with the public keys 
 | `jwks_uri` or `public_key` | required | Address of the public keys of the issuer, or one key in PEM format |
 | `algorithms` | `RS256`, `ES256` | Accepted signatures, also `RS384`, `RS512`, `PS256`, `ES384` and `EdDSA` |
 | `audiences` |  | Accepted audiences, the `aud` claim. Set it when the issuer serves several APIs |
+| `resource` |  | Public address that people connect to. The AI applications then find the issuer and [sign people in](connect-ai-apps.md). Without `audiences`, the `aud` claim must hold it |
+| `scopes` |  | Scopes that these applications ask the issuer for. They are not checked |
 | `consumer_claim` | `sub` | Claim compared with the `custom_id` of the consumers |
 | `consumer_required` | `true` | Refuses valid tokens that match no consumer |
 | `leeway` | `10` | Seconds of clock difference to accept |
@@ -251,7 +253,8 @@ OpenAPI document, see [AI gateway](ai-gateway.md#exposing-an-api-in-one-click).
 
 Each tool has a `name`, a `description`, a `method` (`GET` by default) and a `path` with its arguments between braces.
 `input_schema` describes its arguments. `query` and `headers` say which arguments go there, and `body` which one is the
-JSON body. `enabled: false` hides a tool from the agents.
+JSON body. `enabled: false` hides a tool from the agents. `view: data` shows its answer
+[as a table or as fields](ai-gateway.md#a-table-instead-of-json) in the applications that support MCP Apps.
 
 It is bound to a service or to a route. [Prometheus](#prometheus) counts the calls of each tool.
 
@@ -318,7 +321,7 @@ Sends each request and its response, headers and bodies included, to the HTTP in
 | Plugin | Planned for |
 | --- | --- |
 | OpenID Connect, mTLS, request validation, cache, traffic split, WAF | v1.0 |
-| [MCP proxy, MCP Apps](ai-gateway.md) | Phase 3 |
+| [MCP proxy, your own MCP Apps](ai-gateway.md) | Phase 3 |
 
 ## Where a plugin applies
 

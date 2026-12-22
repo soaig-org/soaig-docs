@@ -15,6 +15,7 @@ feature is only planned.
 - Change the configuration from a script: [Admin API](admin-api.md)
 - Understand how it works: [Architecture](architecture.md)
 - Open an API to AI agents: [AI gateway and MCP](ai-gateway.md)
+- Use it in a chat: [Connect ChatGPT, Claude and Gemini](connect-ai-apps.md)
 - Choose where to run the control plane: [Deployment](deployment.md)
 - Set up health checks, HTTPS and shared quotas: [Operating Soaig](operations.md)
 - Set up or write a plugin: [Plugins](plugins.md)

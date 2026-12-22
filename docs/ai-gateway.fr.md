@@ -6,9 +6,10 @@ description: "Appelez vos fournisseurs de LLM à travers Soaig, avec un budget d
 # AI Gateway et MCP
 
 !!! note "Ce qui marche aujourd'hui"
-    La [LLM Gateway](#llm-gateway) et la [conversion d'une API REST en MCP](#exposer-une-api-en-un-clic) sont
-    disponibles. Les parties marquées comme prévues décrivent la conception, voir la [feuille de route](roadmap.md) :
-    des détails peuvent changer avant leur publication.
+    La [LLM Gateway](#llm-gateway) et la [conversion d'une API REST en MCP](#exposer-une-api-en-un-clic), avec
+    [une interface pour ses réponses](#un-tableau-a-la-place-du-json), sont disponibles. Les parties marquées comme
+    prévues décrivent la conception, voir la [feuille de route](roadmap.md) : des détails peuvent changer avant leur
+    publication.
 
 L'AI Gateway n'est pas un produit à part. C'est une famille de plugins de la même gateway : votre
 authentification, vos quotas et vos journaux s'appliquent donc aussi aux agents.
@@ -92,8 +93,10 @@ Le modèle choisit ses outils d'après leurs descriptions : relisez-les, et dite
 ### Les agents qui peuvent se connecter
 
 Soaig accepte les versions `2026-07-28`, `2025-11-25` et `2025-06-18` de MCP, par HTTP. L'agent doit pouvoir envoyer une
-clé ou un jeton dans un en-tête. La connexion par OAuth n'existe pas encore, et certaines applications de chat
-hébergées ne se connectent que de cette façon.
+clé dans un en-tête, ou connecter les personnes par OAuth auprès de votre fournisseur d'identité. Une route peut aussi ne
+rien demander, pour des données que tout le monde peut lire.
+
+[Connecter ChatGPT, Claude et Gemini](connect-ai-apps.md) dit ce que chaque application accepte, avec les étapes.
 
 ## Des droits pour chaque outil
 
@@ -107,13 +110,32 @@ un changement que personne n'a approuvé ne sera pas transmis aux agents.
 
 [MCP Apps](https://modelcontextprotocol.io/seps/1865-mcp-apps-interactive-user-interfaces-for-mcp) est une extension
 officielle de MCP. Un outil peut venir avec une interface, une petite page web que l'application de chat ouvre
-dans un bac à sable, au sein de la conversation. L'utilisateur y choisit une date, remplit un formulaire ou lit
-un graphique sans en sortir.
+dans un bac à sable, au sein de la conversation.
+
+### Un tableau à la place du JSON
+
+Soaig fournit une première interface, pour les API qui n'en ont pas. Dans la page **Exposer en MCP** du portail,
+choisissez-la pour un outil. Dans un fichier déclaratif, c'est une ligne, `view: data` :
+
+```yaml
+tools:
+  - name: listOrders
+    description: Lists the orders, the most recent first.
+    path: /orders
+    view: data
+```
+
+L'application de chat affiche alors une liste sous forme de tableau que l'utilisateur peut trier, et un objet sous forme
+de fiche. La page suit le thème de l'application, ne charge rien d'ailleurs et ne fait que lire : elle ne change rien
+dans votre API.
+
+### Vos propres interfaces
+
+Prévu : l'utilisateur choisit une date, remplit un formulaire ou lit un graphique sans sortir de la conversation.
 
 <!-- diagram: app -->
 
-Soaig ne les transporte pas encore. Ce qu'il fera :
-
+- **Votre page sur votre outil** : vous attacherez une interface à un outil de votre API.
 - **Transporter les interfaces** : les ressources `ui://` de vos serveurs MCP parviendront aux applications qui les
   prennent en charge.
 - **Contrôler chaque action** : un clic qui appelle un outil passera par la même clé, les mêmes droits et le même

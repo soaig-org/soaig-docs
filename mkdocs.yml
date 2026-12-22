@@ -105,6 +105,7 @@ plugins:
             Deployment: Déploiement
             Operating Soaig: Exploiter Soaig
             AI gateway and MCP: AI Gateway et MCP
+            Connect AI applications: Connecter les applications IA
             Extend: Étendre
             Plugins: Plugins
             Integrations: Intégrations
@@ -189,6 +190,7 @@ nav:
       - Deployment: deployment.md
       - Operating Soaig: operations.md
       - AI gateway and MCP: ai-gateway.md
+      - Connect AI applications: connect-ai-apps.md
   - Extend:
       - Plugins: plugins.md
       - Integrations: integrations.md

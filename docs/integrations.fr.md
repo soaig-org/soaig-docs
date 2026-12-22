@@ -114,7 +114,8 @@ plugins:
 ```
 
 Le fournisseur doit publier ses clés sous forme de JSON Web Key Set, comme le font les fournisseurs OpenID Connect.
-Copiez les deux adresses depuis sa documentation. La connexion depuis un navigateur ne fait pas partie de ce plugin.
+Copiez les deux adresses depuis sa documentation. La connexion depuis un navigateur ne fait pas partie de ce plugin :
+les [applications IA](connect-ai-apps.md) la font elles-mêmes avec votre fournisseur.
 
 ## Quotas partagés : Redis ou Valkey
 
