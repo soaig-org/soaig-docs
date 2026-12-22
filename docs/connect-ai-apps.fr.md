@@ -17,8 +17,8 @@ alors vos outils, et affiche l'[interface](ai-gateway.md#mcp-apps) de ceux qui e
 | [Claude](#claude) | Oui | Oui | Oui | En bêta | Toutes les offres |
 | [Gemini Enterprise](#gemini-enterprise) | Oui, sur le web | Oui | Oui | Non | Offres Enterprise, si Google autorise votre projet |
 | [Application Gemini](#application-gemini) | Non documenté | Non documenté | Oui | Non | Comptes personnels d'adultes aux États-Unis |
-| [VS Code](#vs-code) | Oui, expérimental | Oui | Oui | Oui | Utilisateurs de Copilot |
-| [Microsoft 365 Copilot](#microsoft-365-copilot) | Oui | Pour essayer | Oui | Non | Développeurs d'agents |
+| [VS Code](#vs-code) | Oui, à l'essai | Oui | Oui | Oui | Utilisateurs de Copilot |
+| [Microsoft 365 Copilot](#microsoft-365-copilot) | Oui | Pour essayer | Oui | Non | Créateurs d'agents |
 
 La connexion se fait par OAuth : chaque personne utilise son compte de l'entreprise, et l'application ne voit jamais de
 mot de passe.
