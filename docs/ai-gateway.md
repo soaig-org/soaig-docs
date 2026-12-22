@@ -1,13 +1,14 @@
 ---
 title: "LLM and MCP gateway for AI agents"
-description: "Call LLM providers through Soaig, with a budget of tokens for each consumer. Next: expose your REST APIs to AI agents over MCP."
+description: "Call LLM providers through Soaig, with a budget of tokens for each consumer. Expose your REST APIs to AI agents over MCP."
 ---
 
 # AI gateway and MCP
 
 !!! note "What works today"
-    The [LLM gateway](#llm-gateway) is available. The parts about MCP describe the design, see the
-    [roadmap](roadmap.md): details may change before they are released.
+    The [LLM gateway](#llm-gateway) and the [conversion of a REST API to MCP](#exposing-an-api-in-one-click) are
+    available. The parts marked as planned describe the design, see the [roadmap](roadmap.md): details may change
+    before they are released.
 
 The AI gateway is not a separate product. It is a family of plugins of the same gateway, so the
 authentication, quotas and logs you already have also apply to agents.
@@ -16,26 +17,91 @@ authentication, quotas and logs you already have also apply to agents.
 
 <!-- diagram: mcp -->
 
-| Mode | What it does | Use it to |
-| --- | --- | --- |
-| Convert | Builds MCP tools from the OpenAPI document of a service, and turns each tool call into a REST request | Open an existing API to agents |
-| Aggregate | Groups the tools of several services behind one address | Offer a catalog per team or product |
-| Proxy | Forwards to an existing MCP server and adds your policies | Govern third-party MCP servers |
+| Mode | What it does | Use it to | Status |
+| --- | --- | --- | --- |
+| Convert | Builds MCP tools from the OpenAPI document of a service, and turns each tool call into a REST request | Open an existing API to agents | Available |
+| Aggregate | Groups the tools of several services behind one address | Offer a catalog per team or product | Planned |
+| Proxy | Forwards to an existing MCP server and adds your policies | Govern third-party MCP servers | Planned |
 
 ## Exposing an API in one click
 
-1. In the portal, open a service that has an OpenAPI document and choose to expose it over MCP.
-2. Each operation becomes a tool. Only read operations are enabled by default. Those that write or
-   delete are listed, but you have to enable them.
-3. Check the list of tools as an agent will see it, and try one.
-4. Copy the address into your MCP client.
+1. In the portal, open a service and choose **Expose as MCP**.
+2. Give its OpenAPI 3 document. Each operation becomes a tool. Only the operations that read are selected. Those that
+   write or delete are listed, but you have to choose them.
+3. Copy the configuration that the page shows into your agent:
 
-The same action exists in the Admin API, so it can be automated.
+```json
+{
+  "mcpServers": {
+    "orders": {
+      "type": "http",
+      "url": "https://gateway.example.com/orders/mcp",
+      "headers": { "X-API-Key": "YOUR_KEY" }
+    }
+  }
+}
+```
+
+Agents connect to `/mcp` under the path of the route. Soaig turns each call of a tool into a request to your API, on
+the same route: the key, the quotas and the logs apply, and a tool never reaches what its client could not call
+directly.
+
+!!! warning "Ask for a key first"
+    A route without [authentication](plugins.md#access) is open to every agent that reaches the gateway. The portal
+    warns you.
+
+### The same from Git
+
+`soaigctl tools orders openapi.yaml` writes the plugin [`mcp`](plugins.md#mcp) of the service `orders`, ready for your
+declarative file. A tool needs little:
+
+```yaml
+format: soaig/v1
+
+services:
+  - name: orders
+    host: orders.internal
+    port: 8080
+
+routes:
+  - name: orders
+    service: orders
+    paths: [/orders]
+
+plugins:
+  - name: clients
+    plugin: key-auth
+    service: orders
+  - name: orders-mcp
+    plugin: mcp
+    service: orders
+    config:
+      tools:
+        - name: getOrder
+          description: Reads an order, with its lines and its delivery.
+          path: /orders/{id}
+          input_schema:
+            type: object
+            required: [id]
+            properties:
+              id: { type: string }
+```
+
+The model chooses its tools with their descriptions: read them again, and say when to use each tool.
+
+### Agents that can connect
+
+Soaig accepts the versions `2026-07-28`, `2025-11-25` and `2025-06-18` of MCP, over HTTP. The agent must be able to send
+a key or a token in a header. Sign in with OAuth is not there yet, and some hosted chat applications only connect that
+way.
 
 ## Access control for each tool
 
-Soaig decides who can call which tool, by consumer or by group. The descriptions of third-party tools
-are pinned: a change that nobody approved is not passed on to agents.
+Today, a client may call every enabled tool of the route. To offer other tools to another group, create a second route
+with its own `mcp` and [`acl`](plugins.md#acl) plugins.
+
+Planned: rights for each tool, by consumer or by group. The descriptions of third-party tools will be pinned: a change
+that nobody approved will not be passed on to agents.
 
 ## MCP Apps
 
@@ -45,7 +111,7 @@ sandbox, inside the conversation. The user picks a date, fills in a form or read
 
 <!-- diagram: app -->
 
-What Soaig will do:
+Soaig does not carry them yet. What it will do:
 
 - **Carry the interfaces**: the `ui://` resources of your MCP servers will reach the applications that support them.
 - **Check each action**: a click that calls a tool will go through the same key, rights and quota as a call of the

@@ -179,7 +179,7 @@ Il passe en dernier : l'authentification, les quotas et CORS s'appliquent toujou
 
 ## IA
 
-Ces trois plugins vont ensemble, sur un service qui appelle un modèle. La page
+Les trois premiers vont ensemble, sur un service qui appelle un modèle. La page
 [AI Gateway](ai-gateway.md#llm-gateway) montre un exemple complet.
 
 ### llm-proxy
@@ -237,6 +237,26 @@ Arrête un agent IA qui tourne en rond, ou dont la session dure trop longtemps. 
 | `shared` | `false` | Compte ensemble les sessions de toutes les gateways |
 
 Un client peut ne pas donner sa session. Pour limiter un client, utilisez `token-budget`.
+
+### mcp
+
+Offre les opérations d'une API comme outils aux agents IA. Le portail et `soaigctl tools` écrivent ses réglages depuis un
+document OpenAPI, voir [AI Gateway](ai-gateway.md#exposer-une-api-en-un-clic).
+
+| Réglage | Défaut | Rôle |
+| --- | --- | --- |
+| `path` | `/mcp` | Là où les agents se connectent, après le chemin de la route |
+| `base_path` | `/` | Chemin du service, placé avant le chemin de chaque outil |
+| `instructions` | | Conseils aux agents sur l'usage des outils |
+| `allowed_origins` | | Sites web dont les pages peuvent se connecter. Les agents hors d'un navigateur ne sont pas concernés |
+| `max_response_size` | `1048576` | Plus grande réponse qu'un outil renvoie, en octets |
+| `tools` | requis | Les outils, 500 au plus |
+
+Chaque outil a un `name`, une `description`, une `method` (`GET` par défaut) et un `path` avec ses arguments entre
+accolades. `input_schema` décrit ses arguments. `query` et `headers` disent quels arguments y vont, et `body` lequel est
+le corps JSON. `enabled: false` cache un outil aux agents.
+
+Il se rattache à un service ou à une route. [Prometheus](#prometheus) compte les appels de chaque outil.
 
 ## Observabilité
 
@@ -302,14 +322,14 @@ Envoie chaque requête et sa réponse, en-têtes et corps compris, à l'entrée 
 | Plugin | Prévu pour |
 | --- | --- |
 | OpenID Connect, mTLS, validation des requêtes, cache, bascule de trafic, WAF | v1.0 |
-| [MCP](ai-gateway.md) | Phase 3 |
+| [Proxy MCP, MCP Apps](ai-gateway.md) | Phase 3 |
 
 ## Où s'applique un plugin
 
 Un plugin se rattache à tout un workspace, à un service, à une route ou à un consumer. Un consumer peut se
 combiner avec un service ou une route. Parmi les plugins officiels,
-`rate-limiting`, `request-size-limiting`, les deux transformers et les trois plugins d'IA acceptent un consumer. Ces
-trois-là ne se rattachent jamais à tout un workspace.
+`rate-limiting`, `request-size-limiting`, les deux transformers, `llm-proxy`, `token-budget` et `agent-guard`
+acceptent un consumer. Les plugins d'IA ne se rattachent jamais à tout un workspace.
 
 ## Écrire un plugin
 

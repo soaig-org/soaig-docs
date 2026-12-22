@@ -1,13 +1,14 @@
 ---
 title: "Gateway LLM et MCP pour agents IA"
-description: "Appelez vos fournisseurs de LLM à travers Soaig, avec un budget de tokens par consumer. Ensuite : vos API REST ouvertes aux agents IA en MCP."
+description: "Appelez vos fournisseurs de LLM à travers Soaig, avec un budget de tokens par consumer. Vos API REST ouvertes aux agents IA en MCP."
 ---
 
 # AI Gateway et MCP
 
 !!! note "Ce qui marche aujourd'hui"
-    La [LLM Gateway](#llm-gateway) est disponible. Les parties sur MCP décrivent la conception, voir la
-    [feuille de route](roadmap.md) : des détails peuvent changer avant leur publication.
+    La [LLM Gateway](#llm-gateway) et la [conversion d'une API REST en MCP](#exposer-une-api-en-un-clic) sont
+    disponibles. Les parties marquées comme prévues décrivent la conception, voir la [feuille de route](roadmap.md) :
+    des détails peuvent changer avant leur publication.
 
 L'AI Gateway n'est pas un produit à part. C'est une famille de plugins de la même gateway : votre
 authentification, vos quotas et vos journaux s'appliquent donc aussi aux agents.
@@ -16,26 +17,91 @@ authentification, vos quotas et vos journaux s'appliquent donc aussi aux agents.
 
 <!-- diagram: mcp -->
 
-| Mode | Ce qu'il fait | Pour |
-| --- | --- | --- |
-| Conversion | Construit des outils MCP depuis le document OpenAPI d'un service, et traduit chaque appel d'outil en requête REST | Ouvrir une API existante aux agents |
-| Agrégation | Regroupe les outils de plusieurs services derrière une adresse | Proposer un catalogue par équipe ou par produit |
-| Proxy | Relaie vers un serveur MCP existant en ajoutant vos règles | Encadrer des serveurs MCP tiers |
+| Mode | Ce qu'il fait | Pour | État |
+| --- | --- | --- | --- |
+| Conversion | Construit des outils MCP depuis le document OpenAPI d'un service, et traduit chaque appel d'outil en requête REST | Ouvrir une API existante aux agents | Disponible |
+| Agrégation | Regroupe les outils de plusieurs services derrière une adresse | Proposer un catalogue par équipe ou par produit | Prévu |
+| Proxy | Relaie vers un serveur MCP existant en ajoutant vos règles | Encadrer des serveurs MCP tiers | Prévu |
 
 ## Exposer une API en un clic
 
-1. Dans le portail, ouvrez un service doté d'un document OpenAPI et choisissez de l'exposer en MCP.
-2. Chaque opération devient un outil. Seules les opérations de lecture sont activées par défaut. Celles
-   qui écrivent ou suppriment sont listées, mais c'est à vous de les activer.
-3. Vérifiez la liste des outils telle qu'un agent la verra, et essayez-en un.
-4. Copiez l'adresse dans votre client MCP.
+1. Dans le portail, ouvrez un service et choisissez **Exposer en MCP**.
+2. Donnez son document OpenAPI 3. Chaque opération devient un outil. Seules les opérations de lecture sont choisies.
+   Celles qui écrivent ou suppriment sont listées, mais c'est à vous de les choisir.
+3. Copiez dans votre agent la configuration que la page affiche :
 
-La même action existe dans l'Admin API, elle peut donc être automatisée.
+```json
+{
+  "mcpServers": {
+    "orders": {
+      "type": "http",
+      "url": "https://gateway.example.com/orders/mcp",
+      "headers": { "X-API-Key": "YOUR_KEY" }
+    }
+  }
+}
+```
+
+Les agents se connectent à `/mcp`, sous le chemin de la route. Soaig traduit chaque appel d'outil en requête vers votre
+API, sur la même route : la clé, les quotas et les journaux s'appliquent, et un outil n'atteint jamais ce que son client
+ne pourrait pas appeler directement.
+
+!!! warning "Demandez d'abord une clé"
+    Une route sans [authentification](plugins.md#acces) est ouverte à tout agent qui atteint la gateway. Le portail
+    vous avertit.
+
+### La même chose depuis Git
+
+`soaigctl tools orders openapi.yaml` écrit le plugin [`mcp`](plugins.md#mcp) du service `orders`, prêt pour votre
+fichier déclaratif. Un outil demande peu de choses :
+
+```yaml
+format: soaig/v1
+
+services:
+  - name: orders
+    host: orders.internal
+    port: 8080
+
+routes:
+  - name: orders
+    service: orders
+    paths: [/orders]
+
+plugins:
+  - name: clients
+    plugin: key-auth
+    service: orders
+  - name: orders-mcp
+    plugin: mcp
+    service: orders
+    config:
+      tools:
+        - name: getOrder
+          description: Reads an order, with its lines and its delivery.
+          path: /orders/{id}
+          input_schema:
+            type: object
+            required: [id]
+            properties:
+              id: { type: string }
+```
+
+Le modèle choisit ses outils d'après leurs descriptions : relisez-les, et dites quand utiliser chaque outil.
+
+### Les agents qui peuvent se connecter
+
+Soaig accepte les versions `2026-07-28`, `2025-11-25` et `2025-06-18` de MCP, par HTTP. L'agent doit pouvoir envoyer une
+clé ou un jeton dans un en-tête. La connexion par OAuth n'existe pas encore, et certaines applications de chat
+hébergées ne se connectent que de cette façon.
 
 ## Des droits pour chaque outil
 
-Soaig décide qui peut appeler quel outil, par consumer ou par groupe. Les descriptions des outils
-tiers sont épinglées : un changement que personne n'a approuvé n'est pas transmis aux agents.
+Aujourd'hui, un client peut appeler tous les outils activés de la route. Pour offrir d'autres outils à un autre groupe,
+créez une seconde route avec ses propres plugins `mcp` et [`acl`](plugins.md#acl).
+
+Prévu : des droits pour chaque outil, par consumer ou par groupe. Les descriptions des outils tiers seront épinglées :
+un changement que personne n'a approuvé ne sera pas transmis aux agents.
 
 ## MCP Apps
 
@@ -46,7 +112,7 @@ un graphique sans en sortir.
 
 <!-- diagram: app -->
 
-Ce que fera Soaig :
+Soaig ne les transporte pas encore. Ce qu'il fera :
 
 - **Transporter les interfaces** : les ressources `ui://` de vos serveurs MCP parviendront aux applications qui les
   prennent en charge.

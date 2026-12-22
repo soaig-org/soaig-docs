@@ -1,6 +1,6 @@
 ---
 title: "Soaig: open source API gateway and native AI gateway"
-description: "Soaig is a minimalist, open source AI gateway: one door for your APIs, with authentication, quotas and metrics. MCP and LLMs come next."
+description: "Soaig is a minimalist, open source AI gateway: one door for your APIs, with authentication, quotas and metrics. MCP tools for AI agents."
 hide: [navigation, toc]
 ---
 
@@ -128,12 +128,12 @@ The names belong to their owners, who neither sponsor nor endorse Soaig.
 <div class="soaig-section soaig-section--split" markdown>
 <div markdown>
 
-Coming next
+AI gateway
 { .soaig-tag }
 
 ## Your APIs, ready for AI agents
 
-Your REST API will become a set of MCP tools, without rewriting it. You will choose what agents can do,
+Your REST API becomes a set of MCP tools, without rewriting it. You choose what agents can do,
 with the keys, rights and quotas you already have.
 
 [See the AI gateway](ai-gateway.md){ .soaig-more }
