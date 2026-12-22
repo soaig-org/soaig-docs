@@ -21,7 +21,7 @@ column gives the planned step, see the [roadmap](roadmap.md).
 | Standalone mode | A gateway and a file, without control plane or database | Available |
 | Health checks | Targets that fail get no traffic until they recover | Available |
 | Circuit breaker, gRPC and TCP services | | Planned |
-| Admin portal | [Web interface](admin-api.md#the-portal) to see the traffic and edit the configuration | Available |
+| Admin portal | [Web interface](portal.md) to see the traffic and edit the configuration | Available |
 
 ## Security and traffic
 

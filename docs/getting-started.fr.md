@@ -38,7 +38,7 @@ avec un statut `401` :
 | Adresse | Ce qu'elle sert |
 | --- | --- |
 | `http://localhost:8000` | La gateway |
-| `http://localhost:8001/portal/` | Le [portail d'admin](admin-api.md#le-portail). Son jeton est dans `deploy/dev/.env` |
+| `http://localhost:8001/portal/` | Le [portail d'admin](portal.md). Son jeton est dans `deploy/dev/.env` |
 | `http://localhost:8001` | L'[Admin API](admin-api.md) |
 | `http://localhost:8100/metrics` | Les métriques de la gateway |
 
@@ -86,7 +86,7 @@ soaigctl apply soaig.yaml
     Une section présente dans le fichier remplace l'existante : ce qu'elle ne liste pas est supprimé. Une
     section absente n'est pas touchée. Regardez d'abord la simulation (`--dry-run`).
 
-Vous pouvez aussi changer un objet à la fois, dans le portail ou avec l'[Admin API](admin-api.md).
+Vous pouvez aussi changer un objet à la fois, dans le [portail](portal.md) ou avec l'[Admin API](admin-api.md).
 
 ## Sans control plane
 
