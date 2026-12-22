@@ -14,7 +14,7 @@ column gives the planned step, see the [roadmap](roadmap.md).
 | Feature | What it does | Status |
 | --- | --- | --- |
 | Services and routes | Routing by host, wildcard, path prefix, method and header | Available |
-| Load balancing | Weights, [timeouts and retries](operations.md#timeouts-and-retries) by service or route, connection reuse, streams and WebSocket | Available |
+| Load balancing | Weights, [timeouts and retries](operations.md#timeouts-and-retries) by service, connection reuse, streams and WebSocket | Available |
 | Live configuration | A new configuration is applied within seconds, without dropping requests | Available |
 | Declarative files | YAML kept in Git, with a dry run | Available |
 | Workspaces | A separate configuration for each team. [Every gateway serves them all](deployment.md#choose) | Available |

@@ -86,6 +86,10 @@ routes:
     retries: 0
 ```
 
+!!! note "After version 0.2.0"
+    Version 0.2.0 only accepts these settings on a service, and does not try again after a 502, 503 or 504. Both come
+    with the next version.
+
 | Setting | Default of a service | Meaning |
 | --- | --- | --- |
 | `connect_timeout` | `5000` | Longest wait to connect |

@@ -87,6 +87,10 @@ routes:
     retries: 0
 ```
 
+!!! note "Après la version 0.2.0"
+    La version 0.2.0 n'accepte ces réglages que sur un service, et ne réessaie pas après un 502, 503 ou 504. Les deux
+    arrivent avec la prochaine version.
+
 | Réglage | Défaut d'un service | Sens |
 | --- | --- | --- |
 | `connect_timeout` | `5000` | Attente maximale pour se connecter |
