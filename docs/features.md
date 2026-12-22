@@ -6,7 +6,7 @@ description: "What Soaig does today and what comes next: API management, securit
 # Features
 
 **Available** means that the feature works in
-[version 0.2.0](https://github.com/soaig-org/soaig-core/releases/tag/v0.2.0). For the others, the last
+[version 0.3.0](https://github.com/soaig-org/soaig-core/releases/tag/v0.3.0). For the others, the last
 column gives the planned step, see the [roadmap](roadmap.md).
 
 ## API management
@@ -14,10 +14,11 @@ column gives the planned step, see the [roadmap](roadmap.md).
 | Feature | What it does | Status |
 | --- | --- | --- |
 | Services and routes | Routing by host, wildcard, path prefix, method and header | Available |
-| Load balancing | Weights, [timeouts and retries](operations.md#timeouts-and-retries) by service, connection reuse, streams and WebSocket | Available |
+| Load balancing | Weights, [timeouts and retries](operations.md#timeouts-and-retries) by service or route, connection reuse, streams and WebSocket | Available |
 | Live configuration | A new configuration is applied within seconds, without dropping requests | Available |
 | Declarative files | YAML kept in Git, with a dry run | Available |
-| Workspaces | A separate configuration for each team. [Every gateway serves them all](deployment.md#choose) | Available |
+| Workspaces | A separate configuration for each team | Available |
+| Clusters | Gateways that only receive the [workspaces of their project](deployment.md#choose) | Available |
 | Helm chart | [Installation on Kubernetes](deployment.md#install-the-chart), 1.30 or later | Available |
 | Standalone mode | A gateway and a file, without control plane or database | Available |
 | Health checks | Targets that fail get no traffic until they recover | Available |
@@ -40,7 +41,8 @@ column gives the planned step, see the [roadmap](roadmap.md).
 | HTTPS | Certificates by host, renewed without restart | Available |
 | Automatic certificates (ACME) | Obtained and renewed by Soaig | Planned |
 | Users, roles and audit log | [Who can change what](admin-api.md#users-and-roles), and who did | Available |
-| OpenID Connect, request validation, WAF | More [plugins](plugins.md) | v1.0 |
+| Single sign-on | The portal opens with the accounts of your OpenID Connect provider, with roles by group | Available |
+| OpenID Connect for your APIs, request validation, WAF | More [plugins](plugins.md) | v1.0 |
 
 ## Observability
 
@@ -60,6 +62,9 @@ column gives the planned step, see the [roadmap](roadmap.md).
 | REST to MCP | An API with an OpenAPI document becomes an MCP server | Phase 3 |
 | MCP proxy | Authentication, quotas and logs in front of existing MCP servers | Phase 3 |
 | MCP Apps | The interfaces of your tools open in the conversation, with the same checks | Phase 3 |
-| LLM gateway | One entry point to several providers, with fallback and budgets | Phase 3 |
+| LLM gateway | [Model providers](ai-gateway.md#llm-gateway) called with a key that stays in the gateway | Available |
+| Token budgets | An amount of LLM tokens for each consumer, per day or per month | Available |
+| Agent guard | Agents that loop, or whose session is too long, are stopped | Available |
+| LLM fallback | Another provider after an error or a limit | Phase 3 |
 
 More in [AI gateway and MCP](ai-gateway.md).

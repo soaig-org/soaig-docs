@@ -14,15 +14,16 @@ both cases, your traffic never goes through it.
 | --- | --- | --- |
 | Who runs it | One platform team | The team of the project |
 | Gateways | In several places, clusters or servers | In the same cluster |
-| Configuration | The same one on every gateway | Its own |
+| Configuration | The same one on every gateway, or by cluster of gateways | Its own |
 | To maintain | One control plane and one PostgreSQL | One of each per project |
 | Identity of a gateway | A certificate that you issue | The account of its pod, given by Kubernetes |
 | Install with | Docker or Helm | Helm |
 
-!!! warning "One control plane, one configuration"
-    Today, every gateway receives the whole configuration of its control plane, all workspaces included. A workspace
-    separates the names, not the gateways, and the administrator token opens all of them. If the gateway of one
-    project must not serve the routes of another, give each project its own control plane.
+!!! warning "Separate the projects with clusters"
+    A gateway that names no cluster receives the whole configuration of its control plane, all workspaces included. If
+    the gateway of one project must not serve the routes of another, put it in a cluster: it then only receives the
+    workspaces that an administrator gave to this cluster. The commands are in
+    [soaig-core](https://github.com/soaig-org/soaig-core#share-a-control-plane-between-projects).
 
 ## Central control plane
 
@@ -62,7 +63,7 @@ docker run -d --name soaig-control-plane --restart unless-stopped \
   -p 8005:8005 -p 127.0.0.1:8001:8001 \
   -e SOAIG_DATABASE_URL -e SOAIG_ADMIN_TOKEN \
   -v "$PWD/certs/control-plane:/etc/soaig/tls:ro" \
-  ltoinel/soaig-control-plane:0.2.0
+  ltoinel/soaig-control-plane:0.3.0
 ```
 
 !!! warning "Keep the Admin API private"
@@ -79,7 +80,7 @@ sudo chown -R 65532:65532 orders-1
 docker run -d --name soaig-gateway --restart unless-stopped -p 8000:8000 \
   -e SOAIG_CONTROL_PLANE=soaig.example.com:8005 \
   -v "$PWD/orders-1:/etc/soaig/tls:ro" -v soaig-state:/var/lib/soaig \
-  ltoinel/soaig-gateway:0.2.0
+  ltoinel/soaig-gateway:0.3.0
 ```
 
 The volume keeps the last configuration: the gateway can restart even when the control plane is down.

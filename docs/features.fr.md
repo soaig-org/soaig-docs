@@ -6,7 +6,7 @@ description: "Ce que Soaig fait aujourd'hui et ce qui vient ensuite : gestion d'
 # Fonctionnalités
 
 **Disponible** veut dire que la fonction marche dans la
-[version 0.2.0](https://github.com/soaig-org/soaig-core/releases/tag/v0.2.0). Pour les autres,
+[version 0.3.0](https://github.com/soaig-org/soaig-core/releases/tag/v0.3.0). Pour les autres,
 la dernière colonne donne l'étape prévue, voir la [feuille de route](roadmap.md).
 
 ## Gestion des API
@@ -14,10 +14,11 @@ la dernière colonne donne l'étape prévue, voir la [feuille de route](roadmap.
 | Fonction | Ce qu'elle fait | État |
 | --- | --- | --- |
 | Services et routes | Routage par hôte, joker, préfixe de chemin, méthode et en-tête | Disponible |
-| Répartition de charge | Poids, [délais et nouvelles tentatives](operations.md#delais-et-nouvelles-tentatives) par service, réutilisation des connexions, flux et WebSocket | Disponible |
+| Répartition de charge | Poids, [délais et nouvelles tentatives](operations.md#delais-et-nouvelles-tentatives) par service ou par route, réutilisation des connexions, flux et WebSocket | Disponible |
 | Configuration à chaud | Une nouvelle configuration s'applique en quelques secondes, sans requête perdue | Disponible |
 | Fichiers déclaratifs | YAML gardé dans Git, avec simulation | Disponible |
-| Workspaces | Une configuration séparée pour chaque équipe. [Chaque gateway les sert toutes](deployment.md#choisir) | Disponible |
+| Workspaces | Une configuration séparée pour chaque équipe | Disponible |
+| Clusters | Des gateways qui ne reçoivent que les [workspaces de leur projet](deployment.md#choisir) | Disponible |
 | Chart Helm | [Installation sur Kubernetes](deployment.md#installer-le-chart), 1.30 ou plus | Disponible |
 | Mode autonome | Une gateway et un fichier, sans control plane ni base de données | Disponible |
 | Contrôles de santé | Une cible en panne ne reçoit plus de trafic avant son rétablissement | Disponible |
@@ -40,7 +41,8 @@ la dernière colonne donne l'étape prévue, voir la [feuille de route](roadmap.
 | HTTPS | Certificats par hôte, renouvelés sans redémarrage | Disponible |
 | Certificats automatiques (ACME) | Obtenus et renouvelés par Soaig | Prévu |
 | Utilisateurs, rôles et journal d'audit | [Qui peut changer quoi](admin-api.md#utilisateurs-et-roles), et qui l'a fait | Disponible |
-| OpenID Connect, validation des requêtes, WAF | D'autres [plugins](plugins.md) | v1.0 |
+| Authentification unique | Le portail s'ouvre avec les comptes de votre fournisseur OpenID Connect, avec des rôles par groupe | Disponible |
+| OpenID Connect pour vos API, validation des requêtes, WAF | D'autres [plugins](plugins.md) | v1.0 |
 
 ## Observabilité
 
@@ -60,6 +62,9 @@ la dernière colonne donne l'étape prévue, voir la [feuille de route](roadmap.
 | REST vers MCP | Une API dotée d'un document OpenAPI devient un serveur MCP | Phase 3 |
 | Proxy MCP | Authentification, quotas et journaux devant des serveurs MCP existants | Phase 3 |
 | MCP Apps | Les interfaces de vos outils s'ouvrent dans la conversation, avec les mêmes contrôles | Phase 3 |
-| LLM Gateway | Un point d'entrée unique vers plusieurs fournisseurs, avec repli et budgets | Phase 3 |
+| LLM Gateway | Des [fournisseurs de modèles](ai-gateway.md#llm-gateway) appelés avec une clé qui reste dans la gateway | Disponible |
+| Budgets de tokens | Un montant de tokens de LLM pour chaque consumer, par jour ou par mois | Disponible |
+| Garde des agents | Les agents qui tournent en boucle, ou dont la session est trop longue, sont arrêtés | Disponible |
+| Repli entre LLM | Un autre fournisseur après une erreur ou une limite | Phase 3 |
 
 Plus de détails dans [AI Gateway et MCP](ai-gateway.md).
