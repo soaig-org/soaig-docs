@@ -1,0 +1,177 @@
+---
+title: "Connect ChatGPT, Claude and Gemini"
+description: "Open your API in ChatGPT, Claude, Gemini, VS Code or Microsoft 365 Copilot with Soaig: what each one accepts, and the steps."
+---
+
+# Connect ChatGPT, Claude and Gemini
+
+An API that Soaig [exposes over MCP](ai-gateway.md#exposing-an-api-in-one-click) has one address, such as
+`https://mcp.example.com/catalog/mcp`. You give this address to each chat application. The application then calls your
+tools, and shows the [interface](ai-gateway.md#mcp-apps) of those that have one.
+
+## What each application accepts
+
+| Application | Interface | No key | Soaig key | For whom |
+| --- | --- | --- | --- | --- |
+| [ChatGPT](#chatgpt) | Yes, on the web | Yes | No | Business, Enterprise and Edu. Pro, for tools that read |
+| [Claude](#claude) | Yes | Yes | Some organizations, in beta | Every plan |
+| [Gemini Enterprise](#gemini-enterprise) | Yes, on the web | Yes | No | Enterprise plans, if Google allows your project |
+| [Gemini app](#gemini-app) | Not documented | Not documented | No | Personal accounts of adults in the United States |
+| [VS Code](#vs-code) | Yes, experimental | Yes | Yes | Users of Copilot |
+| [Microsoft 365 Copilot](#microsoft-365-copilot) | Yes | To develop only | No | Developers of agents |
+
+!!! note "Where this comes from"
+    The documentation of each application, read on 22 December 2026. These products change often. We tried the interface
+    of Soaig with the official MCP libraries, not yet inside these applications.
+
+!!! warning "Private data has to wait for OAuth"
+    Most of these applications sign people in with OAuth, which Soaig does not offer to them yet. Until then, connect
+    them only to data that anyone may read. For the rest, use an application that sends a key, such as VS Code.
+
+## Prepare the gateway
+
+### 1. Open only what is public
+
+An address without a key is open to the whole Internet, and so is **its whole route**, not only its tools: the requests
+that write too. Give these applications their own route, to an API or a part of an API that is public and only reads:
+
+```yaml
+format: soaig/v1
+
+services:
+  - name: catalog
+    host: catalog.internal
+    port: 8080
+    path: /public # the only part of the API that this route opens
+
+routes:
+  - name: catalog
+    service: catalog
+    hosts: [mcp.example.com]
+    paths: [/catalog]
+
+plugins:
+  - name: catalog-limit
+    plugin: rate-limiting
+    route: catalog
+    config:
+      by: route
+      limits:
+        - { window: minute, limit: 300 }
+  - name: catalog-mcp
+    plugin: mcp
+    route: catalog
+    config:
+      tools:
+        - name: listProducts
+          description: Lists the products on sale, with their price and their stock.
+          path: /products
+          view: data
+```
+
+`path` keeps the rest of the API out of reach. The limit is counted for the route, because the users of a chat
+application may all arrive from the same addresses.
+
+### 2. Make it reachable in HTTPS
+
+The applications call the gateway from their own servers. They need a public name, a certificate from a known authority
+with its full chain, and port 443. Give the [certificate](operations.md#https) to Soaig, which listens on port 8443, or
+to your load balancer.
+
+### 3. Check the address
+
+From a computer outside your network:
+
+```bash
+curl https://mcp.example.com/catalog/mcp -H 'Content-Type: application/json' \
+  -d '{"jsonrpc":"2.0","id":1,"method":"tools/list"}'
+```
+
+The answer lists `listProducts`. The part `"resourceUri":"ui:\/\/soaig\/data"` says that the tool has an interface.
+
+## Connect each application
+
+### ChatGPT
+
+On the web:
+
+1. Open [Plugins](https://chatgpt.com/plugins), choose **+**, then **Add custom MCP server**.
+2. Give a name, and the address in **Server URL**.
+3. For the authentication, choose **No authentication**.
+4. Accept the warning, choose **Create as a plugin**, then install it.
+5. In a new chat, type `@`, choose the plugin, and ask: "Show me the products on sale".
+
+In a company, an administrator then publishes it for the others. OpenAI documents
+[the steps](https://developers.openai.com/api/docs/guides/developer-mode) and
+[the plans](https://help.openai.com/en/articles/12584461-connecting-custom-mcp-servers-in-chatgpt).
+
+### Claude
+
+1. Open [**Customize > Connectors**](https://claude.ai/customize/connectors) and choose **Add custom connector**. With a
+   Team or Enterprise plan, an owner does it in **Organization settings > Connectors**, with **Add > Custom**.
+2. Give the address in **MCP server URL**.
+3. If Claude asks for the authentication, choose **No sign-in**.
+4. Choose **Add**. In a chat, **+ > Connectors** turns it on.
+
+If the form has a part **Request headers**, your organization can send a key: choose `x-api-key` and paste a Soaig key.
+Everyone who uses the connector shares it. See the
+[documentation of Claude](https://claude.com/docs/connectors/custom/add-unlisted).
+
+### Gemini Enterprise
+
+An administrator does it, in the Google Cloud console:
+
+1. In **Gemini Enterprise > Apps**, open your application, then **Connected Data Stores > New data store**.
+2. Search for **Custom MCP Server** and choose **Add MCP server**.
+3. Choose **No authentication** and give the address.
+4. In **Actions**, choose **Reload custom actions**, select the tools, then **Enable actions**.
+5. In **Configurations > Feature Management**, turn on **Enable MCP Apps**.
+
+Google documents [the connection](https://docs.cloud.google.com/gemini/enterprise/docs/connectors/custom-mcp-server/set-up-custom-mcp-server)
+and [the interfaces](https://docs.cloud.google.com/gemini-enterprise/client/enterprise/admin/configure-mcp-apps).
+
+### Gemini app
+
+On a computer, at [gemini.google.com](https://gemini.google.com): **Settings > Connected Apps > Add a custom app**, then
+the address. Google does not say whether a server without sign-in is accepted, nor whether the interface is shown. See
+[its help](https://support.google.com/gemini/answer/17209137).
+
+### VS Code
+
+VS Code can send a key, so it can also use a private route. Write `.mcp.json` at the root of your project, and put the
+key in the variable `SOAIG_KEY` of your environment, never in the file:
+
+```json
+{
+  "mcpServers": {
+    "orders": {
+      "type": "http",
+      "url": "https://gateway.example.com/orders/mcp",
+      "headers": { "X-API-Key": "${SOAIG_KEY}" }
+    }
+  }
+}
+```
+
+See the [reference of VS Code](https://code.visualstudio.com/docs/agents/reference/mcp-configuration).
+
+### Microsoft 365 Copilot
+
+Copilot reaches an MCP server through an agent, that a developer builds with Microsoft 365 Agents Toolkit. Without
+sign-in, it is only for development. See the
+[documentation of Microsoft](https://learn.microsoft.com/en-gb/plugins/plugin-mcp-apps).
+
+## Who writes the interface
+
+Nobody, today: Soaig provides it. One page shows the answer of any tool that has `view: data`, as a table or as fields.
+In MCP Apps in general, the developer of the server writes a web page for each need. Attaching
+[your own](ai-gateway.md#your-own-interfaces) to a tool is planned.
+
+## When something is missing
+
+| What you see | What to check |
+| --- | --- |
+| The application cannot connect | The address ends with `/mcp`, and the command above answers from outside your network |
+| Error 401 | The route asks for a key that the application does not send |
+| Text instead of a table | The tool has `view: data`, and the application shows the interfaces |
+| A new tool or interface does not appear | Many applications keep the list of the tools: refresh it in their settings |

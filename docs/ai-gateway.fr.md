@@ -93,11 +93,10 @@ Le modèle choisit ses outils d'après leurs descriptions : relisez-les, et dite
 ### Les agents qui peuvent se connecter
 
 Soaig accepte les versions `2026-07-28`, `2025-11-25` et `2025-06-18` de MCP, par HTTP. L'agent doit pouvoir envoyer une
-clé ou un jeton dans un en-tête. La connexion par OAuth n'existe pas encore, et certaines applications de chat
-hébergées ne peuvent pas envoyer de clé : [ChatGPT](https://developers.openai.com/plugins/build/auth) ne connaît
-qu'OAuth, et [claude.ai](https://claude.com/docs/connectors/building/authentication) n'accepte une clé que pour certaines
-organisations. Elles peuvent quand même utiliser une route qui ne demande rien, pour des données que tout le monde peut
-lire.
+clé ou un jeton dans un en-tête, ou utiliser une route qui ne demande rien, pour des données que tout le monde peut lire.
+La connexion par OAuth n'existe pas encore.
+
+[Connecter ChatGPT, Claude et Gemini](connect-ai-apps.md) dit ce que chaque application accepte, avec les étapes.
 
 ## Des droits pour chaque outil
 

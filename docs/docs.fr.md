@@ -14,6 +14,7 @@ quand une fonction est seulement prévue.
 - Changer la configuration : [Admin API](admin-api.md)
 - Comprendre son fonctionnement : [Architecture](architecture.md)
 - Ouvrir une API aux agents IA : [AI Gateway et MCP](ai-gateway.md)
+- L'utiliser dans un chat : [Connecter ChatGPT, Claude et Gemini](connect-ai-apps.md)
 - Choisir où placer le control plane : [Déploiement](deployment.md)
 - Régler les contrôles de santé, HTTPS et les quotas partagés : [Exploiter Soaig](operations.md)
 - Régler ou écrire un plugin : [Plugins](plugins.md)
