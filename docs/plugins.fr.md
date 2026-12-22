@@ -177,6 +177,67 @@ plugins:
 
 Il passe en dernier : l'authentification, les quotas et CORS s'appliquent toujours. Chaque route donne une seule réponse.
 
+## IA
+
+Ces trois plugins vont ensemble, sur un service qui appelle un modèle. La page
+[AI Gateway](ai-gateway.md#llm-gateway) montre un exemple complet.
+
+### llm-proxy
+
+Appelle un fournisseur de LLM avec une clé qui reste dans la gateway, et compte les tokens.
+
+| Réglage | Défaut | Sens |
+| --- | --- | --- |
+| `format` | obligatoire | `anthropic` pour l'API Messages, `openai` pour OpenAI et tous les services compatibles |
+| `secret` | | Nom du fichier qui contient la clé, dans `SOAIG_SECRETS_DIR/<workspace>` |
+| `models` | tous | Modèles que les clients peuvent appeler |
+| `aliases` | | Noms que les clients peuvent utiliser à la place d'un modèle, comme `fast` |
+| `stream_usage` | `true` | Demande la consommation des flux. À désactiver pour un service qui refuse `stream_options` |
+
+Seuls passent les appels dont les tokens peuvent être comptés. La clé ouvrirait aussi les fichiers et les lots de
+votre compte : ceux-là reçoivent un 404.
+
+### token-budget
+
+Donne à chaque consumer un montant de tokens. Demande `llm-proxy`.
+
+| Réglage | Défaut | Sens |
+| --- | --- | --- |
+| `budgets` | obligatoire | Un à trois budgets, chacun avec une fenêtre `window` (`day` ou `month`, en UTC) et un nombre de `tokens`. Tous s'appliquent |
+| `weights` | `1` pour chacun | Ce que compte un token : `input`, `cached_input`, `cache_write` et `output` |
+| `expected_output` | `1000` | Tokens de sortie réservés pour un appel pendant qu'il s'exécute |
+| `alert_at` | | Part du budget qui écrit un avertissement dans les journaux, comme `0.8` |
+| `shared` | `false` | Compte ensemble les tokens de toutes les gateways, voir [Exploiter Soaig](operations.md#quotas-partages-entre-gateways) |
+
+Rattachez-le à un consumer pour donner à celui-ci un autre montant :
+
+```yaml
+plugins:
+  - name: budget-of-ann
+    plugin: token-budget
+    service: openai
+    consumer: ann
+    config:
+      budgets:
+        - { window: month, tokens: 20000000 }
+```
+
+Sans `shared`, une gateway qui redémarre compte à nouveau depuis zéro.
+
+### agent-guard
+
+Arrête un agent IA qui tourne en rond, ou dont la session dure trop longtemps. Demande `llm-proxy`.
+
+| Réglage | Défaut | Sens |
+| --- | --- | --- |
+| `max_repeats` | `10` | Même outil appelé avec les mêmes arguments ce nombre de fois de suite. `0` désactive ce contrôle |
+| `session_header` | `X-Session-ID` | En-tête où l'agent nomme sa session |
+| `max_calls`, `max_tokens` | | Appels et tokens qu'une session peut utiliser |
+| `session_ttl` | `86400` | Secondes après lesquelles les limites d'une session repartent de zéro |
+| `shared` | `false` | Compte ensemble les sessions de toutes les gateways |
+
+Un client peut ne pas donner sa session. Pour limiter un client, utilisez `token-budget`.
+
 ## Observabilité
 
 ### correlation-id
@@ -241,13 +302,14 @@ Envoie chaque requête et sa réponse, en-têtes et corps compris, à l'entrée 
 | Plugin | Prévu pour |
 | --- | --- |
 | OpenID Connect, mTLS, validation des requêtes, cache, bascule de trafic, WAF | v1.0 |
-| [MCP et LLM](ai-gateway.md) | Phase 3 |
+| [MCP](ai-gateway.md) | Phase 3 |
 
 ## Où s'applique un plugin
 
 Un plugin se rattache à tout un workspace, à un service, à une route ou à un consumer. Un consumer peut se
 combiner avec un service ou une route. Parmi les plugins officiels,
-`rate-limiting`, `request-size-limiting` et les deux transformers acceptent un consumer.
+`rate-limiting`, `request-size-limiting`, les deux transformers et les trois plugins d'IA acceptent un consumer. Ces
+trois-là ne se rattachent jamais à tout un workspace.
 
 ## Écrire un plugin
 

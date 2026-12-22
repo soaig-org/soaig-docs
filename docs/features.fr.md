@@ -59,6 +59,9 @@ la dernière colonne donne l'étape prévue, voir la [feuille de route](roadmap.
 | REST vers MCP | Une API dotée d'un document OpenAPI devient un serveur MCP | Phase 3 |
 | Proxy MCP | Authentification, quotas et journaux devant des serveurs MCP existants | Phase 3 |
 | MCP Apps | Les interfaces de vos outils s'ouvrent dans la conversation, avec les mêmes contrôles | Phase 3 |
-| LLM Gateway | Un point d'entrée unique vers plusieurs fournisseurs, avec repli et budgets | Phase 3 |
+| LLM Gateway | Des [fournisseurs de modèles](ai-gateway.md#llm-gateway) appelés avec une clé qui reste dans la gateway | Disponible |
+| Budgets de tokens | Un montant de tokens de LLM pour chaque consumer, par jour ou par mois | Disponible |
+| Garde des agents | Les agents qui tournent en boucle, ou dont la session est trop longue, sont arrêtés | Disponible |
+| Repli entre LLM | Un autre fournisseur après une erreur ou une limite | Phase 3 |
 
 Plus de détails dans [AI Gateway et MCP](ai-gateway.md).

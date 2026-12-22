@@ -174,6 +174,67 @@ plugins:
 
 It runs last: authentication, quotas and CORS still apply. Each route gives a single answer.
 
+## AI
+
+These three work together, on a service that calls a model. [AI gateway](ai-gateway.md#llm-gateway) shows a complete
+example.
+
+### llm-proxy
+
+Calls an LLM provider with a key that stays in the gateway, and counts the tokens.
+
+| Setting | Default | Meaning |
+| --- | --- | --- |
+| `format` | required | `anthropic` for the Messages API, `openai` for OpenAI and every compatible service |
+| `secret` | | Name of the file that holds the key, in `SOAIG_SECRETS_DIR/<workspace>` |
+| `models` | all | Models that clients may call |
+| `aliases` | | Names that clients may use in place of a model, such as `fast` |
+| `stream_usage` | `true` | Asks for the consumption of the streams. Turn it off for a service that refuses `stream_options` |
+
+Only the calls whose tokens can be counted pass. The key would also open the files and the batches of your account:
+those get a 404.
+
+### token-budget
+
+Gives each consumer an amount of tokens. Needs `llm-proxy`.
+
+| Setting | Default | Meaning |
+| --- | --- | --- |
+| `budgets` | required | One to three budgets, each with a `window` (`day` or `month`, in UTC) and a number of `tokens`. They all apply |
+| `weights` | `1` for each | How much a token counts: `input`, `cached_input`, `cache_write` and `output` |
+| `expected_output` | `1000` | Output tokens held for a call while it runs |
+| `alert_at` | | Part of the budget that writes a warning in the logs, such as `0.8` |
+| `shared` | `false` | Counts the tokens of all the gateways together, see [Operating Soaig](operations.md#quotas-shared-between-gateways) |
+
+Bind it to a consumer to give this one another amount:
+
+```yaml
+plugins:
+  - name: budget-of-ann
+    plugin: token-budget
+    service: openai
+    consumer: ann
+    config:
+      budgets:
+        - { window: month, tokens: 20000000 }
+```
+
+Without `shared`, a gateway that restarts counts from zero.
+
+### agent-guard
+
+Stops an AI agent that turns in circles, or whose session goes on for too long. Needs `llm-proxy`.
+
+| Setting | Default | Meaning |
+| --- | --- | --- |
+| `max_repeats` | `10` | Same tool called with the same arguments that many times in a row. `0` turns this check off |
+| `session_header` | `X-Session-ID` | Header where the agent names its session |
+| `max_calls`, `max_tokens` | | Calls and tokens that a session may use |
+| `session_ttl` | `86400` | Seconds after which the limits of a session start again |
+| `shared` | `false` | Counts the sessions of all the gateways together |
+
+A client can leave its session out. To limit a client, use `token-budget`.
+
 ## Observability
 
 ### correlation-id
@@ -237,13 +298,14 @@ Sends each request and its response, headers and bodies included, to the HTTP in
 | Plugin | Planned for |
 | --- | --- |
 | OpenID Connect, mTLS, request validation, cache, traffic split, WAF | v1.0 |
-| [MCP and LLM](ai-gateway.md) | Phase 3 |
+| [MCP](ai-gateway.md) | Phase 3 |
 
 ## Where a plugin applies
 
 A plugin can be bound to a whole workspace, to a service, to a route or to a consumer. A consumer can be
 combined with a service or a route. Among the official plugins,
-`rate-limiting`, `request-size-limiting` and the two transformers accept a consumer.
+`rate-limiting`, `request-size-limiting`, the two transformers and the three AI plugins accept a consumer. These
+three are never bound to a whole workspace.
 
 ## Writing a plugin
 
