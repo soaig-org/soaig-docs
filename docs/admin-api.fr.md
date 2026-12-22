@@ -17,7 +17,7 @@ par un control plane lancé, à l'adresse `/openapi.yaml`.
 
 Le control plane sert aussi une interface web, à l'adresse `/portal/` : <http://localhost:8001/portal/> en développement.
 Elle montre le trafic des gateways et change leur configuration, avec la même API. Connectez-vous avec le jeton
-d'administrateur, puis créez un compte pour chaque personne. `SOAIG_PORTAL=off` la désactive.
+d'administrateur, puis créez un compte pour chaque personne. `SOAIG_PORTAL=off` la désactive. Son [manuel](portal.md) montre chaque écran.
 
 ## Premier appel
 

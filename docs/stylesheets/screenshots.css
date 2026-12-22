@@ -1,0 +1,31 @@
+/* ===== Screenshots of the portal (hooks/screenshots.py) ===== */
+
+.md-typeset .soaig-shot {
+  width: 100%;
+  max-width: none;
+  margin: 1.6rem 0 2.4rem;
+}
+
+.soaig-shot a {
+  display: block;
+  overflow: hidden;
+  /* A fine edge in the colors of the site, over a violet light */
+  padding: 1px;
+  border-radius: 0.6rem;
+  background: linear-gradient(120deg, var(--soaig-orange), var(--soaig-pink) 30%, var(--soaig-violet));
+  box-shadow: 0 1.2rem 3rem -1.2rem rgb(124 98 255 / 45%);
+}
+
+.md-typeset .soaig-shot img {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: calc(0.6rem - 1px);
+  /* While the image loads, only the edge shows its colors */
+  background-color: var(--md-default-bg-color);
+}
+
+[data-md-color-scheme="default"] .soaig-shot__dark,
+[data-md-color-scheme="slate"] .soaig-shot__light {
+  display: none;
+}

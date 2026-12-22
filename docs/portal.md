@@ -1,0 +1,206 @@
+---
+title: "Admin portal: user manual with screenshots"
+description: "How to use the Soaig portal: follow the traffic, publish and protect an API, manage API keys, users and the audit log."
+---
+
+# Admin portal
+
+The portal is the web interface of Soaig. You follow the traffic of your gateways there, and you change their
+configuration without writing a file.
+
+<!-- screenshot: fleet | The fleet page: requests per second, errors, and the state of three gateways -->
+
+The screenshots show version 0.2.0, with the APIs of an imaginary shop. Click one to see it in full size.
+
+## Sign in
+
+The control plane serves the portal at `/portal/`. With `./start.sh`, it is at <http://localhost:8001/portal/>. To start
+Soaig, see [Getting started](getting-started.md).
+
+<!-- screenshot: sign-in | The sign in page, with the field for the administrator token -->
+
+The first time, nobody has an account yet:
+
+1. Choose **Sign in with the administrator token**.
+2. Paste the value of `SOAIG_ADMIN_TOKEN`. With `./start.sh`, it is in `deploy/dev/.env`.
+3. Open **Users** and [create your own account](#users-and-roles), as an administrator.
+4. Sign out, then sign in with your name and your password.
+
+Keep the administrator token for emergencies: it belongs to nobody, so the audit log cannot tell who used it. A session
+ends after 12 hours, or when you close the tab.
+
+## Find your way
+
+The menu on the left has three parts:
+
+- **Fleet**: the gateways and their traffic.
+- **Workspace**: the APIs and their rules. The list at the top changes the workspace.
+- **Users** and **Audit log**: who can do what, and who did it. Only an administrator sees **Users**.
+
+At the bottom, a line tells which version of the configuration is active, and how many gateways run it. After each change,
+it turns green when all of them are up to date, in a few seconds. The language and the light or dark theme are just below.
+
+<!-- screenshot: palette | The search window, with the objects whose name contains "orders" -->
+
+`Ctrl K`, or `⌘K` on a Mac, opens the search. Type a few letters of a page, an object or an action such as "new route",
+then press `Enter`. The portal also works on a phone.
+
+## Follow the traffic
+
+**Fleet** shows the requests per second, the share of 5xx errors and the open connections of all gateways together. The
+page updates by itself. Move the pointer over the chart to read a moment.
+
+The chart starts when you open the portal: it keeps no history. To keep one, connect
+[Prometheus and Grafana](integrations.md).
+
+| State | Meaning |
+| --- | --- |
+| Up to date | The gateway runs the latest configuration |
+| Updating | It has not applied the latest one yet |
+| Configuration refused | It keeps the previous one. Its page says why |
+| Offline | It has not reported for 30 seconds. It may still serve your clients |
+
+Choose a gateway to see its details.
+
+<!-- screenshot: gateway | The page of a gateway: its traffic, its version, its memory and the health of its targets -->
+
+**Health of the targets** shows which addresses of your APIs answer. Here, `catalog-2` is down: the gateway sends its
+traffic to `catalog-1`.
+
+## Publish an API
+
+Two objects are enough: a **service** says where your API is, a **route** says which requests go to it.
+
+### 1. Create the service
+
+Open **Services**, then **New service**. Give it a name, and the host and port of your API. The other fields have a
+default value.
+
+<!-- screenshot: service | The form of a new service, next to the same service in YAML -->
+
+The panel on the right shows the same thing in YAML and in `curl`, as you type. Copy it to do it again from Git or from a
+script.
+
+### 2. Create the route
+
+On the page of the service, choose **New route**: the service is already filled in. Give a host, a path, or both.
+
+<!-- screenshot: route | The route "orders": its host, its path and its methods -->
+
+**Strip path** removes the path of the route before calling your API: `/orders/42` arrives as `/42`. Clear the box if your
+API expects the whole path.
+
+Choose **Create**. The gateways serve your API a few seconds later.
+
+### Share the traffic between several addresses
+
+Create an **upstream** with the addresses of your API, then choose it in the service. Turn on its health check: an address
+that stops answering gets no more traffic until it is back.
+
+## Protect an API
+
+Each rule is a [plugin](plugins.md). On the page of a route, choose **New plugin**, then pick one.
+
+<!-- screenshot: plugins | The catalog of plugins, by category -->
+
+A plugin applies to a service, a route or a consumer. Without any of them, it applies to all the traffic of the workspace.
+
+### Ask for an API key
+
+1. On the page of the route, add the `key-auth` plugin. Calls without a key now get a `401` answer.
+2. In **Consumers**, create the application that calls your API.
+3. On its page, choose **New API key**. You can set an end date.
+
+<!-- screenshot: key | The window that shows a new API key, once -->
+
+!!! warning "The key is shown once"
+    Copy it at once. Soaig only keeps its hash: if you lose it, delete it and create another one.
+
+The application sends its key in the `X-API-Key` header.
+
+### Set a quota
+
+Add the `rate-limiting` plugin to the route, with one or more limits.
+
+<!-- screenshot: quota | The settings of a quota: 250 requests per second and one million per day -->
+
+By default, each consumer has its own quota. To stop a plugin for a while, clear **Enabled** and save.
+
+!!! warning "Deleting a plugin can open an API"
+    Without its `key-auth` plugin, a route answers everyone.
+
+## Change everything at once
+
+**Configuration** shows the whole workspace in one YAML file, the same as with `soaigctl`. Copy it to keep it in Git, or
+edit it there.
+
+<!-- screenshot: configuration | The file of the workspace, and the list of the changes before they are applied -->
+
+1. Edit the file, or paste another one.
+2. Choose **Review the changes**. Nothing is applied yet.
+3. Read the list: what is created, changed and deleted.
+4. Choose **Apply these changes**.
+
+An object that you remove from a section is deleted. A section that you remove whole is left alone.
+
+## Workspaces
+
+A workspace holds its own services, routes, consumers and plugins, for a team or an environment. Choose **Manage** next to
+the list of workspaces to create one. Only an empty workspace can be deleted.
+
+!!! warning "Workspaces share the routes"
+    A route of one workspace can take the traffic of another, if both use the same host and path. See
+    [users and roles](admin-api.md#users-and-roles).
+
+## Users and roles
+
+An administrator creates an account for each person in **Users**, then gives them their password. They can change it from
+their account.
+
+<!-- screenshot: user | The rights of a user: viewer everywhere, editor in two workspaces -->
+
+| Right | What the person can do |
+| --- | --- |
+| Administrator | Everything, users and workspaces included |
+| Editor | Change the configuration of a workspace |
+| Viewer | Read it. The forms are locked |
+
+**Every workspace** gives a general role. The role in a workspace replaces it: Lucas reads everything, and edits only
+`production` and `staging`. Deleting a user closes their sessions and stops their tokens at once.
+
+## Your account
+
+Your name, at the bottom of the menu, opens your account. You change your password there, and you create tokens for
+`soaigctl` and your scripts.
+
+<!-- screenshot: account | The account page, with two personal tokens and their end dates -->
+
+A token has your rights and an end date, one year away at most. Like an API key, it is shown only once.
+
+## Who changed what
+
+**Audit log** lists every change, with its author and its date. Nobody can edit it. Filter it by workspace, kind, name or
+author: the address of the page keeps the filter, so you can send it to a colleague.
+
+<!-- screenshot: audit | The audit log of the workspace, with the author of each change -->
+
+**Details** shows the values before and after.
+
+<!-- screenshot: change | The details of a change: a quota goes from 100 to 250 requests per second -->
+
+The **History** button of each object opens the log of that object only.
+
+## When something goes wrong
+
+| What you see | What to do |
+| --- | --- |
+| The configuration is not valid | Nothing was saved. The message is next to the field to correct |
+| Delete the content of the workspace first | Remove its objects, for instance with empty sections in **Configuration** |
+| You may read this workspace, not change it | Ask an administrator for the editor role |
+| The session has ended | Sign in again |
+| Too many wrong passwords | Wait a minute. An administrator can set a new password on the page of the user |
+| No gateway yet | [Connect a gateway](deployment.md) to the control plane |
+| Nobody can sign in anymore | Use the administrator token |
+
+Everything the portal does goes through the [Admin API](admin-api.md). `SOAIG_PORTAL=off` on the control plane turns the
+portal off.
