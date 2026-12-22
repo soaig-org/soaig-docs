@@ -192,7 +192,7 @@ Appelle un fournisseur de LLM avec une clé qui reste dans la gateway, et compte
 | `secret` | | Nom du fichier qui contient la clé, dans `SOAIG_SECRETS_DIR/<workspace>` |
 | `models` | tous | Modèles que les clients peuvent appeler |
 | `aliases` | | Noms que les clients peuvent utiliser à la place d'un modèle, comme `fast` |
-| `stream_usage` | `true` | Demande la consommation des flux. À désactiver pour un service qui refuse `stream_options` |
+| `stream_usage` | `true` | Demande la consommation des flux. À désactiver seulement pour un service qui refuse `stream_options` |
 
 Seuls passent les appels dont les tokens peuvent être comptés. La clé ouvrirait aussi les fichiers et les lots de
 votre compte : ceux-là reçoivent un 404.
