@@ -19,6 +19,8 @@ description: "Security of Soaig: separated planes, mTLS, hashed tokens, signed i
   scanners spot it in a repository.
 - **Projects kept apart**: the gateways of a [cluster](deployment.md#separate-the-projects) only receive its workspaces,
   and a certificate or a Kubernetes account proves their name.
+- **Reserved hosts**: an administrator [chooses the hosts of a workspace](admin-api.md#reserve-hosts-for-a-workspace), and
+  the routes of the others cannot use them.
 - **Keys of LLM providers in files**: they stay in the gateway, never in the configuration.
 - **Audit log**: each change of configuration is recorded with its author.
 
@@ -34,9 +36,10 @@ file system.
 `http-log`, is stored as it is. Anyone who can read the configuration can read it. Give these secrets the smallest rights
 you can. Later, a configuration will point to a vault instead.
 
-**Workspaces share the routes.** A role protects the configuration of a workspace, not its traffic: an `editor` can create a
-route that takes the traffic of another one on the same gateways. Put the projects in
-[clusters](deployment.md#separate-the-projects) to avoid it. See [users and roles](admin-api.md#users-and-roles).
+**Workspaces share the routes.** Until an administrator
+[reserves hosts for a workspace](admin-api.md#reserve-hosts-for-a-workspace), an `editor` can create a route that takes the
+traffic of another one on the same gateways. Give a list of hosts to every workspace, or put the projects in
+[clusters](deployment.md#separate-the-projects).
 
 **Plugins are not isolated.**
 LuaJIT does not isolate the memory of plugins from each other. A restricted environment prevents

@@ -19,6 +19,8 @@ description: "La sécurité de Soaig : plans séparés, mTLS, jetons hachés, im
   aux détecteurs de secrets de le repérer dans un dépôt.
 - **Projets séparés** : les gateways d'un [cluster](deployment.md#separer-les-projets) ne reçoivent que ses workspaces, et
   un certificat ou un compte Kubernetes prouve leur nom.
+- **Hôtes réservés** : un administrateur [choisit les hôtes d'un workspace](admin-api.md#reserver-des-hotes-a-un-workspace),
+  et les routes des autres ne peuvent pas les utiliser.
 - **Clés des fournisseurs de LLM dans des fichiers** : elles restent dans la gateway, jamais dans la configuration.
 - **Journal d'audit** : chaque changement de configuration est enregistré avec son auteur.
 
@@ -34,9 +36,10 @@ un système de fichiers en lecture seule.
 pour `http-log`, est gardé tel quel. Toute personne qui peut lire la configuration peut le lire. Donnez à ces secrets le
 moins de droits possible. Plus tard, une configuration pointera vers un coffre à la place.
 
-**Les workspaces partagent les routes.** Un rôle protège la configuration d'un workspace, pas son trafic : un `editor` peut
-créer une route qui prend le trafic d'un autre sur les mêmes gateways. Placez les projets dans des
-[clusters](deployment.md#separer-les-projets) pour l'éviter. Voir [les utilisateurs et les rôles](admin-api.md#utilisateurs-et-roles).
+**Les workspaces partagent les routes.** Tant qu'un administrateur n'a pas
+[réservé des hôtes à un workspace](admin-api.md#reserver-des-hotes-a-un-workspace), un `editor` peut créer une route qui
+prend le trafic d'un autre sur les mêmes gateways. Donnez une liste d'hôtes à chaque workspace, ou placez les projets dans
+des [clusters](deployment.md#separer-les-projets).
 
 **Les plugins ne sont pas isolés.**
 LuaJIT n'isole pas la mémoire des plugins entre eux. Un environnement restreint évite les accidents, pas
