@@ -9,7 +9,7 @@ Authentication, quotas, metrics: every policy of Soaig is a plugin. You enable t
 
 <!-- diagram: request -->
 
-Fifteen come with version 0.2.0. To connect them to Prometheus, Grafana or your identity provider, see
+Nineteen come with version 0.3.0. To connect them to Prometheus, Grafana or your identity provider, see
 [Integrations](integrations.md).
 
 <!-- diagram: plugins -->
