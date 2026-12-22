@@ -29,6 +29,25 @@ Identifie le consumer depuis une clé d'API.
 
 `soaigctl key` génère une clé et son hash. Seul le hash va dans la configuration.
 
+#### Choisir l'en-tête de la clé
+
+Les clients envoient leur clé dans `X-API-Key`, sauf si vous donnez d'autres noms :
+
+```yaml
+plugins:
+  - name: clients
+    plugin: key-auth
+    service: orders
+    config:
+      header_names: [X-Client-Key, Authorization]
+```
+
+- Votre liste remplace celle par défaut : ajoutez-y `X-API-Key` si des clients l'utilisent encore.
+- La gateway lit le premier en-tête de la liste qui est présent. Si sa clé est fausse, elle n'essaie pas le suivant.
+- Avec `Authorization`, `Bearer <clé>` et la clé seule sont acceptés.
+- Le plugin s'applique à un service, à une route ou à tout le workspace : chaque API peut donc avoir son en-tête.
+- Si vous utilisez [`fluent-bit`](#fluent-bit), ajoutez votre en-tête à son réglage `hide`.
+
 ### jwt
 
 Identifie le consumer depuis un jeton signé (JWT), vérifié avec les clés publiques de son émetteur.

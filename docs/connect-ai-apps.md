@@ -24,8 +24,8 @@ Sign-in means OAuth: each person signs in with the account of your company, and 
 
 !!! note "Where this comes from"
     The documentation of each application, read on 22 December 2026. These products change often. We tried a
-    public route and its interface in ChatGPT, on the same day. The other applications, and the sign-in from ChatGPT, were
-    not tried.
+    public route and its interface in ChatGPT, on the same day. Claude stopped after its first request, see
+    [below](#claude). The other applications, and the sign-in with OAuth inside an application, were not tried.
 
 ## Prepare the gateway
 

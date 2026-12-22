@@ -127,17 +127,18 @@ The same chart can install the central control plane in one cluster, and the gat
 [Control plane of the company](https://github.com/soaig-org/soaig-charts/tree/main/charts/soaig#control-plane-of-the-company),
 which has the commands for the certificates.
 
-The pods of a project share one certificate: the control plane shows them as a single gateway. It lasts one year, and you
-renew it yourself.
+Each project gives the name of its [cluster](#separate-the-projects) in `gateway.cluster`. How its pods prove this name
+depends on where they run:
+
+| The project is | Its gateways prove their cluster with |
+| --- | --- |
+| [In another Kubernetes](https://github.com/soaig-org/soaig-charts/tree/main/charts/soaig#a-project-in-another-kubernetes) | A certificate that you issue. It lasts one year, and you renew it yourself |
+| [In the same Kubernetes](https://github.com/soaig-org/soaig-charts/tree/main/charts/soaig#a-project-in-the-same-kubernetes), in its own namespace | Their Kubernetes account, without any certificate to issue |
 
 ## In the Kubernetes cluster of the project
 
 The [Helm chart](https://github.com/soaig-org/soaig-charts/tree/main/charts/soaig) installs both. It needs Kubernetes 1.30
 or later, and a PostgreSQL database that already exists.
-
-!!! note "The chart installs version 0.2.0"
-    Version 0.1.1 of the chart comes before Soaig 0.3.0. Clusters, single sign-on and the AI plugins come with its next
-    version.
 
 <!-- diagram: cluster -->
 
@@ -166,6 +167,38 @@ database for a trial.
 !!! warning "Keep the authority of the certificates"
     `helm uninstall` leaves the secret `soaig-authority`. Save it with the database: a later installation on the same
     database needs it.
+
+### Sign in with the accounts of your company
+
+Put what your OpenID Connect provider gave you in a secret, then add these values. The rest is in
+[Single sign-on](admin-api.md#single-sign-on):
+
+```bash
+kubectl --namespace soaig create secret generic soaig-oidc \
+  --from-literal=client-id=soaig --from-file=client-secret=client-secret.txt
+```
+
+```yaml
+controlPlane:
+  oidc:
+    existingSecret: soaig-oidc
+  settings:
+    SOAIG_OIDC_ISSUER: https://login.example.com
+    SOAIG_PUBLIC_URL: https://soaig.example.com
+```
+
+### Give the gateway the keys of the LLM providers
+
+The [`llm-proxy`](plugins.md#llm-proxy) plugin reads them in one Kubernetes secret per workspace. Here, the key `openai` of
+the secret `llm-keys` gives `secret: openai` to the plugins of the workspace `default`:
+
+```yaml
+gateway:
+  secrets:
+    default: llm-keys
+```
+
+### Without control plane
 
 Without PostgreSQL nor control plane, a gateway can also run alone on a file: see
 [Getting started](getting-started.md).

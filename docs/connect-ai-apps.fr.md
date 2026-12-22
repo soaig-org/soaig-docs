@@ -25,8 +25,8 @@ mot de passe.
 
 !!! note "D'où viennent ces informations"
     De la documentation de chaque application, lue le 22 décembre 2026. Ces produits changent souvent. Nous avons essayé
-    une route publique et son interface dans ChatGPT, le même jour. Les autres applications, et la connexion depuis ChatGPT,
-    n'ont pas été essayées.
+    une route publique et son interface dans ChatGPT, le même jour. Claude s'est arrêté après sa première requête, voir
+    [plus bas](#claude). Les autres applications, et la connexion par OAuth dans une application, n'ont pas été essayées.
 
 ## Préparer la gateway
 
