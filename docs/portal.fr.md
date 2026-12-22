@@ -136,7 +136,8 @@ workspace.
 !!! warning "La clé ne s'affiche qu'une fois"
     Copiez-la tout de suite. Soaig n'en garde que le hash : si vous la perdez, supprimez-la et créez-en une autre.
 
-L'application envoie sa clé dans l'en-tête `X-API-Key`.
+L'application envoie sa clé dans l'en-tête `X-API-Key`. Pour en utiliser
+[un autre](plugins.md#choisir-len-tete-de-la-cle), changez `header_names` dans les réglages du plugin.
 
 ### Poser un quota
 

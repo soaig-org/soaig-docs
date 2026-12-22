@@ -132,7 +132,8 @@ A plugin applies to a service, a route or a consumer. Without any of them, it ap
 !!! warning "The key is shown once"
     Copy it at once. Soaig only keeps its hash: if you lose it, delete it and create another one.
 
-The application sends its key in the `X-API-Key` header.
+The application sends its key in the `X-API-Key` header. To use
+[another header](plugins.md#choose-the-header-of-the-key), change `header_names` in the settings of the plugin.
 
 ### Set a quota
 
