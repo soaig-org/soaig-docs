@@ -152,7 +152,8 @@ d'ajouter le premier service gRPC : une plus ancienne ne connaît pas ce protoco
 - **Flux.** Ils fonctionnent dans les deux sens. `read_timeout` termine un flux quand le service n'envoie rien pendant
   60 secondes : augmentez-le pour ceux qui restent silencieux plus longtemps, jusqu'à une heure. Un client qui garde son
   côté ouvert sans rien envoyer pendant une heure est coupé aussi.
-- **Tailles.** La gateway ne les limite pas. Votre serveur gRPC limite chaque message.
+- **Tailles.** `max_body_size` ne s'applique pas. Votre serveur gRPC limite chaque message. Un appel qui annonce une
+  longueur supérieure à `SOAIG_BODY_SIZE_CEILING` est refusé, mais les clients gRPC en annoncent rarement une.
 - **Nouvelles tentatives.** Seule une connexion qui a échoué est retentée. Un appel déjà envoyé n'est jamais répété.
 - **Métriques.** Le résultat d'un appel est compté comme le statut HTTP de même sens : `UNAVAILABLE` est un 503.
 

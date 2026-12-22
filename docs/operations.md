@@ -148,7 +148,8 @@ first gRPC service: an older one does not know this protocol.
 - **Streams.** They work in both directions. `read_timeout` ends a stream when the service sends nothing for 60 seconds:
   raise it for the ones that stay silent longer, up to an hour. A client that keeps its side open and sends nothing for an
   hour is cut too.
-- **Sizes.** The gateway does not limit them. Your gRPC server limits each message.
+- **Sizes.** `max_body_size` does not apply. Your gRPC server limits each message. A call that announces a length above
+  `SOAIG_BODY_SIZE_CEILING` is refused, but gRPC clients rarely announce one.
 - **Retries.** Only a connection that failed is tried again. A call that was sent is never repeated.
 - **Metrics.** The result of a call is counted as the HTTP status that means the same: `UNAVAILABLE` is a 503.
 
