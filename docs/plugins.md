@@ -38,6 +38,8 @@ Identifies the consumer from a signed token (JWT), checked with the public keys 
 | `jwks_uri` or `public_key` | required | Address of the public keys of the issuer, or one key in PEM format |
 | `algorithms` | `RS256`, `ES256` | Accepted signatures, also `RS384`, `RS512`, `PS256`, `ES384` and `EdDSA` |
 | `audiences` |  | Accepted audiences, the `aud` claim. Set it when the issuer serves several APIs |
+| `resource` |  | Public address that people connect to. The AI applications then find the issuer and [sign people in](connect-ai-apps.md). Without `audiences`, the `aud` claim must hold it |
+| `scopes` |  | Scopes that these applications ask the issuer for. They are not checked |
 | `consumer_claim` | `sub` | Claim compared with the `custom_id` of the consumers |
 | `consumer_required` | `true` | Refuses valid tokens that match no consumer |
 | `leeway` | `10` | Seconds of clock difference to accept |

@@ -39,6 +39,8 @@ Identifie le consumer depuis un jeton signé (JWT), vérifié avec les clés pub
 | `jwks_uri` ou `public_key` | obligatoire | Adresse des clés publiques de l'émetteur, ou une clé au format PEM |
 | `algorithms` | `RS256`, `ES256` | Signatures acceptées, aussi `RS384`, `RS512`, `PS256`, `ES384` et `EdDSA` |
 | `audiences` |  | Audiences acceptées, le champ `aud`. À remplir quand l'émetteur sert plusieurs API |
+| `resource` |  | Adresse publique à laquelle les personnes se connectent. Les applications IA trouvent alors l'émetteur et [connectent les personnes](connect-ai-apps.md). Sans `audiences`, le champ `aud` doit la contenir |
+| `scopes` |  | Scopes que ces applications demandent à l'émetteur. Ils ne sont pas vérifiés |
 | `consumer_claim` | `sub` | Champ comparé au `custom_id` des consumers |
 | `consumer_required` | `true` | Refuse les jetons valides qui ne correspondent à aucun consumer |
 | `leeway` | `10` | Secondes de décalage d'horloge acceptées |

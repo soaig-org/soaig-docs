@@ -92,8 +92,8 @@ The model chooses its tools with their descriptions: read them again, and say wh
 ### Agents that can connect
 
 Soaig accepts the versions `2026-07-28`, `2025-11-25` and `2025-06-18` of MCP, over HTTP. The agent must be able to send
-a key or a token in a header, or use a route that asks for nothing, for data that anyone may read. Sign in with OAuth is
-not there yet.
+a key in a header, or sign people in with OAuth at your identity provider. A route can also ask for nothing, for data that
+anyone may read.
 
 [Connect ChatGPT, Claude and Gemini](connect-ai-apps.md) says what each application accepts, with the steps.
 
