@@ -9,8 +9,10 @@ Authentication, quotas, metrics: every policy of Soaig is a plugin. You enable t
 
 <!-- diagram: request -->
 
-Thirteen come with the gateway, in the sources of
-[soaig-core](https://github.com/soaig-org/soaig-core/tree/main/plugins).
+Thirteen come with version 0.1.0, and two more with the next one. To connect them to Prometheus, Grafana or your identity
+provider, see [Integrations](integrations.md).
+
+<!-- diagram: plugins -->
 
 ## Access
 
@@ -216,6 +218,25 @@ Sends the access log to an HTTP address, in batches, as a JSON array.
 | `url` | required | Address that receives the entries |
 | `headers` |  | Headers to send, such as `Authorization` |
 | `batch_size`, `flush_interval` | `200`, `1` | Largest batch, and seconds to wait before sending it |
+
+### fluent-bit
+
+!!! note "Coming with the next version"
+    This plugin is written, but it is not in the 0.1.0 images.
+
+Sends each request and its response, headers and bodies included, to the HTTP input of Fluent Bit.
+
+| Setting | Default | Meaning |
+| --- | --- | --- |
+| `url` | required | Address of the HTTP input. Its path becomes the tag |
+| `headers` |  | Headers to send, such as `Authorization` |
+| `max_body_bytes` | `65536` | Longest part of each body to send, 262144 at most. `0` sends no body |
+| `hide` |  | Headers and parameters to hide, on top of the usual ones |
+| `batch_size`, `flush_interval` | `200`, `1` | Largest batch, and seconds to wait before sending it |
+
+!!! warning "Bodies are sent as they are"
+    The usual secrets in the headers and the parameters are hidden, such as `Authorization`, `Cookie` or `X-API-Key`.
+    The bodies are not changed: they may hold passwords and personal data. Set `max_body_bytes: 0` where it matters.
 
 ## Coming next
 

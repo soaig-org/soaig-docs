@@ -1,0 +1,143 @@
+---
+title: "Brancher Prometheus, Grafana, OpenTelemetry"
+description: "Reliez Soaig à vos outils : Prometheus, Grafana, OpenTelemetry, Fluent Bit, Redis ou Valkey, et votre fournisseur d'identité."
+---
+
+# Intégrations
+
+Soaig ne remplace pas vos outils : il les alimente, ou s'appuie sur eux. Chaque branchement tient en un
+[plugin](plugins.md) et quelques lignes de configuration.
+
+<!-- diagram: integrations -->
+
+## Métriques : Prometheus et Grafana
+
+Voyez le trafic, les erreurs et la latence de chaque route. Activez le plugin [`prometheus`](plugins.md#prometheus) pour
+toute la gateway :
+
+```yaml
+plugins:
+  - name: metrics
+    plugin: prometheus
+```
+
+Laissez ensuite Prometheus lire le port d'état de chaque gateway :
+
+```yaml
+scrape_configs:
+  - job_name: soaig-gateway
+    static_configs:
+      - targets: [gateway:8100]
+```
+
+| Métrique | Ce qu'elle mesure |
+| --- | --- |
+| `soaig_http_requests_total` | Les requêtes, par route et par statut |
+| `soaig_http_request_duration_seconds` | Le temps total pour servir une requête |
+| `soaig_http_upstream_duration_seconds` | Le temps passé à attendre votre API |
+
+Pour Grafana, importez le [tableau de bord de soaig-core](https://github.com/soaig-org/soaig-core/blob/main/deploy/observability/soaig.json). Il lit la
+source de données dont l'identifiant est `prometheus`. Pour voir les deux à l'œuvre, lancez `./start.sh --obs` dans
+soaig-core.
+
+## Traces : OpenTelemetry
+
+Trouvez où une requête lente passe son temps. Le plugin [`opentelemetry`](plugins.md#opentelemetry) envoie les traces à
+tout collecteur qui reçoit de l'OTLP en HTTP. Ici, une requête sur dix :
+
+```yaml
+plugins:
+  - name: traces
+    plugin: opentelemetry
+    config:
+      endpoint: http://collector:4318/v1/traces
+      sampling_ratio: 0.1
+```
+
+Une trace commencée par le client continue à travers la gateway, jusqu'à votre API.
+
+## Journaux : tout récepteur HTTP
+
+La gateway écrit son journal d'accès en JSON sur la sortie standard. Le plugin [`http-log`](plugins.md#http-log) l'envoie
+aussi à l'adresse de votre choix, par lots :
+
+```yaml
+plugins:
+  - name: access-log
+    plugin: http-log
+    config:
+      url: https://logs.example.com/soaig
+      headers: { Authorization: Bearer my-token }
+```
+
+## Échanges complets : Fluent Bit
+
+!!! note "À venir avec la prochaine version"
+    Ce plugin est écrit, mais il n'est pas dans les images 0.1.0.
+
+Gardez les requêtes et les réponses, puis envoyez-les partout où Fluent Bit sait écrire. Cet exemple laisse de côté les
+corps, qui peuvent contenir des données personnelles :
+
+```yaml
+plugins:
+  - name: exchanges
+    plugin: fluent-bit
+    route: orders
+    config:
+      url: http://fluent-bit:9880/soaig
+      max_body_bytes: 0
+```
+
+Du côté de Fluent Bit, ouvrez son entrée HTTP. Le chemin de l'adresse devient le tag :
+
+```yaml
+pipeline:
+  inputs:
+    - name: http
+      port: 9880
+  outputs:
+    - name: stdout
+      match: soaig
+```
+
+## Identité : votre fournisseur
+
+Gardez les comptes que vous avez déjà. Le plugin [`jwt`](plugins.md#jwt) vérifie les jetons avec les clés publiques de
+leur émetteur, sans l'appeler à chaque requête :
+
+```yaml
+plugins:
+  - name: company-accounts
+    plugin: jwt
+    route: orders
+    config:
+      issuer: https://login.example.com
+      jwks_uri: https://login.example.com/.well-known/jwks.json
+      audiences: [orders]
+```
+
+Le fournisseur doit publier ses clés sous forme de JSON Web Key Set, comme le font les fournisseurs OpenID Connect.
+Copiez les deux adresses depuis sa documentation. La connexion depuis un navigateur ne fait pas partie de ce plugin.
+
+## Quotas partagés : Redis ou Valkey
+
+Comptez ensemble les requêtes de toutes les gateways. Donnez à chacune l'adresse du serveur avec `SOAIG_REDIS_URL`, puis
+réglez `shared` :
+
+```yaml
+plugins:
+  - name: orders-quota
+    plugin: rate-limiting
+    route: orders
+    config:
+      shared: true
+      limits:
+        - { window: minute, limit: 100 }
+```
+
+Plus de détails dans [Exploiter Soaig](operations.md#quotas-partages-entre-gateways).
+
+## Marques
+
+Les noms cités sur cette page appartiennent à leurs propriétaires. Ils disent avec quoi Soaig fonctionne : aucun de ces
+projets ou entreprises ne le parraine ni ne le recommande.

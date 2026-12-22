@@ -50,6 +50,7 @@ column gives the planned step, see the [roadmap](roadmap.md).
 | State of the gateways | Read through the [Admin API](admin-api.md) | Available |
 | OpenTelemetry | Traces sent to your collector | Available |
 | Log shipping | Access log sent in batches to an HTTP address | Available |
+| Whole exchanges | Requests and responses, bodies included, sent to Fluent Bit | Next version |
 
 ## AI gateway
 

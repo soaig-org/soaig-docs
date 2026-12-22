@@ -106,6 +106,7 @@ plugins:
             AI gateway and MCP: AI Gateway et MCP
             Extend: Étendre
             Plugins: Plugins
+            Integrations: Intégrations
             Marketplace: Marketplace
             Technical: Technique
             Architecture: Architecture
@@ -186,6 +187,7 @@ nav:
       - AI gateway and MCP: ai-gateway.md
   - Extend:
       - Plugins: plugins.md
+      - Integrations: integrations.md
       - Marketplace: marketplace.md
   - Technical:
       - Architecture: architecture.md

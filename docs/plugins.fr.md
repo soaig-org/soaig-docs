@@ -10,8 +10,10 @@ besoin.
 
 <!-- diagram: request -->
 
-Treize sont livrés avec la gateway, dans les sources de
-[soaig-core](https://github.com/soaig-org/soaig-core/tree/main/plugins).
+Treize sont livrés avec la version 0.1.0, et deux de plus avec la prochaine. Pour les relier à Prometheus, à Grafana ou à
+votre fournisseur d'identité, voyez les [intégrations](integrations.md).
+
+<!-- diagram: plugins -->
 
 ## Accès
 
@@ -219,6 +221,26 @@ Envoie le journal d'accès à une adresse HTTP, par lots, sous forme de tableau 
 | `url` | obligatoire | Adresse qui reçoit les entrées |
 | `headers` |  | En-têtes à envoyer, comme `Authorization` |
 | `batch_size`, `flush_interval` | `200`, `1` | Taille maximale d'un lot, et secondes d'attente avant son envoi |
+
+### fluent-bit
+
+!!! note "À venir avec la prochaine version"
+    Ce plugin est écrit, mais il n'est pas dans les images 0.1.0.
+
+Envoie chaque requête et sa réponse, en-têtes et corps compris, à l'entrée HTTP de Fluent Bit.
+
+| Réglage | Défaut | Sens |
+| --- | --- | --- |
+| `url` | obligatoire | Adresse de l'entrée HTTP. Son chemin devient le tag |
+| `headers` |  | En-têtes à envoyer, comme `Authorization` |
+| `max_body_bytes` | `65536` | Plus longue partie de chaque corps à envoyer, 262144 au plus. `0` n'envoie aucun corps |
+| `hide` |  | En-têtes et paramètres à masquer, en plus des plus courants |
+| `batch_size`, `flush_interval` | `200`, `1` | Taille maximale d'un lot, et secondes d'attente avant son envoi |
+
+!!! warning "Les corps partent tels quels"
+    Les secrets courants des en-têtes et des paramètres sont masqués, comme `Authorization`, `Cookie` ou `X-API-Key`.
+    Les corps ne sont pas modifiés : ils peuvent contenir des mots de passe et des données personnelles. Réglez
+    `max_body_bytes: 0` là où cela compte.
 
 ## À venir
 

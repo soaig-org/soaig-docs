@@ -1,0 +1,142 @@
+---
+title: "Connect Prometheus, Grafana, OpenTelemetry"
+description: "Connect Soaig to your tools: Prometheus, Grafana, OpenTelemetry, Fluent Bit, Redis or Valkey, and your identity provider."
+---
+
+# Integrations
+
+Soaig does not replace your tools: it feeds them, or relies on them. Each connection is a [plugin](plugins.md) and a few
+lines of configuration.
+
+<!-- diagram: integrations -->
+
+## Metrics: Prometheus and Grafana
+
+See the traffic, the errors and the latency of each route. Turn on the [`prometheus`](plugins.md#prometheus) plugin for
+the whole gateway:
+
+```yaml
+plugins:
+  - name: metrics
+    plugin: prometheus
+```
+
+Then let Prometheus read the status port of each gateway:
+
+```yaml
+scrape_configs:
+  - job_name: soaig-gateway
+    static_configs:
+      - targets: [gateway:8100]
+```
+
+| Metric | What it measures |
+| --- | --- |
+| `soaig_http_requests_total` | Requests, by route and status |
+| `soaig_http_request_duration_seconds` | Total time to serve a request |
+| `soaig_http_upstream_duration_seconds` | Time spent waiting for your API |
+
+For Grafana, import the [dashboard of soaig-core](https://github.com/soaig-org/soaig-core/blob/main/deploy/observability/soaig.json). It reads the
+data source whose identifier is `prometheus`. To see both at work, run `./start.sh --obs` in soaig-core.
+
+## Traces: OpenTelemetry
+
+Find where a slow request spends its time. The [`opentelemetry`](plugins.md#opentelemetry) plugin sends the traces to any
+collector that receives OTLP over HTTP. Here, one request in ten:
+
+```yaml
+plugins:
+  - name: traces
+    plugin: opentelemetry
+    config:
+      endpoint: http://collector:4318/v1/traces
+      sampling_ratio: 0.1
+```
+
+A trace started by the client goes on through the gateway, to your API.
+
+## Logs: any HTTP receiver
+
+The gateway writes its access log in JSON on the standard output. The [`http-log`](plugins.md#http-log) plugin also sends
+it to an address of your choice, in batches:
+
+```yaml
+plugins:
+  - name: access-log
+    plugin: http-log
+    config:
+      url: https://logs.example.com/soaig
+      headers: { Authorization: Bearer my-token }
+```
+
+## Whole exchanges: Fluent Bit
+
+!!! note "Coming with the next version"
+    This plugin is written, but it is not in the 0.1.0 images.
+
+Keep the requests and the responses, then send them wherever Fluent Bit can. This example leaves out the bodies, which may
+hold personal data:
+
+```yaml
+plugins:
+  - name: exchanges
+    plugin: fluent-bit
+    route: orders
+    config:
+      url: http://fluent-bit:9880/soaig
+      max_body_bytes: 0
+```
+
+On the side of Fluent Bit, open its HTTP input. The path of the address becomes the tag:
+
+```yaml
+pipeline:
+  inputs:
+    - name: http
+      port: 9880
+  outputs:
+    - name: stdout
+      match: soaig
+```
+
+## Identity: your provider
+
+Keep the accounts you already have. The [`jwt`](plugins.md#jwt) plugin checks the tokens with the public keys of their
+issuer, without calling it on each request:
+
+```yaml
+plugins:
+  - name: company-accounts
+    plugin: jwt
+    route: orders
+    config:
+      issuer: https://login.example.com
+      jwks_uri: https://login.example.com/.well-known/jwks.json
+      audiences: [orders]
+```
+
+The provider must publish its keys as a JSON Web Key Set, as OpenID Connect providers do. Copy both addresses from its
+documentation. Signing in with a browser is not part of this plugin.
+
+## Shared quotas: Redis or Valkey
+
+Count the requests of all the gateways together. Give each gateway the address of the server with `SOAIG_REDIS_URL`, then
+set `shared`:
+
+```yaml
+plugins:
+  - name: orders-quota
+    plugin: rate-limiting
+    route: orders
+    config:
+      shared: true
+      limits:
+        - { window: minute, limit: 100 }
+```
+
+More in [Operating Soaig](operations.md#quotas-shared-between-gateways).
+
+## Trademarks
+
+The names on this page belong to their owners. They say what Soaig works with: none of these projects or companies
+sponsors or endorses it.
