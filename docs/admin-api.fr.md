@@ -111,9 +111,10 @@ gateways appliquent en quelques secondes.
 
 | Adresse | Ce qu'elle indique |
 | --- | --- |
-| `GET /v1/data-planes` | Les gateways et leur état |
+| `GET /v1/data-planes` | Les gateways, leur état, et celles à mettre à jour |
 | `GET /v1/clusters` | Les [clusters de gateways](deployment.md#separer-les-projets) et leurs workspaces |
 | `GET /v1/activity` | Quels services répondent, et quels consumers les utilisent |
 | `GET /v1/snapshot` | La version de la configuration active |
 | `GET /v1/plugins` | Les plugins disponibles et le schéma de leur configuration |
+| `GET /metrics` | Les [métriques du control plane](integrations.md#savoir-quelles-gateways-sont-en-retard), pour Prometheus |
 | `GET /healthz`, `GET /readyz` | Si le processus tourne, si la base de données répond |

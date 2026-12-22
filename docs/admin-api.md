@@ -109,9 +109,10 @@ its problems. An accepted one publishes a new version, which the gateways apply 
 
 | Address | What it tells |
 | --- | --- |
-| `GET /v1/data-planes` | The gateways and their state |
+| `GET /v1/data-planes` | The gateways, their state, and which ones are to upgrade |
 | `GET /v1/clusters` | The [clusters of gateways](deployment.md#separate-the-projects) and their workspaces |
 | `GET /v1/activity` | Which services answer, and which consumers use them |
 | `GET /v1/snapshot` | The version of the active configuration |
 | `GET /v1/plugins` | The available plugins and the schema of their configuration |
+| `GET /metrics` | The [metrics of the control plane](integrations.md#know-which-gateways-are-late), for Prometheus |
 | `GET /healthz`, `GET /readyz` | Whether the process runs, whether the database answers |

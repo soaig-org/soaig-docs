@@ -39,6 +39,35 @@ scrape_configs:
 For Grafana, import the [dashboard of soaig-core](https://github.com/soaig-org/soaig-core/blob/main/deploy/observability/soaig.json). It reads the
 data source whose identifier is `prometheus`. To see both at work, run `./start.sh --obs` in soaig-core.
 
+### Know which gateways are late
+
+From version 0.4.0, the control plane counts the gateways that run an older version of Soaig than its own. Create a
+[token](admin-api.md#users-and-roles) for Prometheus, and let it read the port of the Admin API:
+
+```yaml
+scrape_configs:
+  - job_name: soaig-control-plane
+    authorization:
+      credentials_file: /etc/prometheus/soaig-token
+    static_configs:
+      - targets: [control-plane:8001]
+```
+
+`soaig_gateways_to_upgrade` gives the number of gateways, by cluster. This rule leaves you an hour to update them:
+
+```yaml
+groups:
+  - name: soaig
+    rules:
+      - alert: SoaigGatewaysToUpgrade
+        expr: max by (cluster) (soaig_gateways_to_upgrade) > 0
+        for: 1h
+```
+
+The metric counts the gateways without cluster, and those of the clusters where the user of the token reads a workspace.
+The role `viewer` in one workspace of each cluster is enough. It also reads the settings of the plugins: keep the token
+secret.
+
 ## Traces: OpenTelemetry
 
 Find where a slow request spends its time. The [`opentelemetry`](plugins.md#opentelemetry) plugin sends the traces to any

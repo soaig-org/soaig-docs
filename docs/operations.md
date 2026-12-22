@@ -124,7 +124,8 @@ A body sent without its length is stored up to the ceiling before it is refused.
    changed.
 2. Start the new version of the control plane. It updates the schema by itself. If that fails, nothing changes and it does
    not start.
-3. Start the new version of the gateways. The others keep serving meanwhile.
+3. Start the new version of the gateways. The others keep serving meanwhile. The
+   [portal](portal.md#follow-the-traffic) shows the ones that remain.
 4. Use the new plugins and settings once every gateway runs the new version. An older gateway refuses a configuration
    that contains them, and keeps the previous one.
 
