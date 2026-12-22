@@ -13,6 +13,7 @@ Soaig is starting, and an opinion today weighs more than a patch in a year.
 | --- | --- |
 | [soaig-core](https://github.com/soaig-org/soaig-core) | Gateway, control plane, command line, official plugins |
 | [soaig-portal](https://github.com/soaig-org/soaig-portal) | Admin portal |
+| [soaig-charts](https://github.com/soaig-org/soaig-charts) | Helm chart |
 | [soaig-plugin-template](https://github.com/soaig-org/soaig-plugin-template) | Starting point of a plugin |
 | [soaig-docs](https://github.com/soaig-org/soaig-docs) | This site |
 

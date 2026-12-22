@@ -18,6 +18,7 @@ column gives the planned step, see the [roadmap](roadmap.md).
 | Live configuration | A new configuration is applied within seconds, without dropping requests | Available |
 | Declarative files | YAML kept in Git, with a dry run | Available |
 | Workspaces | A separate configuration for each team. [Every gateway serves them all](deployment.md#choose) | Available |
+| Helm chart | [Installation on Kubernetes](deployment.md#install-the-chart), 1.30 or later | Available |
 | Standalone mode | A gateway and a file, without control plane or database | Available |
 | Health checks | Targets that fail get no traffic until they recover | Available |
 | Circuit breaker, gRPC and TCP services | | Planned |
