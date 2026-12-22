@@ -59,7 +59,7 @@ la dernière colonne donne l'étape prévue, voir la [feuille de route](roadmap.
 
 | Fonction | Ce qu'elle fait | État |
 | --- | --- | --- |
-| REST vers MCP | Une API dotée d'un document OpenAPI devient un serveur MCP | Phase 3 |
+| REST vers MCP | Une API dotée d'un document OpenAPI [devient un serveur MCP](ai-gateway.md#exposer-une-api-en-un-clic) | Disponible |
 | Proxy MCP | Authentification, quotas et journaux devant des serveurs MCP existants | Phase 3 |
 | MCP Apps | Les interfaces de vos outils s'ouvrent dans la conversation, avec les mêmes contrôles | Phase 3 |
 | LLM Gateway | Des [fournisseurs de modèles](ai-gateway.md#llm-gateway) appelés avec une clé qui reste dans la gateway | Disponible |

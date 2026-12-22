@@ -59,7 +59,7 @@ column gives the planned step, see the [roadmap](roadmap.md).
 
 | Feature | What it does | Status |
 | --- | --- | --- |
-| REST to MCP | An API with an OpenAPI document becomes an MCP server | Phase 3 |
+| REST to MCP | An API with an OpenAPI document [becomes an MCP server](ai-gateway.md#exposing-an-api-in-one-click) | Available |
 | MCP proxy | Authentication, quotas and logs in front of existing MCP servers | Phase 3 |
 | MCP Apps | The interfaces of your tools open in the conversation, with the same checks | Phase 3 |
 | LLM gateway | [Model providers](ai-gateway.md#llm-gateway) called with a key that stays in the gateway | Available |

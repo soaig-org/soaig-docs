@@ -176,7 +176,7 @@ It runs last: authentication, quotas and CORS still apply. Each route gives a si
 
 ## AI
 
-These three work together, on a service that calls a model. [AI gateway](ai-gateway.md#llm-gateway) shows a complete
+The first three work together, on a service that calls a model. [AI gateway](ai-gateway.md#llm-gateway) shows a complete
 example.
 
 ### llm-proxy
@@ -234,6 +234,26 @@ Stops an AI agent that turns in circles, or whose session goes on for too long. 
 | `shared` | `false` | Counts the sessions of all the gateways together |
 
 A client can leave its session out. To limit a client, use `token-budget`.
+
+### mcp
+
+Offers the operations of an API as tools for AI agents. The portal and `soaigctl tools` write its settings from an
+OpenAPI document, see [AI gateway](ai-gateway.md#exposing-an-api-in-one-click).
+
+| Setting | Default | Meaning |
+| --- | --- | --- |
+| `path` | `/mcp` | Where agents connect, after the path of the route |
+| `base_path` | `/` | Path of the service that comes before the path of every tool |
+| `instructions` | | Advice for the agents on how to use the tools |
+| `allowed_origins` | | Websites whose pages may connect. Agents outside a browser are not concerned |
+| `max_response_size` | `1048576` | Largest answer that a tool returns, in bytes |
+| `tools` | required | The tools, 500 at most |
+
+Each tool has a `name`, a `description`, a `method` (`GET` by default) and a `path` with its arguments between braces.
+`input_schema` describes its arguments. `query` and `headers` say which arguments go there, and `body` which one is the
+JSON body. `enabled: false` hides a tool from the agents.
+
+It is bound to a service or to a route. [Prometheus](#prometheus) counts the calls of each tool.
 
 ## Observability
 
@@ -298,14 +318,14 @@ Sends each request and its response, headers and bodies included, to the HTTP in
 | Plugin | Planned for |
 | --- | --- |
 | OpenID Connect, mTLS, request validation, cache, traffic split, WAF | v1.0 |
-| [MCP](ai-gateway.md) | Phase 3 |
+| [MCP proxy, MCP Apps](ai-gateway.md) | Phase 3 |
 
 ## Where a plugin applies
 
 A plugin can be bound to a whole workspace, to a service, to a route or to a consumer. A consumer can be
 combined with a service or a route. Among the official plugins,
-`rate-limiting`, `request-size-limiting`, the two transformers and the three AI plugins accept a consumer. These
-three are never bound to a whole workspace.
+`rate-limiting`, `request-size-limiting`, the two transformers, `llm-proxy`, `token-budget` and `agent-guard` accept a
+consumer. The AI plugins are never bound to a whole workspace.
 
 ## Writing a plugin
 
