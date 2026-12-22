@@ -17,8 +17,6 @@ description: "La sécurité de Soaig : plans séparés, mTLS, jetons hachés, im
 - **Configuration signée** : une gateway refuse un snapshot dont la signature n'est pas valide.
 - **Jetons affichés une seule fois** : seul le hash d'un jeton d'API est gardé. Son préfixe `soaig_` permet
   aux détecteurs de secrets de le repérer dans un dépôt.
-- **Secrets par référence** : les configurations pointent vers un coffre au lieu de contenir les secrets,
-  qui sont masqués dans les journaux.
 - **Journal d'audit** : chaque changement de configuration est enregistré avec son auteur.
 
 ## Livraison
@@ -27,8 +25,13 @@ Le workflow de publication signe les images avec cosign, et les publie avec leur
 dépendances sont épinglées et mises à jour par Dependabot. Les conteneurs tournent sans privilèges root, et acceptent
 un système de fichiers en lecture seule.
 
-## Limite connue
+## Limites connues
 
+**Les secrets dans la configuration.** Un secret écrit dans les réglages d'un plugin, comme un en-tête `Authorization`
+pour `http-log`, est gardé tel quel. Toute personne qui peut lire la configuration peut le lire. Donnez à ces secrets le
+moins de droits possible. Plus tard, une configuration pointera vers un coffre à la place.
+
+**Les plugins ne sont pas isolés.**
 LuaJIT n'isole pas la mémoire des plugins entre eux. Un environnement restreint évite les accidents, pas
 le code hostile : un plugin chargé dans la gateway doit être de confiance.
 
