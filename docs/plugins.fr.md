@@ -10,7 +10,7 @@ besoin.
 
 <!-- diagram: request -->
 
-Quinze sont livrés avec la version 0.2.0. Pour les relier à Prometheus, à Grafana ou à votre fournisseur d'identité,
+Dix-neuf sont livrés avec la version 0.3.0. Pour les relier à Prometheus, à Grafana ou à votre fournisseur d'identité,
 voyez les [intégrations](integrations.md).
 
 <!-- diagram: plugins -->
