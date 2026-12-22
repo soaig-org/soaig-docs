@@ -127,17 +127,18 @@ Le même chart peut installer le control plane centralisé dans un cluster, et l
 Suivez [Control plane of the company](https://github.com/soaig-org/soaig-charts/tree/main/charts/soaig#control-plane-of-the-company),
 en anglais, qui donne les commandes pour les certificats.
 
-Les pods d'un projet partagent un seul certificat : le control plane les montre comme une seule gateway. Il dure un an, et
-vous le renouvelez vous-même.
+Chaque projet donne le nom de son [cluster](#separer-les-projets) dans `gateway.cluster`. La façon dont ses pods prouvent ce
+nom dépend de l'endroit où ils tournent :
+
+| Le projet est | Ses gateways prouvent leur cluster avec |
+| --- | --- |
+| [Dans un autre Kubernetes](https://github.com/soaig-org/soaig-charts/tree/main/charts/soaig#a-project-in-another-kubernetes) | Un certificat que vous émettez. Il dure un an, et vous le renouvelez vous-même |
+| [Dans le même Kubernetes](https://github.com/soaig-org/soaig-charts/tree/main/charts/soaig#a-project-in-the-same-kubernetes), dans son propre namespace | Leur compte Kubernetes, sans certificat à émettre |
 
 ## Dans le cluster Kubernetes du projet
 
 Le [chart Helm](https://github.com/soaig-org/soaig-charts/tree/main/charts/soaig) installe les deux. Il demande Kubernetes
 1.30 ou plus, et une base PostgreSQL qui existe déjà.
-
-!!! note "Le chart installe la version 0.2.0"
-    La version 0.1.1 du chart est sortie avant Soaig 0.3.0. Les clusters, l'authentification unique et les plugins IA
-    arrivent avec sa prochaine version.
 
 <!-- diagram: cluster -->
 
@@ -167,6 +168,38 @@ pour un essai.
 !!! warning "Gardez l'autorité des certificats"
     `helm uninstall` laisse le secret `soaig-authority`. Sauvegardez-le avec la base : une nouvelle installation sur la
     même base en a besoin.
+
+### Se connecter avec les comptes de l'entreprise
+
+Mettez dans un secret ce que votre fournisseur OpenID Connect vous a donné, puis ajoutez ces valeurs. La suite est dans
+[Authentification unique](admin-api.md#authentification-unique) :
+
+```bash
+kubectl --namespace soaig create secret generic soaig-oidc \
+  --from-literal=client-id=soaig --from-file=client-secret=client-secret.txt
+```
+
+```yaml
+controlPlane:
+  oidc:
+    existingSecret: soaig-oidc
+  settings:
+    SOAIG_OIDC_ISSUER: https://login.example.com
+    SOAIG_PUBLIC_URL: https://soaig.example.com
+```
+
+### Donner à la gateway les clés des fournisseurs de LLM
+
+Le plugin [`llm-proxy`](plugins.md#llm-proxy) les lit dans un secret Kubernetes par workspace. Ici, la clé `openai` du secret
+`llm-keys` donne `secret: openai` aux plugins du workspace `default` :
+
+```yaml
+gateway:
+  secrets:
+    default: llm-keys
+```
+
+### Sans control plane
 
 Sans PostgreSQL ni control plane, une gateway peut aussi tourner seule sur un fichier : voir
 [Démarrer](getting-started.md).
