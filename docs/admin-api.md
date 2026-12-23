@@ -107,10 +107,15 @@ curl -X PUT http://localhost:8001/v1/workspaces/default \
   -d '{"hosts": ["shop.example.com", "*.shop.example.com"]}'
 ```
 
-- Each route of this workspace must name its hosts, among these ones. `*.shop.example.com` covers every host under it.
+- A route without host serves all of these hosts, and follows the list when it changes. Until version 0.4.0, it was
+  refused.
+- A route can still name its hosts, among these ones. `*.shop.example.com` covers every host under it.
 - The other workspaces cannot use these hosts, unless an administrator gives them the same ones.
 - A list that an existing route breaks is refused, with the name of the route.
-- `null` removes the limit. An empty list allows no route.
+- `null` removes the limit: a route without host then answers on every host. An empty list allows no route.
+
+!!! warning "Before you go back to version 0.4.0"
+    It refuses every change while a workspace with a list has a route without host. Name the hosts in these routes first.
 
 !!! warning "Give a list to every workspace"
     A workspace without list can have a route without host. It then receives the requests to your reserved hosts that no

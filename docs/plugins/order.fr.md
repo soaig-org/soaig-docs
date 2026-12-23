@@ -1,0 +1,74 @@
+---
+title: "Ordre des plugins et niveaux"
+description: "Quel plugin de Soaig passe en premier, et quel réglage l'emporte quand un workspace, un service, une route et un consumer règlent le même plugin."
+---
+
+# Ordre des plugins
+
+Deux questions reviennent souvent : quel plugin passe en premier, et quel réglage l'emporte quand plusieurs niveaux ont le même
+plugin. Le type du plugin répond à la première, le niveau répond à la seconde.
+
+## Lequel passe en premier
+
+Le niveau ne change pas l'ordre. Tous les plugins d'une requête sont dans une seule file, rangés selon leur type : un plugin s'exécute
+au même moment, que vous le rattachiez au service, à la route ou au consumer.
+
+| Ordre | Plugin | Pourquoi ici |
+| --- | --- | --- |
+| 1 | `correlation-id`, puis `opentelemetry` | Suivent chaque requête, même refusée |
+| 2 | `cors` | Répond aux navigateurs, qui demandent sans clé |
+| 3 | `ban`, `ip-restriction`, puis `geoip` | Refusent une adresse ou un pays avant tout autre travail |
+| 4 | `jwt`, puis `key-auth` | Trouvent qui appelle : le consumer est connu à partir d'ici |
+| 5 | `acl` | Vérifie les droits du consumer |
+| 6 | `request-size-limiting`, puis `rate-limiting` | Refusent ce qui est trop gros, puis ce qui vient trop souvent |
+| 7 | `waf` | Inspecte ce qui reste, car c'est lui qui coûte le plus |
+| 8 | `mcp` | Transforme l'appel d'un outil en requête |
+| 9 | `request-transformer` | Modifie la requête |
+| 10 | `llm-proxy`, `agent-guard`, `llm-cache`, puis `token-budget` | Préparent l'appel à un modèle, et vérifient son budget |
+| 11 | `response-transformer` | Modifie les en-têtes de la réponse, au retour |
+| 12 | `response-cache` | Redonne une réponse déjà connue, une fois tous les contrôles passés |
+| 13 | `upstream-auth` | Ajoute le compte du service, juste avant l'appel |
+| 14 | `mock` | Répond à la place de votre API |
+| 15 | `fluent-bit`, `http-log`, puis `prometheus` | Enregistrent la requête une fois finie |
+
+Un plugin qui refuse une requête arrête la file : les suivants ne la contrôlent pas, mais ceux qui enregistrent la voient quand même.
+C'est aussi pourquoi un réglage de consumer ne peut changer que ce qui vient après l'authentification : avant elle, la gateway ne sait
+pas qui appelle.
+
+Le nombre derrière cet ordre est la `priority` du fichier `plugin.yaml` de chaque plugin : la plus haute passe en premier.
+
+## Quand plusieurs niveaux règlent le même plugin
+
+Un seul réglage s'applique à une requête, le plus précis. Les limites ne s'additionnent pas. Du premier choix au dernier :
+
+1. le consumer, sur cette route
+2. le consumer, sur ce service
+3. le consumer, partout
+4. la route
+5. le service
+6. le workspace
+
+Avec `rate-limiting` à trois niveaux :
+
+```yaml
+plugins:
+  - name: everyone
+    plugin: rate-limiting
+    service: orders
+    config: { limits: [{ window: minute, limit: 100 }] }
+  - name: export
+    plugin: rate-limiting
+    route: export
+    config: { limits: [{ window: minute, limit: 10 }] }
+  - name: mobile
+    plugin: rate-limiting
+    consumer: mobile
+    config: { limits: [{ window: minute, limit: 1000 }] }
+```
+
+| Qui appelle | Une route d'`orders` | La route `export` |
+| --- | --- | --- |
+| `mobile` | 1 000 par minute | 1 000 par minute : son propre réglage l'emporte sur celui de la route |
+| Tout autre consumer | 100 par minute | 10 par minute |
+
+Deux plugins différents ne se remplacent jamais : ils s'exécutent tous les deux.

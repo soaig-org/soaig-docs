@@ -7,6 +7,7 @@ description: "Soaig 0.4.0 et Kong 3.9 sur la même machine : débit, latence, co
 
 Sur la même machine, avec la même configuration, Soaig 0.4.0 sert plus de requêtes que Kong 3.9 dans les
 quatre scénarios mesurés. Les conditions et les limites de ce test sont plus bas : lisez-les avec les chiffres.
+Le WAF a un coût élevé, [mesuré à part](#limpact-du-waf).
 
 ## Comparé à Kong
 
@@ -74,7 +75,7 @@ Entre les étapes du test, le processeur du Mac était inactif à 95 % ou plus.
   rapide en général : sans plugin, l'écart est d'environ un quart.
 - Kong n'a pas été optimisé. Un expert peut en tirer davantage.
 - HTTPS, les gros corps, les API lentes, amd64, les tests longs, gRPC et les plugins LLM et MCP ne sont pas mesurés. Le WAF a
-  [son propre test](#le-plugin-waf).
+  [son propre test](#limpact-du-waf).
 - Nous avons écrit Soaig et ce banc de mesure. Lancez-le vous-même, et
   [dites-nous](https://github.com/soaig-org/soaig-core/issues) si un réglage désavantage Kong.
 
@@ -97,28 +98,62 @@ GATEWAY_CPUS=0-3 UPSTREAM_CPUS=4-7 LOAD_CPUS=8-14 CONNECTIONS=256 \
   SOAIG_GATEWAY_IMAGE=ltoinel/soaig-gateway:0.4.0 bench/run.sh 15 3
 ```
 
-## Le plugin waf
+## L'impact du WAF
 
-Le [WAF](plugins.md#waf) lit chaque requête avec des centaines de règles, ce qui prend du temps de calcul. Sur un CPU, avec une
-requête à la fois :
+Le [WAF](plugins.md#waf) lit chaque requête avec des centaines de règles, ce qui prend du temps de calcul. C'est le plugin le plus
+coûteux que nous avons mesuré : voici la même gateway sans lui, puis avec lui.
 
-| Requête | Sans WAF, médiane | Avec WAF, médiane | Ajouté |
-| --- | --- | --- | --- |
-| `GET`, deux paramètres | 0,07 ms | 0,34 ms | 0,3 ms |
-| `POST`, 1 objet JSON, 95 octets | 0,07 ms | 0,64 ms | 0,6 ms |
-| `POST`, 10 objets JSON, 942 octets | 0,07 ms | 3,43 ms | 3,4 ms |
+<!-- diagram: performance-waf -->
 
-Ce qui compte est le nombre de valeurs à inspecter. Avec 64 connexions, c'est le processeur de la gateway qui
-limite. En requêtes par seconde :
+### Un moteur plus rapide depuis la 0.5.0
 
-| Requête | 1 CPU, sans | 1 CPU, avec | 4 CPU, sans | 4 CPU, avec |
+La version 0.5.0 remplace le moteur du WAF, Coraza, par un moteur en Rust. Sur un CPU avec 64 connexions, il sert 4 à 11 fois plus
+de requêtes :
+
+| Requête | Avant, req/s | Après, req/s | Fois | Avant, p99 | Après, p99 |
+| --- | --- | --- | --- | --- | --- |
+| `GET` | 3 157 | 12 081 | 3,8 | 56 ms | 11 ms |
+| `POST`, 1 objet | 1 399 | 8 310 | 5,9 | 100 ms | 14 ms |
+| `POST`, 10 objets | 274 | 3 128 | 11,4 | 316 ms | 46 ms |
+
+Le coût reste élevé : sans le WAF, la même gateway sert environ 68 000 requêtes par seconde. Mesuré le 23 décembre 2026 avec un
+prototype du nouveau moteur, sur la machine décrite plus haut.
+
+Les mesures ci-dessous sont celles de la version 0.4.0, avec l'ancien moteur.
+
+### À pleine charge
+
+Avec 64 connexions, c'est le processeur de la gateway qui limite. Sur un CPU :
+
+| Requête | Sans, req/s | Avec, req/s | Divisé par | Sans, p99 | Avec, p99 |
+| --- | --- | --- | --- | --- | --- |
+| `GET` | 70 724 | 3 098 | 23 | 1,34 ms | 56 ms |
+| `POST`, 1 objet | 69 310 | 1 408 | 49 | 1,38 ms | 99 ms |
+| `POST`, 10 objets | 65 964 | 246 | 268 | 1,45 ms | 352 ms |
+
+Sur quatre CPU :
+
+| Requête | Sans, req/s | Avec, req/s | Divisé par | Sans, p99 | Avec, p99 |
+| --- | --- | --- | --- | --- | --- |
+| `GET` | 247 995 | 10 479 | 24 | 0,44 ms | 15 ms |
+| `POST`, 1 objet | 247 691 | 4 653 | 53 | 0,44 ms | 24 ms |
+| `POST`, 10 objets | 241 015 | 950 | 254 | 0,48 ms | 81 ms |
+
+### À faible charge
+
+Avec une requête à la fois, sur un CPU, voici ce que le WAF ajoute à chaque requête :
+
+| Requête | Sans, médiane | Avec, médiane | Sans, p99 | Avec, p99 |
 | --- | --- | --- | --- | --- |
-| `GET`, deux paramètres | 70 724 | 3 098 | 247 995 | 10 479 |
-| `POST`, 1 objet JSON, 95 octets | 69 310 | 1 408 | 247 691 | 4 653 |
-| `POST`, 10 objets JSON, 942 octets | 65 964 | 246 | 241 015 | 950 |
+| `GET` | 0,07 ms | 0,34 ms | 0,10 ms | 2,49 ms |
+| `POST`, 1 objet | 0,07 ms | 0,64 ms | 0,11 ms | 3,14 ms |
+| `POST`, 10 objets | 0,07 ms | 3,43 ms | 0,11 ms | 9,19 ms |
 
-Activez-le donc sur les routes qui en ont besoin, et donnez plus de CPU à la gateway. Une route sans le plugin ne passe pas par le
-moteur.
+### Ce qu'il faut en faire
+
+- Ce qui compte est le nombre de valeurs à inspecter : un long corps JSON coûte plus qu'un court.
+- Activez-le sur les routes qui en ont besoin. Une route sans le plugin ne passe pas par le moteur.
+- Donnez plus de CPU à la gateway.
 
 Médiane de 3 tours de 15 secondes, dans la nuit du 22 au 23 décembre 2026, sur la même machine que plus haut, avec le plugin en mode
 `block` et ses autres réglages par défaut. La gateway a été construite sur le

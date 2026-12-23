@@ -108,10 +108,16 @@ curl -X PUT http://localhost:8001/v1/workspaces/default \
   -d '{"hosts": ["shop.example.com", "*.shop.example.com"]}'
 ```
 
-- Chaque route de ce workspace doit nommer ses hôtes, parmi ceux-ci. `*.shop.example.com` couvre tous les hôtes en dessous.
+- Une route sans hôte sert tous ces hôtes, et suit la liste quand elle change. Jusqu'à la version 0.4.0, elle était
+  refusée.
+- Une route peut toujours nommer ses hôtes, parmi ceux-ci. `*.shop.example.com` couvre tous les hôtes en dessous.
 - Les autres workspaces ne peuvent pas utiliser ces hôtes, sauf si un administrateur leur donne les mêmes.
 - Une liste qu'une route existante ne respecte pas est refusée, avec le nom de la route.
-- `null` retire la limite. Une liste vide n'autorise aucune route.
+- `null` retire la limite : une route sans hôte répond alors sur tous les hôtes. Une liste vide n'autorise aucune route.
+
+!!! warning "Avant de revenir à la version 0.4.0"
+    Elle refuse tout changement tant qu'un workspace avec une liste a une route sans hôte. Nommez d'abord les hôtes dans ces
+    routes.
 
 !!! warning "Donnez une liste à chaque workspace"
     Un workspace sans liste peut avoir une route sans hôte. Elle reçoit alors les requêtes vers vos hôtes réservés qu'aucune

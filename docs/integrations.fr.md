@@ -5,10 +5,21 @@ description: "Reliez Soaig à vos outils : Prometheus, Grafana, OpenTelemetry, F
 
 # Intégrations
 
-Soaig ne remplace pas vos outils : il les alimente, ou s'appuie sur eux. Chaque branchement tient en un
-[plugin](plugins.md) et quelques lignes de configuration.
+**Toutes les intégrations de cette page sont optionnelles.** Soaig marche sans aucune d'elles, et rien ne part vers un outil que
+vous n'avez pas branché. Quand vous en avez besoin, il suffit de quelques lignes de configuration, le plus souvent un
+[plugin](plugins.md).
 
 <!-- diagram: integrations -->
+
+## Ce qu'il faut vraiment à Soaig
+
+| Pour faire tourner | Il faut | Il ne faut pas |
+| --- | --- | --- |
+| Une gateway seule | Son conteneur et un fichier de configuration | De base de données, de control plane, de Redis |
+| Des gateways avec un control plane et le portail | Les deux conteneurs, PostgreSQL, et des certificats que `soaigctl` crée | De Redis, de Kubernetes, d'outil de supervision, de fournisseur d'identité |
+
+Redis ou Valkey ne sert qu'aux quotas que plusieurs gateways comptent ensemble. Kubernetes est une façon de lancer Soaig, pas une
+condition. C'est une partie de ce qui rend Soaig [léger par choix](architecture.md#leger-par-choix).
 
 ## Métriques : Prometheus et Grafana
 
@@ -167,6 +178,19 @@ plugins:
 ```
 
 Plus de détails dans [Exploiter Soaig](operations.md#quotas-partages-entre-gateways).
+
+## Attaquants : AbuseIPDB
+
+Avant de bannir une adresse qui attaque, la gateway peut demander à [AbuseIPDB](https://www.abuseipdb.com) ce que d'autres ont vu.
+L'option est éteinte par défaut : lisez [ce qui est envoyé](plugins.md#interroger-abuseipdb-dabord) avant de l'activer.
+
+```yaml
+plugins:
+  - name: ban
+    plugin: ban
+    config:
+      abuseipdb: { secret: abuseipdb, report: false }
+```
 
 ## Marques
 

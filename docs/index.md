@@ -58,6 +58,24 @@ you set them once, in front of all of them.
 </div>
 </div>
 
+<div class="soaig-section soaig-section--split" markdown>
+<div markdown>
+
+## Small on purpose
+
+Soaig keeps its core small: routes, load balancing, HTTPS. The rest is a plugin, off until you turn it on, for one API or for
+a whole workspace. What you do not use does not run on your requests.
+
+The gateway and the control plane are about 92 MB to download, together.
+
+[Why Soaig stays light](architecture.md#small-on-purpose){ .soaig-more }
+
+</div>
+
+<!-- diagram: minimal -->
+
+</div>
+
 <div class="soaig-section" markdown>
 
 ## Nobody gets in without being checked
@@ -68,6 +86,19 @@ Your code only receives the requests that passed.
 <!-- diagram: request -->
 
 [See the plugins](plugins.md){ .soaig-more }
+
+</div>
+
+<div class="soaig-section" markdown>
+
+## A firewall 4 to 11 times faster
+
+The WAF finds the attacks of the OWASP rules and refuses them. On one CPU, its new engine, in Rust, serves 4 to 11
+times more requests than the previous one. It still costs a large part of the throughput: turn it on where you need it.
+
+An address that insists can be banned, on the advice of AbuseIPDB if you choose so.
+
+[See the measurements](performance.md#the-impact-of-the-waf){ .soaig-more } · [See the bans](plugins.md#ban){ .soaig-more }
 
 </div>
 
@@ -112,9 +143,9 @@ request, and changes its configuration without dropping the ones in progress.
 
 <div class="soaig-section" markdown>
 
-## At home among your tools
+## Your tools, if you want them
 
-Soaig speaks open standards. Keep your dashboards, your database and your identity provider: it plugs into them.
+Soaig works alone. Each integration is optional: connect your dashboards, your logs or your identity provider the day you need them.
 
 <!-- diagram: integrations -->
 

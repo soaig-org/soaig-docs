@@ -58,6 +58,24 @@ vous les réglez une fois, devant tous.
 </div>
 </div>
 
+<div class="soaig-section soaig-section--split" markdown>
+<div markdown>
+
+## Léger par choix
+
+Le cœur de Soaig reste petit : routes, répartition de charge, HTTPS. Le reste est un plugin, éteint tant que vous ne l'activez
+pas, pour une API ou pour tout un workspace. Ce que vous n'utilisez pas ne s'exécute pas sur vos requêtes.
+
+La gateway et le control plane pèsent environ 92 Mo à télécharger, à eux deux.
+
+[Pourquoi Soaig reste léger](architecture.md#leger-par-choix){ .soaig-more }
+
+</div>
+
+<!-- diagram: minimal -->
+
+</div>
+
 <div class="soaig-section" markdown>
 
 ## Chaque requête montre patte blanche
@@ -68,6 +86,19 @@ Votre code ne reçoit que les requêtes qui ont passé la porte.
 <!-- diagram: request -->
 
 [Voir les plugins](plugins.md){ .soaig-more }
+
+</div>
+
+<div class="soaig-section" markdown>
+
+## Un pare-feu 4 à 11 fois plus rapide
+
+Le WAF trouve les attaques décrites par les règles de l'OWASP et les refuse. Sur un CPU, son nouveau moteur, en
+Rust, sert 4 à 11 fois plus de requêtes que le précédent. Il coûte encore une grande part du débit : activez-le là où il est utile.
+
+Une adresse qui insiste peut être bannie, sur l'avis d'AbuseIPDB si vous le choisissez.
+
+[Voir les mesures](performance.md#limpact-du-waf){ .soaig-more } · [Voir les bannissements](plugins.md#ban){ .soaig-more }
 
 </div>
 
@@ -112,10 +143,10 @@ pour servir une requête, et change de configuration sans couper celles en cours
 
 <div class="soaig-section" markdown>
 
-## Chez lui parmi vos outils
+## Vos outils, si vous le voulez
 
-Soaig parle des standards ouverts. Gardez vos tableaux de bord, votre base de données et votre fournisseur
-d'identité : il s'y branche.
+Soaig marche seul. Chaque intégration est optionnelle : branchez vos tableaux de bord, vos journaux ou votre fournisseur d'identité
+le jour où vous en avez besoin.
 
 <!-- diagram: integrations -->
 

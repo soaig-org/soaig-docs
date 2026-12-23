@@ -108,6 +108,7 @@ plugins:
             Connect AI applications: Connecter les applications IA
             Extend: Étendre
             Plugins: Plugins
+            Order of the plugins: Ordre des plugins
             Integrations: Intégrations
             Marketplace: Marketplace
             Technical: Technique
@@ -193,6 +194,7 @@ nav:
       - Connect AI applications: connect-ai-apps.md
   - Extend:
       - Plugins: plugins.md
+      - Order of the plugins: plugins/order.md
       - Integrations: integrations.md
       - Marketplace: marketplace.md
   - Technical:

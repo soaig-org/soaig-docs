@@ -6,11 +6,11 @@ description: "Les plugins officiels de Soaig et leurs réglages, comment ils s'a
 # Plugins
 
 Authentification, quotas, métriques : chaque règle de Soaig est un plugin. Vous activez ceux dont vous avez
-besoin.
+besoin, et les autres ne s'exécutent pas : c'est ainsi que Soaig [reste léger](architecture.md#leger-par-choix).
 
 <!-- diagram: request -->
 
-Vingt-quatre sont livrés avec la version 0.5.0. Pour les relier à Prometheus, à Grafana ou à votre fournisseur d'identité,
+Vingt-cinq sont livrés avec la version 0.5.0. Pour les relier à Prometheus, à Grafana ou à votre fournisseur d'identité,
 voyez les [intégrations](integrations.md).
 
 <!-- diagram: plugins -->
@@ -88,6 +88,45 @@ Autorise ou refuse des adresses, comme `192.0.2.7` ou `10.0.0.0/8`. Au moins un 
 Derrière un répartiteur de charge, réglez d'abord `SOAIG_TRUSTED_PROXIES`, voir
 [Exploiter Soaig](operations.md#derriere-un-repartiteur-de-charge).
 
+### geoip
+
+Trouve le pays de chaque client à partir de son adresse. Il autorise ou refuse des pays, et indique le pays à votre API et à
+vos journaux. La base est dans l'image de la gateway : il n'y a rien à télécharger, et personne d'autre n'apprend les adresses
+de vos clients.
+
+| Réglage | Sens |
+| --- | --- |
+| `allow` | Seuls ces pays passent, comme `FR` ou `GB` |
+| `deny` | Ces pays sont refusés, même si `allow` les laisse entrer |
+| `header` | En-tête qui indique le pays à votre API. Il remplace celui que le client a envoyé |
+
+```yaml
+plugins:
+  - name: countries
+    plugin: geoip
+    route: orders
+    config:
+      allow: [FR, BE, CH]
+      header: X-Country-Code
+```
+
+Un client refusé reçoit un 403. Sans aucun réglage, le plugin ne refuse personne : il ajoute seulement le champ `country` à ce
+qu'envoient `http-log` et `fluent-bit`.
+
+`XX` désigne les adresses sans pays connu, comme les adresses privées. Une liste `allow` les refuse : ajoutez-y `XX` si vos
+propres services appellent la route depuis un réseau privé.
+
+Derrière un répartiteur de charge, réglez d'abord `SOAIG_TRUSTED_PROXIES`, voir
+[Exploiter Soaig](operations.md#derriere-un-repartiteur-de-charge). Sinon, tous les clients ont l'adresse du répartiteur.
+
+La base, [user-country](https://github.com/sapics/ip-location-db), date du jour où l'image a été construite. Pour en utiliser
+une plus récente, ou celle de MaxMind, DB-IP ou IPinfo, donnez son fichier à la gateway dans `SOAIG_GEOIP_DATABASE`. La
+gateway applique un nouveau fichier en moins d'une minute, sans redémarrage. La
+[page du plugin](https://github.com/soaig-org/soaig-core/blob/main/plugins/geoip/README.md) donne les commandes.
+
+!!! note "À savoir"
+    Le pays d'une adresse est une estimation, et un VPN le change. Ne comptez pas sur lui seul pour protéger quelque chose.
+
 ### waf
 
 Détecte les attaques dans les requêtes, comme les injections SQL et les scripts, puis les bloque. Les règles sont celles de
@@ -142,7 +181,7 @@ requête. Les métriques `soaig_waf_requests_total` et `soaig_waf_duration_secon
 d'inspection.
 
 !!! note "À quoi s'attendre"
-    - Une inspection [prend du temps](performance.md#le-plugin-waf), davantage avec un gros corps. Activez le plugin là où il est utile, et mesurez.
+    - Une inspection [prend du temps](performance.md#limpact-du-waf), davantage avec un gros corps. Activez le plugin là où il est utile, et mesurez.
     - Seuls le JSON, le XML et les formulaires sont acceptés au départ. Pour les autres types, comme le PDF, ajoutez
       l'exception `{ rule: 920420 }`.
     - Les routes qui ont ce plugin partagent un seul moteur. Ajoutez-leur `rate-limiting`, et réduisez `max_body_size` au
@@ -159,6 +198,73 @@ d'inspection.
     - Pour un WebSocket, seule la requête qui ouvre la connexion est inspectée, pas les messages.
     - Les prompts parlent souvent de code et de commandes, qui ressemblent à des attaques. Laissez de côté les routes de
       vos modèles.
+
+### ban
+
+Refuse pour un temps les adresses qui attaquent encore et encore. Le plugin [`waf`](#waf) refuse les attaques une par une,
+celui-ci ferme la porte aux adresses qui insistent.
+
+| Réglage | Défaut | Sens |
+| --- | --- | --- |
+| `attacks` | `10` | Nombre d'attaques refusées par `waf` à partir duquel une adresse est bannie |
+| `period` | `600` | Secondes pendant lesquelles elles sont comptées |
+| `duration` | `3600` | Secondes du premier bannissement. Les suivants durent deux fois plus longtemps à chaque fois |
+| `max_duration` | `86400` | Plus long bannissement, en secondes |
+| `never` | `[]` | Adresses jamais bannies : vos bureaux, vos partenaires, votre supervision |
+| `private_addresses` | `false` | Bannit aussi les adresses privées, comme `10.0.0.7` |
+| `abuseipdb` | | Interroge [AbuseIPDB](#interroger-abuseipdb-dabord) avant de bannir. Éteint sans ce réglage |
+
+```yaml
+plugins:
+  - name: firewall
+    plugin: waf
+    route: orders
+    config: { mode: block }
+  - name: ban
+    plugin: ban
+    config:
+      attacks: 10
+      period: 600
+      duration: 3600
+      never: [198.51.100.0/24]
+      abuseipdb: { secret: abuseipdb }
+```
+
+Les deux plugins doivent s'exécuter sur la route attaquée, avec `waf` en mode `block`. Le bannissement vaut pour toutes les routes
+du workspace où `ban` s'exécute, avec un 403 et le code `address_banned`. La page **Sécurité** du portail montre les adresses
+bannies, et lève un bannissement.
+
+!!! warning "Avant de l'activer"
+    - Derrière un répartiteur de charge, réglez [`SOAIG_TRUSTED_PROXIES`](operations.md#derriere-un-repartiteur-de-charge). Sans
+      lui, tous les clients ont la même adresse.
+    - Beaucoup de personnes peuvent partager une adresse, comme celles d'une entreprise : mettez dans `never` celles que vous ne
+      pouvez pas refuser.
+    - Une adresse IPv6 est bannie avec tout son /64.
+    - Sans [Redis ou Valkey](operations.md#quotas-partages-entre-gateways), chaque gateway compte et bannit de son côté, et oublie
+      ses bannissements quand elle redémarre.
+
+#### Interroger AbuseIPDB d'abord
+
+Cette option est éteinte par défaut. [AbuseIPDB](https://www.abuseipdb.com) est une liste publique des adresses qui attaquent.
+Créez-y une clé d'API, mettez-la dans un fichier de `SOAIG_SECRETS_DIR/<workspace>`, et donnez le nom du fichier dans `secret`.
+
+| Réglage | Défaut | Sens |
+| --- | --- | --- |
+| `secret` | obligatoire | Nom du fichier qui contient votre clé d'API |
+| `score` | `80` | L'adresse est bannie quand son score sur AbuseIPDB, de 0 à 100, atteint celui-ci. `0` bannit sans interroger |
+| `report` | `true` | Signale l'adresse à AbuseIPDB, où tout le monde peut la lire |
+
+Ce qui sort de votre gateway :
+
+- Pour interroger : l'adresse, et rien d'autre.
+- Pour signaler : l'adresse, le nombre d'attaques et leur période, le type et le numéro des règles de l'OWASP. Jamais un chemin, une
+  valeur, un en-tête, un jeton, ni le nom de vos propres règles.
+- Le signalement part dès que l'adresse a fait assez d'attaques, même si son score ne confirme pas le bannissement. Réglez
+  `report: false` pour n'en envoyer aucun.
+- Une adresse privée ne part jamais.
+
+Aucune requête n'attend AbuseIPDB. S'il ne répond pas, ou si le quota de votre compte est épuisé, personne n'est banni, et `waf`
+refuse toujours les attaques. Les essais ont été faits avec un faux serveur, pas avec le vrai service.
 
 ### upstream-auth
 
@@ -532,8 +638,10 @@ Envoie chaque requête et sa réponse, en-têtes et corps compris, à l'entrée 
 
 Un plugin se rattache à tout un workspace, à un service, à une route ou à un consumer. Un consumer peut se
 combiner avec un service ou une route. Parmi les plugins officiels,
-`waf`, `rate-limiting`, `request-size-limiting`, les deux transformers, `upstream-auth`, `llm-proxy`, `token-budget`, `agent-guard`
+`waf`, `rate-limiting`, `request-size-limiting`, les deux transformers, `mock`, `upstream-auth`, `llm-proxy`, `token-budget`, `agent-guard`
 et les deux caches acceptent un consumer. Les plugins d'IA ne se rattachent jamais à tout un workspace.
+
+Quand plusieurs niveaux ont le même plugin, le plus précis l'emporte : voyez [Ordre des plugins](plugins/order.md).
 
 ## Écrire un plugin
 
