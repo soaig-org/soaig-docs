@@ -28,8 +28,8 @@
           "type": "string",
           "default": "X-Request-ID",
           "description": {
-            "en": "Header that carries the identifier.",
-            "fr": "En-tête qui porte l'identifiant."
+            "en": "Header that carries the identifier, in the request and in the response.",
+            "fr": "En-tête qui porte l'identifiant, dans la requête et dans la réponse."
           }
         },
         {
@@ -183,8 +183,8 @@
             "DELETE"
           ],
           "description": {
-            "en": "Allowed methods.",
-            "fr": "Méthodes autorisées."
+            "en": "Methods that scripts may use.",
+            "fr": "Méthodes que les scripts peuvent utiliser."
           }
         },
         {
@@ -293,8 +293,8 @@
           "maximum": 2592000,
           "default": 86400,
           "description": {
-            "en": "Longest ban, in seconds. An address that stays calm that long after a ban starts again from the first duration.",
-            "fr": "Bannissement le plus long, en secondes. Une adresse qui reste calme aussi longtemps après un bannissement repart de la première durée."
+            "en": "Longest ban, in seconds. An address that stays calm that long after a ban starts again from the first duration. A value under `duration` has no effect.",
+            "fr": "Bannissement le plus long, en secondes. Une adresse qui reste calme aussi longtemps après un bannissement repart de la première durée. Une valeur inférieure à `duration` n'a pas d'effet."
           }
         },
         {
@@ -313,7 +313,7 @@
           "type": "boolean",
           "default": false,
           "description": {
-            "en": "Also bans private addresses, such as 10.0.0.7. One of them may be your load balancer, which would ban everybody: set `SOAIG_TRUSTED_PROXIES` first.",
+            "en": "Also ban private addresses, such as 10.0.0.7. One of them may be your load balancer, which would ban everybody: set `SOAIG_TRUSTED_PROXIES` first.",
             "fr": "Bannit aussi les adresses privées, comme 10.0.0.7. L'une d'elles peut être votre répartiteur de charge, ce qui bannirait tout le monde : réglez d'abord `SOAIG_TRUSTED_PROXIES`."
           }
         },
@@ -322,7 +322,7 @@
           "required": false,
           "type": "object",
           "description": {
-            "en": "Asks AbuseIPDB, a public list of the addresses that attack, before a ban. When it does not answer, nobody is banned. The attacks are still refused.",
+            "en": "Ask AbuseIPDB, a public list of the addresses that attack, before a ban. When it does not answer, nobody is banned. The attacks are still refused.",
             "fr": "Interroge AbuseIPDB, une liste publique des adresses qui attaquent, avant de bannir. Sans réponse, personne n'est banni. Les attaques restent refusées."
           }
         },
@@ -353,7 +353,7 @@
           "type": "boolean",
           "default": true,
           "description": {
-            "en": "Reports the address to AbuseIPDB, where everybody can read it, with the number of attacks and their kinds. Nothing of the request nor of your service is sent.",
+            "en": "Report the address to AbuseIPDB, where everybody can read it, with the number of attacks and their kinds. Nothing of the request nor of your service is sent.",
             "fr": "Signale l'adresse à AbuseIPDB, où tout le monde peut le lire, avec le nombre d'attaques et leurs types. Rien de la requête ni de votre service n'est envoyé."
           }
         }
@@ -440,7 +440,7 @@
           }
         },
         {
-          "name": "header",
+          "name": "header_name",
           "required": false,
           "type": "string",
           "description": {
@@ -762,8 +762,8 @@
             "day"
           ],
           "description": {
-            "en": "Length of the sliding window.",
-            "fr": "Durée de la fenêtre glissante."
+            "en": "Length of the window, which slides.",
+            "fr": "Durée de la fenêtre, qui est glissante."
           }
         },
         {
@@ -1135,8 +1135,8 @@
           ],
           "default": "GET",
           "description": {
-            "en": "Method of the operation.",
-            "fr": "Méthode de l'opération."
+            "en": "HTTP method of the operation.",
+            "fr": "Méthode HTTP de l'opération."
           }
         },
         {
@@ -1897,7 +1897,7 @@
           }
         },
         {
-          "name": "header",
+          "name": "header_name",
           "required": false,
           "type": "string",
           "default": "Authorization",
@@ -1916,7 +1916,7 @@
           }
         },
         {
-          "name": "query",
+          "name": "query_name",
           "required": false,
           "type": "string",
           "description": {

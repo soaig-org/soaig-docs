@@ -47,7 +47,7 @@ plugins:
     route: orders
     config:
       allow: [FR, BE, CH]
-      header: X-Country-Code
+      header_name: X-Country-Code
 ```
 
 <!-- settings: geoip -->
