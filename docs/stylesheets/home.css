@@ -553,19 +553,13 @@
   font-size: 0.65rem;
 }
 
-.soaig-hub :is(li, p) > strong {
+.soaig-hub li > strong {
   padding: 0.1rem 0.6rem;
   border: 1px solid var(--soaig-orange);
   border-radius: 1rem;
   background-color: var(--md-default-bg-color);
   font-size: 0.7rem;
   font-weight: 600;
-}
-
-.soaig-hub :is(li, p) > .soaig-hub__next {
-  border-style: dashed;
-  border-color: var(--md-default-fg-color--light);
-  font-weight: 400;
 }
 
 /* The wire between a card and the gateway */

@@ -143,10 +143,10 @@ pour servir une requête, et change de configuration sans couper celles en cours
 
 <div class="soaig-section" markdown>
 
-## Chez lui parmi vos outils
+## Vos outils, si vous le voulez
 
-Soaig parle des standards ouverts. Gardez vos tableaux de bord, votre base de données et votre fournisseur
-d'identité : il s'y branche.
+Soaig marche seul. Chaque intégration est optionnelle : branchez vos tableaux de bord, vos journaux ou votre fournisseur d'identité
+le jour où vous en avez besoin.
 
 <!-- diagram: integrations -->
 

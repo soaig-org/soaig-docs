@@ -143,9 +143,9 @@ request, and changes its configuration without dropping the ones in progress.
 
 <div class="soaig-section" markdown>
 
-## At home among your tools
+## Your tools, if you want them
 
-Soaig speaks open standards. Keep your dashboards, your database and your identity provider: it plugs into them.
+Soaig works alone. Each integration is optional: connect your dashboards, your logs or your identity provider the day you need them.
 
 <!-- diagram: integrations -->
 
