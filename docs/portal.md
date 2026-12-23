@@ -10,7 +10,7 @@ configuration without writing a file.
 
 <!-- screenshot: fleet | The fleet page: requests per second, errors, and the state of three gateways -->
 
-The screenshots show version 0.3.0, with the APIs of an imaginary shop. Click one to see it in full size.
+The screenshots show version 0.4.0, with the APIs of an imaginary shop. Click one to see it in full size.
 
 ## Sign in
 
@@ -36,7 +36,8 @@ ends after 12 hours, or when you close the tab.
 
 The menu on the left has three parts:
 
-- **Fleet**, **Infrastructure** and **Clusters**: the gateways, their traffic, and what they serve.
+- **Fleet**, **Infrastructure**, **Clusters** and **Security**: the gateways, their traffic, what they serve, and the
+  attacks that they find.
 - **Workspace**: the APIs and their rules. The list at the top changes the workspace.
 - **Users** and **Audit log**: who can do what, and who did it. Only an administrator sees **Users**.
 
@@ -55,6 +56,8 @@ page updates by itself. Move the pointer over the chart to read a moment.
 
 The chart starts when you open the portal: it keeps no history. To keep one, connect
 [Prometheus and Grafana](integrations.md).
+
+Below, a summary of the workspaces shows first the ones that need care. Then comes the list of the gateways:
 
 | State | Meaning |
 | --- | --- |
@@ -158,6 +161,8 @@ and the routes that they target. Choose a route to see the rules that match the 
 why a request looks like an attack: its rules, and the fields where they match. The values of the fields never leave the
 gateway.
 
+<!-- screenshot: attacks | The attacks on the catalog: the rules that match the most, and the last suspicious requests -->
+
 When you know that a request is harmless, choose **Ignore…** next to its rule. The portal proposes the field, and adds the
 exception to the plugin. When only attacks are left, change the `mode` of the plugin to `block`.
 
@@ -182,7 +187,8 @@ edit it there.
 
 <!-- screenshot: configuration | The file of the workspace, and the list of the changes before they are applied -->
 
-1. Edit the file, or paste another one.
+1. Edit the file, or paste another one. The portal checks it as you type: each error gives its line, and a click takes you
+   there.
 2. Choose **Review the changes**. Nothing is applied yet.
 3. Read the list: what is created, changed and deleted.
 4. Choose **Apply these changes**.

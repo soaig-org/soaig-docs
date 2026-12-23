@@ -39,3 +39,4 @@ plugins:
     route: orders
     config: { limits: [{ window: second, limit: 100 }] }
   - { name: catalog-cors, plugin: cors, route: catalog, config: { origins: ["https://shop.example.com"] } }
+  - { name: catalog-firewall, plugin: waf, route: catalog, config: { mode: detect } }

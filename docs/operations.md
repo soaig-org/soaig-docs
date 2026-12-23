@@ -189,10 +189,12 @@ If you limit the container to a part of a CPU, such as 0.8 for one worker, look 
 4. Use the new plugins and settings once every gateway runs the new version. An older gateway refuses a configuration
    that contains them, and keeps the previous one.
 
-!!! warning "From 0.2.0 to 0.3.0"
-    The gateway now also tries again after a 502, 503 or 504: a service that fails can receive a `GET` up to 3 times. Set
-    `retries: 0` on a service or a route to turn it off. Bodies up to 1 MB now stay in memory, so the gateway can use
-    more of it.
+!!! warning "From 0.3.0 to 0.4.0"
+    - Wait until every gateway runs 0.4.0 before you add the plugin `waf` or a gRPC service.
+    - Your APIs now receive the port that the client called in `X-Forwarded-Port`: 80 or 443 most of the time, instead of
+      8000 or 8443.
+    - The HTTP port of the gateway also accepts HTTP/2 without TLS, for the gRPC clients.
+    - A script that creates workspaces must only send known fields: the Admin API refuses the others.
 
 ## All the settings
 

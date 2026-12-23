@@ -196,10 +196,12 @@ l'avertissement peut ne pas venir.
 4. N'utilisez les nouveaux plugins et réglages qu'une fois toutes les gateways à jour. Une gateway plus ancienne refuse
    une configuration qui en contient, et garde la précédente.
 
-!!! warning "De la 0.2.0 à la 0.3.0"
-    La gateway réessaie maintenant aussi après un 502, 503 ou 504 : un service en panne peut recevoir un `GET` jusqu'à 3
-    fois. Réglez `retries: 0` sur un service ou une route pour l'éviter. Les corps jusqu'à 1 Mo restent maintenant en
-    mémoire : la gateway peut donc en utiliser plus.
+!!! warning "De la 0.3.0 à la 0.4.0"
+    - Attendez que toutes les gateways soient en 0.4.0 avant d'ajouter le plugin `waf` ou un service gRPC.
+    - Vos API reçoivent maintenant dans `X-Forwarded-Port` le port que le client a appelé : le plus souvent 80 ou 443, au
+      lieu de 8000 ou 8443.
+    - Le port HTTP de la gateway accepte aussi HTTP/2 sans TLS, pour les clients gRPC.
+    - Un script qui crée des workspaces ne doit envoyer que des champs connus : l'Admin API refuse les autres.
 
 ## Tous les réglages
 

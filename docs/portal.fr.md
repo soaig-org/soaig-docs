@@ -10,7 +10,7 @@ Le portail est l'interface web de Soaig. Vous y suivez le trafic de vos gateways
 
 <!-- screenshot: fleet | La page Flotte : requêtes par seconde, erreurs et état de trois gateways -->
 
-Les copies d'écran montrent la version 0.3.0, avec les API d'une boutique imaginaire. Cliquez sur l'une d'elles pour la
+Les copies d'écran montrent la version 0.4.0, avec les API d'une boutique imaginaire. Cliquez sur l'une d'elles pour la
 voir en grand.
 
 ## Se connecter
@@ -37,7 +37,8 @@ dire qui s'en est servi. Une session se termine au bout de 12 heures, ou quand v
 
 Le menu de gauche a trois parties :
 
-- **Flotte**, **Infrastructure** et **Clusters** : les gateways, leur trafic, et ce qu'elles servent.
+- **Flotte**, **Infrastructure**, **Clusters** et **Sécurité** : les gateways, leur trafic, ce qu'elles servent, et les
+  attaques qu'elles trouvent.
 - **Workspace** : les API et leurs règles. La liste, en haut, change de workspace.
 - **Utilisateurs** et **Journal d'audit** : qui peut faire quoi, et qui l'a fait. Seul un administrateur voit
   **Utilisateurs**.
@@ -58,6 +59,8 @@ réunies. La page se met à jour toute seule. Passez le pointeur sur la courbe p
 
 La courbe commence quand vous ouvrez le portail : il ne garde pas d'historique. Pour en avoir un, branchez
 [Prometheus et Grafana](integrations.md).
+
+En dessous, un résumé des workspaces montre d'abord ceux qui demandent une action. Vient ensuite la liste des gateways :
 
 | État | Sens |
 | --- | --- |
@@ -163,6 +166,8 @@ heure, et les routes visées. Choisissez une route pour voir les règles les plu
 explique pourquoi une requête ressemble à une attaque : ses règles, et les champs où elles s'appliquent. La valeur des champs
 ne quitte jamais la gateway.
 
+<!-- screenshot: attacks | Les attaques sur le catalogue : les règles les plus touchées et les dernières requêtes suspectes -->
+
 Quand vous savez qu'une requête est sans danger, choisissez **Ignorer…** à côté de sa règle. Le portail propose le champ, puis
 ajoute l'exception au plugin. Quand il ne reste que des attaques, passez le `mode` du plugin à `block`.
 
@@ -188,7 +193,8 @@ Git, ou modifiez-le sur place.
 
 <!-- screenshot: configuration | Le fichier du workspace, et la liste des changements avant leur application -->
 
-1. Modifiez le fichier, ou collez-en un autre.
+1. Modifiez le fichier, ou collez-en un autre. Le portail le vérifie pendant que vous tapez : chaque erreur donne sa ligne,
+   et un clic vous y amène.
 2. Choisissez **Voir les changements**. Rien n'est encore appliqué.
 3. Lisez la liste : ce qui est créé, modifié et supprimé.
 4. Choisissez **Appliquer ces changements**.

@@ -62,7 +62,7 @@ docker run -d --name soaig-control-plane --restart unless-stopped \
   -p 8005:8005 -p 127.0.0.1:8001:8001 \
   -e SOAIG_DATABASE_URL -e SOAIG_ADMIN_TOKEN \
   -v "$PWD/certs/control-plane:/etc/soaig/tls:ro" \
-  ltoinel/soaig-control-plane:0.3.0
+  ltoinel/soaig-control-plane:0.4.0
 ```
 
 !!! warning "Gardez l'Admin API privée"
@@ -79,7 +79,7 @@ sudo chown -R 65532:65532 orders-1
 docker run -d --name soaig-gateway --restart unless-stopped -p 8000:8000 \
   -e SOAIG_CONTROL_PLANE=soaig.example.com:8005 \
   -v "$PWD/orders-1:/etc/soaig/tls:ro" -v soaig-state:/var/lib/soaig \
-  ltoinel/soaig-gateway:0.3.0
+  ltoinel/soaig-gateway:0.4.0
 ```
 
 Le volume garde la dernière configuration : la gateway peut redémarrer même si le control plane est arrêté.
@@ -114,7 +114,7 @@ sudo chown -R 65532:65532 payments
 docker run -d --name soaig-gateway --restart unless-stopped -p 8000:8000 \
   -e SOAIG_CONTROL_PLANE=soaig.example.com:8005 -e SOAIG_CLUSTER=payments \
   -v "$PWD/payments:/etc/soaig/tls:ro" -v soaig-state:/var/lib/soaig \
-  ltoinel/soaig-gateway:0.3.0
+  ltoinel/soaig-gateway:0.4.0
 ```
 
 La gateway reçoit le contenu de ses workspaces et rien d'autre. Le certificat prouve le nom : un projet ne peut donc pas
@@ -139,6 +139,10 @@ nom dépend de l'endroit où ils tournent :
 
 Le [chart Helm](https://github.com/soaig-org/soaig-charts/tree/main/charts/soaig) installe les deux. Il demande Kubernetes
 1.30 ou plus, et une base PostgreSQL qui existe déjà.
+
+!!! note "Le chart installe la version 0.3.0"
+    La version 0.2.0 du chart est sortie avant Soaig 0.4.0. Le WAF, les services gRPC et les hôtes réservés arrivent avec
+    sa prochaine version.
 
 <!-- diagram: cluster -->
 

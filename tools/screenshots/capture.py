@@ -31,7 +31,7 @@ from pathlib import Path
 from PIL import Image
 from playwright.sync_api import sync_playwright
 
-VERSION = "0.3.0"
+VERSION = "0.4.0"
 HERE = Path(__file__).parent
 IMAGES = HERE.parents[1] / "docs/assets/portal"
 ADMIN_API = "http://localhost:18001"
@@ -42,6 +42,12 @@ SCREEN = {"width": 1280, "height": 800}
 CHART_SECONDS = 310
 WORKSPACE = "production"
 NEW_KEY = "mobile-app-2027"
+# What the plugin waf finds on the route of the catalog, which only detects.
+ATTACKS = (
+    "/catalog?search=1%27%20OR%20%271%27=%271",
+    "/catalog?search=%3Cscript%3Ealert(1)%3C/script%3E",
+    "/catalog?image=../../../../etc/passwd",
+)
 
 ADMIN_TOKEN = secrets.token_hex(24)
 PASSWORDS = {name: secrets.token_urlsafe(18) for name in ("camille", "lucas", "sarah")}
@@ -111,12 +117,14 @@ def fill():
 
 def send_traffic(port, key):
     """Calls the APIs through a gateway, with a rate that goes up and down. Never returns."""
-    paths = ["/orders/42", "/catalog/shoes", "/orders", "/catalog", "/payments/7"] * 12 + ["/payments/refunds"]
+    usual = ["/orders/42", "/catalog/shoes", "/orders", "/catalog", "/payments/7"] * 12 + ["/payments/refunds"]
+    paths = [path for attack in ATTACKS for path in (attack, *usual * 4)]
+    headers = {"Host": "api.example.com", "X-API-Key": key, "User-Agent": "mobile-app/3.2", "Accept": "*/*"}
     connection = http.client.HTTPConnection("localhost", port)
     for path in itertools.cycle(paths):
         started = time.monotonic()
         try:
-            connection.request("GET", path, headers={"Host": "api.example.com", "X-API-Key": key})
+            connection.request("GET", path, headers=headers)
             connection.getresponse().read()
         except OSError:
             connection.close()
@@ -185,12 +193,23 @@ def configuration(page):
     file.fill(yaml.replace("limit: 250", "limit: 400").replace("web-shop-2026", "web-shop-2027"))
     page.locator(".form-footer .primary").click()
     page.locator(".changes").wait_for()
+    page.wait_for_function("!document.querySelector('.editor-status p').textContent.endsWith('…')")
     page.locator(".form-footer").scroll_into_view_if_needed()
 
 
 def infrastructure(page):
     open_path(page, "infrastructure")
     page.locator('main a[href*="/consumers/"]').first.wait_for()
+
+
+def security(page):
+    open_path(page, "security")
+    page.locator(".security table").wait_for()
+
+
+def attacks(page):
+    open_path(page, f"security/{WORKSPACE}/catalog")
+    page.locator("main table").last.wait_for()
 
 
 def agents(page):
@@ -229,6 +248,8 @@ SCREENS = {
     "configuration": configuration,
     "infrastructure": infrastructure,
     "agents": agents,
+    "security": security,
+    "attacks": attacks,
     "user": user,
     "account": account,
     "key": key,
