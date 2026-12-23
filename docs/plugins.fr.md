@@ -393,6 +393,51 @@ Permet aux navigateurs d'appeler une API depuis une autre origine.
 | `credentials` | `false` | Autorise les cookies et l'autorisation. Refusé avec l'origine `*` |
 | `max_age` | `600` | Secondes pendant lesquelles un navigateur garde la réponse préliminaire |
 
+### pricing
+
+Donne un prix à chaque appel, pour savoir ce que coûte chaque mois par consumer, service, route et workspace.
+
+| Réglage | Défaut | Sens |
+| --- | --- | --- |
+| `price` | obligatoire | Prix d'un appel, comme `0.002`. Avec `0`, les appels sont comptés et ne coûtent rien |
+| `currency` | `EUR` | Code de la devise, en trois lettres majuscules. Les devises ne sont jamais converties : chacune a son total |
+
+```yaml
+plugins:
+  - name: price-of-payments
+    plugin: pricing
+    service: payments
+    config: { price: 0.012, currency: EUR }
+  - name: price-for-acme
+    plugin: pricing
+    service: payments
+    consumer: acme
+    config: { price: 0.010, currency: EUR }
+```
+
+Ici, `acme` paie 0,010 par appel, et les autres 0,012.
+
+Un appel compte quand votre service l'a reçu et n'a pas échoué : une réponse 4xx compte, une 5xx non. Les appels que la gateway
+refuse ne comptent pas, ni ceux auxquels répond un plugin comme `mock` ou un cache. Un appel relancé compte une fois.
+
+Lisez les coûts sur la [page Coûts du portail](portal.md#lire-les-couts), ou demandez à l'[Admin API](admin-api.md#etat-de-la-plateforme) du
+JSON ou un fichier CSV :
+
+```bash
+curl -H "Authorization: Bearer $SOAIG_ADMIN_TOKEN" \
+  "http://localhost:8001/v1/costs?month=2026-12&workspace=default&format=csv"
+```
+
+C'est une estimation, pas une facture :
+
+- Une gateway envoie ses comptes toutes les 10 secondes, et une dernière fois quand elle s'arrête. Une gateway tuée perd les appels
+  qu'elle n'avait pas encore envoyés.
+- Un nouveau prix s'applique aux appels suivants. Le mois a alors une ligne pour chaque prix.
+- Les mois sont en UTC, et rien n'est arrondi.
+- Les coûts restent quand vous supprimez un consumer, une route ou un service. Ils partent avec leur workspace.
+
+Le plugin a besoin du control plane, et n'a aucun effet en mode autonome.
+
 ## Transformation
 
 ### request-transformer
@@ -638,7 +683,7 @@ Envoie chaque requête et sa réponse, en-têtes et corps compris, à l'entrée 
 
 Un plugin se rattache à tout un workspace, à un service, à une route ou à un consumer. Un consumer peut se
 combiner avec un service ou une route. Parmi les plugins officiels,
-`waf`, `rate-limiting`, `request-size-limiting`, les deux transformers, `mock`, `upstream-auth`, `llm-proxy`, `token-budget`, `agent-guard`
+`waf`, `rate-limiting`, `request-size-limiting`, `pricing`, les deux transformers, `mock`, `upstream-auth`, `llm-proxy`, `token-budget`, `agent-guard`
 et les deux caches acceptent un consumer. Les plugins d'IA ne se rattachent jamais à tout un workspace.
 
 Quand plusieurs niveaux ont le même plugin, le plus précis l'emporte : voyez [Ordre des plugins](plugins/order.md).

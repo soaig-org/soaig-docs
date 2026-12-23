@@ -193,6 +193,14 @@ consumer, choose the quota in the last column. **Set a quota** creates one, for 
 
 A consumer appears after its first call of the day or of the month. The past days and months are not kept.
 
+### Read the costs
+
+When the plugin [`pricing`](plugins.md#pricing) gives a price to your calls, the page **Costs** shows what the month costs so far, what it
+will cost at this pace, and what the month before cost. The menu shows this page once a first call has a price.
+
+Group the costs by consumer, service, route or workspace, and choose a name to see each of its routes and prices. **Export as CSV** gives
+the month as a file for a spreadsheet. The past months stay available.
+
 ## Offer an API to AI agents
 
 On the page of a service, choose **Expose as MCP**, then give the OpenAPI document of your API. Each operation becomes a

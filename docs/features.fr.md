@@ -39,6 +39,7 @@ la dernière colonne donne l'étape prévue, voir la [feuille de route](roadmap.
 | Comptes d'un SaaS | Vos clients utilisent [un service avec un compte](plugins.md#upstream-auth) qui reste dans la gateway : token d'API, mot de passe ou OAuth | Disponible |
 | Groupes | Routes autorisées ou refusées selon le groupe du consumer | Disponible |
 | Rate limiting | Quotas par consumer, adresse, en-tête ou route, sur chaque gateway ou partagés entre elles | Disponible |
+| Coûts | Un [prix par appel](plugins.md#pricing), et ce que coûte chaque mois par consumer, service et route, avec un export en CSV | Disponible |
 | Cache des réponses | Réponses d'un service [redonnées depuis la mémoire](plugins.md#response-cache), sans mélanger les clients | Disponible |
 | CORS | Appels depuis un navigateur sur une autre origine | Disponible |
 | Taille des requêtes | Un [corps maximal](operations.md#taille-maximale-des-requetes) pour chaque API | Disponible |
