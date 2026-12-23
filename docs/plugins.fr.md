@@ -10,7 +10,7 @@ besoin, et les autres ne s'exécutent pas : c'est ainsi que Soaig [reste léger]
 
 <!-- diagram: request -->
 
-Vingt-deux sont livrés avec la version 0.5.0. Pour les relier à Prometheus, à Grafana ou à votre fournisseur d'identité,
+Vingt-trois sont livrés avec la version 0.5.0. Pour les relier à Prometheus, à Grafana ou à votre fournisseur d'identité,
 voyez les [intégrations](integrations.md).
 
 <!-- diagram: plugins -->
@@ -198,6 +198,73 @@ d'inspection.
     - Pour un WebSocket, seule la requête qui ouvre la connexion est inspectée, pas les messages.
     - Les prompts parlent souvent de code et de commandes, qui ressemblent à des attaques. Laissez de côté les routes de
       vos modèles.
+
+### ban
+
+Refuse pour un temps les adresses qui attaquent encore et encore. Le plugin [`waf`](#waf) refuse les attaques une par une,
+celui-ci ferme la porte aux adresses qui insistent.
+
+| Réglage | Défaut | Sens |
+| --- | --- | --- |
+| `attacks` | `10` | Nombre d'attaques refusées par `waf` à partir duquel une adresse est bannie |
+| `period` | `600` | Secondes pendant lesquelles elles sont comptées |
+| `duration` | `3600` | Secondes du premier bannissement. Les suivants durent deux fois plus longtemps à chaque fois |
+| `max_duration` | `86400` | Plus long bannissement, en secondes |
+| `never` | `[]` | Adresses jamais bannies : vos bureaux, vos partenaires, votre supervision |
+| `private_addresses` | `false` | Bannit aussi les adresses privées, comme `10.0.0.7` |
+| `abuseipdb` | | Interroge [AbuseIPDB](#interroger-abuseipdb-dabord) avant de bannir. Éteint sans ce réglage |
+
+```yaml
+plugins:
+  - name: firewall
+    plugin: waf
+    route: orders
+    config: { mode: block }
+  - name: ban
+    plugin: ban
+    config:
+      attacks: 10
+      period: 600
+      duration: 3600
+      never: [198.51.100.0/24]
+      abuseipdb: { secret: abuseipdb }
+```
+
+Les deux plugins doivent s'exécuter sur la route attaquée, avec `waf` en mode `block`. Le bannissement vaut pour toutes les routes
+du workspace où `ban` s'exécute, avec un 403 et le code `address_banned`. La page **Sécurité** du portail montre les adresses
+bannies, et lève un bannissement.
+
+!!! warning "Avant de l'activer"
+    - Derrière un répartiteur de charge, réglez [`SOAIG_TRUSTED_PROXIES`](operations.md#derriere-un-repartiteur-de-charge). Sans
+      lui, tous les clients ont la même adresse.
+    - Beaucoup de personnes peuvent partager une adresse, comme celles d'une entreprise : mettez dans `never` celles que vous ne
+      pouvez pas refuser.
+    - Une adresse IPv6 est bannie avec tout son /64.
+    - Sans [Redis ou Valkey](operations.md#quotas-partages-entre-gateways), chaque gateway compte et bannit de son côté, et oublie
+      ses bannissements quand elle redémarre.
+
+#### Interroger AbuseIPDB d'abord
+
+Cette option est éteinte par défaut. [AbuseIPDB](https://www.abuseipdb.com) est une liste publique des adresses qui attaquent.
+Créez-y une clé d'API, mettez-la dans un fichier de `SOAIG_SECRETS_DIR/<workspace>`, et donnez le nom du fichier dans `secret`.
+
+| Réglage | Défaut | Sens |
+| --- | --- | --- |
+| `secret` | obligatoire | Nom du fichier qui contient votre clé d'API |
+| `score` | `80` | L'adresse est bannie quand son score sur AbuseIPDB, de 0 à 100, atteint celui-ci. `0` bannit sans interroger |
+| `report` | `true` | Signale l'adresse à AbuseIPDB, où tout le monde peut la lire |
+
+Ce qui sort de votre gateway :
+
+- Pour interroger : l'adresse, et rien d'autre.
+- Pour signaler : l'adresse, le nombre d'attaques et leur période, le type et le numéro des règles de l'OWASP. Jamais un chemin, une
+  valeur, un en-tête, un jeton, ni le nom de vos propres règles.
+- Le signalement part dès que l'adresse a fait assez d'attaques, même si son score ne confirme pas le bannissement. Réglez
+  `report: false` pour n'en envoyer aucun.
+- Une adresse privée ne part jamais.
+
+Aucune requête n'attend AbuseIPDB. S'il ne répond pas, ou si le quota de votre compte est épuisé, personne n'est banni, et `waf`
+refuse toujours les attaques. Les essais ont été faits avec un faux serveur, pas avec le vrai service.
 
 ### upstream-auth
 

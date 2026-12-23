@@ -10,7 +10,7 @@ the others do not run: this is how Soaig [stays light](architecture.md#small-on-
 
 <!-- diagram: request -->
 
-Twenty-two come with version 0.5.0. To connect them to Prometheus, Grafana or your identity provider, see
+Twenty-three come with version 0.5.0. To connect them to Prometheus, Grafana or your identity provider, see
 [Integrations](integrations.md).
 
 <!-- diagram: plugins -->
@@ -192,6 +192,72 @@ the metrics `soaig_waf_requests_total` and `soaig_waf_duration_seconds` count th
     - The answers of your APIs are not inspected.
     - For a WebSocket, only the request that opens the connection is inspected, not the messages.
     - Prompts often speak of code and commands, which look like attacks. Leave the routes of your models out.
+
+### ban
+
+Refuses for a while the addresses that attack again and again. The plugin [`waf`](#waf) refuses the attacks one by one, this
+one closes the door to the addresses that insist.
+
+| Setting | Default | Meaning |
+| --- | --- | --- |
+| `attacks` | `10` | Number of attacks refused by `waf` after which an address is banned |
+| `period` | `600` | Seconds during which they are counted |
+| `duration` | `3600` | Seconds of the first ban. The next ones last twice as long each time |
+| `max_duration` | `86400` | Longest ban, in seconds |
+| `never` | `[]` | Addresses that are never banned: your offices, your partners, your monitoring |
+| `private_addresses` | `false` | Also bans private addresses, such as `10.0.0.7` |
+| `abuseipdb` | | Asks [AbuseIPDB](#ask-abuseipdb-first) before a ban. Off without it |
+
+```yaml
+plugins:
+  - name: firewall
+    plugin: waf
+    route: orders
+    config: { mode: block }
+  - name: ban
+    plugin: ban
+    config:
+      attacks: 10
+      period: 600
+      duration: 3600
+      never: [198.51.100.0/24]
+      abuseipdb: { secret: abuseipdb }
+```
+
+Both plugins must run on the route that is attacked, with `waf` in the mode `block`. The ban applies to every route of the
+workspace where `ban` runs, with a 403 and the code `address_banned`. The page **Security** of the portal lists the banned
+addresses, and lifts a ban.
+
+!!! warning "Before you turn it on"
+    - Behind a load balancer, set [`SOAIG_TRUSTED_PROXIES`](operations.md#behind-a-load-balancer). Without it, every client has
+      the same address.
+    - Many people may share one address, such as those of a company: put the ones you cannot refuse in `never`.
+    - An IPv6 address is banned with its whole /64.
+    - Without [Redis or Valkey](operations.md#quotas-shared-between-gateways), each gateway counts and bans alone, and forgets
+      its bans when it restarts.
+
+#### Ask AbuseIPDB first
+
+This option is off by default. [AbuseIPDB](https://www.abuseipdb.com) is a public list of the addresses that attack. Create an
+API key there, put it in a file of `SOAIG_SECRETS_DIR/<workspace>`, and give the name of the file in `secret`.
+
+| Setting | Default | Meaning |
+| --- | --- | --- |
+| `secret` | required | Name of the file that holds your API key |
+| `score` | `80` | The address is banned when its score on AbuseIPDB, from 0 to 100, reaches this one. `0` bans without asking |
+| `report` | `true` | Reports the address to AbuseIPDB, where everybody can read it |
+
+What leaves your gateway:
+
+- To ask: the address, and nothing else.
+- To report: the address, the number of attacks and their period, and the kinds and numbers of the OWASP rules. Never a path, a
+  value, a header, a token, nor the name of your own rules.
+- The report leaves as soon as the address made enough attacks, even if its score does not confirm the ban. Set `report: false`
+  to send none.
+- A private address is never sent.
+
+No request waits for AbuseIPDB. When it does not answer, or when the quota of your account is used up, nobody is banned, and `waf`
+still refuses the attacks. This was tried with a false server, not with the real service.
 
 ### upstream-auth
 

@@ -168,6 +168,19 @@ plugins:
 
 Plus de détails dans [Exploiter Soaig](operations.md#quotas-partages-entre-gateways).
 
+## Attaquants : AbuseIPDB
+
+Avant de bannir une adresse qui attaque, la gateway peut demander à [AbuseIPDB](https://www.abuseipdb.com) ce que d'autres ont vu.
+L'option est éteinte par défaut : lisez [ce qui est envoyé](plugins.md#interroger-abuseipdb-dabord) avant de l'activer.
+
+```yaml
+plugins:
+  - name: ban
+    plugin: ban
+    config:
+      abuseipdb: { secret: abuseipdb, report: false }
+```
+
 ## Marques
 
 Les noms cités sur cette page appartiennent à leurs propriétaires. Ils disent avec quoi Soaig fonctionne : aucun de ces

@@ -105,6 +105,22 @@ plugin that we measured: here is the same gateway without it, then with it.
 
 <!-- diagram: performance-waf -->
 
+### A faster engine since 0.5.0
+
+Version 0.5.0 replaces the engine of the WAF, Coraza, by an engine in Rust. On one CPU with 64 connections, it serves 4 to 11 times
+more requests:
+
+| Request | Before, req/s | After, req/s | Times | Before, p99 | After, p99 |
+| --- | --- | --- | --- | --- | --- |
+| `GET` | 3,157 | 12,081 | 3.8 | 56 ms | 11 ms |
+| `POST`, 1 object | 1,399 | 8,310 | 5.9 | 100 ms | 14 ms |
+| `POST`, 10 objects | 274 | 3,128 | 11.4 | 316 ms | 46 ms |
+
+The cost stays high: without the WAF, the same gateway serves about 68,000 requests per second. Measured on December 23, 2026 with a
+prototype of the new engine, on the machine described above.
+
+The measurements below are the ones of version 0.4.0, with the previous engine.
+
 ### At full load
 
 With 64 connections, the processor of the gateway is the limit. On one CPU:

@@ -105,6 +105,22 @@ coûteux que nous avons mesuré : voici la même gateway sans lui, puis avec lui
 
 <!-- diagram: performance-waf -->
 
+### Un moteur plus rapide depuis la 0.5.0
+
+La version 0.5.0 remplace le moteur du WAF, Coraza, par un moteur en Rust. Sur un CPU avec 64 connexions, il sert 4 à 11 fois plus
+de requêtes :
+
+| Requête | Avant, req/s | Après, req/s | Fois | Avant, p99 | Après, p99 |
+| --- | --- | --- | --- | --- | --- |
+| `GET` | 3 157 | 12 081 | 3,8 | 56 ms | 11 ms |
+| `POST`, 1 objet | 1 399 | 8 310 | 5,9 | 100 ms | 14 ms |
+| `POST`, 10 objets | 274 | 3 128 | 11,4 | 316 ms | 46 ms |
+
+Le coût reste élevé : sans le WAF, la même gateway sert environ 68 000 requêtes par seconde. Mesuré le 23 décembre 2026 avec un
+prototype du nouveau moteur, sur la machine décrite plus haut.
+
+Les mesures ci-dessous sont celles de la version 0.4.0, avec l'ancien moteur.
+
 ### À pleine charge
 
 Avec 64 connexions, c'est le processeur de la gateway qui limite. Sur un CPU :

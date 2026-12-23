@@ -35,6 +35,7 @@ la dernière colonne donne l'étape prévue, voir la [feuille de route](roadmap.
 | Restriction d'IP | Adresses autorisées ou refusées | Disponible |
 | Pays | Clients [autorisés ou refusés selon leur pays](plugins.md#geoip), sans appeler un autre service | Disponible |
 | Pare-feu applicatif (WAF) | Attaques [détectées, puis bloquées](plugins.md#waf), avec les règles de l'OWASP | Disponible |
+| Bannissement | Adresses qui attaquent encore et encore [refusées pour un temps](plugins.md#ban), sur l'avis d'AbuseIPDB si vous le voulez | Disponible |
 | Comptes d'un SaaS | Vos clients utilisent [un service avec un compte](plugins.md#upstream-auth) qui reste dans la gateway : token d'API, mot de passe ou OAuth | Disponible |
 | Groupes | Routes autorisées ou refusées selon le groupe du consumer | Disponible |
 | Rate limiting | Quotas par consumer, adresse, en-tête ou route, sur chaque gateway ou partagés entre elles | Disponible |

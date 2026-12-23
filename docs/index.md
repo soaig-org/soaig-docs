@@ -89,6 +89,19 @@ Your code only receives the requests that passed.
 
 </div>
 
+<div class="soaig-section" markdown>
+
+## A firewall 4 to 11 times faster
+
+The WAF finds the attacks of the OWASP rules and refuses them. On one CPU, its new engine, in Rust, serves 4 to 11
+times more requests than the previous one. It still costs a large part of the throughput: turn it on where you need it.
+
+An address that insists can be banned, on the advice of AbuseIPDB if you choose so.
+
+[See the measurements](performance.md#the-impact-of-the-waf){ .soaig-more } · [See the bans](plugins.md#ban){ .soaig-more }
+
+</div>
+
 <div class="soaig-section soaig-section--split" markdown>
 <div markdown>
 
