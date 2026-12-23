@@ -499,12 +499,15 @@ Il passe en dernier : l'authentification, les quotas et CORS s'appliquent toujou
 
 ## IA
 
-Les trois premiers vont ensemble, sur un service qui appelle un modèle. La page
+Les trois premiers vont ensemble, devant un modèle. La page
 [AI Gateway](ai-gateway.md#llm-gateway) montre un exemple complet.
 
 ### llm-proxy
 
 Appelle un fournisseur de LLM avec une clé qui reste dans la gateway, et compte les tokens.
+
+Avec `paths`, le plugin n'a besoin ni de service ni de route, et prend un seul réglage, `providers` : la
+[liste des fournisseurs](ai-gateway.md#ce-que-soaig-cree-pour-vous), dans l'ordre où les essayer. Sur un service, il prend ceux-ci :
 
 | Réglage | Défaut | Sens |
 | --- | --- | --- |

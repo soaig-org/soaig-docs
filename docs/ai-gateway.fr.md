@@ -157,10 +157,64 @@ fournisseurs ne quittent jamais la gateway. Quatre [plugins](plugins.md#ia), dis
 
 ### Un premier modèle derrière Soaig
 
-1. Écrivez la clé du fournisseur dans un fichier de la gateway, `/etc/soaig/secrets/default/openai`, et réglez
+1. Écrivez la clé de chaque fournisseur dans un fichier de la gateway, comme `/etc/soaig/secrets/default/openai`, et réglez
    `SOAIG_SECRETS_DIR=/etc/soaig/secrets`. `default` est le nom du workspace. La clé ne fait jamais partie de la
    configuration, et vous la changez sans redémarrer.
-2. Décrivez le fournisseur comme un service, avec ses plugins :
+2. Nommez vos fournisseurs, dans l'ordre où les essayer, et un chemin. Le budget est facultatif :
+
+```yaml
+format: soaig/v1
+
+plugins:
+  - name: llm
+    plugin: llm-proxy
+    paths: [/llm]
+    config:
+      providers:
+        - provider: openai
+          models: { fast: a-model-of-openai }
+        - provider: mistral
+          models: { fast: a-model-of-mistral }
+  - name: budget
+    plugin: token-budget
+    route: llm
+    config:
+      budgets:
+        - { window: month, tokens: 5000000 }
+```
+
+3. Ajoutez un consumer avec une clé d'API, comme dans [Démarrer](getting-started.md).
+4. Gardez le SDK du fournisseur, et changez deux réglages :
+
+```python
+client = OpenAI(base_url="https://gateway.example.com/llm", api_key=SOAIG_KEY)
+```
+
+Quand le budget est épuisé, l'appel suivant reçoit un 429, et les SDK d'OpenAI et d'Anthropic cessent d'essayer. Un
+appel commencé n'est jamais coupé : le dernier peut donc dépasser le budget.
+
+### Ce que Soaig crée pour vous
+
+Jusqu'à la version 0.4.0, un fournisseur demandait un service, une route et son authentification. Depuis la version 0.5.0, le
+plugin les apporte, et ils le suivent : désactivé, ses chemins répondent 503, et supprimé, il ne reste rien.
+
+- **Les adresses.** Soaig connaît `openai`, `anthropic`, `mistral`, `gemini` et `ollama`. Pour un autre serveur ou une autre
+  adresse, créez un service et donnez son nom comme `provider`. Un service nommé `openai` remplace celui que Soaig connaît.
+- **L'ordre.** Le premier fournisseur de la liste qui a le modèle répond, et le suivant prend le relais
+  [quand il est en panne](#quand-un-fournisseur-est-en-panne). Avec plusieurs fournisseurs, `models` dit lequel a quel modèle.
+- **La clé des clients.** Personne n'appelle sans clé Soaig. Pour choisir ses options, écrivez votre propre
+  [`key-auth`](plugins.md#key-auth) avec `route: llm`. Avec `enabled: false`, les chemins sont ouverts à tous. Un
+  [`jwt`](plugins.md#jwt) sur cette route ou sur tout le trafic remplace les clés.
+- **Les autres plugins.** La route porte le nom du plugin : donnez `route: llm` à un quota ou à un budget.
+- **Les deux formats.** Le SDK d'Anthropic utilise la même adresse, et atteint `anthropic` ou `ollama`.
+
+Dans le portail, choisissez `llm-proxy` dans les plugins, un chemin et vos fournisseurs. La page montre ensuite ce qui a été
+créé, et nomme les fichiers de clés qu'une gateway ne trouve pas.
+
+### Sur votre propre service
+
+Le plugin marche aussi sur un service que vous écrivez. Utilisez-le pour votre propre serveur, ou pour des réglages différents
+d'un consumer à l'autre :
 
 ```yaml
 format: soaig/v1
@@ -189,23 +243,7 @@ plugins:
     config:
       format: openai
       secret: openai
-  - name: budget
-    plugin: token-budget
-    service: openai
-    config:
-      budgets:
-        - { window: month, tokens: 5000000 }
 ```
-
-3. Ajoutez un consumer avec une clé d'API, comme dans [Démarrer](getting-started.md).
-4. Gardez le SDK du fournisseur, et changez deux réglages :
-
-```python
-client = OpenAI(base_url="https://gateway.example.com/openai", api_key=SOAIG_KEY)
-```
-
-Quand le budget est épuisé, l'appel suivant reçoit un 429, et les SDK d'OpenAI et d'Anthropic cessent d'essayer. Un
-appel commencé n'est jamais coupé : le dernier peut donc dépasser le budget.
 
 ### Fournisseurs
 
@@ -231,8 +269,8 @@ fournisseur. Parmi les vrais, seul Ollama a été essayé, à la main.
 
 ### Quand un fournisseur est en panne
 
-Depuis la version 0.5.0, `fallbacks` cite d'autres fournisseurs, essayés dans l'ordre. Chacun est un service, qui n'a pas besoin
-de route :
+Avec une liste `providers`, le suivant qui a le modèle répond. Sur votre propre service, `fallbacks` cite les autres, essayés
+dans l'ordre. Chacun est un fournisseur que Soaig connaît, ou un service, qui n'a pas besoin de route :
 
 ```yaml
 services:
@@ -288,7 +326,7 @@ Un consumer lit ses propres budgets avec sa clé, à l'adresse `/token-budget` s
 token, et marche même quand il ne reste rien :
 
 ```bash
-curl -H "Authorization: Bearer $SOAIG_KEY" https://gateway.example.com/openai/token-budget
+curl -H "Authorization: Bearer $SOAIG_KEY" https://gateway.example.com/llm/token-budget
 ```
 
 - Donnez à chaque utilisateur un consumer et une clé : chacun a alors son budget et sa consommation.

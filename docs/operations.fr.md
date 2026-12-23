@@ -235,7 +235,8 @@ de version plus récente.
    une configuration qui en contient, et garde la précédente.
 
 !!! warning "De la 0.4.0 à la 0.5.0"
-    - Attendez que toutes les gateways soient en 0.5.0 avant d'ajouter un nouveau plugin ou `fallbacks`. Attendez aussi avant
+    - Attendez que toutes les gateways soient en 0.5.0 avant d'ajouter un nouveau plugin, `fallbacks` ou un
+      `llm-proxy` avec `paths`. Attendez aussi avant
       d'arrêter un service ou une route, ou de changer l'ordre des plugins : une gateway plus ancienne ignore ces deux réglages.
     - La gateway refuse par défaut les anciens chiffrements de TLS 1.2 (CBC, ou sans confidentialité persistante). Si un ancien
       client a besoin d'un chiffrement avec confidentialité persistante, [listez les chiffrements](#versions-et-chiffrements-tls).
