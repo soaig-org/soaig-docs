@@ -529,19 +529,21 @@ Sends the access log to an HTTP address, in batches, as a JSON array.
 
 ### fluent-bit
 
-Sends each request and its response, headers and bodies included, to the HTTP input of Fluent Bit.
+Sends a summary of each request to the HTTP input of Fluent Bit, with the headers, parameters and bodies that you choose.
 
 | Setting | Default | Meaning |
 | --- | --- | --- |
 | `url` | required | Address of the HTTP input. Its path becomes the tag |
 | `headers` |  | Headers to send, such as `Authorization` |
+| `include` | everything | What to add to the summary: `request_headers`, `query_parameters`, `request_body`, `response_headers`, `response_body`. `[]` sends the summary alone |
 | `max_body_bytes` | `65536` | Longest part of each body to send, 262144 at most. `0` sends no body |
 | `hide` |  | Headers and parameters to hide, on top of the usual ones |
 | `batch_size`, `flush_interval` | `200`, `1` | Largest batch, and seconds to wait before sending it |
 
 !!! warning "Bodies are sent as they are"
     The usual secrets in the headers and the parameters are hidden, such as `Authorization`, `Cookie` or `X-API-Key`.
-    The bodies are not changed: they may hold passwords and personal data. Set `max_body_bytes: 0` where it matters.
+    The bodies are not changed: they may hold passwords and personal data. Leave `request_body` and
+    `response_body` out of `include` where it matters.
 
 ## Coming next
 
