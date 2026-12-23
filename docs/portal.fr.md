@@ -145,7 +145,7 @@ workspace.
     Copiez-la tout de suite. Soaig n'en garde que le hash : si vous la perdez, supprimez-la et créez-en une autre.
 
 L'application envoie sa clé dans l'en-tête `X-API-Key`. Pour en utiliser
-[un autre](plugins.md#choisir-len-tete-de-la-cle), changez `header_names` dans les réglages du plugin.
+[un autre](plugins/access.md#choisir-len-tete-de-la-cle), changez `header_names` dans les réglages du plugin.
 
 ### Poser un quota
 
@@ -161,7 +161,7 @@ dans la liste des plugins.
 
 ### Lire ce que trouve le WAF
 
-La page **Sécurité** montre ce que le plugin [`waf`](plugins.md#waf) a trouvé depuis 24 heures : les requêtes suspectes par
+La page **Sécurité** montre ce que le plugin [`waf`](plugins/security.md#waf) a trouvé depuis 24 heures : les requêtes suspectes par
 heure, et les routes visées. Choisissez une route pour voir les règles les plus touchées et ses dernières requêtes. **Détails**
 explique pourquoi une requête ressemble à une attaque : ses règles, et les champs où elles s'appliquent. La valeur des champs
 ne quitte jamais la gateway.
