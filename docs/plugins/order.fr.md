@@ -17,7 +17,7 @@ au même moment, que vous le rattachiez au service, à la route ou au consumer.
 | --- | --- | --- |
 | 1 | `correlation-id`, puis `opentelemetry` | Suivent chaque requête, même refusée |
 | 2 | `cors` | Répond aux navigateurs, qui demandent sans clé |
-| 3 | `ban`, `ip-restriction`, puis `geoip` | Refusent une adresse ou un pays avant tout autre travail |
+| 3 | `ban`, `connection-limiting`, `ip-restriction`, puis `geoip` | Refusent une adresse ou un pays avant tout autre travail |
 | 4 | `jwt`, puis `key-auth` | Trouvent qui appelle : le consumer est connu à partir d'ici |
 | 5 | `acl` | Vérifie les droits du consumer |
 | 6 | `request-size-limiting`, puis `rate-limiting` | Refusent ce qui est trop gros, puis ce qui vient trop souvent |

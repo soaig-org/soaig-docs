@@ -241,8 +241,8 @@
         "grpc"
       ],
       "summary": {
-        "en": "Refuses for a while the addresses that attack again and again. Needs the plugin waf.",
-        "fr": "Refuse pendant un temps les adresses qui attaquent plusieurs fois. Demande le plugin waf."
+        "en": "Refuses for a while the addresses that attack, or pass their limits, again and again.",
+        "fr": "Refuse pendant un temps les adresses qui attaquent, ou dépassent leurs limites, plusieurs fois."
       },
       "logo": {
         "tint": "M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18z",
@@ -262,6 +262,17 @@
           }
         },
         {
+          "name": "refusals",
+          "required": false,
+          "type": "integer",
+          "minimum": 10,
+          "maximum": 1000000,
+          "description": {
+            "en": "Also bans an address after this number of requests over a limit of the plugins rate-limiting or connection-limiting. Only the limits by address count, not the ones of a consumer, a header or a route. Without a number, nobody is banned for it. Many people may share one address: start high, such as 1000.",
+            "fr": "Bannit aussi une adresse après ce nombre de requêtes au-dessus d'une limite des plugins rate-limiting ou connection-limiting. Seules comptent les limites par adresse, pas celles d'un consumer, d'un en-tête ou d'une route. Sans nombre, personne n'est banni pour cela. Beaucoup de personnes peuvent partager une adresse : commencez haut, par exemple à 1000."
+          }
+        },
+        {
           "name": "period",
           "required": false,
           "type": "integer",
@@ -269,8 +280,8 @@
           "maximum": 86400,
           "default": 600,
           "description": {
-            "en": "Seconds during which the attacks are counted.",
-            "fr": "Secondes pendant lesquelles les attaques sont comptées."
+            "en": "Seconds during which the attacks and the requests over a limit are counted.",
+            "fr": "Secondes pendant lesquelles les attaques et les requêtes au-dessus d'une limite sont comptées."
           }
         },
         {
@@ -322,8 +333,8 @@
           "required": false,
           "type": "object",
           "description": {
-            "en": "Asks AbuseIPDB, a public list of the addresses that attack, before a ban. When it does not answer, nobody is banned. The attacks are still refused.",
-            "fr": "Interroge AbuseIPDB, une liste publique des adresses qui attaquent, avant de bannir. Sans réponse, personne n'est banni. Les attaques restent refusées."
+            "en": "Asks AbuseIPDB, a public list of the addresses that attack, before a ban. When it does not answer, nobody is banned. The requests are still refused one by one.",
+            "fr": "Interroge AbuseIPDB, une liste publique des adresses qui attaquent, avant de bannir. Sans réponse, personne n'est banni. Les requêtes restent refusées une par une."
           }
         },
         {
@@ -353,8 +364,63 @@
           "type": "boolean",
           "default": true,
           "description": {
-            "en": "Reports the address to AbuseIPDB, where everybody can read it, with the number of attacks and their kinds. Nothing of the request nor of your service is sent.",
-            "fr": "Signale l'adresse à AbuseIPDB, où tout le monde peut le lire, avec le nombre d'attaques et leurs types. Rien de la requête ni de votre service n'est envoyé."
+            "en": "Reports the address to AbuseIPDB, where everybody can read it, with the number of attacks and their kinds. An address that only passes its limits is never reported. Nothing of the request nor of your service is sent.",
+            "fr": "Signale l'adresse à AbuseIPDB, où tout le monde peut le lire, avec le nombre d'attaques et leurs types. Une adresse qui ne fait que dépasser ses limites n'est jamais signalée. Rien de la requête ni de votre service n'est envoyé."
+          }
+        }
+      ]
+    },
+    "connection-limiting": {
+      "category": "traffic",
+      "priority": 1940,
+      "scopes": [
+        "global",
+        "service",
+        "route"
+      ],
+      "protocols": [
+        "http",
+        "grpc"
+      ],
+      "summary": {
+        "en": "Limits the requests that one address has in progress at the same time.",
+        "fr": "Limite les requêtes qu'une même adresse a en cours au même moment."
+      },
+      "logo": {
+        "tint": "M9 6h6v12H9z",
+        "line": "M2.5 8h3M2.5 12h3M2.5 16h3M15 12h6.5M18.5 9l3 3-3 3"
+      },
+      "settings": [
+        {
+          "name": "connections",
+          "required": false,
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 100000,
+          "default": 100,
+          "description": {
+            "en": "Requests that one address may have in progress at the same time, on each gateway. Streams and WebSocket connections count until they end. Many people may share one address, such as those of a company.",
+            "fr": "Requêtes qu'une adresse peut avoir en cours au même moment, sur chaque gateway. Les flux et les connexions WebSocket comptent jusqu'à leur fin. Beaucoup de personnes peuvent partager une adresse, comme celles d'une entreprise."
+          }
+        },
+        {
+          "name": "never",
+          "required": false,
+          "type": "array",
+          "maxItems": 200,
+          "description": {
+            "en": "Addresses without limit, such as 192.0.2.7 or 198.51.100.0/24: your offices, your partners, your monitoring.",
+            "fr": "Adresses sans limite, comme 192.0.2.7 ou 198.51.100.0/24 : vos bureaux, vos partenaires, votre supervision."
+          }
+        },
+        {
+          "name": "private_addresses",
+          "required": false,
+          "type": "boolean",
+          "default": false,
+          "description": {
+            "en": "Also limits private addresses, such as 10.0.0.7. One of them may be your load balancer, which speaks for everybody: set `SOAIG_TRUSTED_PROXIES` first.",
+            "fr": "Limite aussi les adresses privées, comme 10.0.0.7. L'une d'elles peut être votre répartiteur de charge, qui parle pour tout le monde : réglez d'abord `SOAIG_TRUSTED_PROXIES`."
           }
         }
       ]

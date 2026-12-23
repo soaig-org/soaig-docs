@@ -35,7 +35,7 @@ column gives the planned step, see the [roadmap](roadmap.md).
 | IP restriction | Addresses allowed or denied | Available |
 | Countries | Clients [allowed or denied by country](plugins/security.md#geoip), without calling another service | Available |
 | Web application firewall | Attacks [detected, then blocked](plugins/security.md#waf), with the rules of OWASP | Available |
-| Bans | Addresses that attack again and again [refused for a while](plugins/security.md#ban), on the advice of AbuseIPDB if you want | Available |
+| Bans | Addresses that attack, or pass their limits, again and again [refused for a while](plugins/security.md#ban), on the advice of AbuseIPDB if you want | Available |
 | Accounts of a SaaS | Your clients use [a service with an account](plugins/access.md#upstream-auth) that stays in the gateway: API token, password or OAuth | Available |
 | Groups | Routes allowed or denied by consumer group | Available |
 | Rate limiting | Quotas per consumer, address, header or route, on each gateway or shared between them | Available |

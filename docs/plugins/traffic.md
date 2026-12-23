@@ -83,6 +83,35 @@ plugins:
 | --- | --- |
 | 429 `rate_limited` | A limit is reached. `Retry-After` gives the seconds to wait. The refused request is not counted |
 
+## connection-limiting
+
+<!-- plugin: connection-limiting -->
+
+`rate-limiting` counts the requests that arrive, this plugin counts the ones that stay: a client that keeps many slow requests or
+streams open uses up your API without ever passing a quota.
+
+```yaml
+plugins:
+  - name: connections
+    plugin: connection-limiting
+    config:
+      connections: 100
+```
+
+<!-- settings: connection-limiting -->
+
+A stream or a WebSocket connection counts as long as it is open, for one to two hours at most. With HTTP/2, one connection carries
+several requests: each of them counts. An IPv6 address is counted with its whole /64.
+
+Behind a load balancer, set [`SOAIG_TRUSTED_PROXIES`](../operations.md#behind-a-load-balancer) first. Without it, every client has
+the same address.
+
+| Answer | Reason |
+| --- | --- |
+| 429 `too_many_connections` | The address has too many requests in progress |
+
+See also how to [protect your APIs from DDoS attacks](../ddos.md).
+
 ## response-cache
 
 <!-- plugin: response-cache -->
