@@ -5,7 +5,8 @@ description: "The official Soaig plugins and their settings, how plugins apply t
 
 # Plugins
 
-Authentication, quotas, metrics: every policy of Soaig is a plugin. You enable the ones you need.
+Authentication, quotas, metrics: every policy of Soaig is a plugin. You enable the ones you need, and
+the others do not run: this is how Soaig [stays light](architecture.md#small-on-purpose).
 
 <!-- diagram: request -->
 
@@ -137,7 +138,7 @@ An attack gets a 403 with the code `request_blocked`. `http-log` and `fluent-bit
 the metrics `soaig_waf_requests_total` and `soaig_waf_duration_seconds` count the requests and their inspection time.
 
 !!! note "What to expect"
-    - An inspection [takes time](performance.md#the-plugin-waf), more with a large body. Turn the plugin on where it is useful, and measure.
+    - An inspection [takes time](performance.md#the-impact-of-the-waf), more with a large body. Turn the plugin on where it is useful, and measure.
     - Only JSON, XML and forms are accepted at first. For the other types, such as PDF, add the exception
       `{ rule: 920420 }`.
     - The routes with this plugin share one engine. Add `rate-limiting` to them, and lower `max_body_size` to what they need:

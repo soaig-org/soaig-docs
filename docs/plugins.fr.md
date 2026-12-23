@@ -6,7 +6,7 @@ description: "Les plugins officiels de Soaig et leurs réglages, comment ils s'a
 # Plugins
 
 Authentification, quotas, métriques : chaque règle de Soaig est un plugin. Vous activez ceux dont vous avez
-besoin.
+besoin, et les autres ne s'exécutent pas : c'est ainsi que Soaig [reste léger](architecture.md#leger-par-choix).
 
 <!-- diagram: request -->
 
@@ -142,7 +142,7 @@ requête. Les métriques `soaig_waf_requests_total` et `soaig_waf_duration_secon
 d'inspection.
 
 !!! note "À quoi s'attendre"
-    - Une inspection [prend du temps](performance.md#le-plugin-waf), davantage avec un gros corps. Activez le plugin là où il est utile, et mesurez.
+    - Une inspection [prend du temps](performance.md#limpact-du-waf), davantage avec un gros corps. Activez le plugin là où il est utile, et mesurez.
     - Seuls le JSON, le XML et les formulaires sont acceptés au départ. Pour les autres types, comme le PDF, ajoutez
       l'exception `{ rule: 920420 }`.
     - Les routes qui ont ce plugin partagent un seul moteur. Ajoutez-leur `rate-limiting`, et réduisez `max_body_size` au
