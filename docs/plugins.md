@@ -111,6 +111,7 @@ plugins:
 
 A refused client gets a 403. Without any setting, the plugin refuses nobody: it only adds the field `country` to what
 `http-log` and `fluent-bit` send.
+The [portal](portal.md#follow-the-traffic) shows the countries on a map.
 
 `XX` stands for the addresses without a known country, such as the private ones. An `allow` list refuses them: add `XX` to it
 if your own services call the route from a private network.

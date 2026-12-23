@@ -159,6 +159,7 @@ gateways appliquent en quelques secondes.
 | `GET /v1/activity` | Quels services répondent, et quels consumers les utilisent |
 | `GET /v1/token-budgets` | Ce que chaque consumer a consommé de son [budget de tokens de LLM](ai-gateway.md#suivre-le-budget-de-chaque-consumer) |
 | `GET /v1/costs` | Ce que coûtent chaque mois les [appels qui ont un prix](plugins.md#pricing), en JSON ou en CSV |
+| `GET /v1/traffic/countries` | Combien de requêtes sont venues de chaque pays depuis une heure, avec le plugin [geoip](plugins.md#geoip) |
 | `GET /v1/snapshot` | La version de la configuration active |
 | `GET /v1/plugins` | Les plugins disponibles et le schéma de leur configuration |
 | `GET /metrics` | Les [métriques du control plane](integrations.md#savoir-quelles-gateways-sont-en-retard), pour Prometheus |

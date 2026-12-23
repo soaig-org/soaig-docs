@@ -62,6 +62,10 @@ réunies. La page se met à jour toute seule. Passez le pointeur sur la courbe p
 La courbe commence quand vous ouvrez le portail : il ne garde pas d'historique. Pour en avoir un, branchez
 [Prometheus et Grafana](integrations.md).
 
+Quand une route a le plugin [geoip](plugins.md#geoip), une carte montre combien de requêtes sont venues de chaque pays depuis
+une heure. Passez le pointeur sur un disque, ou sur une ligne du tableau, pour le lire. Les routes sans ce plugin ne sont pas
+comptées.
+
 En dessous, un résumé des workspaces montre d'abord ceux qui demandent une action. Vient ensuite la liste des gateways :
 
 | État | Sens |
