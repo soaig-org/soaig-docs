@@ -47,12 +47,12 @@ the same route: the key, the quotas and the logs apply, and a tool never reaches
 directly.
 
 !!! warning "Ask for a key first"
-    A route without [authentication](plugins.md#access) is open to every agent that reaches the gateway. The portal
+    A route without [authentication](plugins/access.md) is open to every agent that reaches the gateway. The portal
     warns you.
 
 ### The same from Git
 
-`soaigctl tools orders openapi.yaml` writes the plugin [`mcp`](plugins.md#mcp) of the service `orders`, ready for your
+`soaigctl tools orders openapi.yaml` writes the plugin [`mcp`](plugins/ai.md#mcp) of the service `orders`, ready for your
 declarative file. A tool needs little:
 
 ```yaml
@@ -100,7 +100,7 @@ anyone may read.
 ## Access control for each tool
 
 Today, a client may call every enabled tool of the route. To offer other tools to another group, create a second route
-with its own `mcp` and [`acl`](plugins.md#acl) plugins.
+with its own `mcp` and [`acl`](plugins/access.md#acl) plugins.
 
 Planned: rights for each tool, by consumer or by group. The descriptions of third-party tools will be pinned: a change
 that nobody approved will not be passed on to agents.
@@ -145,12 +145,12 @@ An application that does not support MCP Apps still receives the text answer of 
 <!-- diagram: llm -->
 
 One address in front of your model providers. Your applications use a Soaig key, and the keys of the providers never
-leave the gateway. Four [plugins](plugins.md#ai), available today, do the work:
+leave the gateway. Four [plugins](plugins/ai.md), available today, do the work:
 
-- **[`llm-proxy`](plugins.md#llm-proxy)** calls the provider with its key and counts the tokens, streams included.
-- **[`token-budget`](plugins.md#token-budget)** gives each consumer an amount of tokens per day or per month.
-- **[`llm-cache`](plugins.md#llm-cache)** gives again the answer to the same request, without paying for it twice.
-- **[`agent-guard`](plugins.md#agent-guard)** stops an agent that loops, or whose session is too long.
+- **[`llm-proxy`](plugins/ai.md#llm-proxy)** calls the provider with its key and counts the tokens, streams included.
+- **[`token-budget`](plugins/ai.md#token-budget)** gives each consumer an amount of tokens per day or per month.
+- **[`llm-cache`](plugins/ai.md#llm-cache)** gives again the answer to the same request, without paying for it twice.
+- **[`agent-guard`](plugins/ai.md#agent-guard)** stops an agent that loops, or whose session is too long.
 
 ### Your first model behind Soaig
 
@@ -200,8 +200,8 @@ them, and they follow it: turned off, its paths answer 503, and deleted, nothing
 - **The order.** The first provider of the list that has the model answers, and the next one takes over
   [when it fails](#when-a-provider-fails). With several providers, `models` says which one has which model.
 - **The key of the clients.** Nobody calls without a Soaig key. To choose its options, write your own
-  [`key-auth`](plugins.md#key-auth) with `route: llm`. With `enabled: false`, the paths are open to all. A
-  [`jwt`](plugins.md#jwt) on this route or on everything replaces the keys.
+  [`key-auth`](plugins/access.md#key-auth) with `route: llm`. With `enabled: false`, the paths are open to all. A
+  [`jwt`](plugins/access.md#jwt) on this route or on everything replaces the keys.
 - **The other plugins.** The route has the name of the plugin: give `route: llm` to a quota or a budget.
 - **Both formats.** The SDK of Anthropic uses the same address, and reaches `anthropic` or `ollama`.
 
@@ -334,8 +334,8 @@ curl -H "Authorization: Bearer $SOAIG_KEY" https://gateway.example.com/llm/token
 
 ### Following the tokens
 
-[Prometheus](plugins.md#prometheus) counts the tokens by route and model, and measures the time before the first
-answer. [OpenTelemetry](plugins.md#opentelemetry) adds them to the traces, and the [logs](plugins.md#http-log) hold
+[Prometheus](plugins/observability.md#prometheus) counts the tokens by route and model, and measures the time before the first
+answer. [OpenTelemetry](plugins/observability.md#opentelemetry) adds them to the traces, and the [logs](plugins/observability.md#http-log) hold
 them for each call. Prompts and answers are not stored by these three plugins.
 
 ### Coming next

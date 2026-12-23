@@ -48,12 +48,12 @@ API, sur la même route : la clé, les quotas et les journaux s'appliquent, et u
 ne pourrait pas appeler directement.
 
 !!! warning "Demandez d'abord une clé"
-    Une route sans [authentification](plugins.md#acces) est ouverte à tout agent qui atteint la gateway. Le portail
+    Une route sans [authentification](plugins/access.md) est ouverte à tout agent qui atteint la gateway. Le portail
     vous avertit.
 
 ### La même chose depuis Git
 
-`soaigctl tools orders openapi.yaml` écrit le plugin [`mcp`](plugins.md#mcp) du service `orders`, prêt pour votre
+`soaigctl tools orders openapi.yaml` écrit le plugin [`mcp`](plugins/ai.md#mcp) du service `orders`, prêt pour votre
 fichier déclaratif. Un outil demande peu de choses :
 
 ```yaml
@@ -101,7 +101,7 @@ rien demander, pour des données que tout le monde peut lire.
 ## Des droits pour chaque outil
 
 Aujourd'hui, un client peut appeler tous les outils activés de la route. Pour offrir d'autres outils à un autre groupe,
-créez une seconde route avec ses propres plugins `mcp` et [`acl`](plugins.md#acl).
+créez une seconde route avec ses propres plugins `mcp` et [`acl`](plugins/access.md#acl).
 
 Prévu : des droits pour chaque outil, par consumer ou par groupe. Les descriptions des outils tiers seront épinglées :
 un changement que personne n'a approuvé ne sera pas transmis aux agents.
@@ -148,12 +148,12 @@ Une application qui ne prend pas en charge MCP Apps reçoit toujours la réponse
 <!-- diagram: llm -->
 
 Une seule adresse devant vos fournisseurs de modèles. Vos applications utilisent une clé Soaig, et les clés des
-fournisseurs ne quittent jamais la gateway. Quatre [plugins](plugins.md#ia), disponibles aujourd'hui, font le travail :
+fournisseurs ne quittent jamais la gateway. Quatre [plugins](plugins/ai.md), disponibles aujourd'hui, font le travail :
 
-- **[`llm-proxy`](plugins.md#llm-proxy)** appelle le fournisseur avec sa clé et compte les tokens, flux compris.
-- **[`token-budget`](plugins.md#token-budget)** donne à chaque consumer un montant de tokens par jour ou par mois.
-- **[`llm-cache`](plugins.md#llm-cache)** redonne la réponse à une requête identique, sans la payer deux fois.
-- **[`agent-guard`](plugins.md#agent-guard)** arrête un agent qui tourne en boucle, ou dont la session est trop longue.
+- **[`llm-proxy`](plugins/ai.md#llm-proxy)** appelle le fournisseur avec sa clé et compte les tokens, flux compris.
+- **[`token-budget`](plugins/ai.md#token-budget)** donne à chaque consumer un montant de tokens par jour ou par mois.
+- **[`llm-cache`](plugins/ai.md#llm-cache)** redonne la réponse à une requête identique, sans la payer deux fois.
+- **[`agent-guard`](plugins/ai.md#agent-guard)** arrête un agent qui tourne en boucle, ou dont la session est trop longue.
 
 ### Un premier modèle derrière Soaig
 
@@ -203,8 +203,8 @@ plugin les apporte, et ils le suivent : désactivé, ses chemins répondent 503,
 - **L'ordre.** Le premier fournisseur de la liste qui a le modèle répond, et le suivant prend le relais
   [quand il est en panne](#quand-un-fournisseur-est-en-panne). Avec plusieurs fournisseurs, `models` dit lequel a quel modèle.
 - **La clé des clients.** Personne n'appelle sans clé Soaig. Pour choisir ses options, écrivez votre propre
-  [`key-auth`](plugins.md#key-auth) avec `route: llm`. Avec `enabled: false`, les chemins sont ouverts à tous. Un
-  [`jwt`](plugins.md#jwt) sur cette route ou sur tout le trafic remplace les clés.
+  [`key-auth`](plugins/access.md#key-auth) avec `route: llm`. Avec `enabled: false`, les chemins sont ouverts à tous. Un
+  [`jwt`](plugins/access.md#jwt) sur cette route ou sur tout le trafic remplace les clés.
 - **Les autres plugins.** La route porte le nom du plugin : donnez `route: llm` à un quota ou à un budget.
 - **Les deux formats.** Le SDK d'Anthropic utilise la même adresse, et atteint `anthropic` ou `ollama`.
 
@@ -338,8 +338,8 @@ curl -H "Authorization: Bearer $SOAIG_KEY" https://gateway.example.com/llm/token
 
 ### Suivre les tokens
 
-[Prometheus](plugins.md#prometheus) compte les tokens par route et par modèle, et mesure le temps avant la première
-réponse. [OpenTelemetry](plugins.md#opentelemetry) les ajoute aux traces, et les [journaux](plugins.md#http-log) les
+[Prometheus](plugins/observability.md#prometheus) compte les tokens par route et par modèle, et mesure le temps avant la première
+réponse. [OpenTelemetry](plugins/observability.md#opentelemetry) les ajoute aux traces, et les [journaux](plugins/observability.md#http-log) les
 gardent pour chaque appel. Ces trois plugins ne gardent ni les prompts ni les réponses.
 
 ### À venir

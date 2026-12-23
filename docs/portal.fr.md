@@ -62,7 +62,7 @@ réunies. La page se met à jour toute seule. Passez le pointeur sur la courbe p
 La courbe commence quand vous ouvrez le portail : il ne garde pas d'historique. Pour en avoir un, branchez
 [Prometheus et Grafana](integrations.md).
 
-Quand une route a le plugin [geoip](plugins.md#geoip), une carte montre combien de requêtes sont venues de chaque pays depuis
+Quand une route a le plugin [geoip](plugins/security.md#geoip), une carte montre combien de requêtes sont venues de chaque pays depuis
 une heure. Passez le pointeur sur un disque, ou sur une ligne du tableau, pour le lire. Les routes sans ce plugin ne sont pas
 comptées.
 
@@ -163,7 +163,7 @@ workspace. Pour changer l'ordre, glissez un plugin ou utilisez ses flèches : vo
     Copiez-la tout de suite. Soaig n'en garde que le hash : si vous la perdez, supprimez-la et créez-en une autre.
 
 L'application envoie sa clé dans l'en-tête `X-API-Key`. Pour en utiliser
-[un autre](plugins.md#choisir-len-tete-de-la-cle), changez `header_names` dans les réglages du plugin.
+[un autre](plugins/access.md#choisir-len-tete-de-la-cle), changez `header_names` dans les réglages du plugin.
 
 ### Poser un quota
 
@@ -179,7 +179,7 @@ dans la liste des plugins.
 
 ### Lire ce que trouve le WAF
 
-La page **Sécurité** montre ce que le plugin [`waf`](plugins.md#waf) a trouvé depuis 24 heures : les requêtes suspectes par
+La page **Sécurité** montre ce que le plugin [`waf`](plugins/security.md#waf) a trouvé depuis 24 heures : les requêtes suspectes par
 heure, et les routes visées. Choisissez une route pour voir les règles les plus touchées et ses dernières requêtes. **Détails**
 explique pourquoi une requête ressemble à une attaque : ses règles, et les champs où elles s'appliquent. La valeur des champs
 ne quitte jamais la gateway.
@@ -195,7 +195,7 @@ pour recevoir une alerte, utilisez la métrique `soaig_waf_requests_total` dans 
 
 ### Suivre les quotas de tokens
 
-Quand le plugin [`token-budget`](plugins.md#token-budget) limite les appels à vos modèles, la page **Quotas** montre ce que chaque
+Quand le plugin [`token-budget`](plugins/ai.md#token-budget) limite les appels à vos modèles, la page **Quotas** montre ce que chaque
 consumer a consommé aujourd'hui ou ce mois-ci, ce qui lui reste, et quand le compte revient à zéro. Les plus proches de leur limite
 viennent en premier.
 
@@ -209,7 +209,7 @@ Un consumer apparaît après son premier appel du jour ou du mois. Les jours et 
 
 ### Lire les coûts
 
-Quand le plugin [`pricing`](plugins.md#pricing) donne un prix à vos appels, la page **Coûts** montre ce que coûte le mois jusqu'ici, ce
+Quand le plugin [`pricing`](plugins/traffic.md#pricing) donne un prix à vos appels, la page **Coûts** montre ce que coûte le mois jusqu'ici, ce
 qu'il coûtera au même rythme, et ce qu'a coûté le mois précédent. Le menu affiche cette page dès qu'un premier appel a un prix.
 
 Regroupez les coûts par consumer, service, route ou workspace, et choisissez un nom pour voir chacune de ses routes et chacun de ses

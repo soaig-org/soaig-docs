@@ -102,7 +102,7 @@ times more requests than the previous one. It still costs a large part of the th
 
 An address that insists can be banned, on the advice of AbuseIPDB if you choose so.
 
-[See the measurements](performance.md#the-impact-of-the-waf){ .soaig-more } · [See the bans](plugins.md#ban){ .soaig-more }
+[See the measurements](performance.md#the-impact-of-the-waf){ .soaig-more } · [See the bans](plugins/security.md#ban){ .soaig-more }
 
 </div>
 

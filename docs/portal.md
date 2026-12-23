@@ -60,7 +60,7 @@ page updates by itself. Move the pointer over the chart to read a moment.
 The chart starts when you open the portal: it keeps no history. To keep one, connect
 [Prometheus and Grafana](integrations.md).
 
-When a route has the plugin [geoip](plugins.md#geoip), a map shows how many requests came from each country in the last hour.
+When a route has the plugin [geoip](plugins/security.md#geoip), a map shows how many requests came from each country in the last hour.
 Move the pointer over a disc, or over a row of the table, to read it. The routes without this plugin are not counted.
 
 Below, a summary of the workspaces shows first the ones that need care. Then comes the list of the gateways:
@@ -157,7 +157,7 @@ workspace. To change the order, drag a plugin or use its arrows: see [Order of t
     Copy it at once. Soaig only keeps its hash: if you lose it, delete it and create another one.
 
 The application sends its key in the `X-API-Key` header. To use
-[another header](plugins.md#choose-the-header-of-the-key), change `header_names` in the settings of the plugin.
+[another header](plugins/access.md#choose-the-header-of-the-key), change `header_names` in the settings of the plugin.
 
 ### Set a quota
 
@@ -173,7 +173,7 @@ list of plugins.
 
 ### Read what the WAF finds
 
-The page **Security** shows what the plugin [`waf`](plugins.md#waf) found in the last 24 hours: the suspicious requests by hour,
+The page **Security** shows what the plugin [`waf`](plugins/security.md#waf) found in the last 24 hours: the suspicious requests by hour,
 and the routes that they target. Choose a route to see the rules that match the most and its last requests. **Details** tells
 why a request looks like an attack: its rules, and the fields where they match. The values of the fields never leave the
 gateway.
@@ -188,7 +188,7 @@ alert, use the metric `soaig_waf_requests_total` in Prometheus, or send the logs
 
 ### Follow the token quotas
 
-When the plugin [`token-budget`](plugins.md#token-budget) limits the calls to your models, the page **Quotas** shows what each
+When the plugin [`token-budget`](plugins/ai.md#token-budget) limits the calls to your models, the page **Quotas** shows what each
 consumer used today or this month, what is left, and when the count goes back to zero. The ones that are the closest to their limit
 come first.
 
@@ -201,7 +201,7 @@ A consumer appears after its first call of the day or of the month. The past day
 
 ### Read the costs
 
-When the plugin [`pricing`](plugins.md#pricing) gives a price to your calls, the page **Costs** shows what the month costs so far, what it
+When the plugin [`pricing`](plugins/traffic.md#pricing) gives a price to your calls, the page **Costs** shows what the month costs so far, what it
 will cost at this pace, and what the month before cost. The menu shows this page once a first call has a price.
 
 Group the costs by consumer, service, route or workspace, and choose a name to see each of its routes and prices. **Export as CSV** gives

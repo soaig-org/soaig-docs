@@ -75,7 +75,7 @@ Par défaut, chaque gateway compte de son côté. Pour compter ensemble :
 
 1. Réglez `SOAIG_REDIS_URL` sur chaque gateway, avec l'adresse d'un Redis ou d'un Valkey, comme
    `rediss://user:password@redis:6379/0`. Redis Cluster n'est pas encore pris en charge.
-2. Ajoutez `shared: true` au plugin [rate-limiting](plugins.md#rate-limiting).
+2. Ajoutez `shared: true` au plugin [rate-limiting](plugins/traffic.md#rate-limiting).
 
 Les gateways se synchronisent en arrière-plan : une limite peut donc être dépassée pendant un quart de
 seconde. Si Redis s'arrête, le trafic continue et chaque gateway compte seule.

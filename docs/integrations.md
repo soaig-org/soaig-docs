@@ -19,13 +19,13 @@ The control plane only asks GitHub, once a day, whether a newer Soaig exists. [O
 | A gateway alone | Its container and one configuration file | A database, a control plane, Redis |
 | Gateways with a control plane and the portal | The two containers, PostgreSQL, and certificates that `soaigctl` creates | Redis, Kubernetes, a monitoring tool, an identity provider |
 
-Redis or Valkey is only for what several gateways share: quotas, [bans](plugins.md#ban) and the
-answers of [`llm-cache`](plugins.md#llm-cache). Kubernetes is one way to run Soaig, not a condition.
+Redis or Valkey is only for what several gateways share: quotas, [bans](plugins/security.md#ban) and the
+answers of [`llm-cache`](plugins/ai.md#llm-cache). Kubernetes is one way to run Soaig, not a condition.
 This is part of what keeps Soaig [small on purpose](architecture.md#small-on-purpose).
 
 ## Metrics: Prometheus and Grafana
 
-See the traffic, the errors and the latency of each route. Turn on the [`prometheus`](plugins.md#prometheus) plugin for
+See the traffic, the errors and the latency of each route. Turn on the [`prometheus`](plugins/observability.md#prometheus) plugin for
 the whole gateway:
 
 ```yaml
@@ -87,7 +87,7 @@ secret.
 
 ## Traces: OpenTelemetry
 
-Find where a slow request spends its time. The [`opentelemetry`](plugins.md#opentelemetry) plugin sends the traces to any
+Find where a slow request spends its time. The [`opentelemetry`](plugins/observability.md#opentelemetry) plugin sends the traces to any
 collector that receives OTLP over HTTP. Here, one request in ten:
 
 ```yaml
@@ -103,7 +103,7 @@ A trace started by the client goes on through the gateway, to your API.
 
 ## Logs: any HTTP receiver
 
-The gateway writes its access log in JSON on the standard output. The [`http-log`](plugins.md#http-log) plugin also sends
+The gateway writes its access log in JSON on the standard output. The [`http-log`](plugins/observability.md#http-log) plugin also sends
 it to an address of your choice, in batches:
 
 ```yaml
@@ -144,7 +144,7 @@ pipeline:
 
 ## Identity: your provider
 
-Keep the accounts you already have. The [`jwt`](plugins.md#jwt) plugin checks the tokens with the public keys of their
+Keep the accounts you already have. The [`jwt`](plugins/access.md#jwt) plugin checks the tokens with the public keys of their
 issuer, without calling it on each request:
 
 ```yaml
@@ -183,7 +183,7 @@ More in [Operating Soaig](operations.md#quotas-shared-between-gateways).
 ## Attackers: AbuseIPDB
 
 Before it bans an address that attacks, the gateway can ask [AbuseIPDB](https://www.abuseipdb.com) what others saw. The option is off
-by default: read [what is sent](plugins.md#ask-abuseipdb-first) before you turn it on.
+by default: read [what is sent](plugins/security.md#ask-abuseipdb-first) before you turn it on.
 
 ```yaml
 plugins:

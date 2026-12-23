@@ -33,14 +33,14 @@ column gives the planned step, see the [roadmap](roadmap.md).
 | API keys | Several keys per consumer, with an expiry date. Only their hash is stored | Available |
 | JWT | Tokens checked with the public keys of their issuer | Available |
 | IP restriction | Addresses allowed or denied | Available |
-| Countries | Clients [allowed or denied by country](plugins.md#geoip), without calling another service | Available |
-| Web application firewall | Attacks [detected, then blocked](plugins.md#waf), with the rules of OWASP | Available |
-| Bans | Addresses that attack again and again [refused for a while](plugins.md#ban), on the advice of AbuseIPDB if you want | Available |
-| Accounts of a SaaS | Your clients use [a service with an account](plugins.md#upstream-auth) that stays in the gateway: API token, password or OAuth | Available |
+| Countries | Clients [allowed or denied by country](plugins/security.md#geoip), without calling another service | Available |
+| Web application firewall | Attacks [detected, then blocked](plugins/security.md#waf), with the rules of OWASP | Available |
+| Bans | Addresses that attack again and again [refused for a while](plugins/security.md#ban), on the advice of AbuseIPDB if you want | Available |
+| Accounts of a SaaS | Your clients use [a service with an account](plugins/access.md#upstream-auth) that stays in the gateway: API token, password or OAuth | Available |
 | Groups | Routes allowed or denied by consumer group | Available |
 | Rate limiting | Quotas per consumer, address, header or route, on each gateway or shared between them | Available |
-| Costs | A [price for each call](plugins.md#pricing), and what each month costs by consumer, service and route, with an export as CSV | Available |
-| Response cache | Answers of a service [given again from memory](plugins.md#response-cache), without mixing the clients | Available |
+| Costs | A [price for each call](plugins/traffic.md#pricing), and what each month costs by consumer, service and route, with an export as CSV | Available |
+| Response cache | Answers of a service [given again from memory](plugins/traffic.md#response-cache), without mixing the clients | Available |
 | CORS | Calls from browsers on another origin | Available |
 | Request size | A [largest body](operations.md#largest-request-body) for each API | Available |
 | Transformations | Headers and URL parameters added, replaced or removed | Available |
@@ -75,7 +75,7 @@ column gives the planned step, see the [roadmap](roadmap.md).
 | LLM gateway | [Model providers](ai-gateway.md#llm-gateway) called with a key that stays in the gateway | Available |
 | Token budgets | An amount of LLM tokens for each consumer, per day or per month, with [its consumption](ai-gateway.md#follow-the-budget-of-each-consumer) | Available |
 | Agent guard | Agents that loop, or whose session is too long, are stopped | Available |
-| LLM cache | The answer to [the same request](plugins.md#llm-cache) given again, without calling the provider | Available |
+| LLM cache | The answer to [the same request](plugins/ai.md#llm-cache) given again, without calling the provider | Available |
 | LLM fallback | [Another provider](ai-gateway.md#when-a-provider-fails) when one is down, slow or overloaded | Available |
 
 More in [AI gateway and MCP](ai-gateway.md).

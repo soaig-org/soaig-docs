@@ -214,7 +214,7 @@ controlPlane:
 
 ### Donner à la gateway les clés des autres services
 
-Les plugins [`llm-proxy`](plugins.md#llm-proxy) et [`upstream-auth`](plugins.md#upstream-auth) les lisent dans un secret Kubernetes par workspace. Ici, la clé `openai` du secret
+Les plugins [`llm-proxy`](plugins/ai.md#llm-proxy) et [`upstream-auth`](plugins/access.md#upstream-auth) les lisent dans un secret Kubernetes par workspace. Ici, la clé `openai` du secret
 `llm-keys` donne `secret: openai` aux plugins du workspace `default` :
 
 ```yaml

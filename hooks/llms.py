@@ -29,8 +29,8 @@ def on_post_build(config, **kwargs):
     for page in _english["pages"]:
         if page.is_homepage:
             continue
-        if page.parent.title != section:
-            section = page.parent.title
+        if page.ancestors[-1].title != section:
+            section = page.ancestors[-1].title
             lines += ["", f"## {section}", ""]
         lines.append(f"- [{page.title}]({page.canonical_url}): {page.meta['description']}")
     Path(config.site_dir, "llms.txt").write_text("\n".join(lines) + "\n", encoding="utf-8")
