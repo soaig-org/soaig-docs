@@ -54,6 +54,9 @@ scrape_configs:
       - targets: [control-plane:8001]
 ```
 
+Sur Kubernetes avec l'opérateur Prometheus, le chart Helm le déclare avec `controlPlane.podMonitor`, une fois le jeton dans un secret : voyez sa
+[section de mise à jour](https://github.com/soaig-org/soaig-charts/tree/main/charts/soaig#update), en anglais.
+
 `soaig_gateways_to_upgrade` donne le nombre de gateways, par cluster. Cette règle vous laisse une heure pour les mettre à
 jour :
 
