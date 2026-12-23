@@ -41,7 +41,7 @@ The menu on the left has three parts:
 - **Users** and **Audit log**: who can do what, and who did it. Only an administrator sees **Users**.
 
 At the bottom, a line tells which version of the configuration is active, and how many gateways run it. After each change,
-it turns green when all of them are up to date, in a few seconds. The language and the light or dark theme are just below.
+it turns green when all of them are synchronized, in a few seconds. The language and the light or dark theme are just below.
 
 <!-- screenshot: palette | The search window, with the objects whose name contains "orders" -->
 
@@ -58,10 +58,14 @@ The chart starts when you open the portal: it keeps no history. To keep one, con
 
 | State | Meaning |
 | --- | --- |
-| Up to date | The gateway runs the latest configuration |
-| Updating | It has not applied the latest one yet |
+| Synchronized | The gateway runs the latest configuration |
+| Synchronizing | It has not applied the latest one yet |
 | Configuration refused | It keeps the previous one. Its page says why |
 | Offline | It has not reported for 30 seconds. It may still serve your clients |
+
+The table also gives the version of Soaig of each gateway. **To upgrade** marks the ones that are older than the control
+plane: they refuse a configuration that uses newer features. **Clusters** counts them for each cluster. To get an alert,
+see [Know which gateways are late](integrations.md#know-which-gateways-are-late).
 
 Choose a gateway to see its details.
 

@@ -43,7 +43,7 @@ Le menu de gauche a trois parties :
   **Utilisateurs**.
 
 En bas, une ligne indique la version active de la configuration et le nombre de gateways qui l'utilisent. Après chaque
-changement, elle passe au vert quand toutes sont à jour, en quelques secondes. La langue et le thème, clair ou sombre, se
+changement, elle passe au vert quand toutes sont synchronisées, en quelques secondes. La langue et le thème, clair ou sombre, se
 règlent juste en dessous.
 
 <!-- screenshot: palette | La fenêtre de recherche, avec les objets dont le nom contient « orders » -->
@@ -61,10 +61,15 @@ La courbe commence quand vous ouvrez le portail : il ne garde pas d'historique. 
 
 | État | Sens |
 | --- | --- |
-| À jour | La gateway utilise la dernière configuration |
-| Mise à jour | Elle n'a pas encore appliqué la dernière |
+| Synchronisée | La gateway utilise la dernière configuration |
+| Synchronisation | Elle n'a pas encore appliqué la dernière |
 | Configuration refusée | Elle garde la précédente. Sa page dit pourquoi |
 | Hors ligne | Elle n'a rien envoyé depuis 30 secondes. Elle sert peut-être encore vos clients |
+
+Le tableau donne aussi la version de Soaig de chaque gateway. **À mettre à jour** signale celles qui sont plus anciennes
+que le control plane : elles refusent une configuration qui utilise des fonctions plus récentes. **Clusters** les compte
+pour chaque cluster. Pour recevoir une alerte, voyez
+[Savoir quelles gateways sont en retard](integrations.md#savoir-quelles-gateways-sont-en-retard).
 
 Choisissez une gateway pour voir son détail.
 

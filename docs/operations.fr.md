@@ -127,7 +127,8 @@ Un corps envoyé sans sa longueur est stocké jusqu'à ce plafond avant d'être 
    son schéma modifié.
 2. Lancez la nouvelle version du control plane. Il met le schéma à jour tout seul. En cas d'échec, rien ne change et il ne
    démarre pas.
-3. Lancez la nouvelle version des gateways. Les autres continuent de servir pendant ce temps.
+3. Lancez la nouvelle version des gateways. Les autres continuent de servir pendant ce temps. Le
+   [portail](portal.md#suivre-le-trafic) montre celles qui restent.
 4. N'utilisez les nouveaux plugins et réglages qu'une fois toutes les gateways à jour. Une gateway plus ancienne refuse
    une configuration qui en contient, et garde la précédente.
 

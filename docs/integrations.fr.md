@@ -40,6 +40,35 @@ Pour Grafana, importez le [tableau de bord de soaig-core](https://github.com/soa
 source de données dont l'identifiant est `prometheus`. Pour voir les deux à l'œuvre, lancez `./start.sh --obs` dans
 soaig-core.
 
+### Savoir quelles gateways sont en retard
+
+Depuis la version 0.4.0, le control plane compte les gateways dont la version de Soaig est plus ancienne que la sienne.
+Créez un [jeton](admin-api.md#utilisateurs-et-roles) pour Prometheus, et laissez-le lire le port de l'Admin API :
+
+```yaml
+scrape_configs:
+  - job_name: soaig-control-plane
+    authorization:
+      credentials_file: /etc/prometheus/soaig-token
+    static_configs:
+      - targets: [control-plane:8001]
+```
+
+`soaig_gateways_to_upgrade` donne le nombre de gateways, par cluster. Cette règle vous laisse une heure pour les mettre à
+jour :
+
+```yaml
+groups:
+  - name: soaig
+    rules:
+      - alert: SoaigGatewaysToUpgrade
+        expr: max by (cluster) (soaig_gateways_to_upgrade) > 0
+        for: 1h
+```
+
+La métrique compte les gateways sans cluster, et celles des clusters dont l'utilisateur du jeton lit un workspace. Le rôle
+`viewer` dans un workspace de chaque cluster suffit. Il lit aussi les réglages des plugins : gardez ce jeton secret.
+
 ## Traces : OpenTelemetry
 
 Trouvez où une requête lente passe son temps. Le plugin [`opentelemetry`](plugins.md#opentelemetry) envoie les traces à
