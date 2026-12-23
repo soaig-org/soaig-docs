@@ -206,7 +206,7 @@ and announces nothing. A development version or a pre-release does not look for 
 
 !!! warning "From 0.4.0 to 0.5.0"
     - Wait until every gateway runs 0.5.0 before you add the plugin `upstream-auth`, before you use
-      `fallbacks`, and before you turn a service or a route off: an older gateway would keep serving it.
+      `fallbacks` or an `llm-proxy` with `paths`, and before you turn a service or a route off: an older gateway would keep serving it.
     - Behind a load balancer of `SOAIG_TRUSTED_PROXIES` that ends HTTPS, your APIs now receive `https` and the port 443.
     - The WAF has a new engine. Its logs name the first field that a rule of OWASP matched, and not the next ones. A multipart body
       whose lines end without a carriage return is now refused.

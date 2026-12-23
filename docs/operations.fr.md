@@ -215,7 +215,7 @@ de version plus récente.
 
 !!! warning "De la 0.4.0 à la 0.5.0"
     - Attendez que toutes les gateways soient en 0.5.0 avant d'ajouter le plugin `upstream-auth`, d'utiliser
-      `fallbacks`, et d'arrêter un service ou une route : une gateway plus ancienne continuerait à les servir.
+      `fallbacks` ou un `llm-proxy` avec `paths`, et d'arrêter un service ou une route : une gateway plus ancienne continuerait à les servir.
     - Derrière un répartiteur de `SOAIG_TRUSTED_PROXIES` qui termine le HTTPS, vos API reçoivent maintenant `https` et le port 443.
     - Le WAF a un nouveau moteur. Ses journaux nomment le premier champ où une règle de l'OWASP s'applique, et pas les suivants. Un
       corps multipart dont les lignes finissent sans retour chariot est maintenant refusé.

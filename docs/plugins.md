@@ -404,12 +404,15 @@ It runs last: authentication, quotas and CORS still apply. Each route gives a si
 
 ## AI
 
-The first three work together, on a service that calls a model. [AI gateway](ai-gateway.md#llm-gateway) shows a complete
+The first three work together, in front of a model. [AI gateway](ai-gateway.md#llm-gateway) shows a complete
 example.
 
 ### llm-proxy
 
 Calls an LLM provider with a key that stays in the gateway, and counts the tokens.
+
+With `paths`, the plugin needs no service and no route, and takes one setting, `providers`: the
+[list of the providers](ai-gateway.md#what-soaig-creates-for-you), in the order to try them. On a service, it takes these:
 
 | Setting | Default | Meaning |
 | --- | --- | --- |
