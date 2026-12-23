@@ -9,6 +9,9 @@ description: "Reliez Soaig à vos outils : Prometheus, Grafana, OpenTelemetry, F
 vous n'avez pas branché. Quand vous en avez besoin, il suffit de quelques lignes de configuration, le plus souvent un
 [plugin](plugins.md).
 
+Le control plane demande seulement à GitHub, une fois par jour, s'il existe un Soaig plus récent.
+[Un réglage](operations.md#mettre-a-jour) arrête cette question.
+
 <!-- diagram: integrations -->
 
 ## Ce qu'il faut vraiment à Soaig

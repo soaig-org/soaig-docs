@@ -8,6 +8,8 @@ description: "Connect Soaig to your tools: Prometheus, Grafana, OpenTelemetry, F
 **Every integration on this page is optional.** Soaig works without any of them, and nothing is sent to a tool that you did not
 connect. When you need one, it takes a few lines of configuration, most often a [plugin](plugins.md).
 
+The control plane only asks GitHub, once a day, whether a newer Soaig exists. [One setting](operations.md#update) turns this off.
+
 <!-- diagram: integrations -->
 
 ## What Soaig really needs
