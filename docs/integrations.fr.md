@@ -86,7 +86,9 @@ groups:
 ```
 
 La métrique compte les gateways sans cluster, et celles des clusters dont l'utilisateur du jeton lit un workspace. Le rôle
-`viewer` dans un workspace de chaque cluster suffit. Il lit aussi les réglages des plugins : gardez ce jeton secret.
+`viewer` dans un workspace de chaque cluster suffit, avec un jeton
+qui [ne fait que surveiller](monitoring.md#creer-un-jeton-qui-ne-fait-que-surveiller). Le control plane peut aussi
+[chercher les problèmes](monitoring.md) et les compter dans `soaig_problems`.
 
 ## Traces : OpenTelemetry
 

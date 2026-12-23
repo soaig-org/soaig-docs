@@ -35,10 +35,11 @@ column gives the planned step, see the [roadmap](roadmap.md).
 | IP restriction | Addresses allowed or denied | Available |
 | Countries | Clients [allowed or denied by country](plugins/security.md#geoip), without calling another service | Available |
 | Web application firewall | Attacks [detected, then blocked](plugins/security.md#waf), with the rules of OWASP | Available |
-| Bans | Addresses that attack again and again [refused for a while](plugins/security.md#ban), on the advice of AbuseIPDB if you want | Available |
+| Bans | Addresses that attack, or pass their limits, again and again [refused for a while](plugins/security.md#ban), on the advice of AbuseIPDB if you want | Available |
 | Accounts of a SaaS | Your clients use [a service with an account](plugins/access.md#upstream-auth) that stays in the gateway: API token, password or OAuth | Available |
 | Groups | Routes allowed or denied by consumer group | Available |
 | Rate limiting | Quotas per consumer, address, header or route, on each gateway or shared between them | Available |
+| Requests in progress | A [limit by address](plugins/traffic.md#connection-limiting), against the clients that keep many requests open | Available |
 | Costs | A [price for each call](plugins/traffic.md#pricing), and what each month costs by consumer, service and route, with an export as CSV | Available |
 | Response cache | Answers of a service [given again from memory](plugins/traffic.md#response-cache), without mixing the clients | Available |
 | CORS | Calls from browsers on another origin | Available |
@@ -59,6 +60,7 @@ column gives the planned step, see the [roadmap](roadmap.md).
 | Prometheus | Metrics by route and service, with a ready-made Grafana dashboard | Available |
 | Access log | JSON on the standard output | Available |
 | State of the gateways | In the portal and the [Admin API](admin-api.md) | Available |
+| Monitoring | [Problems found](monitoring.md) by the control plane, for Prometheus or for your AI agent over MCP. Off by default | Available |
 | Infrastructure map | [Gateways, services and active consumers](portal.md#see-the-whole-platform) on one page of the portal | Available |
 | OpenTelemetry | Traces sent to your collector | Available |
 | Log shipping | Access log sent in batches to an HTTP address | Available |

@@ -10,7 +10,7 @@ besoin, et les autres ne s'exécutent pas : c'est ainsi que Soaig [reste léger]
 
 <!-- diagram: request -->
 
-Vingt-six sont livrés avec la version 0.5.0. Ils sont tous dans l'image de la gateway : choisissez-en un pour lire ce qu'il fait,
+Vingt-sept sont livrés avec la version 0.5.0. Ils sont tous dans l'image de la gateway : choisissez-en un pour lire ce qu'il fait,
 un exemple et tous ses réglages.
 
 ## Accès

@@ -184,8 +184,8 @@ plugins:
 
 <!-- settings: ban -->
 
-Both plugins must run on the route that is attacked, with `waf` in the mode `block`. The ban applies to every route of the
-workspace where `ban` runs, with a 403 and the code `address_banned`. The page **Security** of the portal lists the banned
+For the attacks, both plugins must run on the route that is attacked, with `waf` in the mode `block`. The ban applies to every
+route of the workspace where `ban` runs, with a 403 and the code `address_banned`. The page **Security** of the portal lists the banned
 addresses, and lifts a ban.
 
 !!! warning "Before you turn it on"
@@ -195,6 +195,30 @@ addresses, and lifts a ban.
     - An IPv6 address is banned with its whole /64.
     - Without [Redis or Valkey](../operations.md#quotas-shared-between-gateways), each gateway counts and bans alone, and forgets
       its bans when it restarts.
+
+### Ban the addresses that pass their limits
+
+With `refusals`, the plugin also bans an address that goes on after many answers 429:
+
+```yaml
+plugins:
+  - name: speed
+    plugin: rate-limiting
+    config:
+      by: ip
+      limits: [{ window: minute, limit: 600 }]
+  - name: ban
+    plugin: ban
+    config:
+      refusals: 1000
+```
+
+- Only the limits by address count: `by: ip`, the requests without consumer, and
+  [`connection-limiting`](traffic.md#connection-limiting). A consumer over its quota is never banned for it.
+- There is no default number. A program with a mistake may repeat its requests: start high.
+- AbuseIPDB must confirm this ban too, if you ask it, but such an address is never reported.
+
+See also how to [protect your APIs from DDoS attacks](../ddos.md).
 
 ### Ask AbuseIPDB first
 

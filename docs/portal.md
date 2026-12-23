@@ -180,6 +180,9 @@ gateway.
 
 <!-- screenshot: attacks | The attacks on the catalog: the rules that match the most, and the last suspicious requests -->
 
+When a route has the plugin [geoip](plugins/security.md#geoip), a map shows the countries that these requests come from, with the
+banned addresses. Choose a country to see only its requests.
+
 When you know that a request is harmless, choose **Ignore…** next to its rule. The portal proposes the field, and adds the
 exception to the plugin. When only attacks are left, change the `mode` of the plugin to `block`.
 

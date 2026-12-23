@@ -35,10 +35,11 @@ la dernière colonne donne l'étape prévue, voir la [feuille de route](roadmap.
 | Restriction d'IP | Adresses autorisées ou refusées | Disponible |
 | Pays | Clients [autorisés ou refusés selon leur pays](plugins/security.md#geoip), sans appeler un autre service | Disponible |
 | Pare-feu applicatif (WAF) | Attaques [détectées, puis bloquées](plugins/security.md#waf), avec les règles de l'OWASP | Disponible |
-| Bannissement | Adresses qui attaquent encore et encore [refusées pour un temps](plugins/security.md#ban), sur l'avis d'AbuseIPDB si vous le voulez | Disponible |
+| Bannissement | Adresses qui attaquent, ou dépassent leurs limites, encore et encore [refusées pour un temps](plugins/security.md#ban), sur l'avis d'AbuseIPDB si vous le voulez | Disponible |
 | Comptes d'un SaaS | Vos clients utilisent [un service avec un compte](plugins/access.md#upstream-auth) qui reste dans la gateway : token d'API, mot de passe ou OAuth | Disponible |
 | Groupes | Routes autorisées ou refusées selon le groupe du consumer | Disponible |
 | Rate limiting | Quotas par consumer, adresse, en-tête ou route, sur chaque gateway ou partagés entre elles | Disponible |
+| Requêtes en cours | Une [limite par adresse](plugins/traffic.md#connection-limiting), contre les clients qui gardent beaucoup de requêtes ouvertes | Disponible |
 | Coûts | Un [prix par appel](plugins/traffic.md#pricing), et ce que coûte chaque mois par consumer, service et route, avec un export en CSV | Disponible |
 | Cache des réponses | Réponses d'un service [redonnées depuis la mémoire](plugins/traffic.md#response-cache), sans mélanger les clients | Disponible |
 | CORS | Appels depuis un navigateur sur une autre origine | Disponible |
@@ -59,6 +60,7 @@ la dernière colonne donne l'étape prévue, voir la [feuille de route](roadmap.
 | Prometheus | Métriques par route et par service, avec un tableau de bord Grafana prêt à l'emploi | Disponible |
 | Journal d'accès | JSON sur la sortie standard | Disponible |
 | État des gateways | Dans le portail et l'[Admin API](admin-api.md) | Disponible |
+| Surveillance | [Problèmes trouvés](monitoring.md) par le control plane, pour Prometheus ou pour votre agent IA en MCP. Désactivée par défaut | Disponible |
 | Carte de l'infrastructure | [Gateways, services et consumers actifs](portal.md#voir-toute-la-plateforme) sur une page du portail | Disponible |
 | OpenTelemetry | Traces envoyées à votre collecteur | Disponible |
 | Envoi des journaux | Journal d'accès envoyé par lots à une adresse HTTP | Disponible |

@@ -18,6 +18,8 @@ quand une fonction est seulement prévue.
 - L'utiliser dans un chat : [Connecter ChatGPT, Claude et Gemini](connect-ai-apps.md)
 - Choisir où placer le control plane : [Déploiement](deployment.md)
 - Régler les contrôles de santé, HTTPS et les quotas partagés : [Exploiter Soaig](operations.md)
+- Résister à un flot de requêtes : [Attaques DDoS](ddos.md)
+- Savoir ce qui ne va pas, par une alerte ou par votre agent IA : [Surveillance](monitoring.md)
 - Régler ou écrire un plugin : [Plugins](plugins.md)
 - Participer : [Contribuer](contributing.md)
 

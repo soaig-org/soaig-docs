@@ -85,6 +85,35 @@ plugins:
 | --- | --- |
 | 429 `rate_limited` | Une limite est atteinte. `Retry-After` donne les secondes à attendre. La requête refusée n'est pas comptée |
 
+## connection-limiting
+
+<!-- plugin: connection-limiting -->
+
+`rate-limiting` compte les requêtes qui arrivent, ce plugin compte celles qui restent : un client qui garde ouverts beaucoup de
+requêtes lentes ou de flux épuise votre API sans jamais dépasser un quota.
+
+```yaml
+plugins:
+  - name: connections
+    plugin: connection-limiting
+    config:
+      connections: 100
+```
+
+<!-- settings: connection-limiting -->
+
+Un flux ou une connexion WebSocket compte tant qu'il est ouvert, pendant une à deux heures au plus. En HTTP/2, une connexion porte
+plusieurs requêtes : chacune compte. Une adresse IPv6 est comptée avec tout son /64.
+
+Derrière un répartiteur de charge, réglez d'abord
+[`SOAIG_TRUSTED_PROXIES`](../operations.md#derriere-un-repartiteur-de-charge). Sans lui, tous les clients ont la même adresse.
+
+| Réponse | Raison |
+| --- | --- |
+| 429 `too_many_connections` | L'adresse a trop de requêtes en cours |
+
+Voir aussi comment [protéger vos API des attaques DDoS](../ddos.md).
+
 ## response-cache
 
 <!-- plugin: response-cache -->

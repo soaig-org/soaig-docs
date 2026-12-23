@@ -190,8 +190,8 @@ plugins:
 
 <!-- settings: ban -->
 
-Les deux plugins doivent s'exécuter sur la route attaquée, avec `waf` en mode `block`. Le bannissement vaut pour toutes les routes
-du workspace où `ban` s'exécute, avec un 403 et le code `address_banned`. La page **Sécurité** du portail montre les adresses
+Pour les attaques, les deux plugins doivent s'exécuter sur la route attaquée, avec `waf` en mode `block`. Le bannissement
+vaut pour toutes les routes du workspace où `ban` s'exécute, avec un 403 et le code `address_banned`. La page **Sécurité** du portail montre les adresses
 bannies, et lève un bannissement.
 
 !!! warning "Avant de l'activer"
@@ -202,6 +202,30 @@ bannies, et lève un bannissement.
     - Une adresse IPv6 est bannie avec tout son /64.
     - Sans [Redis ou Valkey](../operations.md#quotas-partages-entre-gateways), chaque gateway compte et bannit de son côté, et oublie
       ses bannissements quand elle redémarre.
+
+### Bannir les adresses qui dépassent leurs limites
+
+Avec `refusals`, le plugin bannit aussi une adresse qui continue après de nombreuses réponses 429 :
+
+```yaml
+plugins:
+  - name: speed
+    plugin: rate-limiting
+    config:
+      by: ip
+      limits: [{ window: minute, limit: 600 }]
+  - name: ban
+    plugin: ban
+    config:
+      refusals: 1000
+```
+
+- Seules comptent les limites par adresse : `by: ip`, les requêtes sans consumer, et
+  [`connection-limiting`](traffic.md#connection-limiting). Un consumer au-dessus de son quota n'est jamais banni pour cela.
+- Il n'y a pas de nombre par défaut. Un programme qui contient une erreur peut répéter ses requêtes : commencez haut.
+- AbuseIPDB doit aussi confirmer ce bannissement, si vous l'interrogez, mais une telle adresse n'est jamais signalée.
+
+Voir aussi comment [protéger vos API des attaques DDoS](../ddos.md).
 
 ### Interroger AbuseIPDB d'abord
 

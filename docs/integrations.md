@@ -82,8 +82,9 @@ groups:
 ```
 
 The metric counts the gateways without cluster, and those of the clusters where the user of the token reads a workspace.
-The role `viewer` in one workspace of each cluster is enough. It also reads the settings of the plugins: keep the token
-secret.
+The role `viewer` in one workspace of each cluster is enough, with a token that
+[only watches](monitoring.md#create-a-token-that-only-watches). The control plane can also
+[look for problems](monitoring.md) and count them in `soaig_problems`.
 
 ## Traces: OpenTelemetry
 

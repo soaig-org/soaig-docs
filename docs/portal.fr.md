@@ -186,6 +186,9 @@ ne quitte jamais la gateway.
 
 <!-- screenshot: attacks | Les attaques sur le catalogue : les règles les plus touchées et les dernières requêtes suspectes -->
 
+Quand une route a le plugin [geoip](plugins/security.md#geoip), une carte montre les pays d'où viennent ces requêtes, avec les
+adresses bannies. Choisissez un pays pour ne voir que ses requêtes.
+
 Quand vous savez qu'une requête est sans danger, choisissez **Ignorer…** à côté de sa règle. Le portail propose le champ, puis
 ajoute l'exception au plugin. Quand il ne reste que des attaques, passez le `mode` du plugin à `block`.
 

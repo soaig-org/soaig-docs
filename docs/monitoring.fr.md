@@ -1,0 +1,90 @@
+---
+title: Surveillance et alertes
+description: "Laissez Soaig trouver ce qui ne va pas : gateway muette, service en échec, vague d'attaques. Pour Prometheus, ou pour votre agent IA en MCP."
+---
+
+# Surveillance et alertes
+
+Le control plane connaît l'état de chaque gateway, les réponses de vos services et les attaques qui arrivent. Il peut chercher
+lui-même les problèmes, et les signaler à Prometheus ou à un agent IA. Les deux options sont désactivées par défaut, et demandent la
+version 0.5.0.
+
+## L'activer
+
+Réglez `SOAIG_MONITORING=on` sur le control plane. Il applique alors des règles fixes toutes les 10 secondes. Un problème s'ouvre
+quand deux passages de suite le voient, et se termine après trois minutes sans lui.
+
+| Gravité | Ce qu'il trouve |
+| --- | --- |
+| `critical` | Un cluster sans aucune gateway en ligne. Un service dont tous les contrôles de santé échouent, ou qui échoue à la moitié de ses requêtes |
+| `warning` | Une gateway muette, [saturée](operations.md#surveiller-la-charge), ou qui refuse sa configuration |
+| `warning` | Une vague d'attaques, des attaques que le WAF ne fait que détecter, dix adresses bannies ou plus |
+| `warning` | Beaucoup de mauvais mots de passe sur le control plane, une gateway refusée |
+| `info` | Une gateway à mettre à jour, un nouvel administrateur, 90 % d'un budget de tokens consommé |
+
+`GET /v1/problems` en donne la liste, et `?state=all` ajoute ceux qui se sont terminés depuis sept jours. Chaque utilisateur voit
+les problèmes des workspaces qu'il lit. Les mauvais mots de passe, les gateways refusées et les nouveaux administrateurs sont
+réservés aux administrateurs.
+
+## Créer un jeton qui ne fait que surveiller
+
+Prometheus et un agent n'ont pas besoin de lire votre configuration. Donnez-leur un jeton de portée `monitoring` : il ouvre les
+problèmes, les métriques et le serveur MCP, et rien d'autre. Créez-le avec l'[Admin API](admin-api.md) et le jeton d'un utilisateur :
+
+```bash
+curl http://localhost:8001/v1/me/tokens -H "Authorization: Bearer $TOKEN_OF_THE_USER" \
+  -d '{"name": "agent", "scope": "monitoring", "expires_at": "2027-06-30T00:00:00Z"}'
+```
+
+!!! warning "Avant de revenir à une version plus ancienne"
+    Supprimez ces jetons. Un control plane en 0.4.0 ne connaît pas leur portée, et leur donne tous les droits de leur utilisateur.
+
+## Alerter avec Prometheus
+
+[Prometheus lit le control plane](integrations.md#metriques-prometheus-et-grafana). La métrique `soaig_problems` compte les
+problèmes ouverts par type, gravité, workspace et cluster. La seconde règle vous dit que le control plane lui-même est muet :
+
+```yaml
+groups:
+  - name: soaig-problems
+    rules:
+      - alert: SoaigProblem
+        expr: sum by (kind, workspace, cluster) (soaig_problems{severity="critical"}) > 0
+      - alert: SoaigControlPlaneSilent
+        expr: absent(up{job="soaig-control-plane"} == 1)
+        for: 2m
+```
+
+## Interroger votre agent IA
+
+Réglez `SOAIG_MCP=on` sur le control plane. Cela active aussi la surveillance, et ouvre `/mcp` sur le port de l'Admin API. Un agent
+qui parle le [Model Context Protocol](https://modelcontextprotocol.io) peut alors chercher une cause, par exemple Claude Code :
+
+```bash
+claude mcp add --transport http soaig http://localhost:8001/mcp \
+  --header "Authorization: Bearer $TOKEN_OF_THE_AGENT"
+```
+
+| Outil | Ce que l'agent apprend |
+| --- | --- |
+| `list_problems` | Ce qui ne va pas maintenant |
+| `get_fleet` | L'état et la charge des gateways |
+| `get_services` | Les requêtes, les erreurs et les contrôles de santé des services |
+| `get_attacks` | Les requêtes suspectes depuis 24 heures, et les adresses bannies |
+| `list_changes` | Qui a changé quoi, sans les valeurs |
+| `get_token_budgets` | Ce que chaque consumer a consommé de ses tokens |
+
+Vous pouvez demander : « Pourquoi le service catalog échoue-t-il, et qu'est-ce qui a changé juste avant ? »
+
+- **L'agent ne fait que lire.** Aucun outil ne modifie quoi que ce soit. Il voit ce que voit l'utilisateur de son jeton.
+- **Ce qu'écrit un attaquant est écarté.** Les réponses laissent de côté les chemins et les champs des requêtes, qui pourraient
+  contenir des instructions pour le modèle. Vous les lisez dans le [portail](portal.md#lire-ce-que-trouve-le-waf).
+- **Le jeton d'administration est refusé** sur `/mcp` : utilisez le jeton d'un utilisateur.
+
+Pour être prévenu sans demander, laissez l'agent appeler `list_problems` à intervalle régulier. Les agents qui connaissent
+l'extension [Events](https://github.com/modelcontextprotocol/modelcontextprotocol), encore en bêta, peuvent suivre
+`problem.opened` et `problem.closed`.
+
+!!! note "Différent du plugin `mcp`"
+    Le plugin [`mcp`](plugins/ai.md#mcp) offre *vos API* aux agents, sur la gateway. Ce serveur montre *Soaig lui-même*, sur le
+    port privé du control plane.
