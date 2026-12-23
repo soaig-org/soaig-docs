@@ -141,8 +141,11 @@ the metrics `soaig_waf_requests_total` and `soaig_waf_duration_seconds` count th
       `{ rule: 920420 }`.
     - The routes with this plugin share one engine. Add `rate-limiting` to them, and lower `max_body_size` to what they need:
       many large bodies at once can keep the engine busy.
+    - If you raise `max_body_size`, raise `timeout` too. When an inspection takes longer than `timeout`, `on_failure` applies:
+      with `block`, the request gets a 503.
     - The rules read less of some places: the attributes of an XML document and the content of an uploaded file.
     - The answers of your APIs are not inspected.
+    - For a WebSocket, only the request that opens the connection is inspected, not the messages.
     - Prompts often speak of code and commands, which look like attacks. Leave the routes of your models out.
 
 ## Traffic

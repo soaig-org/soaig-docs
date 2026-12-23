@@ -145,8 +145,11 @@ d'inspection.
       l'exception `{ rule: 920420 }`.
     - Les routes qui ont ce plugin partagent un seul moteur. Ajoutez-leur `rate-limiting`, et réduisez `max_body_size` au
       nécessaire : beaucoup de gros corps à la fois peuvent occuper tout le moteur.
+    - Si vous augmentez `max_body_size`, augmentez aussi `timeout`. Quand une inspection dépasse `timeout`, `on_failure`
+      s'applique : avec `block`, la requête reçoit un 503.
     - Les règles lisent moins bien certains endroits : les attributs d'un document XML et le contenu d'un fichier envoyé.
     - Les réponses de vos API ne sont pas inspectées.
+    - Pour un WebSocket, seule la requête qui ouvre la connexion est inspectée, pas les messages.
     - Les prompts parlent souvent de code et de commandes, qui ressemblent à des attaques. Laissez de côté les routes de
       vos modèles.
 
