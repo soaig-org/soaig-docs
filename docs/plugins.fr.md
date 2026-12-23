@@ -564,8 +564,10 @@ Envoie chaque requête et sa réponse, en-têtes et corps compris, à l'entrée 
 
 Un plugin se rattache à tout un workspace, à un service, à une route ou à un consumer. Un consumer peut se
 combiner avec un service ou une route. Parmi les plugins officiels,
-`waf`, `rate-limiting`, `request-size-limiting`, les deux transformers, `upstream-auth`, `llm-proxy`, `token-budget` et `agent-guard`
+`waf`, `rate-limiting`, `request-size-limiting`, les deux transformers, `mock`, `upstream-auth`, `llm-proxy`, `token-budget` et `agent-guard`
 acceptent un consumer. Les plugins d'IA ne se rattachent jamais à tout un workspace.
+
+Quand plusieurs niveaux ont le même plugin, le plus précis l'emporte : voyez [Ordre des plugins](plugins/order.md).
 
 ## Écrire un plugin
 

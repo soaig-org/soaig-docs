@@ -554,8 +554,10 @@ Sends each request and its response, headers and bodies included, to the HTTP in
 
 A plugin can be bound to a whole workspace, to a service, to a route or to a consumer. A consumer can be
 combined with a service or a route. Among the official plugins,
-`waf`, `rate-limiting`, `request-size-limiting`, the two transformers, `upstream-auth`, `llm-proxy`, `token-budget` and `agent-guard` accept a
+`waf`, `rate-limiting`, `request-size-limiting`, the two transformers, `mock`, `upstream-auth`, `llm-proxy`, `token-budget` and `agent-guard` accept a
 consumer. The AI plugins are never bound to a whole workspace.
+
+When several levels have the same plugin, the most precise one wins: see [Order of the plugins](plugins/order.md).
 
 ## Writing a plugin
 
