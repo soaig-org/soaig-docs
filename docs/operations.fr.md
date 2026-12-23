@@ -201,8 +201,8 @@ l'avertissement peut ne pas venir.
     - Vos API reçoivent maintenant dans `X-Forwarded-Port` le port que le client a appelé : le plus souvent 80 ou 443, au
       lieu de 8000 ou 8443.
     - Le port HTTP de la gateway accepte aussi HTTP/2 sans TLS, pour les clients gRPC.
-    - La gateway ne transmet l'en-tête `Upgrade` que pour WebSocket. Une requête qui demande un autre protocole, comme `h2c`,
-      continue sans cet en-tête.
+    - La gateway ne transmet l'en-tête `Upgrade` que pour WebSocket. Une demande de passage à un autre protocole continue
+      sans lui.
     - Un script qui crée des workspaces ne doit envoyer que des champs connus : l'Admin API refuse les autres.
 
 ## Tous les réglages

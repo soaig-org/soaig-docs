@@ -194,8 +194,7 @@ If you limit the container to a part of a CPU, such as 0.8 for one worker, look 
     - Your APIs now receive the port that the client called in `X-Forwarded-Port`: 80 or 443 most of the time, instead of
       8000 or 8443.
     - The HTTP port of the gateway also accepts HTTP/2 without TLS, for the gRPC clients.
-    - The gateway only passes the header `Upgrade` on for WebSocket. A request that asks for another protocol, such as `h2c`,
-      goes on without this header.
+    - The gateway only relays the header `Upgrade` for WebSocket. A request to change to another protocol goes on without it.
     - A script that creates workspaces must only send known fields: the Admin API refuses the others.
 
 ## All the settings
