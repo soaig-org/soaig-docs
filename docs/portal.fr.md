@@ -200,9 +200,10 @@ Un objet retiré d'une section est supprimé. Une section retirée en entier res
 Un workspace a ses propres services, routes, consumers et plugins, pour une équipe ou un environnement. Choisissez
 **Gérer** à côté de la liste des workspaces pour en créer un. Seul un workspace vide peut être supprimé.
 
-!!! warning "Les workspaces partagent les routes"
-    La route d'un workspace peut prendre le trafic d'un autre, si les deux utilisent le même hôte et le même chemin. Voyez
-    [les utilisateurs et les rôles](admin-api.md#utilisateurs-et-roles).
+La route d'un workspace peut prendre le trafic d'un autre, si les deux utilisent le même hôte et le même chemin. Pour
+l'éviter, un administrateur choisit **Hôtes** sur la ligne d'un workspace, puis **Limiter à certains hôtes**. Les autres
+workspaces ne peuvent plus utiliser ces hôtes, et le formulaire d'une route montre ceux qui sont autorisés. Voyez
+[réserver des hôtes à un workspace](admin-api.md#reserver-des-hotes-a-un-workspace).
 
 ## Utilisateurs et rôles
 

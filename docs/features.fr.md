@@ -43,6 +43,7 @@ la dernière colonne donne l'étape prévue, voir la [feuille de route](roadmap.
 | HTTPS | Certificats par hôte, renouvelés sans redémarrage | Disponible |
 | Certificats automatiques (ACME) | Obtenus et renouvelés par Soaig | Prévu |
 | Utilisateurs, rôles et journal d'audit | [Qui peut changer quoi](admin-api.md#utilisateurs-et-roles), et qui l'a fait | Disponible |
+| Hôtes réservés | Un administrateur [choisit les hôtes d'un workspace](admin-api.md#reserver-des-hotes-a-un-workspace), fermés aux autres | Disponible |
 | Authentification unique | Le portail s'ouvre avec [les comptes de votre entreprise](admin-api.md#authentification-unique), en OpenID Connect, avec des rôles par groupe | Disponible |
 | OpenID Connect pour vos API, validation des requêtes | D'autres [plugins](plugins.md) | v1.0 |
 

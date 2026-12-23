@@ -43,6 +43,7 @@ column gives the planned step, see the [roadmap](roadmap.md).
 | HTTPS | Certificates by host, renewed without restart | Available |
 | Automatic certificates (ACME) | Obtained and renewed by Soaig | Planned |
 | Users, roles and audit log | [Who can change what](admin-api.md#users-and-roles), and who did | Available |
+| Reserved hosts | An administrator [chooses the hosts of a workspace](admin-api.md#reserve-hosts-for-a-workspace), closed to the others | Available |
 | Single sign-on | The portal opens with [the accounts of your company](admin-api.md#single-sign-on), over OpenID Connect, with roles by group | Available |
 | OpenID Connect for your APIs, request validation | More [plugins](plugins.md) | v1.0 |
 
