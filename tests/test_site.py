@@ -2,6 +2,7 @@
 
 import json
 import re
+import subprocess
 from html.parser import HTMLParser
 from pathlib import Path
 from urllib.parse import unquote, urljoin, urlsplit
@@ -118,3 +119,67 @@ def test_every_language_shows_the_same_commands():
     for french in (ROOT / "docs").glob("*.fr.md"):
         english = french.with_name(french.name.replace(".fr.md", ".md"))
         assert samples(english) == samples(french), english.name
+
+
+CALCULATOR = {
+    "requests": 1000,
+    "period": 1,
+    "peak": 10,
+    "size": 5,
+    "plugins": "",
+    "waf": 0,
+    "body": "GET",
+    "tls": "",
+    "connections": 10,
+    "cpus": 1,
+    "speed": 100,
+    "use": 50,
+    "spare": 1,
+}
+
+
+def _measure(rps, plugins=(), tls="off", cpus=1):
+    measure = {"rps": rps, "plugins": list(plugins), "request": "GET", "tls": tls, "cpus": cpus}
+    return measure | {"memory_mb": 200 * cpus, "rps_without_tls": 10_000}
+
+
+def _estimate(measures, **values):
+    command = ["node", ROOT / "tests/calculator.js", SITE / "sizing/index.html"]
+    content = json.dumps({"values": CALCULATOR | values, "measures": measures})
+    return json.loads(subprocess.run(command, input=content, text=True, capture_output=True, check=True).stdout)
+
+
+@pytest.mark.parametrize(
+    ("values", "expected"),
+    [
+        ({}, {"busy": "0.1", "gateways": "2", "load": "5%", "network": "40 Mbit/s", "each": "1 CPU, 512 MB"}),
+        ({"requests": 86_400_000, "period": 86_400}, {"rps": "10,000", "busy": "1", "gateways": "3"}),
+        ({"requests": 10_000, "speed": 50}, {"busy": "2", "gateways": "5"}),
+        # The WAF costs 10 times a request, for half of them
+        ({"waf": 50}, {"busy": "0.6", "gateways": "3"}),
+        # TLS doubles the cost, and one request in ten pays the handshake, 8 times a request
+        ({"tls": "yes"}, {"busy": "0.28"}),
+        # A gateway of 2 CPUs takes the measure with 4, where each one serves half
+        ({"cpus": 2, "requests": 10_000}, {"busy": "2", "gateways": "3"}),
+        ({"cpus": 4}, {"each": "4 CPU, 1,792 MB"}),
+    ],
+)
+def test_the_calculator_follows_its_formula(values, expected):
+    measures = [
+        _measure(10_000),
+        _measure(20_000, cpus=4),
+        _measure(1_000, ["waf"]),
+        _measure(5_000, tls="keep-alive"),
+        _measure(1_000, tls="new-connection"),
+    ]
+    assert expected.items() <= _estimate(measures, **values).items()
+
+
+def test_every_choice_of_the_calculator_was_measured():
+    page = (SITE / "sizing/index.html").read_text(encoding="utf-8")
+    choices = re.search(r'<select name="plugins">(.*?)</select>', page, re.S)[1]
+    for plugins in re.findall(r'<option value="([^"]*)"', choices):
+        for cpus in (1, 2, 4):
+            for body in ("GET", "POST-1", "POST-10"):
+                result = _estimate(None, plugins=plugins, cpus=cpus, body=body, waf=100)
+                assert int(result["gateways"]) >= 2

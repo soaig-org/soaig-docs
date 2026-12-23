@@ -9,6 +9,8 @@ Sur un CPU, Soaig 0.4.0 sert environ 73 000 requêtes par seconde sans plugin, e
 conditions et les limites de ce test sont plus bas : lisez-les avec les chiffres.
 Le WAF a un coût élevé, [mesuré à part](#limpact-du-waf).
 
+Le calculateur de [Dimensionner votre infrastructure](sizing.md) traduit ces chiffres en gateways, CPU et mémoire pour votre trafic.
+
 ## Débit et latence
 
 <!-- diagram: performance -->

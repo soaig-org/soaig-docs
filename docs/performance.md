@@ -9,6 +9,8 @@ On one CPU, Soaig 0.4.0 serves about 73,000 requests per second without a plugin
 conditions and the limits of this test are below: read them with the numbers.
 The WAF has a high cost, [measured apart](#the-impact-of-the-waf).
 
+The calculator of [Size your infrastructure](sizing.md) turns these numbers into gateways, CPUs and memory for your traffic.
+
 ## Throughput and latency
 
 <!-- diagram: performance -->

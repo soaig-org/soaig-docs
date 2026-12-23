@@ -10,6 +10,7 @@ published on GitHub Pages at each push to `main`.
 | --- | --- |
 | `docs/` | Pages: `page.md` in English, `page.fr.md` in French. Images in `assets/`, one stylesheet per part of the site in `stylesheets/` |
 | `diagrams/` | Diagrams, put in a page by `<!-- diagram: name -->`. One file holds the text of every language: `{{English\|Français}}` |
+| `data/abaques.json` | Measurements of each performance test, read by the calculator of `docs/sizing.md` |
 | `hooks/` | MkDocs hooks in Python: diagrams, screenshots, tables, counters, metadata for the search engines |
 | `overrides/` | Templates that extend the theme |
 | `tests/` | Tests of the hooks and of the built site |
@@ -23,6 +24,7 @@ uv run mkdocs serve                           # preview
 uv run lefthook install                       # Git hooks, once
 uv run lefthook run pre-commit --all-files    # format and lint
 tools/check.sh                                # translations, strict build, tests
+tools/abaques.py --help                       # add a performance test to data/abaques.json
 tools/screenshots/capture.py                  # screenshots of docs/portal.md, needs Docker
 ```
 
@@ -55,6 +57,7 @@ Both checks must pass before a pull request. CI runs the same ones. Never skip a
 Update, in both languages: the tag in `getting-started`, the version in `features`, the state in `roadmap` and in
 `diagrams/roadmap.html`, then the pages of the features that changed. For the portal, set `VERSION` in
 `tools/screenshots/capture.py`, run it, and read `docs/portal.md` again next to the new images.
+After the performance test, add its output to `data/abaques.json` with `tools/abaques.py`.
 
 ## Rules of every Soaig repository
 
