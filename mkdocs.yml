@@ -108,6 +108,12 @@ plugins:
             Connect AI applications: Connecter les applications IA
             Extend: Étendre
             Plugins: Plugins
+            Settings of the plugins: Réglages des plugins
+            Access: Accès
+            Traffic: Trafic
+            Transformation: Transformation
+            AI: IA
+            Observability: Observabilité
             Integrations: Intégrations
             Marketplace: Marketplace
             Technical: Technique
@@ -140,6 +146,7 @@ extra:
 hooks:
   - hooks/project_stats.py
   - hooks/diagrams.py
+  - hooks/plugins.py
   - hooks/screenshots.py
   - hooks/tables.py
   - hooks/asset_versions.py
@@ -155,6 +162,7 @@ extra_css:
   - stylesheets/home.css
   - stylesheets/diagrams.css
   - stylesheets/tables.css
+  - stylesheets/plugins.css
   - stylesheets/screenshots.css
 
 validation:
@@ -193,6 +201,13 @@ nav:
       - Connect AI applications: connect-ai-apps.md
   - Extend:
       - Plugins: plugins.md
+      - Settings of the plugins:
+          - Access: plugins/access.md
+          - Security: plugins/security.md
+          - Traffic: plugins/traffic.md
+          - Transformation: plugins/transformation.md
+          - AI: plugins/ai.md
+          - Observability: plugins/observability.md
       - Integrations: integrations.md
       - Marketplace: marketplace.md
   - Technical:

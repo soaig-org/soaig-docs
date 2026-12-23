@@ -10,7 +10,8 @@ published on GitHub Pages at each push to `main`.
 | --- | --- |
 | `docs/` | Pages: `page.md` in English, `page.fr.md` in French. Images in `assets/`, one stylesheet per part of the site in `stylesheets/` |
 | `diagrams/` | Diagrams, put in a page by `<!-- diagram: name -->`. One file holds the text of every language: `{{English\|Français}}` |
-| `hooks/` | MkDocs hooks in Python: diagrams, screenshots, tables, counters, metadata for the search engines |
+| `data/` | `plugins.json`, the official plugins: written by `tools/plugins.py`, never by hand |
+| `hooks/` | MkDocs hooks in Python: diagrams, plugins, screenshots, tables, counters, metadata for the search engines |
 | `overrides/` | Templates that extend the theme |
 | `tests/` | Tests of the hooks and of the built site |
 | `tools/` | Checks run by the Git hooks and by CI. `screenshots/` takes the images of the portal manual |
@@ -23,6 +24,7 @@ uv run mkdocs serve                           # preview
 uv run lefthook install                       # Git hooks, once
 uv run lefthook run pre-commit --all-files    # format and lint
 tools/check.sh                                # translations, strict build, tests
+tools/plugins.py                              # settings, texts and logos of the plugins, from soaig-core
 tools/screenshots/capture.py                  # screenshots of docs/portal.md, needs Docker
 ```
 
@@ -53,7 +55,8 @@ Both checks must pass before a pull request. CI runs the same ones. Never skip a
 ## When a version of soaig-core is released
 
 Update, in both languages: the tag in `getting-started`, the version in `features`, the state in `roadmap` and in
-`diagrams/roadmap.html`, then the pages of the features that changed. For the portal, set `VERSION` in
+`diagrams/roadmap.html`, then the pages of the features that changed. For the plugins, set `VERSION` in
+`tools/plugins.py`, run it, and give a new plugin its part in the page of its chapter, in `docs/plugins/`. For the portal, set `VERSION` in
 `tools/screenshots/capture.py`, run it, and read `docs/portal.md` again next to the new images.
 
 ## Rules of every Soaig repository

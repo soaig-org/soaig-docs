@@ -1,0 +1,80 @@
+/* ===== Plugins (hooks/plugins.py) ===== */
+
+.soaig-plugin-logo {
+  flex: none;
+  width: 1.9rem;
+  height: 1.9rem;
+  padding: 0.25rem;
+  border: 1px solid var(--soaig-line);
+  border-radius: 0.5rem;
+  background-color: var(--md-default-bg-color);
+  stroke-width: 1.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.soaig-plugin-logo__start { stop-color: var(--soaig-orange); }
+.soaig-plugin-logo__middle { stop-color: var(--soaig-pink); }
+.soaig-plugin-logo__end { stop-color: var(--soaig-violet); }
+
+.md-typeset h2 > .soaig-plugin-logo {
+  margin-right: 0.6rem;
+  vertical-align: -0.6rem;
+}
+
+/* A line between two plugins of a page */
+.md-typeset h2:has(> .soaig-plugin-logo) {
+  margin-top: 2.6rem;
+  padding-top: 1.6rem;
+  border-top: 1px solid var(--md-default-fg-color--lightest);
+}
+
+.md-typeset .soaig-plugin-facts {
+  color: var(--md-default-fg-color--light);
+  font-size: 0.7rem;
+}
+
+/* The list of a chapter, on the page of all the plugins */
+.md-typeset .soaig-plugins:not([hidden]) {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(15rem, 1fr));
+  gap: 0 1.6rem;
+  margin: 0.8rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.md-typeset .soaig-plugins li:nth-child(n) {
+  margin: 0;
+  border-top: 1px solid var(--md-default-fg-color--lightest);
+  scroll-margin-top: 5rem;
+}
+
+.md-typeset .soaig-plugins a {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  column-gap: 0.7rem;
+  align-content: start;
+  height: 100%;
+  padding: 0.7rem 0;
+  color: var(--md-typeset-color);
+}
+
+.soaig-plugins .soaig-plugin-logo {
+  grid-row: span 2;
+}
+
+.md-typeset .soaig-plugins strong {
+  color: var(--md-typeset-a-color);
+  font-size: 0.78rem;
+}
+
+.md-typeset .soaig-plugins a:is(:hover, :focus-visible) strong {
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+
+.soaig-plugins span {
+  font-size: 0.7rem;
+  line-height: 1.5;
+}

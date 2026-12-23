@@ -192,7 +192,7 @@ controlPlane:
 
 ### Donner à la gateway les clés des fournisseurs de LLM
 
-Le plugin [`llm-proxy`](plugins.md#llm-proxy) les lit dans un secret Kubernetes par workspace. Ici, la clé `openai` du secret
+Le plugin [`llm-proxy`](plugins/ai.md#llm-proxy) les lit dans un secret Kubernetes par workspace. Ici, la clé `openai` du secret
 `llm-keys` donne `secret: openai` aux plugins du workspace `default` :
 
 ```yaml

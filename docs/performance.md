@@ -100,7 +100,7 @@ GATEWAY_CPUS=0-3 UPSTREAM_CPUS=4-7 LOAD_CPUS=8-14 CONNECTIONS=256 \
 
 ## The impact of the WAF
 
-The [WAF](plugins.md#waf) reads each request with hundreds of rules, which takes computing time. It is the most expensive
+The [WAF](plugins/security.md#waf) reads each request with hundreds of rules, which takes computing time. It is the most expensive
 plugin that we measured: here is the same gateway without it, then with it.
 
 <!-- diagram: performance-waf -->

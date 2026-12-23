@@ -33,7 +33,7 @@ la dernière colonne donne l'étape prévue, voir la [feuille de route](roadmap.
 | Clés d'API | Plusieurs clés par consumer, avec une date d'expiration. Seul leur hash est gardé | Disponible |
 | JWT | Jetons vérifiés avec les clés publiques de leur émetteur | Disponible |
 | Restriction d'IP | Adresses autorisées ou refusées | Disponible |
-| Pare-feu applicatif (WAF) | Attaques [détectées, puis bloquées](plugins.md#waf), avec les règles de l'OWASP | Disponible |
+| Pare-feu applicatif (WAF) | Attaques [détectées, puis bloquées](plugins/security.md#waf), avec les règles de l'OWASP | Disponible |
 | Groupes | Routes autorisées ou refusées selon le groupe du consumer | Disponible |
 | Rate limiting | Quotas par consumer, adresse, en-tête ou route, sur chaque gateway ou partagés entre elles | Disponible |
 | CORS | Appels depuis un navigateur sur une autre origine | Disponible |

@@ -10,399 +10,44 @@ besoin, et les autres ne s'exécutent pas : c'est ainsi que Soaig [reste léger]
 
 <!-- diagram: request -->
 
-Vingt sont livrés avec la version 0.4.0. Pour les relier à Prometheus, à Grafana ou à votre fournisseur d'identité,
-voyez les [intégrations](integrations.md).
-
-<!-- diagram: plugins -->
+Vingt sont livrés avec la version 0.4.0. Ils sont tous dans l'image de la gateway : choisissez-en un pour lire ce qu'il fait,
+un exemple et tous ses réglages.
 
 ## Accès
 
-### key-auth
+Reconnaître vos clients, puis décider de ce qu'ils peuvent utiliser. [Les réglages de ces plugins](plugins/access.md).
 
-Identifie le consumer depuis une clé d'API.
+<!-- plugins: access -->
 
-| Réglage | Défaut | Sens |
-| --- | --- | --- |
-| `header_names` | `[X-API-Key]` | En-têtes qui peuvent porter la clé, dans l'ordre |
-| `query_names` | `[]` | Paramètres d'URL qui peuvent porter la clé. Désactivé par défaut, car les URL finissent dans les journaux |
-| `hide_credentials` | `true` | Retire la clé avant d'appeler votre API |
+## Sécurité
 
-`soaigctl key` génère une clé et son hash. Seul le hash va dans la configuration.
+Arrêter les adresses indésirables et les attaques. [Les réglages de ces plugins](plugins/security.md).
 
-#### Choisir l'en-tête de la clé
-
-Les clients envoient leur clé dans `X-API-Key`, sauf si vous donnez d'autres noms :
-
-```yaml
-plugins:
-  - name: clients
-    plugin: key-auth
-    service: orders
-    config:
-      header_names: [X-Client-Key, Authorization]
-```
-
-- Votre liste remplace celle par défaut : ajoutez-y `X-API-Key` si des clients l'utilisent encore.
-- La gateway lit le premier en-tête de la liste qui est présent. Si sa clé est fausse, elle n'essaie pas le suivant.
-- Avec `Authorization`, `Bearer <clé>` et la clé seule sont acceptés.
-- Le plugin s'applique à un service, à une route ou à tout le workspace : chaque API peut donc avoir son en-tête.
-- Si vous utilisez [`fluent-bit`](#fluent-bit), ajoutez votre en-tête à son réglage `hide`.
-
-### jwt
-
-Identifie le consumer depuis un jeton signé (JWT), vérifié avec les clés publiques de son émetteur.
-
-| Réglage | Défaut | Sens |
-| --- | --- | --- |
-| `issuer` | obligatoire | Émetteur attendu, le champ `iss` |
-| `jwks_uri` ou `public_key` | obligatoire | Adresse des clés publiques de l'émetteur, ou une clé au format PEM |
-| `algorithms` | `RS256`, `ES256` | Signatures acceptées, aussi `RS384`, `RS512`, `PS256`, `ES384` et `EdDSA` |
-| `audiences` |  | Audiences acceptées, le champ `aud`. À remplir quand l'émetteur sert plusieurs API |
-| `resource` |  | Adresse publique à laquelle les personnes se connectent. Les applications IA trouvent alors l'émetteur et [connectent les personnes](connect-ai-apps.md). Sans `audiences`, le champ `aud` doit la contenir |
-| `scopes` |  | Scopes que ces applications demandent à l'émetteur. Ils ne sont pas vérifiés |
-| `consumer_claim` | `sub` | Champ comparé au `custom_id` des consumers |
-| `consumer_required` | `true` | Refuse les jetons valides qui ne correspondent à aucun consumer |
-| `leeway` | `10` | Secondes de décalage d'horloge acceptées |
-| `hide_credentials` | `false` | Retire le jeton avant d'appeler votre API |
-
-Les jetons signés avec un secret partagé ne sont pas pris en charge.
-
-### acl
-
-Autorise ou refuse les consumers selon leurs groupes. Au moins un réglage est obligatoire.
-
-| Réglage | Sens |
-| --- | --- |
-| `allow` | Seuls les consumers d'un de ces groupes passent |
-| `deny` | Les consumers d'un de ces groupes sont refusés, même si `allow` les laisse entrer |
-
-### ip-restriction
-
-Autorise ou refuse des adresses, comme `192.0.2.7` ou `10.0.0.0/8`. Au moins un réglage est obligatoire.
-
-| Réglage | Sens |
-| --- | --- |
-| `allow` | Seules ces adresses passent |
-| `deny` | Ces adresses sont refusées, même si `allow` les laisse entrer |
-
-Derrière un répartiteur de charge, réglez d'abord `SOAIG_TRUSTED_PROXIES`, voir
-[Exploiter Soaig](operations.md#derriere-un-repartiteur-de-charge).
-
-### waf
-
-Détecte les attaques dans les requêtes, comme les injections SQL et les scripts, puis les bloque. Les règles sont celles de
-l'[OWASP Core Rule Set](https://coreruleset.org), exécutées par [Coraza](https://coraza.io) dans l'image de la gateway. Il
-n'y a rien d'autre à installer.
-
-| Réglage | Défaut | Sens |
-| --- | --- | --- |
-| `mode` | `detect` | `detect` écrit les attaques dans les journaux et les laisse passer, `block` les refuse |
-| `paranoia_level` | `1` | De 1 à 4. Un niveau plus haut trouve plus d'attaques, mais aussi plus de requêtes sans danger |
-| `threshold` | `5` | Score à partir duquel une requête est une attaque. Une règle grave ajoute 5 points |
-| `exceptions` | `[]` | Règles à ignorer, partout ou dans un seul champ (`field`) |
-| `rules` | `[]` | Vos propres règles : un nom (`name`), un champ (`field`), un motif à y trouver (`pattern`) et un `score`, 5 par défaut |
-| `max_body_size` | `131072` | Plus gros corps à inspecter, en octets |
-| `on_large_body` | `refuse` | Avec `block`, un corps plus gros reçoit un 413. `pass` l'accepte sans l'inspecter |
-| `on_failure` | `refuse` | Avec `block`, une requête reçoit un 503 quand le moteur ne répond pas. `pass` l'accepte |
-| `timeout` | `2000` | Millisecondes d'attente du moteur |
-
-Commencez par `detect` et ouvrez la page **Sécurité** du [portail](portal.md#lire-ce-que-trouve-le-waf). Quand une requête
-sans danger est prise pour une attaque, ignorez la règle depuis cette page, puis passez à `block`. Les journaux de la gateway
-donnent aussi le numéro de la règle et le champ, pour écrire l'exception vous-même :
-
-```yaml
-plugins:
-  - name: firewall
-    plugin: waf
-    route: orders
-    config:
-      mode: block
-      exceptions:
-        - { rule: 942100, field: "ARGS:json.items.*.note" }
-```
-
-Les règles de l'OWASP ne changent qu'avec l'image de la gateway. Ajoutez les vôtres à côté, dans le portail ou en YAML :
-
-```yaml
-    config:
-      rules:
-        - { name: scanner, field: "REQUEST_HEADERS:user-agent", pattern: "(?i)sqlmap|nikto" }
-        - { name: links, field: "ARGS:json.items.*.note", pattern: "https?://", score: 3 }
-```
-
-Une règle ajoute son `score` à celui des règles de l'OWASP quand son `pattern`, une
-[expression régulière](https://pkg.go.dev/regexp/syntax), se trouve dans le `field`. `ARGS` contient tous les paramètres de
-l'URL et du corps, `REQUEST_FILENAME` le chemin. La
-[page du plugin](https://github.com/soaig-org/soaig-core/blob/main/plugins/waf/README.md) donne les autres.
-
-Une attaque reçoit un 403 avec le code `request_blocked`. `http-log` et `fluent-bit` envoient ce qui a été trouvé avec la
-requête. Les métriques `soaig_waf_requests_total` et `soaig_waf_duration_seconds` comptent les requêtes et leur temps
-d'inspection.
-
-!!! note "À quoi s'attendre"
-    - Une inspection [prend du temps](performance.md#limpact-du-waf), davantage avec un gros corps. Activez le plugin là où il est utile, et mesurez.
-    - Seuls le JSON, le XML et les formulaires sont acceptés au départ. Pour les autres types, comme le PDF, ajoutez
-      l'exception `{ rule: 920420 }`.
-    - Les routes qui ont ce plugin partagent un seul moteur. Ajoutez-leur `rate-limiting`, et réduisez `max_body_size` au
-      nécessaire : beaucoup de gros corps à la fois peuvent occuper tout le moteur.
-    - Si vous augmentez `max_body_size`, augmentez aussi `timeout`. Quand une inspection dépasse `timeout`, `on_failure`
-      s'applique : avec `block`, la requête reçoit un 503.
-    - Les règles lisent moins bien certains endroits : les attributs d'un document XML et le contenu d'un fichier envoyé.
-    - Les réponses de vos API ne sont pas inspectées.
-    - Pour un WebSocket, seule la requête qui ouvre la connexion est inspectée, pas les messages.
-    - Les prompts parlent souvent de code et de commandes, qui ressemblent à des attaques. Laissez de côté les routes de
-      vos modèles.
+<!-- plugins: security -->
 
 ## Trafic
 
-### rate-limiting
+Poser des quotas et des limites, et répondre aux navigateurs. [Les réglages de ces plugins](plugins/traffic.md).
 
-Limite les requêtes sur des fenêtres glissantes.
-
-| Réglage | Défaut | Sens |
-| --- | --- | --- |
-| `limits` | obligatoire | Une à quatre limites, chacune avec une `window` (`second`, `minute`, `hour`, `day`) et une `limit`. Toutes s'appliquent |
-| `by` | `consumer` | Ce qui est compté : `consumer`, `ip`, `header` ou `route` |
-| `header_name` | | En-tête qui sert à compter, quand `by` vaut `header` |
-| `shared` | `false` | Compte ensemble les requêtes de toutes les gateways, voir [Exploiter Soaig](operations.md#quotas-partages-entre-gateways) |
-| `hide_headers` | `false` | N'envoie pas les en-têtes RateLimit |
-
-Les requêtes sans consumer ou sans l'en-tête sont comptées par adresse IP.
-
-```yaml
-plugins:
-  - name: orders-quota
-    plugin: rate-limiting
-    route: orders
-    config:
-      limits:
-        - { window: second, limit: 20 }
-        - { window: day, limit: 10000 }
-```
-
-### request-size-limiting
-
-Refuse les requêtes dont le corps est trop gros.
-
-| Réglage | Défaut | Sens |
-| --- | --- | --- |
-| `max_bytes` | obligatoire | Taille maximale du corps, en octets |
-
-La [limite du service](operations.md#taille-maximale-des-requetes) s'applique dans tous les cas : ce plugin ne peut que
-descendre en dessous.
-
-### cors
-
-Permet aux navigateurs d'appeler une API depuis une autre origine.
-
-| Réglage | Défaut | Sens |
-| --- | --- | --- |
-| `origins` | obligatoire | Origines autorisées, comme `https://app.example.com`, ou `*` pour toutes |
-| `methods` | `GET`, `HEAD`, `PUT`, `PATCH`, `POST`, `DELETE` | Méthodes autorisées |
-| `headers` | ceux que demande le navigateur | En-têtes de requête autorisés |
-| `exposed_headers` | | En-têtes de réponse que les scripts peuvent lire |
-| `credentials` | `false` | Autorise les cookies et l'autorisation. Refusé avec l'origine `*` |
-| `max_age` | `600` | Secondes pendant lesquelles un navigateur garde la réponse préliminaire |
+<!-- plugins: traffic -->
 
 ## Transformation
 
-### request-transformer
+Changer les en-têtes et les paramètres, sans modifier votre API. [Les réglages de ces plugins](plugins/transformation.md).
 
-Change les en-têtes et les paramètres d'URL d'une requête avant qu'elle n'atteigne votre API.
-
-| Réglage | Sens |
-| --- | --- |
-| `headers.remove` | En-têtes à retirer |
-| `headers.set` | En-têtes à ajouter ou à remplacer |
-| `query.remove` | Paramètres à retirer |
-| `query.set` | Paramètres à ajouter ou à remplacer |
-
-```yaml
-plugins:
-  - name: orders-version
-    plugin: request-transformer
-    route: orders
-    config:
-      headers:
-        set: { X-Api-Version: "2" }
-      query:
-        remove: [debug]
-```
-
-Les en-têtes que la gateway écrit elle-même, comme `Host` ou `X-Forwarded-For`, sont refusés.
-
-### response-transformer
-
-Change les en-têtes d'une réponse avant qu'elle n'atteigne le client.
-
-| Réglage | Sens |
-| --- | --- |
-| `headers.remove` | En-têtes à retirer |
-| `headers.set` | En-têtes à ajouter ou à remplacer |
-
-### mock
-
-Renvoie une réponse fixe, sans appeler votre API. Il permet de travailler sur une application avant que l'API existe.
-
-| Réglage | Défaut | Sens |
-| --- | --- | --- |
-| `status` | `200` | Statut de la réponse, de 200 à 599 |
-| `headers` |  | En-têtes de la réponse. Un corps est envoyé en `application/json`, sauf si vous réglez `Content-Type` |
-| `body` |  | Texte de la réponse |
-| `delay` | `0` | Millisecondes à attendre avant de répondre, 60000 au plus, pour imiter une API lente |
-
-```yaml
-plugins:
-  - name: orders-mock
-    plugin: mock
-    route: orders
-    config:
-      body: '{"id": 42, "status": "shipped"}'
-      delay: 200
-```
-
-Il passe en dernier : l'authentification, les quotas et CORS s'appliquent toujours. Chaque route donne une seule réponse.
+<!-- plugins: transformation -->
 
 ## IA
 
-Les trois premiers vont ensemble, sur un service qui appelle un modèle. La page
-[AI Gateway](ai-gateway.md#llm-gateway) montre un exemple complet.
+Ouvrir vos API aux agents, et maîtriser ce que coûtent vos modèles. [Les réglages de ces plugins](plugins/ai.md).
 
-### llm-proxy
-
-Appelle un fournisseur de LLM avec une clé qui reste dans la gateway, et compte les tokens.
-
-| Réglage | Défaut | Sens |
-| --- | --- | --- |
-| `format` | obligatoire | `anthropic` pour l'API Messages, `openai` pour OpenAI et tous les services compatibles |
-| `secret` | | Nom du fichier qui contient la clé, dans `SOAIG_SECRETS_DIR/<workspace>` |
-| `models` | tous | Modèles que les clients peuvent appeler |
-| `aliases` | | Noms que les clients peuvent utiliser à la place d'un modèle, comme `fast` |
-| `stream_usage` | `true` | Demande la consommation des flux. À désactiver seulement pour un service qui refuse `stream_options` |
-
-Seuls passent les appels dont les tokens peuvent être comptés. La clé ouvrirait aussi les fichiers et les lots de
-votre compte : ceux-là reçoivent un 404. Un champ écrit deux fois, ou `Model` à la place de `model`, reçoit un 400.
-
-### token-budget
-
-Donne à chaque consumer un montant de tokens. Demande `llm-proxy`.
-
-| Réglage | Défaut | Sens |
-| --- | --- | --- |
-| `budgets` | obligatoire | Un à trois budgets, chacun avec une fenêtre `window` (`day` ou `month`, en UTC) et un nombre de `tokens`. Tous s'appliquent |
-| `weights` | `1` pour chacun | Ce que compte un token : `input`, `cached_input`, `cache_write` et `output` |
-| `expected_output` | `1000` | Tokens de sortie réservés pour un appel pendant qu'il s'exécute |
-| `alert_at` | | Part du budget qui écrit un avertissement dans les journaux, comme `0.8` |
-| `shared` | `false` | Compte ensemble les tokens de toutes les gateways, voir [Exploiter Soaig](operations.md#quotas-partages-entre-gateways) |
-
-Rattachez-le à un consumer pour donner à celui-ci un autre montant :
-
-```yaml
-plugins:
-  - name: budget-of-ann
-    plugin: token-budget
-    service: openai
-    consumer: ann
-    config:
-      budgets:
-        - { window: month, tokens: 20000000 }
-```
-
-Sans `shared`, une gateway qui redémarre compte à nouveau depuis zéro.
-
-### agent-guard
-
-Arrête un agent IA qui tourne en rond, ou dont la session dure trop longtemps. Demande `llm-proxy`.
-
-| Réglage | Défaut | Sens |
-| --- | --- | --- |
-| `max_repeats` | `10` | Même outil appelé avec les mêmes arguments ce nombre de fois de suite. `0` désactive ce contrôle |
-| `session_header` | `X-Session-ID` | En-tête où l'agent nomme sa session |
-| `max_calls`, `max_tokens` | | Appels et tokens qu'une session peut utiliser |
-| `session_ttl` | `86400` | Secondes après lesquelles les limites d'une session repartent de zéro |
-| `shared` | `false` | Compte ensemble les sessions de toutes les gateways |
-
-Un client peut ne pas donner sa session. Pour limiter un client, utilisez `token-budget`.
-
-### mcp
-
-Offre les opérations d'une API comme outils aux agents IA. Le portail et `soaigctl tools` écrivent ses réglages depuis un
-document OpenAPI, voir [AI Gateway](ai-gateway.md#exposer-une-api-en-un-clic).
-
-| Réglage | Défaut | Rôle |
-| --- | --- | --- |
-| `path` | `/mcp` | Là où les agents se connectent, après le chemin de la route |
-| `base_path` | `/` | Chemin du service, placé avant le chemin de chaque outil |
-| `instructions` | | Conseils aux agents sur l'usage des outils |
-| `allowed_origins` | | Sites web dont les pages peuvent se connecter. Les agents hors d'un navigateur ne sont pas concernés |
-| `max_response_size` | `1048576` | Plus grande réponse qu'un outil renvoie, en octets |
-| `tools` | requis | Les outils, 500 au plus |
-
-Chaque outil a un `name`, une `description`, une `method` (`GET` par défaut) et un `path` avec ses arguments entre
-accolades. `input_schema` décrit ses arguments. `query` et `headers` disent quels arguments y vont, et `body` lequel est
-le corps JSON. `enabled: false` cache un outil aux agents. `view: data` montre sa réponse
-[en tableau ou en fiche](ai-gateway.md#un-tableau-a-la-place-du-json) dans les applications compatibles avec MCP Apps.
-
-Il se rattache à un service ou à une route. [Prometheus](#prometheus) compte les appels de chaque outil.
+<!-- plugins: ai -->
 
 ## Observabilité
 
-### correlation-id
+Mesurer, tracer et enregistrer les requêtes. [Les réglages de ces plugins](plugins/observability.md).
 
-Ajoute un identifiant pour suivre une requête d'un service à l'autre.
-
-| Réglage | Défaut | Sens |
-| --- | --- | --- |
-| `header_name` | `X-Request-ID` | En-tête qui porte l'identifiant |
-| `accept_client_id` | `true` | Garde l'identifiant du client quand il est bien formé |
-| `echo` | `true` | Renvoie l'identifiant au client |
-
-### prometheus
-
-Expose les métriques des requêtes à Prometheus, sur `/metrics` au port d'état de la gateway.
-
-| Réglage | Défaut | Sens |
-| --- | --- | --- |
-| `per_consumer` | `false` | Ajoute une étiquette par consumer. À éviter avec des milliers de consumers : chacun crée de nouvelles séries |
-
-### opentelemetry
-
-Envoie une trace des requêtes à un collecteur OpenTelemetry, en OTLP/HTTP.
-
-| Réglage | Défaut | Sens |
-| --- | --- | --- |
-| `endpoint` | obligatoire | Adresse pour les traces, comme `http://collector:4318/v1/traces` |
-| `headers` |  | En-têtes à envoyer, comme `Authorization` |
-| `service_name` | `soaig` | Nom de la gateway dans les traces |
-| `sampling_ratio` | `1` | Part des traces à enregistrer, de 0 à 1. Une trace commencée par le client garde sa propre décision |
-| `batch_size`, `flush_interval` | `200`, `1` | Taille maximale d'un lot, et secondes d'attente avant son envoi |
-
-### http-log
-
-Envoie le journal d'accès à une adresse HTTP, par lots, sous forme de tableau JSON.
-
-| Réglage | Défaut | Sens |
-| --- | --- | --- |
-| `url` | obligatoire | Adresse qui reçoit les entrées |
-| `headers` |  | En-têtes à envoyer, comme `Authorization` |
-| `batch_size`, `flush_interval` | `200`, `1` | Taille maximale d'un lot, et secondes d'attente avant son envoi |
-
-### fluent-bit
-
-Envoie chaque requête et sa réponse, en-têtes et corps compris, à l'entrée HTTP de Fluent Bit.
-
-| Réglage | Défaut | Sens |
-| --- | --- | --- |
-| `url` | obligatoire | Adresse de l'entrée HTTP. Son chemin devient le tag |
-| `headers` |  | En-têtes à envoyer, comme `Authorization` |
-| `max_body_bytes` | `65536` | Plus longue partie de chaque corps à envoyer, 262144 au plus. `0` n'envoie aucun corps |
-| `hide` |  | En-têtes et paramètres à masquer, en plus des plus courants |
-| `batch_size`, `flush_interval` | `200`, `1` | Taille maximale d'un lot, et secondes d'attente avant son envoi |
-
-!!! warning "Les corps partent tels quels"
-    Les secrets courants des en-têtes et des paramètres sont masqués, comme `Authorization`, `Cookie` ou `X-API-Key`.
-    Les corps ne sont pas modifiés : ils peuvent contenir des mots de passe et des données personnelles. Réglez
-    `max_body_bytes: 0` là où cela compte.
+<!-- plugins: observability -->
 
 ## À venir
 
@@ -414,9 +59,7 @@ Envoie chaque requête et sa réponse, en-têtes et corps compris, à l'entrée 
 ## Où s'applique un plugin
 
 Un plugin se rattache à tout un workspace, à un service, à une route ou à un consumer. Un consumer peut se
-combiner avec un service ou une route. Parmi les plugins officiels,
-`waf`, `rate-limiting`, `request-size-limiting`, les deux transformers, `llm-proxy`, `token-budget` et `agent-guard`
-acceptent un consumer. Les plugins d'IA ne se rattachent jamais à tout un workspace.
+combiner avec un service ou une route. La page de chaque plugin dit où il s'applique.
 
 ## Écrire un plugin
 

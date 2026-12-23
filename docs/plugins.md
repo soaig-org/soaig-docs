@@ -10,393 +10,44 @@ the others do not run: this is how Soaig [stays light](architecture.md#small-on-
 
 <!-- diagram: request -->
 
-Twenty come with version 0.4.0. To connect them to Prometheus, Grafana or your identity provider, see
-[Integrations](integrations.md).
-
-<!-- diagram: plugins -->
+Twenty come with version 0.4.0. They are all in the image of the gateway: choose one to read what it does, an example and
+all its settings.
 
 ## Access
 
-### key-auth
+Recognize your clients, then decide what they may use. [The settings of these plugins](plugins/access.md).
 
-Identifies the consumer from an API key.
+<!-- plugins: access -->
 
-| Setting | Default | Meaning |
-| --- | --- | --- |
-| `header_names` | `[X-API-Key]` | Headers that may carry the key, in order |
-| `query_names` | `[]` | Query parameters that may carry the key. Off by default, because URLs end up in logs |
-| `hide_credentials` | `true` | Removes the key before calling your API |
+## Security
 
-`soaigctl key` generates a key and its hash. Only the hash goes into the configuration.
+Stop the unwanted addresses and the attacks. [The settings of these plugins](plugins/security.md).
 
-#### Choose the header of the key
-
-Clients send their key in `X-API-Key`, unless you give other names:
-
-```yaml
-plugins:
-  - name: clients
-    plugin: key-auth
-    service: orders
-    config:
-      header_names: [X-Client-Key, Authorization]
-```
-
-- Your list replaces the default one: add `X-API-Key` to it if some clients still use it.
-- The gateway reads the first header of the list that is present. If its key is wrong, it does not try the next one.
-- With `Authorization`, both `Bearer <key>` and the key alone are accepted.
-- The plugin applies to a service, a route or the whole workspace, so each API can have its own header.
-- If you use [`fluent-bit`](#fluent-bit), add your header to its `hide` setting.
-
-### jwt
-
-Identifies the consumer from a signed token (JWT), checked with the public keys of its issuer.
-
-| Setting | Default | Meaning |
-| --- | --- | --- |
-| `issuer` | required | Expected issuer, the `iss` claim |
-| `jwks_uri` or `public_key` | required | Address of the public keys of the issuer, or one key in PEM format |
-| `algorithms` | `RS256`, `ES256` | Accepted signatures, also `RS384`, `RS512`, `PS256`, `ES384` and `EdDSA` |
-| `audiences` |  | Accepted audiences, the `aud` claim. Set it when the issuer serves several APIs |
-| `resource` |  | Public address that people connect to. The AI applications then find the issuer and [sign people in](connect-ai-apps.md). Without `audiences`, the `aud` claim must hold it |
-| `scopes` |  | Scopes that these applications ask the issuer for. They are not checked |
-| `consumer_claim` | `sub` | Claim compared with the `custom_id` of the consumers |
-| `consumer_required` | `true` | Refuses valid tokens that match no consumer |
-| `leeway` | `10` | Seconds of clock difference to accept |
-| `hide_credentials` | `false` | Removes the token before calling your API |
-
-Tokens signed with a shared secret are not supported.
-
-### acl
-
-Allows or denies consumers according to their groups. At least one setting is required.
-
-| Setting | Meaning |
-| --- | --- |
-| `allow` | Only consumers in one of these groups may pass |
-| `deny` | Consumers in one of these groups are refused, even if `allow` lets them in |
-
-### ip-restriction
-
-Allows or denies addresses, such as `192.0.2.7` or `10.0.0.0/8`. At least one setting is required.
-
-| Setting | Meaning |
-| --- | --- |
-| `allow` | Only these addresses may pass |
-| `deny` | These addresses are refused, even if `allow` lets them in |
-
-Behind a load balancer, set `SOAIG_TRUSTED_PROXIES` first, see [Operating Soaig](operations.md#behind-a-load-balancer).
-
-### waf
-
-Detects the attacks in the requests, such as SQL injections and scripts, then blocks them. The rules are the
-[OWASP Core Rule Set](https://coreruleset.org), run by [Coraza](https://coraza.io) inside the image of the gateway. There
-is nothing else to install.
-
-| Setting | Default | Meaning |
-| --- | --- | --- |
-| `mode` | `detect` | `detect` writes the attacks in the logs and lets them pass, `block` refuses them |
-| `paranoia_level` | `1` | From 1 to 4. A higher level finds more attacks, and more harmless requests too |
-| `threshold` | `5` | Score that makes a request an attack. A serious rule adds 5 points |
-| `exceptions` | `[]` | Rules to ignore, everywhere or in one `field` |
-| `rules` | `[]` | Your own rules: a `name`, a `field`, a `pattern` to find in it, and a `score` of 5 by default |
-| `max_body_size` | `131072` | Largest body to inspect, in bytes |
-| `on_large_body` | `refuse` | With `block`, a larger body gets a 413. `pass` accepts it without inspection |
-| `on_failure` | `refuse` | With `block`, a request gets a 503 when the engine does not answer. `pass` accepts it |
-| `timeout` | `2000` | Milliseconds to wait for the engine |
-
-Start with `detect` and open the page **Security** of the [portal](portal.md#read-what-the-waf-finds). When a harmless request
-is taken for an attack, ignore the rule from there, then change to `block`. The logs of the gateway also give the number of the
-rule and the field, to write the exception yourself:
-
-```yaml
-plugins:
-  - name: firewall
-    plugin: waf
-    route: orders
-    config:
-      mode: block
-      exceptions:
-        - { rule: 942100, field: "ARGS:json.items.*.note" }
-```
-
-The rules of OWASP only change with the image of the gateway. Add your own beside them, in the portal or in YAML:
-
-```yaml
-    config:
-      rules:
-        - { name: scanner, field: "REQUEST_HEADERS:user-agent", pattern: "(?i)sqlmap|nikto" }
-        - { name: links, field: "ARGS:json.items.*.note", pattern: "https?://", score: 3 }
-```
-
-A rule adds its `score` to the ones of OWASP when its `pattern`, a [regular expression](https://pkg.go.dev/regexp/syntax),
-is in the `field`. `ARGS` holds every parameter of the URL and of the body, `REQUEST_FILENAME` the path. The
-[page of the plugin](https://github.com/soaig-org/soaig-core/blob/main/plugins/waf/README.md) lists the others.
-
-An attack gets a 403 with the code `request_blocked`. `http-log` and `fluent-bit` send what was found with the request, and
-the metrics `soaig_waf_requests_total` and `soaig_waf_duration_seconds` count the requests and their inspection time.
-
-!!! note "What to expect"
-    - An inspection [takes time](performance.md#the-impact-of-the-waf), more with a large body. Turn the plugin on where it is useful, and measure.
-    - Only JSON, XML and forms are accepted at first. For the other types, such as PDF, add the exception
-      `{ rule: 920420 }`.
-    - The routes with this plugin share one engine. Add `rate-limiting` to them, and lower `max_body_size` to what they need:
-      many large bodies at once can keep the engine busy.
-    - If you raise `max_body_size`, raise `timeout` too. When an inspection takes longer than `timeout`, `on_failure` applies:
-      with `block`, the request gets a 503.
-    - The rules read less of some places: the attributes of an XML document and the content of an uploaded file.
-    - The answers of your APIs are not inspected.
-    - For a WebSocket, only the request that opens the connection is inspected, not the messages.
-    - Prompts often speak of code and commands, which look like attacks. Leave the routes of your models out.
+<!-- plugins: security -->
 
 ## Traffic
 
-### rate-limiting
+Set quotas and limits, and answer the browsers. [The settings of these plugins](plugins/traffic.md).
 
-Limits requests over sliding windows.
-
-| Setting | Default | Meaning |
-| --- | --- | --- |
-| `limits` | required | One to four limits, each with a `window` (`second`, `minute`, `hour`, `day`) and a `limit`. They all apply |
-| `by` | `consumer` | What is counted: `consumer`, `ip`, `header` or `route` |
-| `header_name` | | Header to count by, when `by` is `header` |
-| `shared` | `false` | Counts the requests of all the gateways together, see [Operating Soaig](operations.md#quotas-shared-between-gateways) |
-| `hide_headers` | `false` | Does not send the RateLimit headers |
-
-Requests without a consumer or without the header are counted per IP address.
-
-```yaml
-plugins:
-  - name: orders-quota
-    plugin: rate-limiting
-    route: orders
-    config:
-      limits:
-        - { window: second, limit: 20 }
-        - { window: day, limit: 10000 }
-```
-
-### request-size-limiting
-
-Refuses requests whose body is too large.
-
-| Setting | Default | Meaning |
-| --- | --- | --- |
-| `max_bytes` | required | Largest body, in bytes |
-
-The [limit of the service](operations.md#largest-request-body) applies in any case: this plugin can only go below it.
-
-### cors
-
-Lets browsers call an API from another origin.
-
-| Setting | Default | Meaning |
-| --- | --- | --- |
-| `origins` | required | Allowed origins, such as `https://app.example.com`, or `*` for any |
-| `methods` | `GET`, `HEAD`, `PUT`, `PATCH`, `POST`, `DELETE` | Allowed methods |
-| `headers` | those the browser asks for | Allowed request headers |
-| `exposed_headers` | | Response headers that scripts may read |
-| `credentials` | `false` | Allows cookies and authorization. Refused together with the `*` origin |
-| `max_age` | `600` | Seconds a browser may cache the preflight answer |
+<!-- plugins: traffic -->
 
 ## Transformation
 
-### request-transformer
+Change the headers and the parameters, without a change in your API. [The settings of these plugins](plugins/transformation.md).
 
-Changes the headers and the URL parameters of a request before it reaches your API.
-
-| Setting | Meaning |
-| --- | --- |
-| `headers.remove` | Headers to remove |
-| `headers.set` | Headers to add or replace |
-| `query.remove` | Parameters to remove |
-| `query.set` | Parameters to add or replace |
-
-```yaml
-plugins:
-  - name: orders-version
-    plugin: request-transformer
-    route: orders
-    config:
-      headers:
-        set: { X-Api-Version: "2" }
-      query:
-        remove: [debug]
-```
-
-The headers that the gateway writes itself, such as `Host` or `X-Forwarded-For`, are refused.
-
-### response-transformer
-
-Changes the headers of a response before it reaches the client.
-
-| Setting | Meaning |
-| --- | --- |
-| `headers.remove` | Headers to remove |
-| `headers.set` | Headers to add or replace |
-
-### mock
-
-Answers with a fixed response, without calling your API. Use it to work on an application before the API exists.
-
-| Setting | Default | Meaning |
-| --- | --- | --- |
-| `status` | `200` | Status of the response, from 200 to 599 |
-| `headers` |  | Headers of the response. A body is sent as `application/json`, unless you set `Content-Type` |
-| `body` |  | Text of the response |
-| `delay` | `0` | Milliseconds to wait before the answer, 60000 at most, to imitate a slow API |
-
-```yaml
-plugins:
-  - name: orders-mock
-    plugin: mock
-    route: orders
-    config:
-      body: '{"id": 42, "status": "shipped"}'
-      delay: 200
-```
-
-It runs last: authentication, quotas and CORS still apply. Each route gives a single answer.
+<!-- plugins: transformation -->
 
 ## AI
 
-The first three work together, on a service that calls a model. [AI gateway](ai-gateway.md#llm-gateway) shows a complete
-example.
+Open your APIs to agents, and control what your models cost. [The settings of these plugins](plugins/ai.md).
 
-### llm-proxy
-
-Calls an LLM provider with a key that stays in the gateway, and counts the tokens.
-
-| Setting | Default | Meaning |
-| --- | --- | --- |
-| `format` | required | `anthropic` for the Messages API, `openai` for OpenAI and every compatible service |
-| `secret` | | Name of the file that holds the key, in `SOAIG_SECRETS_DIR/<workspace>` |
-| `models` | all | Models that clients may call |
-| `aliases` | | Names that clients may use in place of a model, such as `fast` |
-| `stream_usage` | `true` | Asks for the consumption of the streams. Turn it off only for a service that refuses `stream_options` |
-
-Only the calls whose tokens can be counted pass. The key would also open the files and the batches of your account:
-those get a 404. A field written twice, or `Model` in place of `model`, gets a 400.
-
-### token-budget
-
-Gives each consumer an amount of tokens. Needs `llm-proxy`.
-
-| Setting | Default | Meaning |
-| --- | --- | --- |
-| `budgets` | required | One to three budgets, each with a `window` (`day` or `month`, in UTC) and a number of `tokens`. They all apply |
-| `weights` | `1` for each | How much a token counts: `input`, `cached_input`, `cache_write` and `output` |
-| `expected_output` | `1000` | Output tokens held for a call while it runs |
-| `alert_at` | | Part of the budget that writes a warning in the logs, such as `0.8` |
-| `shared` | `false` | Counts the tokens of all the gateways together, see [Operating Soaig](operations.md#quotas-shared-between-gateways) |
-
-Bind it to a consumer to give this one another amount:
-
-```yaml
-plugins:
-  - name: budget-of-ann
-    plugin: token-budget
-    service: openai
-    consumer: ann
-    config:
-      budgets:
-        - { window: month, tokens: 20000000 }
-```
-
-Without `shared`, a gateway that restarts counts from zero.
-
-### agent-guard
-
-Stops an AI agent that turns in circles, or whose session goes on for too long. Needs `llm-proxy`.
-
-| Setting | Default | Meaning |
-| --- | --- | --- |
-| `max_repeats` | `10` | Same tool called with the same arguments that many times in a row. `0` turns this check off |
-| `session_header` | `X-Session-ID` | Header where the agent names its session |
-| `max_calls`, `max_tokens` | | Calls and tokens that a session may use |
-| `session_ttl` | `86400` | Seconds after which the limits of a session start again |
-| `shared` | `false` | Counts the sessions of all the gateways together |
-
-A client can leave its session out. To limit a client, use `token-budget`.
-
-### mcp
-
-Offers the operations of an API as tools for AI agents. The portal and `soaigctl tools` write its settings from an
-OpenAPI document, see [AI gateway](ai-gateway.md#exposing-an-api-in-one-click).
-
-| Setting | Default | Meaning |
-| --- | --- | --- |
-| `path` | `/mcp` | Where agents connect, after the path of the route |
-| `base_path` | `/` | Path of the service that comes before the path of every tool |
-| `instructions` | | Advice for the agents on how to use the tools |
-| `allowed_origins` | | Websites whose pages may connect. Agents outside a browser are not concerned |
-| `max_response_size` | `1048576` | Largest answer that a tool returns, in bytes |
-| `tools` | required | The tools, 500 at most |
-
-Each tool has a `name`, a `description`, a `method` (`GET` by default) and a `path` with its arguments between braces.
-`input_schema` describes its arguments. `query` and `headers` say which arguments go there, and `body` which one is the
-JSON body. `enabled: false` hides a tool from the agents. `view: data` shows its answer
-[as a table or as fields](ai-gateway.md#a-table-instead-of-json) in the applications that support MCP Apps.
-
-It is bound to a service or to a route. [Prometheus](#prometheus) counts the calls of each tool.
+<!-- plugins: ai -->
 
 ## Observability
 
-### correlation-id
+Measure, trace and record the requests. [The settings of these plugins](plugins/observability.md).
 
-Adds an identifier to follow a request across services.
-
-| Setting | Default | Meaning |
-| --- | --- | --- |
-| `header_name` | `X-Request-ID` | Header that carries the identifier |
-| `accept_client_id` | `true` | Keeps the identifier of the client when it is well formed |
-| `echo` | `true` | Sends the identifier back to the client |
-
-### prometheus
-
-Exposes request metrics to Prometheus, at `/metrics` on the status port of the gateway.
-
-| Setting | Default | Meaning |
-| --- | --- | --- |
-| `per_consumer` | `false` | Adds a consumer label. Avoid it with thousands of consumers: each one creates new series |
-
-### opentelemetry
-
-Sends a trace of the requests to an OpenTelemetry collector, over OTLP/HTTP.
-
-| Setting | Default | Meaning |
-| --- | --- | --- |
-| `endpoint` | required | Address for traces, such as `http://collector:4318/v1/traces` |
-| `headers` |  | Headers to send, such as `Authorization` |
-| `service_name` | `soaig` | Name of the gateway in the traces |
-| `sampling_ratio` | `1` | Share of the traces to record, from 0 to 1. A trace started by the client keeps its own decision |
-| `batch_size`, `flush_interval` | `200`, `1` | Largest batch, and seconds to wait before sending it |
-
-### http-log
-
-Sends the access log to an HTTP address, in batches, as a JSON array.
-
-| Setting | Default | Meaning |
-| --- | --- | --- |
-| `url` | required | Address that receives the entries |
-| `headers` |  | Headers to send, such as `Authorization` |
-| `batch_size`, `flush_interval` | `200`, `1` | Largest batch, and seconds to wait before sending it |
-
-### fluent-bit
-
-Sends each request and its response, headers and bodies included, to the HTTP input of Fluent Bit.
-
-| Setting | Default | Meaning |
-| --- | --- | --- |
-| `url` | required | Address of the HTTP input. Its path becomes the tag |
-| `headers` |  | Headers to send, such as `Authorization` |
-| `max_body_bytes` | `65536` | Longest part of each body to send, 262144 at most. `0` sends no body |
-| `hide` |  | Headers and parameters to hide, on top of the usual ones |
-| `batch_size`, `flush_interval` | `200`, `1` | Largest batch, and seconds to wait before sending it |
-
-!!! warning "Bodies are sent as they are"
-    The usual secrets in the headers and the parameters are hidden, such as `Authorization`, `Cookie` or `X-API-Key`.
-    The bodies are not changed: they may hold passwords and personal data. Set `max_body_bytes: 0` where it matters.
+<!-- plugins: observability -->
 
 ## Coming next
 
@@ -408,9 +59,7 @@ Sends each request and its response, headers and bodies included, to the HTTP in
 ## Where a plugin applies
 
 A plugin can be bound to a whole workspace, to a service, to a route or to a consumer. A consumer can be
-combined with a service or a route. Among the official plugins,
-`waf`, `rate-limiting`, `request-size-limiting`, the two transformers, `llm-proxy`, `token-budget` and `agent-guard` accept a
-consumer. The AI plugins are never bound to a whole workspace.
+combined with a service or a route. The page of each plugin says where it applies.
 
 ## Writing a plugin
 
