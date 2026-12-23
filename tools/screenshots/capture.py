@@ -202,11 +202,6 @@ def infrastructure(page):
     page.locator('main a[href*="/consumers/"]').first.wait_for()
 
 
-def security(page):
-    open_path(page, "security")
-    page.locator(".security table").wait_for()
-
-
 def attacks(page):
     open_path(page, f"security/{WORKSPACE}/catalog")
     page.locator("main table").last.wait_for()
@@ -248,7 +243,6 @@ SCREENS = {
     "configuration": configuration,
     "infrastructure": infrastructure,
     "agents": agents,
-    "security": security,
     "attacks": attacks,
     "user": user,
     "account": account,
@@ -300,7 +294,7 @@ def capture_fleet(page, names):
     """Stays in the same page, which would forget the traffic if it was loaded again."""
     for name in names:
         if name == "gateway":
-            page.locator("tbody a").first.click()
+            page.locator('tbody a[href*="/gateways/"]').first.click()
             page.evaluate("scrollTo(0, 120)")  # down to the health of the targets
         for language, scheme in VARIANTS:
             preferences = page.locator(".preferences select")
