@@ -92,13 +92,14 @@ def fill():
     """
     for workspace in (WORKSPACE, "staging"):
         call("POST", "/v1/workspaces", {"name": workspace})
-    rights = {
-        "camille": {"administrator": True},
-        "lucas": {"roles": {"*": "viewer", WORKSPACE: "editor", "staging": "editor"}},
-        "sarah": {"roles": {WORKSPACE: "viewer"}},
+    people = {
+        "camille": {"last_name": "Moreau", "administrator": True},
+        "lucas": {"last_name": "Bernard", "roles": {"*": "viewer", WORKSPACE: "editor", "staging": "editor"}},
+        "sarah": {"last_name": "Petit", "roles": {WORKSPACE: "viewer"}},
     }
-    for name, right in rights.items():
-        call("POST", "/v1/users", {"name": name, "password": PASSWORDS[name], **right})
+    for name, person in people.items():
+        profile = {"first_name": name.capitalize(), "email": f"{name}@example.com"}
+        call("POST", "/v1/users", {"name": name, "password": PASSWORDS[name], **profile, **person})
 
     camille, lucas = sign_in("camille"), sign_in("lucas")
     shop = f"/v1/workspaces/{WORKSPACE}"

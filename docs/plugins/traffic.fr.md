@@ -1,0 +1,188 @@
+---
+title: "Plugins de trafic : quotas, cache, CORS, coûts"
+description: "Maîtriser le trafic de vos API avec Soaig : requêtes par seconde ou par jour, cache des réponses, navigateurs, taille des corps et prix des appels."
+---
+
+# Plugins de trafic
+
+Ils gardent votre API disponible : pas trop de requêtes, pas trop grosses, et depuis les sites que vous choisissez.
+Deux autres épargnent son travail et comptent son coût : `response-cache` et `pricing`.
+
+## cors
+
+<!-- plugin: cors -->
+
+Un navigateur ne laisse pas une page lire une API d'un autre domaine, sauf si cette API est d'accord. Ce plugin donne
+l'accord, et répond aux requêtes préliminaires à la place de votre API.
+
+```yaml
+plugins:
+  - name: website
+    plugin: cors
+    service: orders
+    config:
+      origins: ["https://app.example.com"]
+      credentials: true
+```
+
+<!-- settings: cors -->
+
+La gateway ne refuse pas les autres origines : elle n'envoie pas les en-têtes CORS, et le navigateur bloque la page. Pour
+refuser un client, utilisez [`key-auth`](access.md#key-auth) ou [`jwt`](access.md#jwt).
+
+## request-size-limiting
+
+<!-- plugin: request-size-limiting -->
+
+À utiliser là où les petits corps sont la règle, comme une connexion ou une recherche.
+
+```yaml
+plugins:
+  - name: small-orders
+    plugin: request-size-limiting
+    route: orders
+    config:
+      max_bytes: 65536
+```
+
+<!-- settings: request-size-limiting -->
+
+La [limite du service](../operations.md#taille-maximale-des-requetes) s'applique dans tous les cas : ce plugin ne peut que
+descendre en dessous.
+
+| Réponse | Raison |
+| --- | --- |
+| 413 `request_too_large` | Le corps dépasse `max_bytes` |
+| 411 `length_required` | La gateway ne peut pas connaître la taille du corps avant de le lire |
+
+## rate-limiting
+
+<!-- plugin: rate-limiting -->
+
+Il protège votre API d'un client qui demande trop, et donne à chacun son quota. Les fenêtres glissent : un client ne peut pas
+utiliser deux quotas du jour autour de minuit.
+
+```yaml
+plugins:
+  - name: orders-quota
+    plugin: rate-limiting
+    route: orders
+    config:
+      limits:
+        - { window: second, limit: 20 }
+        - { window: day, limit: 10000 }
+```
+
+<!-- settings: rate-limiting -->
+
+- `header_name` est obligatoire quand `by` vaut `header`.
+- Un quota posé sur un service est commun à toutes ses routes.
+- `shared` demande un Redis, voir [Exploiter Soaig](../operations.md#quotas-partages-entre-gateways).
+- Les réponses portent `RateLimit-Limit`, `RateLimit-Remaining` et `RateLimit-Reset`, pour la limite à laquelle il reste le
+  moins de requêtes.
+
+| Réponse | Raison |
+| --- | --- |
+| 429 `rate_limited` | Une limite est atteinte. `Retry-After` donne les secondes à attendre. La requête refusée n'est pas comptée |
+
+## response-cache
+
+<!-- plugin: response-cache -->
+
+Votre API travaille moins, et vos clients
+attendent moins.
+
+```yaml
+plugins:
+  - name: catalog-cache
+    plugin: response-cache
+    service: catalog
+    config:
+      ttl: 60
+```
+
+<!-- settings: response-cache -->
+
+Les réponses 200, 301 et 308 à un GET sont gardées. Votre API a le dernier mot : `Cache-Control`, `Expires` et `Vary` sont
+respectés, et une réponse avec un cookie n'est jamais gardée. L'en-tête de réponse `Cache-Status` dit ce qui s'est passé :
+`Soaig; hit` quand la réponse vient du cache.
+
+Par défaut, une réponse ne revient qu'au client qui l'a demandée : le même consumer, avec les mêmes en-têtes `Authorization` et
+`Cookie`. Quand votre API donne les mêmes réponses à tout le monde, `per_client: false` les partage. Les clients ont toujours
+besoin de leur clé, et leurs quotas comptent toujours.
+
+Un POST, PUT, PATCH ou DELETE que votre API accepte fait oublier les réponses de la même adresse, quand il passe par la même
+route.
+
+!!! warning "Quand votre API vérifie elle-même une clé"
+    Si votre API lit une clé dans un autre en-tête, comme `X-API-Key`, ajoutez cet en-tête à `vary_headers`. Sans lui, un client
+    pourrait recevoir la réponse d'un autre.
+
+Chaque gateway a son propre cache, qu'un redémarrage vide. Un changement qui passe par une gateway laisse l'ancienne réponse aux
+autres jusqu'à son expiration. `SOAIG_CACHE_SIZE` limite la mémoire pour toutes les réponses d'une gateway, `64m` par défaut :
+une fois pleine, les réponses qui n'ont pas servi depuis le plus longtemps partent en premier.
+
+## mock
+
+<!-- plugin: mock -->
+
+À utiliser pour travailler sur une application avant que son API existe.
+
+```yaml
+plugins:
+  - name: orders-mock
+    plugin: mock
+    route: orders
+    config:
+      body: '{"id": 42, "status": "shipped"}'
+      delay: 200
+```
+
+<!-- settings: mock -->
+
+Il passe en dernier : l'authentification, les quotas et CORS s'appliquent toujours. Chaque route donne une seule réponse. Les
+statuts 204, 205 et 304 n'acceptent pas de `body`.
+
+## pricing
+
+<!-- plugin: pricing -->
+
+À utiliser pour répartir le coût d'une API entre des équipes, ou savoir ce qu'un partenaire vous doit.
+
+```yaml
+plugins:
+  - name: price-of-payments
+    plugin: pricing
+    service: payments
+    config: { price: 0.012, currency: EUR }
+  - name: price-for-acme
+    plugin: pricing
+    service: payments
+    consumer: acme
+    config: { price: 0.010, currency: EUR }
+```
+
+<!-- settings: pricing -->
+
+Ici, `acme` paie 0,010 par appel, et les autres 0,012.
+
+Un appel compte quand votre service l'a reçu et n'a pas échoué : une réponse 4xx compte, une 5xx non. Les appels que la gateway
+refuse ne comptent pas, ni ceux auxquels répond un plugin comme `mock` ou un cache. Un appel relancé compte une fois.
+
+Lisez les coûts sur la [page Coûts du portail](../portal.md#lire-les-couts), ou demandez à l'[Admin API](../admin-api.md#etat-de-la-plateforme) du
+JSON ou un fichier CSV :
+
+```bash
+curl -H "Authorization: Bearer $SOAIG_ADMIN_TOKEN" \
+  "http://localhost:8001/v1/costs?month=2026-12&workspace=default&format=csv"
+```
+
+C'est une estimation, pas une facture :
+
+- Une gateway envoie ses comptes toutes les 10 secondes, et une dernière fois quand elle s'arrête. Une gateway tuée perd les appels
+  qu'elle n'avait pas encore envoyés.
+- Un nouveau prix s'applique aux appels suivants. Le mois a alors une ligne pour chaque prix.
+- Les mois sont en UTC, et rien n'est arrondi.
+- Les coûts restent quand vous supprimez un consumer, une route ou un service. Ils partent avec leur workspace.
+
+Le plugin a besoin du control plane, et n'a aucun effet en mode autonome.

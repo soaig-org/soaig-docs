@@ -115,7 +115,7 @@ def test_every_language_shows_the_same_commands():
         without_comments = re.sub(r"\s*#.*", "", "\n".join(block.findall(path.read_text(encoding="utf-8"))))
         return without_comments.split()
 
-    for french in (ROOT / "docs").glob("*.fr.md"):
+    for french in (ROOT / "docs").rglob("*.fr.md"):
         english = french.with_name(french.name.replace(".fr.md", ".md"))
         assert samples(english) == samples(french), english.name
 
@@ -126,3 +126,17 @@ def test_every_tab_has_its_icon(home):
     tabs = re.findall(r'<li class="md-tabs__item.*?</li>', html, re.S)
     assert tabs
     assert not [tab for tab in tabs if "md-tabs__icon" not in tab]
+
+
+def test_every_plugin_is_documented(pages):
+    plugins = json.loads((ROOT / "data/plugins.json").read_text(encoding="utf-8"))["plugins"]
+    for language in ("", "fr/"):
+        catalog = pages[f"{ORIGIN}{language}plugins/"]
+        chapters = {link.partition("/#")[0] for link in catalog.links if link.partition("/#")[2] in plugins}
+        documented = set().union(*(pages[f"{catalog.url}{chapter}/"].ids for chapter in chapters))
+        assert set(plugins) <= catalog.ids & documented
+    for path in (ROOT / "docs/plugins").glob("*.md"):
+        text = path.read_text(encoding="utf-8")
+        titles = [name for name in re.findall(r"^## (\S+)$", text, re.M) if name in plugins]
+        for marker in ("plugin", "settings"):
+            assert re.findall(rf"<!-- {marker}: (\S+) -->", text) == titles, path.name

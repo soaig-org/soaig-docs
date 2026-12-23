@@ -30,5 +30,5 @@ feature is only planned.
 | Service | One of your APIs, with its address |
 | Route | The rule that sends a request to a service: host, path, method |
 | Consumer | A client of your APIs: an application, a partner, an agent |
-| Plugin | A policy applied to requests, attached to a service, a route or a consumer |
+| Plugin | A policy applied to requests, attached to a workspace, a service, a route or a consumer |
 | Snapshot | A complete and versioned configuration, sent to the gateways |

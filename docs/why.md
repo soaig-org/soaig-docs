@@ -15,9 +15,9 @@ its own way. Soaig puts one door in front of all of them, with the same rules fo
 
 | Your question | Without a gateway | With Soaig |
 | --- | --- | --- |
-| Who can call our APIs? | Each project has its own keys and its own rules | One place for the [identities, the rights and the quotas](plugins.md#access) |
+| Who can call our APIs? | Each project has its own keys and its own rules | One place for the [identities, the rights and the quotas](plugins/access.md) |
 | Who changed this rule? | You search in the code of ten projects | An [audit log](admin-api.md#users-and-roles) tells who, when, and what was there before |
-| How much AI do we consume? | You find out on the invoice | An [amount of tokens](plugins.md#token-budget) for each client, per day or per month, and a refusal beyond it |
+| How much AI do we consume? | You find out on the invoice | An [amount of tokens](plugins/ai.md#token-budget) for each client, per day or per month, and a refusal beyond it |
 | Where are the keys of the AI providers? | In the code and on the laptops | In a [file of the gateway](ai-gateway.md#llm-gateway): the teams use a Soaig key |
 | What happens if the administration stops? | It depends on the tool | The gateways [keep serving](architecture.md#configuration-without-interruption) their last configuration |
 
@@ -38,10 +38,10 @@ can run [its own gateways](deployment.md#separate-the-projects). People sign in 
 
 ### What you no longer write
 
-- The check of the keys and of the [tokens](plugins.md#jwt), and the refusals that go with it.
-- The [quotas](plugins.md#rate-limiting), and the count between several servers.
-- The [headers for the browsers](plugins.md#cors), the access logs, the [metrics](plugins.md#prometheus) and the
-  [traces](plugins.md#opentelemetry).
+- The check of the keys and of the [tokens](plugins/access.md#jwt), and the refusals that go with it.
+- The [quotas](plugins/traffic.md#rate-limiting), and the count between several servers.
+- The [headers for the browsers](plugins/traffic.md#cors), the access logs, the [metrics](plugins/observability.md#prometheus) and the
+  [traces](plugins/observability.md#opentelemetry).
 - The retries and the [health checks](operations.md#health-checks) when a server is down.
 
 Your code receives the requests that passed, and does what only it can do.
@@ -77,7 +77,7 @@ the requests in progress. You prefer a screen or a script? The [portal](portal.m
 ## When you do not need it
 
 - You have one API, called by one application that you also write. A library in your code is enough.
-- You need a gateway in production today. Version 0.4 is there to try: the [roadmap](roadmap.md) says what is missing before 1.0.
+- You need a gateway in production today. Version 0.5 is there to try: the [roadmap](roadmap.md) says what is missing before 1.0.
 - You want someone else to run it for you. Soaig is not sold as a service.
 
 A gateway also adds one step to each request, and one more program to run. We

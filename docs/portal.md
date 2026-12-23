@@ -10,7 +10,7 @@ configuration without writing a file.
 
 <!-- screenshot: fleet | The fleet page: requests per second, errors, and the state of three gateways -->
 
-The screenshots show version 0.4.0, with the APIs of an imaginary shop. Click one to see it in full size.
+The screenshots show version 0.5.0, with the APIs of an imaginary shop. Click one to see it in full size.
 
 ## Sign in
 
@@ -59,6 +59,9 @@ page updates by itself. Move the pointer over the chart to read a moment.
 
 The chart starts when you open the portal: it keeps no history. To keep one, connect
 [Prometheus and Grafana](integrations.md).
+
+When a route has the plugin [geoip](plugins/security.md#geoip), a map shows how many requests came from each country in the last hour.
+Move the pointer over a disc, or over a row of the table, to read it. The routes without this plugin are not counted.
 
 Below, a summary of the workspaces shows first the ones that need care. Then comes the list of the gateways:
 
@@ -133,15 +136,18 @@ service that is off stops all its routes. Nothing is lost: turn it on, and the t
 
 ## Protect an API
 
-Each rule is a [plugin](plugins.md). On the page of a route, choose **New plugin**, then pick one.
+Each rule is a [plugin](plugins.md). On the page of a route, open the tab **Plugins**, choose **Add a plugin**, then pick one.
 
 <!-- screenshot: plugins | The catalog of plugins, by category -->
 
-A plugin applies to a service, a route or a consumer. Without any of them, it applies to all the traffic of the workspace.
+A service, a consumer and a workspace have the same tab. A plugin of the workspace applies to all its traffic.
+
+The tab lists everything that applies there, from the first to the last to run, with what comes from the service or from the
+workspace. To change the order, drag a plugin or use its arrows: see [Order of the plugins](plugins/order.md).
 
 ### Ask for an API key
 
-1. On the page of the route, add the `key-auth` plugin. Calls without a key now get a `401` answer.
+1. In the tab **Plugins** of the route, add `key-auth`. Calls without a key now get a `401` answer.
 2. In **Consumers**, create the application that calls your API.
 3. On its page, choose **New API key**. You can set an end date.
 
@@ -151,7 +157,7 @@ A plugin applies to a service, a route or a consumer. Without any of them, it ap
     Copy it at once. Soaig only keeps its hash: if you lose it, delete it and create another one.
 
 The application sends its key in the `X-API-Key` header. To use
-[another header](plugins.md#choose-the-header-of-the-key), change `header_names` in the settings of the plugin.
+[another header](plugins/access.md#choose-the-header-of-the-key), change `header_names` in the settings of the plugin.
 
 ### Set a quota
 
@@ -167,7 +173,7 @@ list of plugins.
 
 ### Read what the WAF finds
 
-The page **Security** shows what the plugin [`waf`](plugins.md#waf) found in the last 24 hours: the suspicious requests by hour,
+The page **Security** shows what the plugin [`waf`](plugins/security.md#waf) found in the last 24 hours: the suspicious requests by hour,
 and the routes that they target. Choose a route to see the rules that match the most and its last requests. **Details** tells
 why a request looks like an attack: its rules, and the fields where they match. The values of the fields never leave the
 gateway.
@@ -182,7 +188,7 @@ alert, use the metric `soaig_waf_requests_total` in Prometheus, or send the logs
 
 ### Follow the token quotas
 
-When the plugin [`token-budget`](plugins.md#token-budget) limits the calls to your models, the page **Quotas** shows what each
+When the plugin [`token-budget`](plugins/ai.md#token-budget) limits the calls to your models, the page **Quotas** shows what each
 consumer used today or this month, what is left, and when the count goes back to zero. The ones that are the closest to their limit
 come first.
 
@@ -195,7 +201,7 @@ A consumer appears after its first call of the day or of the month. The past day
 
 ### Read the costs
 
-When the plugin [`pricing`](plugins.md#pricing) gives a price to your calls, the page **Costs** shows what the month costs so far, what it
+When the plugin [`pricing`](plugins/traffic.md#pricing) gives a price to your calls, the page **Costs** shows what the month costs so far, what it
 will cost at this pace, and what the month before cost. The menu shows this page once a first call has a price.
 
 Group the costs by consumer, service, route or workspace, and choose a name to see each of its routes and prices. **Export as CSV** gives
@@ -233,7 +239,7 @@ A workspace holds its own services, routes, consumers and plugins, for a team or
 the list of workspaces to create one. Only an empty workspace can be deleted.
 
 A route of one workspace can take the traffic of another, if both use the same host and path. To prevent it, an
-administrator chooses **Domains** on the line of a workspace, then what it serves:
+administrator opens the workspace, then its tab **Domains**, and chooses what it serves:
 
 - **All the traffic**: a route without host answers on every domain, except those of other workspaces.
 - **Specific domains**: a route without host answers on all of these. The other workspaces can no longer use them.
@@ -241,10 +247,14 @@ administrator chooses **Domains** on the line of a workspace, then what it serve
 The form of a route shows the domains of its workspace. See
 [reserve hosts for a workspace](admin-api.md#reserve-hosts-for-a-workspace).
 
+The tab **Allowed plugins** limits what a team may use. Without a choice, every plugin is allowed.
+
 ## Users and roles
 
-An administrator creates an account for each person in **Users**, then gives them their password. They can change it from
-their account.
+An administrator creates an account for each person in **Users**: a username, a first and a last name, an email address
+and a password. The person signs in with the username or the address, and can change the password from their account.
+
+With single sign-on, the names and the address come from the identity provider, and are read again at each sign in.
 
 <!-- screenshot: user | The rights of a user: viewer everywhere, editor in two workspaces -->
 

@@ -35,7 +35,29 @@ Un plugin qui refuse une requête arrête la file : les suivants ne la contrôle
 C'est aussi pourquoi un réglage de consumer ne peut changer que ce qui vient après l'authentification : avant elle, la gateway ne sait
 pas qui appelle.
 
-Le nombre derrière cet ordre est la `priority` du fichier `plugin.yaml` de chaque plugin : la plus haute passe en premier.
+## Changer l'ordre
+
+Cet ordre convient à la plupart des API. Depuis la version 0.5.0, vous pouvez donner une autre place à un plugin, avec une `priority` de 1 à
+10000 : la plus haute passe en premier. `GET /v1/plugins` donne le nombre habituel de chacun, comme 1000 pour `key-auth` et 900
+pour `rate-limiting`. Dans le portail, glissez le plugin dans l'onglet **Plugins** d'une route, d'un service ou d'un workspace.
+
+Ce quota passe avant l'authentification. Il ralentit aussi ceux qui essaient des clés au hasard :
+
+```yaml
+plugins:
+  - name: attempts
+    plugin: rate-limiting
+    route: orders
+    priority: 1100
+    config: { by: ip, limits: [{ window: minute, limit: 60 }] }
+```
+
+!!! warning "Ce qui passe avant l'authentification ne connaît pas le consumer"
+    Un quota par consumer compte alors par adresse, et les réglages d'un consumer ne s'appliquent pas. Le portail vous prévient. Pour
+    la même raison, un plugin réglé sur un consumer n'a pas de `priority`.
+
+La `priority` appartient au réglage qui s'applique : quand une route règle de nouveau le plugin sans en donner, il reprend sa place
+habituelle.
 
 ## Quand plusieurs niveaux règlent le même plugin
 

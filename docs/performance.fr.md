@@ -84,7 +84,7 @@ GATEWAY_CPUS=0-3 UPSTREAM_CPUS=4-7 LOAD_CPUS=8-14 CONNECTIONS=256 \
 
 ## L'impact du WAF
 
-Le [WAF](plugins.md#waf) lit chaque requête avec des centaines de règles, ce qui prend du temps de calcul. C'est le plugin le plus
+Le [WAF](plugins/security.md#waf) lit chaque requête avec des centaines de règles, ce qui prend du temps de calcul. C'est le plugin le plus
 coûteux que nous avons mesuré : voici la même gateway sans lui, puis avec lui.
 
 <!-- diagram: performance-waf -->

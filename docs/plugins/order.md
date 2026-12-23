@@ -34,7 +34,28 @@ moment whether you bind it to the service, to the route or to the consumer.
 A plugin that refuses a request stops the line: the next ones do not check it, but those that record still see it. This is also why a
 setting for a consumer can only change what comes after the authentication: before it, the gateway does not know who calls.
 
-The number behind this order is the `priority` in the `plugin.yaml` of each plugin: the highest runs first.
+## Change the order
+
+This order suits most APIs. From version 0.5.0, you can give a plugin another place, with a `priority` from 1 to 10000: the
+highest runs first. `GET /v1/plugins` gives the usual number of each one, such as 1000 for `key-auth` and 900 for
+`rate-limiting`. In the portal, drag the plugin in the tab **Plugins** of a route, a service or a workspace.
+
+This quota comes before the authentication. It also slows down those who try keys at random:
+
+```yaml
+plugins:
+  - name: attempts
+    plugin: rate-limiting
+    route: orders
+    priority: 1100
+    config: { by: ip, limits: [{ window: minute, limit: 60 }] }
+```
+
+!!! warning "What comes before the authentication does not know the consumer"
+    A quota by consumer then counts by address, and the settings of a consumer do not apply. The portal warns you. For the same
+    reason, a plugin set on a consumer has no `priority`.
+
+The `priority` belongs to the setting that applies: when a route sets the plugin again without one, it is back in its usual place.
 
 ## When several levels set the same plugin
 

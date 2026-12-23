@@ -18,7 +18,7 @@ les mêmes règles pour vos agents IA.
 [Essayer Soaig](getting-started.md){ .md-button .md-button--primary }
 [Voir le code](https://github.com/soaig-org/soaig-core){ .md-button }
 
-Open source. Version 0.4 à essayer, pas encore prête pour la production.
+Open source. Version 0.5 à essayer, pas encore prête pour la production.
 { .soaig-hero__status }
 
 </div>
@@ -102,7 +102,7 @@ Rust, sert 4 à 11 fois plus de requêtes que le précédent. Il coûte encore u
 
 Une adresse qui insiste peut être bannie, sur l'avis d'AbuseIPDB si vous le choisissez.
 
-[Voir les mesures](performance.md#limpact-du-waf){ .soaig-more } · [Voir les bannissements](plugins.md#ban){ .soaig-more }
+[Voir les mesures](performance.md#limpact-du-waf){ .soaig-more } · [Voir les bannissements](plugins/security.md#ban){ .soaig-more }
 
 </div>
 

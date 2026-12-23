@@ -33,7 +33,7 @@ Sign-in means OAuth: each person signs in with the account of your company, and 
 
 #### Private data: people sign in
 
-Your identity provider signs people in and issues the tokens. The plugin [`jwt`](plugins.md#jwt) checks them, and
+Your identity provider signs people in and issues the tokens. The plugin [`jwt`](plugins/access.md#jwt) checks them, and
 `resource` tells the applications where to sign in:
 
 ```yaml

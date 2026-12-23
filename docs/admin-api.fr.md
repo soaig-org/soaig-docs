@@ -63,9 +63,13 @@ avant et après :
 ```bash
 curl -X POST http://localhost:8001/v1/users \
   -H "Authorization: Bearer $SOAIG_ADMIN_TOKEN" \
-  -d '{"name": "ada", "password": "change me at once", "roles": {"default": "editor"}}'
+  -d '{"name": "ada", "first_name": "Ada", "last_name": "Lovelace", "email": "ada@example.com",
+       "password": "change me at once", "roles": {"default": "editor"}}'
 curl "http://localhost:8001/v1/audit?workspace=default" -H "Authorization: Bearer $SOAIG_ADMIN_TOKEN"
 ```
+
+Le prénom, le nom et l'adresse e-mail sont facultatifs. Chacun se connecte avec son identifiant ou avec son adresse, qui
+n'appartient qu'à un seul compte. Le journal d'audit dit que ces informations ont changé, sans les montrer.
 
 Un script utilise un jeton qui porte un nom et une date de fin, avec les droits de son utilisateur.
 
@@ -123,6 +127,23 @@ curl -X PUT http://localhost:8001/v1/workspaces/default \
     Un workspace sans liste peut avoir une route sans hôte. Elle reçoit alors les requêtes vers vos hôtes réservés qu'aucune
     autre route ne prend. Quand chaque workspace a sa liste, cela ne peut pas arriver.
 
+## Choisir les plugins d'un workspace
+
+Chaque workspace peut utiliser tous les plugins. Depuis la version 0.5.0, un administrateur peut les choisir :
+
+```bash
+curl -X PUT http://localhost:8001/v1/workspaces/default \
+  -H "Authorization: Bearer $SOAIG_ADMIN_TOKEN" \
+  -d '{"plugins": ["key-auth", "rate-limiting"]}'
+```
+
+- La liste n'active rien. Elle dit ce que le workspace peut utiliser, et vaut pour tout le monde, administrateurs compris.
+- Une liste qui oublie un plugin utilisé est refusée, avec le nom de ce qui l'utilise. Un plugin désactivé compte aussi.
+- `null` autorise de nouveau tous les plugins, y compris les futurs. Une liste vide n'en autorise aucun.
+- Cette requête ne change pas les hôtes, et celle des hôtes ne change pas les plugins.
+
+Pour choisir ce qu'une gateway charge, quel que soit le workspace, utilisez [`SOAIG_PLUGINS`](architecture.md#leger-par-choix).
+
 ## Vérifiée avant d'être enregistrée
 
 Un changement est vérifié dans son ensemble. Une configuration qu'une gateway ne pourrait pas exécuter est
@@ -137,7 +158,8 @@ gateways appliquent en quelques secondes.
 | `GET /v1/clusters` | Les [clusters de gateways](deployment.md#separer-les-projets) et leurs workspaces |
 | `GET /v1/activity` | Quels services répondent, et quels consumers les utilisent |
 | `GET /v1/token-budgets` | Ce que chaque consumer a consommé de son [budget de tokens de LLM](ai-gateway.md#suivre-le-budget-de-chaque-consumer) |
-| `GET /v1/costs` | Ce que coûtent chaque mois les [appels qui ont un prix](plugins.md#pricing), en JSON ou en CSV |
+| `GET /v1/costs` | Ce que coûtent chaque mois les [appels qui ont un prix](plugins/traffic.md#pricing), en JSON ou en CSV |
+| `GET /v1/traffic/countries` | Combien de requêtes sont venues de chaque pays depuis une heure, avec le plugin [geoip](plugins/security.md#geoip) |
 | `GET /v1/snapshot` | La version de la configuration active |
 | `GET /v1/plugins` | Les plugins disponibles et le schéma de leur configuration |
 | `GET /metrics` | Les [métriques du control plane](integrations.md#savoir-quelles-gateways-sont-en-retard), pour Prometheus |

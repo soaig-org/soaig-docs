@@ -18,7 +18,7 @@ la dernière colonne donne l'étape prévue, voir la [feuille de route](roadmap.
 | gRPC | [Services et méthodes](operations.md#services-grpc), flux dans les deux sens, erreurs au format gRPC | Disponible |
 | Configuration à chaud | Une nouvelle configuration s'applique en quelques secondes, sans requête perdue | Disponible |
 | Fichiers déclaratifs | YAML gardé dans Git, avec simulation | Disponible |
-| Workspaces | Une configuration séparée pour chaque équipe | Disponible |
+| Workspaces | Une configuration séparée pour chaque équipe, avec [les plugins que vous autorisez](admin-api.md#choisir-les-plugins-dun-workspace) | Disponible |
 | Clusters | Des gateways qui ne reçoivent que les [workspaces de leur projet](deployment.md#separer-les-projets) | Disponible |
 | Chart Helm | [Installation sur Kubernetes](deployment.md#installer-le-chart), 1.30 ou plus | Disponible |
 | Mode autonome | Une gateway et un fichier, sans control plane ni base de données | Disponible |
@@ -33,14 +33,14 @@ la dernière colonne donne l'étape prévue, voir la [feuille de route](roadmap.
 | Clés d'API | Plusieurs clés par consumer, avec une date d'expiration. Seul leur hash est gardé | Disponible |
 | JWT | Jetons vérifiés avec les clés publiques de leur émetteur | Disponible |
 | Restriction d'IP | Adresses autorisées ou refusées | Disponible |
-| Pays | Clients [autorisés ou refusés selon leur pays](plugins.md#geoip), sans appeler un autre service | Disponible |
-| Pare-feu applicatif (WAF) | Attaques [détectées, puis bloquées](plugins.md#waf), avec les règles de l'OWASP | Disponible |
-| Bannissement | Adresses qui attaquent encore et encore [refusées pour un temps](plugins.md#ban), sur l'avis d'AbuseIPDB si vous le voulez | Disponible |
-| Comptes d'un SaaS | Vos clients utilisent [un service avec un compte](plugins.md#upstream-auth) qui reste dans la gateway : token d'API, mot de passe ou OAuth | Disponible |
+| Pays | Clients [autorisés ou refusés selon leur pays](plugins/security.md#geoip), sans appeler un autre service | Disponible |
+| Pare-feu applicatif (WAF) | Attaques [détectées, puis bloquées](plugins/security.md#waf), avec les règles de l'OWASP | Disponible |
+| Bannissement | Adresses qui attaquent encore et encore [refusées pour un temps](plugins/security.md#ban), sur l'avis d'AbuseIPDB si vous le voulez | Disponible |
+| Comptes d'un SaaS | Vos clients utilisent [un service avec un compte](plugins/access.md#upstream-auth) qui reste dans la gateway : token d'API, mot de passe ou OAuth | Disponible |
 | Groupes | Routes autorisées ou refusées selon le groupe du consumer | Disponible |
 | Rate limiting | Quotas par consumer, adresse, en-tête ou route, sur chaque gateway ou partagés entre elles | Disponible |
-| Coûts | Un [prix par appel](plugins.md#pricing), et ce que coûte chaque mois par consumer, service et route, avec un export en CSV | Disponible |
-| Cache des réponses | Réponses d'un service [redonnées depuis la mémoire](plugins.md#response-cache), sans mélanger les clients | Disponible |
+| Coûts | Un [prix par appel](plugins/traffic.md#pricing), et ce que coûte chaque mois par consumer, service et route, avec un export en CSV | Disponible |
+| Cache des réponses | Réponses d'un service [redonnées depuis la mémoire](plugins/traffic.md#response-cache), sans mélanger les clients | Disponible |
 | CORS | Appels depuis un navigateur sur une autre origine | Disponible |
 | Taille des requêtes | Un [corps maximal](operations.md#taille-maximale-des-requetes) pour chaque API | Disponible |
 | Transformations | En-têtes et paramètres d'URL ajoutés, remplacés ou retirés | Disponible |
@@ -75,7 +75,7 @@ la dernière colonne donne l'étape prévue, voir la [feuille de route](roadmap.
 | LLM Gateway | Des [fournisseurs de modèles](ai-gateway.md#llm-gateway) appelés avec une clé qui reste dans la gateway | Disponible |
 | Budgets de tokens | Un montant de tokens de LLM pour chaque consumer, par jour ou par mois, avec [sa consommation](ai-gateway.md#suivre-le-budget-de-chaque-consumer) | Disponible |
 | Garde des agents | Les agents qui tournent en boucle, ou dont la session est trop longue, sont arrêtés | Disponible |
-| Cache LLM | La réponse à [une requête identique](plugins.md#llm-cache) redonnée, sans appeler le fournisseur | Disponible |
+| Cache LLM | La réponse à [une requête identique](plugins/ai.md#llm-cache) redonnée, sans appeler le fournisseur | Disponible |
 | Repli entre LLM | [Un autre fournisseur](ai-gateway.md#quand-un-fournisseur-est-en-panne) quand le premier est en panne, lent ou surchargé | Disponible |
 
 Plus de détails dans [AI Gateway et MCP](ai-gateway.md).

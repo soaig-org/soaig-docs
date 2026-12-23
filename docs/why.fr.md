@@ -15,9 +15,9 @@ Chaque projet les protège à sa façon. Soaig met une seule porte devant toutes
 
 | Votre question | Sans gateway | Avec Soaig |
 | --- | --- | --- |
-| Qui peut appeler nos API ? | Chaque projet a ses clés et ses règles | Un seul endroit pour les [identités, les droits et les quotas](plugins.md#acces) |
+| Qui peut appeler nos API ? | Chaque projet a ses clés et ses règles | Un seul endroit pour les [identités, les droits et les quotas](plugins/access.md) |
 | Qui a changé cette règle ? | Vous cherchez dans le code de dix projets | Un [journal d'audit](admin-api.md#utilisateurs-et-roles) dit qui, quand, et ce qu'il y avait avant |
-| Combien d'IA consommons-nous ? | Vous le découvrez sur la facture | Un [montant de tokens](plugins.md#token-budget) pour chaque client, par jour ou par mois, et un refus au-delà |
+| Combien d'IA consommons-nous ? | Vous le découvrez sur la facture | Un [montant de tokens](plugins/ai.md#token-budget) pour chaque client, par jour ou par mois, et un refus au-delà |
 | Où sont les clés des fournisseurs d'IA ? | Dans le code et sur les ordinateurs portables | Dans un [fichier de la gateway](ai-gateway.md#llm-gateway) : les équipes utilisent une clé Soaig |
 | Que se passe-t-il si l'administration s'arrête ? | Cela dépend de l'outil | Les gateways [continuent de servir](architecture.md#configuration-sans-interruption) leur dernière configuration |
 
@@ -38,10 +38,10 @@ propres API, et peut avoir [ses propres gateways](deployment.md#separer-les-proj
 
 ### Ce que vous n'écrivez plus
 
-- Le contrôle des clés et des [jetons](plugins.md#jwt), et les refus qui vont avec.
-- Les [quotas](plugins.md#rate-limiting), et le compte entre plusieurs serveurs.
-- Les [en-têtes pour les navigateurs](plugins.md#cors), les journaux d'accès, les [métriques](plugins.md#prometheus) et les
-  [traces](plugins.md#opentelemetry).
+- Le contrôle des clés et des [jetons](plugins/access.md#jwt), et les refus qui vont avec.
+- Les [quotas](plugins/traffic.md#rate-limiting), et le compte entre plusieurs serveurs.
+- Les [en-têtes pour les navigateurs](plugins/traffic.md#cors), les journaux d'accès, les [métriques](plugins/observability.md#prometheus) et les
+  [traces](plugins/observability.md#opentelemetry).
 - Les nouveaux essais et les [contrôles de santé](operations.md#controles-de-sante) quand un serveur est en panne.
 
 Votre code reçoit les requêtes qui ont passé la porte, et fait ce que lui seul sait faire.
@@ -78,7 +78,7 @@ même chose.
 ## Quand vous n'en avez pas besoin
 
 - Vous avez une seule API, appelée par une seule application que vous écrivez aussi. Une bibliothèque dans votre code suffit.
-- Il vous faut une gateway en production aujourd'hui. La version 0.4 est là pour essayer : la [feuille de route](roadmap.md) dit ce qui
+- Il vous faut une gateway en production aujourd'hui. La version 0.5 est là pour essayer : la [feuille de route](roadmap.md) dit ce qui
   manque avant la 1.0.
 - Vous voulez que quelqu'un d'autre s'en occupe pour vous. Soaig n'est pas vendu comme un service.
 

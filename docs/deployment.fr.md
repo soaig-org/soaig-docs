@@ -62,7 +62,7 @@ docker run -d --name soaig-control-plane --restart unless-stopped \
   -p 8005:8005 -p 127.0.0.1:8001:8001 \
   -e SOAIG_DATABASE_URL -e SOAIG_ADMIN_TOKEN \
   -v "$PWD/certs/control-plane:/etc/soaig/tls:ro" \
-  ltoinel/soaig-control-plane:0.4.0
+  ltoinel/soaig-control-plane:0.5.0
 ```
 
 !!! warning "Gardez l'Admin API privée"
@@ -79,7 +79,7 @@ sudo chown -R 65532:65532 orders-1
 docker run -d --name soaig-gateway --restart unless-stopped -p 8000:8000 \
   -e SOAIG_CONTROL_PLANE=soaig.example.com:8005 \
   -v "$PWD/orders-1:/etc/soaig/tls:ro" -v soaig-state:/var/lib/soaig \
-  ltoinel/soaig-gateway:0.4.0
+  ltoinel/soaig-gateway:0.5.0
 ```
 
 Le volume garde la dernière configuration : la gateway peut redémarrer même si le control plane est arrêté.
@@ -114,7 +114,7 @@ sudo chown -R 65532:65532 payments
 docker run -d --name soaig-gateway --restart unless-stopped -p 8000:8000 \
   -e SOAIG_CONTROL_PLANE=soaig.example.com:8005 -e SOAIG_CLUSTER=payments \
   -v "$PWD/payments:/etc/soaig/tls:ro" -v soaig-state:/var/lib/soaig \
-  ltoinel/soaig-gateway:0.4.0
+  ltoinel/soaig-gateway:0.5.0
 ```
 
 La gateway reçoit le contenu de ses workspaces et rien d'autre. Le certificat prouve le nom : un projet ne peut donc pas
@@ -214,7 +214,7 @@ controlPlane:
 
 ### Donner à la gateway les clés des autres services
 
-Les plugins [`llm-proxy`](plugins.md#llm-proxy) et [`upstream-auth`](plugins.md#upstream-auth) les lisent dans un secret Kubernetes par workspace. Ici, la clé `openai` du secret
+Les plugins [`llm-proxy`](plugins/ai.md#llm-proxy) et [`upstream-auth`](plugins/access.md#upstream-auth) les lisent dans un secret Kubernetes par workspace. Ici, la clé `openai` du secret
 `llm-keys` donne `secret: openai` aux plugins du workspace `default` :
 
 ```yaml

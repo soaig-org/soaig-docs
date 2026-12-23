@@ -10,7 +10,7 @@ Le portail est l'interface web de Soaig. Vous y suivez le trafic de vos gateways
 
 <!-- screenshot: fleet | La page Flotte : requêtes par seconde, erreurs et état de trois gateways -->
 
-Les copies d'écran montrent la version 0.4.0, avec les API d'une boutique imaginaire. Cliquez sur l'une d'elles pour la
+Les copies d'écran montrent la version 0.5.0, avec les API d'une boutique imaginaire. Cliquez sur l'une d'elles pour la
 voir en grand.
 
 ## Se connecter
@@ -61,6 +61,10 @@ réunies. La page se met à jour toute seule. Passez le pointeur sur la courbe p
 
 La courbe commence quand vous ouvrez le portail : il ne garde pas d'historique. Pour en avoir un, branchez
 [Prometheus et Grafana](integrations.md).
+
+Quand une route a le plugin [geoip](plugins/security.md#geoip), une carte montre combien de requêtes sont venues de chaque pays depuis
+une heure. Passez le pointeur sur un disque, ou sur une ligne du tableau, pour le lire. Les routes sans ce plugin ne sont pas
+comptées.
 
 En dessous, un résumé des workspaces montre d'abord ceux qui demandent une action. Vient ensuite la liste des gateways :
 
@@ -137,16 +141,19 @@ tard. Un service arrêté arrête toutes ses routes. Rien n'est perdu : rallumez
 
 ## Protéger une API
 
-Chaque règle est un [plugin](plugins.md). Sur la page d'une route, choisissez **Nouveau plugin**, puis le plugin voulu.
+Chaque règle est un [plugin](plugins.md). Sur la page d'une route, ouvrez l'onglet **Plugins**, choisissez **Ajouter un plugin**,
+puis le plugin voulu.
 
 <!-- screenshot: plugins | Le catalogue des plugins, par catégorie -->
 
-Un plugin s'applique à un service, à une route ou à un consumer. Sans aucun des trois, il s'applique à tout le trafic du
-workspace.
+Un service, un consumer et un workspace ont le même onglet. Un plugin du workspace s'applique à tout son trafic.
+
+L'onglet montre tout ce qui s'applique à cet endroit, du premier au dernier à s'exécuter, avec ce qui vient du service ou du
+workspace. Pour changer l'ordre, glissez un plugin ou utilisez ses flèches : voyez [Ordre des plugins](plugins/order.md).
 
 ### Demander une clé d'API
 
-1. Sur la page de la route, ajoutez le plugin `key-auth`. Les appels sans clé reçoivent alors une réponse `401`.
+1. Dans l'onglet **Plugins** de la route, ajoutez `key-auth`. Les appels sans clé reçoivent alors une réponse `401`.
 2. Dans **Consumers**, créez l'application qui appelle votre API.
 3. Sur sa page, choisissez **Nouvelle clé d'API**. Vous pouvez lui donner une date de fin.
 
@@ -156,7 +163,7 @@ workspace.
     Copiez-la tout de suite. Soaig n'en garde que le hash : si vous la perdez, supprimez-la et créez-en une autre.
 
 L'application envoie sa clé dans l'en-tête `X-API-Key`. Pour en utiliser
-[un autre](plugins.md#choisir-len-tete-de-la-cle), changez `header_names` dans les réglages du plugin.
+[un autre](plugins/access.md#choisir-len-tete-de-la-cle), changez `header_names` dans les réglages du plugin.
 
 ### Poser un quota
 
@@ -172,7 +179,7 @@ dans la liste des plugins.
 
 ### Lire ce que trouve le WAF
 
-La page **Sécurité** montre ce que le plugin [`waf`](plugins.md#waf) a trouvé depuis 24 heures : les requêtes suspectes par
+La page **Sécurité** montre ce que le plugin [`waf`](plugins/security.md#waf) a trouvé depuis 24 heures : les requêtes suspectes par
 heure, et les routes visées. Choisissez une route pour voir les règles les plus touchées et ses dernières requêtes. **Détails**
 explique pourquoi une requête ressemble à une attaque : ses règles, et les champs où elles s'appliquent. La valeur des champs
 ne quitte jamais la gateway.
@@ -188,7 +195,7 @@ pour recevoir une alerte, utilisez la métrique `soaig_waf_requests_total` dans 
 
 ### Suivre les quotas de tokens
 
-Quand le plugin [`token-budget`](plugins.md#token-budget) limite les appels à vos modèles, la page **Quotas** montre ce que chaque
+Quand le plugin [`token-budget`](plugins/ai.md#token-budget) limite les appels à vos modèles, la page **Quotas** montre ce que chaque
 consumer a consommé aujourd'hui ou ce mois-ci, ce qui lui reste, et quand le compte revient à zéro. Les plus proches de leur limite
 viennent en premier.
 
@@ -202,7 +209,7 @@ Un consumer apparaît après son premier appel du jour ou du mois. Les jours et 
 
 ### Lire les coûts
 
-Quand le plugin [`pricing`](plugins.md#pricing) donne un prix à vos appels, la page **Coûts** montre ce que coûte le mois jusqu'ici, ce
+Quand le plugin [`pricing`](plugins/traffic.md#pricing) donne un prix à vos appels, la page **Coûts** montre ce que coûte le mois jusqu'ici, ce
 qu'il coûtera au même rythme, et ce qu'a coûté le mois précédent. Le menu affiche cette page dès qu'un premier appel a un prix.
 
 Regroupez les coûts par consumer, service, route ou workspace, et choisissez un nom pour voir chacune de ses routes et chacun de ses
@@ -240,7 +247,7 @@ Un workspace a ses propres services, routes, consumers et plugins, pour une équ
 **Gérer** à côté de la liste des workspaces pour en créer un. Seul un workspace vide peut être supprimé.
 
 La route d'un workspace peut prendre le trafic d'un autre, si les deux utilisent le même hôte et le même chemin. Pour
-l'éviter, un administrateur choisit **Domaines** sur la ligne d'un workspace, puis ce qu'il sert :
+l'éviter, un administrateur ouvre le workspace, puis son onglet **Domaines**, et choisit ce qu'il sert :
 
 - **Tout le trafic** : une route sans hôte répond sur tous les domaines, sauf ceux des autres workspaces.
 - **Domaines précis** : une route sans hôte répond sur tous ceux-ci. Les autres workspaces ne peuvent plus les utiliser.
@@ -248,10 +255,16 @@ l'éviter, un administrateur choisit **Domaines** sur la ligne d'un workspace, p
 Le formulaire d'une route montre les domaines de son workspace. Voyez
 [réserver des hôtes à un workspace](admin-api.md#reserver-des-hotes-a-un-workspace).
 
+L'onglet **Plugins autorisés** limite ce qu'une équipe peut utiliser. Sans choix, tous les plugins sont autorisés.
+
 ## Utilisateurs et rôles
 
-Un administrateur crée un compte pour chaque personne dans **Utilisateurs**, puis lui transmet son mot de passe. Elle peut
-le changer depuis son compte.
+Un administrateur crée un compte pour chaque personne dans **Utilisateurs** : un identifiant, un prénom, un nom, une
+adresse e-mail et un mot de passe. La personne se connecte avec l'identifiant ou l'adresse, et peut changer le mot de
+passe depuis son compte.
+
+Avec l'authentification unique, le prénom, le nom et l'adresse viennent du fournisseur d'identité, et sont relus à chaque
+connexion.
 
 <!-- screenshot: user | Les droits d'un utilisateur : lecteur partout, éditeur dans deux workspaces -->
 

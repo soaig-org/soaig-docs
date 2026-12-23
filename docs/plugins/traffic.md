@@ -1,0 +1,183 @@
+---
+title: "Traffic plugins: quotas, cache, CORS, costs"
+description: "Control the traffic of your APIs with Soaig: requests per second or per day, a cache of the answers, browsers, size of the bodies and price of the calls."
+---
+
+# Traffic plugins
+
+They keep your API available: not too many requests, not too large, and from the websites that you choose.
+Two more save its work and count its cost: `response-cache` and `pricing`.
+
+## cors
+
+<!-- plugin: cors -->
+
+A browser does not let a page read an API of another domain, unless this API agrees. This plugin gives the agreement, and
+answers the preflight requests in place of your API.
+
+```yaml
+plugins:
+  - name: website
+    plugin: cors
+    service: orders
+    config:
+      origins: ["https://app.example.com"]
+      credentials: true
+```
+
+<!-- settings: cors -->
+
+The gateway does not refuse the other origins: it leaves the CORS headers out, and the browser blocks the page. To refuse a
+client, use [`key-auth`](access.md#key-auth) or [`jwt`](access.md#jwt).
+
+## request-size-limiting
+
+<!-- plugin: request-size-limiting -->
+
+Use it where small bodies are the rule, such as a login or a search.
+
+```yaml
+plugins:
+  - name: small-orders
+    plugin: request-size-limiting
+    route: orders
+    config:
+      max_bytes: 65536
+```
+
+<!-- settings: request-size-limiting -->
+
+The [limit of the service](../operations.md#largest-request-body) applies in any case: this plugin can only go below it.
+
+| Answer | Reason |
+| --- | --- |
+| 413 `request_too_large` | The body is over `max_bytes` |
+| 411 `length_required` | The gateway cannot know the size of the body before it reads it |
+
+## rate-limiting
+
+<!-- plugin: rate-limiting -->
+
+It protects your API from a client that asks too much, and gives each one its quota. The windows slide: a client cannot use
+two daily quotas around midnight.
+
+```yaml
+plugins:
+  - name: orders-quota
+    plugin: rate-limiting
+    route: orders
+    config:
+      limits:
+        - { window: second, limit: 20 }
+        - { window: day, limit: 10000 }
+```
+
+<!-- settings: rate-limiting -->
+
+- `header_name` is required when `by` is `header`.
+- A quota set on a service is common to all of its routes.
+- `shared` needs a Redis, see [Operating Soaig](../operations.md#quotas-shared-between-gateways).
+- The answers carry `RateLimit-Limit`, `RateLimit-Remaining` and `RateLimit-Reset`, for the limit with the fewest requests left.
+
+| Answer | Reason |
+| --- | --- |
+| 429 `rate_limited` | A limit is reached. `Retry-After` gives the seconds to wait. The refused request is not counted |
+
+## response-cache
+
+<!-- plugin: response-cache -->
+
+Your API works less, and your clients wait less.
+
+```yaml
+plugins:
+  - name: catalog-cache
+    plugin: response-cache
+    service: catalog
+    config:
+      ttl: 60
+```
+
+<!-- settings: response-cache -->
+
+The answers 200, 301 and 308 to a GET are kept. Your API has the last word: `Cache-Control`, `Expires` and `Vary` are respected,
+and an answer with a cookie is never kept. The response header `Cache-Status` tells what happened: `Soaig; hit` when the answer
+comes from the cache.
+
+By default, an answer only goes back to the client that asked for it: the same consumer, with the same headers `Authorization`
+and `Cookie`. When your API gives everyone the same answers, `per_client: false` shares them. The clients still need their key,
+and their quotas still count.
+
+A POST, PUT, PATCH or DELETE that your API accepts forgets the answers of the same address, when it uses the same route.
+
+!!! warning "When your API checks a key by itself"
+    If your API reads a key in another header, such as `X-API-Key`, add this header to `vary_headers`. Without it, a client could
+    receive the answer of another.
+
+Each gateway has its own cache, which a restart empties. A change that goes through one gateway leaves the others with the old
+answer until it expires. `SOAIG_CACHE_SIZE` limits the memory for all the answers of a gateway, `64m` by default: once it is
+full, the ones that were not used for the longest time leave first.
+
+## mock
+
+<!-- plugin: mock -->
+
+Use it to work on an application before its API exists.
+
+```yaml
+plugins:
+  - name: orders-mock
+    plugin: mock
+    route: orders
+    config:
+      body: '{"id": 42, "status": "shipped"}'
+      delay: 200
+```
+
+<!-- settings: mock -->
+
+It runs last: authentication, quotas and CORS still apply. Each route gives a single answer. The statuses 204, 205 and 304
+accept no `body`.
+
+## pricing
+
+<!-- plugin: pricing -->
+
+Use it to share the cost of an API between teams, or to know what a partner owes you.
+
+```yaml
+plugins:
+  - name: price-of-payments
+    plugin: pricing
+    service: payments
+    config: { price: 0.012, currency: EUR }
+  - name: price-for-acme
+    plugin: pricing
+    service: payments
+    consumer: acme
+    config: { price: 0.010, currency: EUR }
+```
+
+<!-- settings: pricing -->
+
+Here, `acme` pays 0.010 for each call, and the others 0.012.
+
+A call counts when your service received it and did not fail: a 4xx answer counts, a 5xx does not. The calls that the gateway
+refuses do not count, nor those that a plugin such as `mock` or a cache answers. A call that is retried counts once.
+
+Read the costs on the [page Costs of the portal](../portal.md#read-the-costs), or ask the [Admin API](../admin-api.md#state-of-the-platform) for
+JSON or for a CSV file:
+
+```bash
+curl -H "Authorization: Bearer $SOAIG_ADMIN_TOKEN" \
+  "http://localhost:8001/v1/costs?month=2026-12&workspace=default&format=csv"
+```
+
+It is an estimate, not an invoice:
+
+- A gateway reports every 10 seconds, and once more when it stops. One that is killed loses the calls that it had not reported.
+- A new price applies to the next calls. The month then has one line for each price.
+- Months are in UTC, and nothing is rounded.
+- The costs stay when you delete a consumer, a route or a service. They go away with their workspace.
+
+The plugin needs the control plane, and has no effect in standalone mode.

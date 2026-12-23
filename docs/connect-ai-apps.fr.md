@@ -34,7 +34,7 @@ mot de passe.
 
 #### Données privées : les personnes se connectent
 
-Votre fournisseur d'identité connecte les personnes et émet les jetons. Le plugin [`jwt`](plugins.md#jwt) les vérifie,
+Votre fournisseur d'identité connecte les personnes et émet les jetons. Le plugin [`jwt`](plugins/access.md#jwt) les vérifie,
 et `resource` dit aux applications où se connecter :
 
 ```yaml

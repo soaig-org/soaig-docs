@@ -47,13 +47,34 @@ Each gateway runs its own checks. When every target fails, they all get traffic 
 Replace a file to renew a certificate: the gateway applies it within 10 seconds, without restart. Obtaining
 certificates automatically (ACME) is not available yet.
 
+### Versions and ciphers of TLS
+
+From version 0.5.0, the gateway accepts TLS 1.2 and 1.3 from the clients, with the ciphers of the
+["intermediate" configuration](https://docs.tlsref.org/server-side-tls.html) that Mozilla started. TLS 1.0 and 1.1 are always
+refused. Two variables make it stricter, or let an old client in:
+
+| Variable | Default | Meaning |
+| --- | --- | --- |
+| `SOAIG_TLS_MIN_VERSION` | `1.2` | Oldest version accepted: `1.2` or `1.3` |
+| `SOAIG_TLS_CIPHERS` | the "intermediate" ones | The only ciphers accepted, with their OpenSSL names |
+
+For example, to accept nothing but AES with 256 bits:
+
+```bash
+SOAIG_TLS_CIPHERS=TLS_AES_256_GCM_SHA384,ECDHE-ECDSA-AES256-GCM-SHA384,ECDHE-RSA-AES256-GCM-SHA384
+```
+
+Give at least one cipher for each version that you accept. For TLS 1.2, take the one that fits your certificate: `ECDSA` or
+`RSA`. The gateway does not start with a cipher that is unknown, or that has no forward secrecy, and its logs name it. These
+settings are read when it starts, and apply to all its hosts.
+
 ## Quotas shared between gateways
 
 By default, each gateway counts on its own. To count together:
 
 1. Set `SOAIG_REDIS_URL` on every gateway, with the address of a Redis or a Valkey, such as
    `rediss://user:password@redis:6379/0`. Redis Cluster is not supported yet.
-2. Set `shared: true` on the [rate-limiting](plugins.md#rate-limiting) plugin.
+2. Set `shared: true` on the [rate-limiting](plugins/traffic.md#rate-limiting) plugin.
 
 The gateways synchronize in the background, so a limit can be passed by the requests of a quarter of a
 second. If Redis stops, the traffic goes on and each gateway counts alone.
@@ -205,8 +226,11 @@ and announces nothing. A development version or a pre-release does not look for 
    that contains them, and keeps the previous one.
 
 !!! warning "From 0.4.0 to 0.5.0"
-    - Wait until every gateway runs 0.5.0 before you add the plugin `upstream-auth`, before you use
-      `fallbacks`, and before you turn a service or a route off: an older gateway would keep serving it.
+    - Wait until every gateway runs 0.5.0 before you add a new plugin, `fallbacks`, or an `llm-proxy` with
+      `paths`. Wait too before you turn a service or a
+      route off, or change the order of the plugins: an older gateway ignores these two settings.
+    - The gateway refuses the old ciphers of TLS 1.2 by default (CBC, or without forward secrecy). If an old client needs one
+      with forward secrecy, [list the ciphers](#versions-and-ciphers-of-tls).
     - Behind a load balancer of `SOAIG_TRUSTED_PROXIES` that ends HTTPS, your APIs now receive `https` and the port 443.
     - The WAF has a new engine. Its logs name the first field that a rule of OWASP matched, and not the next ones. A multipart body
       whose lines end without a carriage return is now refused.
