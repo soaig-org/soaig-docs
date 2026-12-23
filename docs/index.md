@@ -56,6 +56,9 @@ you set them once, in front of all of them.
 
 </div>
 </div>
+
+[Why Soaig, for a CIO and for a developer](why.md){ .soaig-more }
+
 </div>
 
 <div class="soaig-section soaig-section--split" markdown>

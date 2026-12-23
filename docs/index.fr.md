@@ -56,6 +56,9 @@ vous les réglez une fois, devant tous.
 
 </div>
 </div>
+
+[Pourquoi Soaig, pour un DSI et pour un développeur](why.md){ .soaig-more }
+
 </div>
 
 <div class="soaig-section soaig-section--split" markdown>
