@@ -10,7 +10,7 @@ Le portail est l'interface web de Soaig. Vous y suivez le trafic de vos gateways
 
 <!-- screenshot: fleet | La page Flotte : requêtes par seconde, erreurs et état de trois gateways -->
 
-Les copies d'écran montrent la version 0.4.0, avec les API d'une boutique imaginaire. Cliquez sur l'une d'elles pour la
+Les copies d'écran montrent la version 0.5.0, avec les API d'une boutique imaginaire. Cliquez sur l'une d'elles pour la
 voir en grand.
 
 ## Se connecter
@@ -137,16 +137,19 @@ tard. Un service arrêté arrête toutes ses routes. Rien n'est perdu : rallumez
 
 ## Protéger une API
 
-Chaque règle est un [plugin](plugins.md). Sur la page d'une route, choisissez **Nouveau plugin**, puis le plugin voulu.
+Chaque règle est un [plugin](plugins.md). Sur la page d'une route, ouvrez l'onglet **Plugins**, choisissez **Ajouter un plugin**,
+puis le plugin voulu.
 
 <!-- screenshot: plugins | Le catalogue des plugins, par catégorie -->
 
-Un plugin s'applique à un service, à une route ou à un consumer. Sans aucun des trois, il s'applique à tout le trafic du
-workspace.
+Un service, un consumer et un workspace ont le même onglet. Un plugin du workspace s'applique à tout son trafic.
+
+L'onglet montre tout ce qui s'applique à cet endroit, du premier au dernier à s'exécuter, avec ce qui vient du service ou du
+workspace. Pour changer l'ordre, glissez un plugin ou utilisez ses flèches : voyez [Ordre des plugins](plugins/order.md).
 
 ### Demander une clé d'API
 
-1. Sur la page de la route, ajoutez le plugin `key-auth`. Les appels sans clé reçoivent alors une réponse `401`.
+1. Dans l'onglet **Plugins** de la route, ajoutez `key-auth`. Les appels sans clé reçoivent alors une réponse `401`.
 2. Dans **Consumers**, créez l'application qui appelle votre API.
 3. Sur sa page, choisissez **Nouvelle clé d'API**. Vous pouvez lui donner une date de fin.
 
@@ -240,13 +243,15 @@ Un workspace a ses propres services, routes, consumers et plugins, pour une équ
 **Gérer** à côté de la liste des workspaces pour en créer un. Seul un workspace vide peut être supprimé.
 
 La route d'un workspace peut prendre le trafic d'un autre, si les deux utilisent le même hôte et le même chemin. Pour
-l'éviter, un administrateur choisit **Domaines** sur la ligne d'un workspace, puis ce qu'il sert :
+l'éviter, un administrateur ouvre le workspace, puis son onglet **Domaines**, et choisit ce qu'il sert :
 
 - **Tout le trafic** : une route sans hôte répond sur tous les domaines, sauf ceux des autres workspaces.
 - **Domaines précis** : une route sans hôte répond sur tous ceux-ci. Les autres workspaces ne peuvent plus les utiliser.
 
 Le formulaire d'une route montre les domaines de son workspace. Voyez
 [réserver des hôtes à un workspace](admin-api.md#reserver-des-hotes-a-un-workspace).
+
+L'onglet **Plugins autorisés** limite ce qu'une équipe peut utiliser. Sans choix, tous les plugins sont autorisés.
 
 ## Utilisateurs et rôles
 

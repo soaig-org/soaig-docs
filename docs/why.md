@@ -77,7 +77,7 @@ the requests in progress. You prefer a screen or a script? The [portal](portal.m
 ## When you do not need it
 
 - You have one API, called by one application that you also write. A library in your code is enough.
-- You need a gateway in production today. Version 0.4 is there to try: the [roadmap](roadmap.md) says what is missing before 1.0.
+- You need a gateway in production today. Version 0.5 is there to try: the [roadmap](roadmap.md) says what is missing before 1.0.
 - You want someone else to run it for you. Soaig is not sold as a service.
 
 A gateway also adds one step to each request, and one more program to run. We

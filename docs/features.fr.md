@@ -18,7 +18,7 @@ la dernière colonne donne l'étape prévue, voir la [feuille de route](roadmap.
 | gRPC | [Services et méthodes](operations.md#services-grpc), flux dans les deux sens, erreurs au format gRPC | Disponible |
 | Configuration à chaud | Une nouvelle configuration s'applique en quelques secondes, sans requête perdue | Disponible |
 | Fichiers déclaratifs | YAML gardé dans Git, avec simulation | Disponible |
-| Workspaces | Une configuration séparée pour chaque équipe | Disponible |
+| Workspaces | Une configuration séparée pour chaque équipe, avec [les plugins que vous autorisez](admin-api.md#choisir-les-plugins-dun-workspace) | Disponible |
 | Clusters | Des gateways qui ne reçoivent que les [workspaces de leur projet](deployment.md#separer-les-projets) | Disponible |
 | Chart Helm | [Installation sur Kubernetes](deployment.md#installer-le-chart), 1.30 ou plus | Disponible |
 | Mode autonome | Une gateway et un fichier, sans control plane ni base de données | Disponible |

@@ -16,7 +16,8 @@ The [features](features.md) page says what already works.
 | 2. Portal | v0.2 | Admin portal, fleet view, users and roles, audit log, Helm chart | Done |
 | 3. AI gateway | v0.3 | [LLM gateway](ai-gateway.md#llm-gateway), [REST to MCP](ai-gateway.md#exposing-an-api-in-one-click), first [MCP App](ai-gateway.md#mcp-apps). Also clusters of gateways and single sign-on | Done |
 | 4. WAF | v0.4 | [Attacks detected, then blocked](plugins.md#waf), before they reach your APIs. Also [gRPC services](operations.md#grpc-services) and [hosts reserved for a workspace](admin-api.md#reserve-hosts-for-a-workspace) | Done |
-| 5. Marketplace | | A [catalog of plugins](marketplace.md) from the community | Next |
+| 5. Protection and costs | v0.5 | A [faster WAF](performance.md#the-impact-of-the-waf), [bans](plugins.md#ban), [countries](plugins.md#geoip), [caches](plugins.md#response-cache), [a price for each call](plugins.md#pricing), and the [plugins of each workspace](admin-api.md#choose-the-plugins-of-a-workspace) | Done |
+| 6. Marketplace | | A [catalog of plugins](marketplace.md) from the community | Next |
 
 Version 1.0 comes after these steps, once the gateway is ready for production.
 

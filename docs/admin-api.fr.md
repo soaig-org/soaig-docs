@@ -123,6 +123,23 @@ curl -X PUT http://localhost:8001/v1/workspaces/default \
     Un workspace sans liste peut avoir une route sans hôte. Elle reçoit alors les requêtes vers vos hôtes réservés qu'aucune
     autre route ne prend. Quand chaque workspace a sa liste, cela ne peut pas arriver.
 
+## Choisir les plugins d'un workspace
+
+Chaque workspace peut utiliser tous les plugins. Depuis la version 0.5.0, un administrateur peut les choisir :
+
+```bash
+curl -X PUT http://localhost:8001/v1/workspaces/default \
+  -H "Authorization: Bearer $SOAIG_ADMIN_TOKEN" \
+  -d '{"plugins": ["key-auth", "rate-limiting"]}'
+```
+
+- La liste n'active rien. Elle dit ce que le workspace peut utiliser, et vaut pour tout le monde, administrateurs compris.
+- Une liste qui oublie un plugin utilisé est refusée, avec le nom de ce qui l'utilise. Un plugin désactivé compte aussi.
+- `null` autorise de nouveau tous les plugins, y compris les futurs. Une liste vide n'en autorise aucun.
+- Cette requête ne change pas les hôtes, et celle des hôtes ne change pas les plugins.
+
+Pour choisir ce qu'une gateway charge, quel que soit le workspace, utilisez [`SOAIG_PLUGINS`](architecture.md#leger-par-choix).
+
 ## Vérifiée avant d'être enregistrée
 
 Un changement est vérifié dans son ensemble. Une configuration qu'une gateway ne pourrait pas exécuter est

@@ -19,7 +19,8 @@ The control plane only asks GitHub, once a day, whether a newer Soaig exists. [O
 | A gateway alone | Its container and one configuration file | A database, a control plane, Redis |
 | Gateways with a control plane and the portal | The two containers, PostgreSQL, and certificates that `soaigctl` creates | Redis, Kubernetes, a monitoring tool, an identity provider |
 
-Redis or Valkey is only for the quotas that several gateways count together. Kubernetes is one way to run Soaig, not a condition.
+Redis or Valkey is only for what several gateways share: quotas, [bans](plugins.md#ban) and the
+answers of [`llm-cache`](plugins.md#llm-cache). Kubernetes is one way to run Soaig, not a condition.
 This is part of what keeps Soaig [small on purpose](architecture.md#small-on-purpose).
 
 ## Metrics: Prometheus and Grafana

@@ -26,9 +26,9 @@ Being light is the first rule of Soaig, and it decides what enters the code:
 - **Off by default.** A plugin only runs on the requests of the services, routes or consumers where you turn it on, or of the
   workspace when you choose nothing smaller.
 - **Few parts.** The gateway starts with one container and one file. PostgreSQL only comes with the control plane, and Redis only
-  if you share quotas.
+  for what several gateways share.
 - **Your own list.** `SOAIG_PLUGINS=key-auth,rate-limiting` limits a gateway to these plugins. It refuses a configuration that
-  uses another one.
+  uses another one. An administrator can also [choose the plugins of each workspace](admin-api.md#choose-the-plugins-of-a-workspace).
 
 | Measured on version 0.4.0 | |
 | --- | --- |

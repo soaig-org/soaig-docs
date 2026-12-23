@@ -10,7 +10,7 @@ configuration without writing a file.
 
 <!-- screenshot: fleet | The fleet page: requests per second, errors, and the state of three gateways -->
 
-The screenshots show version 0.4.0, with the APIs of an imaginary shop. Click one to see it in full size.
+The screenshots show version 0.5.0, with the APIs of an imaginary shop. Click one to see it in full size.
 
 ## Sign in
 
@@ -133,15 +133,18 @@ service that is off stops all its routes. Nothing is lost: turn it on, and the t
 
 ## Protect an API
 
-Each rule is a [plugin](plugins.md). On the page of a route, choose **New plugin**, then pick one.
+Each rule is a [plugin](plugins.md). On the page of a route, open the tab **Plugins**, choose **Add a plugin**, then pick one.
 
 <!-- screenshot: plugins | The catalog of plugins, by category -->
 
-A plugin applies to a service, a route or a consumer. Without any of them, it applies to all the traffic of the workspace.
+A service, a consumer and a workspace have the same tab. A plugin of the workspace applies to all its traffic.
+
+The tab lists everything that applies there, from the first to the last to run, with what comes from the service or from the
+workspace. To change the order, drag a plugin or use its arrows: see [Order of the plugins](plugins/order.md).
 
 ### Ask for an API key
 
-1. On the page of the route, add the `key-auth` plugin. Calls without a key now get a `401` answer.
+1. In the tab **Plugins** of the route, add `key-auth`. Calls without a key now get a `401` answer.
 2. In **Consumers**, create the application that calls your API.
 3. On its page, choose **New API key**. You can set an end date.
 
@@ -233,13 +236,15 @@ A workspace holds its own services, routes, consumers and plugins, for a team or
 the list of workspaces to create one. Only an empty workspace can be deleted.
 
 A route of one workspace can take the traffic of another, if both use the same host and path. To prevent it, an
-administrator chooses **Domains** on the line of a workspace, then what it serves:
+administrator opens the workspace, then its tab **Domains**, and chooses what it serves:
 
 - **All the traffic**: a route without host answers on every domain, except those of other workspaces.
 - **Specific domains**: a route without host answers on all of these. The other workspaces can no longer use them.
 
 The form of a route shows the domains of its workspace. See
 [reserve hosts for a workspace](admin-api.md#reserve-hosts-for-a-workspace).
+
+The tab **Allowed plugins** limits what a team may use. Without a choice, every plugin is allowed.
 
 ## Users and roles
 
