@@ -153,6 +153,41 @@ d'inspection.
     - Les prompts parlent souvent de code et de commandes, qui ressemblent à des attaques. Laissez de côté les routes de
       vos modèles.
 
+### upstream-auth
+
+Appelle un service avec un compte qui reste dans la gateway : un token d'API, un nom et un mot de passe, ou une application
+OAuth 2.0. Vos clients gardent leur clé Soaig pour utiliser un SaaS, et ne voient jamais son compte.
+
+| Réglage | Défaut | Sens |
+| --- | --- | --- |
+| `secret` | obligatoire | Nom du fichier qui contient le token, le mot de passe ou le secret client, dans `SOAIG_SECRETS_DIR/<workspace>` |
+| `header` | `Authorization` | En-tête qui porte les identifiants |
+| `scheme` | `Bearer` dans `Authorization` | Mot placé avant le token, comme `Token`. `none` pour le token seul |
+| `query` | | Paramètre d'URL qui porte le token, à la place de l'en-tête |
+| `username` | | Nom du compte, pour un service qui demande un nom et un mot de passe |
+| `oauth2` | | `token_url`, `client_id`, `client_authentication`, `scopes` et `parameters`, pour obtenir un jeton avec `client_credentials` |
+| `hide_client` | `true` | Ne donne au service ni l'adresse du client ni le nom du consumer |
+
+```yaml
+plugins:
+  - name: crm-account
+    plugin: upstream-auth
+    service: crm
+    config:
+      secret: crm
+      oauth2:
+        token_url: https://login.crm.example.com/oauth/token
+        client_id: soaig
+        scopes: [contacts.read]
+```
+
+La gateway renouvelle le jeton OAuth avant son expiration. Ajoutez [`key-auth`](#key-auth) ou [`jwt`](#jwt) sur le même
+service : sans lui, toute personne qui atteint la route utilise votre compte. Rattachez le plugin à un consumer pour lui
+donner un autre compte.
+
+Les cookies ne passent dans aucun sens : une session ouverte avec votre compte marcherait sans la gateway. Un compte par
+personne, avec son consentement, n'est pas pris en charge.
+
 ## Trafic
 
 ### rate-limiting
@@ -415,7 +450,7 @@ Envoie chaque requête et sa réponse, en-têtes et corps compris, à l'entrée 
 
 Un plugin se rattache à tout un workspace, à un service, à une route ou à un consumer. Un consumer peut se
 combiner avec un service ou une route. Parmi les plugins officiels,
-`waf`, `rate-limiting`, `request-size-limiting`, les deux transformers, `llm-proxy`, `token-budget` et `agent-guard`
+`waf`, `rate-limiting`, `request-size-limiting`, les deux transformers, `upstream-auth`, `llm-proxy`, `token-budget` et `agent-guard`
 acceptent un consumer. Les plugins d'IA ne se rattachent jamais à tout un workspace.
 
 ## Écrire un plugin

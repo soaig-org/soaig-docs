@@ -148,6 +148,40 @@ the metrics `soaig_waf_requests_total` and `soaig_waf_duration_seconds` count th
     - For a WebSocket, only the request that opens the connection is inspected, not the messages.
     - Prompts often speak of code and commands, which look like attacks. Leave the routes of your models out.
 
+### upstream-auth
+
+Calls a service with an account that stays in the gateway: an API token, a name and a password, or an OAuth 2.0
+application. Your clients keep their Soaig key to use a SaaS, and never see its account.
+
+| Setting | Default | Meaning |
+| --- | --- | --- |
+| `secret` | required | Name of the file that holds the token, the password or the client secret, in `SOAIG_SECRETS_DIR/<workspace>` |
+| `header` | `Authorization` | Header that carries the credentials |
+| `scheme` | `Bearer` in `Authorization` | Word before the token, such as `Token`. `none` for the token alone |
+| `query` | | URL parameter that carries the token, in place of the header |
+| `username` | | Name of the account, for a service that asks for a name and a password |
+| `oauth2` | | `token_url`, `client_id`, `client_authentication`, `scopes` and `parameters`, to obtain a token with `client_credentials` |
+| `hide_client` | `true` | Does not tell the service the address of the client nor the name of the consumer |
+
+```yaml
+plugins:
+  - name: crm-account
+    plugin: upstream-auth
+    service: crm
+    config:
+      secret: crm
+      oauth2:
+        token_url: https://login.crm.example.com/oauth/token
+        client_id: soaig
+        scopes: [contacts.read]
+```
+
+The gateway renews the OAuth token before it expires. Add [`key-auth`](#key-auth) or [`jwt`](#jwt) on the same service:
+without it, anybody who reaches the route uses your account. Bind the plugin to a consumer to give this one another account.
+
+Cookies do not pass, in either direction: a session opened with your account would work without the gateway. An account for
+each person, with their consent, is not supported.
+
 ## Traffic
 
 ### rate-limiting
@@ -408,7 +442,7 @@ Sends each request and its response, headers and bodies included, to the HTTP in
 
 A plugin can be bound to a whole workspace, to a service, to a route or to a consumer. A consumer can be
 combined with a service or a route. Among the official plugins,
-`waf`, `rate-limiting`, `request-size-limiting`, the two transformers, `llm-proxy`, `token-budget` and `agent-guard` accept a
+`waf`, `rate-limiting`, `request-size-limiting`, the two transformers, `upstream-auth`, `llm-proxy`, `token-budget` and `agent-guard` accept a
 consumer. The AI plugins are never bound to a whole workspace.
 
 ## Writing a plugin
