@@ -57,6 +57,9 @@ page updates by itself. Move the pointer over the chart to read a moment.
 The chart starts when you open the portal: it keeps no history. To keep one, connect
 [Prometheus and Grafana](integrations.md).
 
+When a route has the plugin [geoip](plugins.md#geoip), a map shows how many requests came from each country in the last hour.
+Move the pointer over a disc, or over a row of the table, to read it. The routes without this plugin are not counted.
+
 Below, a summary of the workspaces shows first the ones that need care. Then comes the list of the gateways:
 
 | State | Meaning |
