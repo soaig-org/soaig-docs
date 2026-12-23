@@ -65,7 +65,7 @@ services:
     volumes: ["./apis.yaml:/apis.yaml:ro"]
     networks:
       default:
-        aliases: [orders-1.internal, orders-2.internal, catalog-1.internal, payments.internal]
+        aliases: [orders-1.internal, orders-2.internal, catalog-1.internal, payments.internal, llm.internal]
 
 volumes:
   tls:

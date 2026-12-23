@@ -18,16 +18,22 @@ services:
   - { name: orders, host: orders.internal, upstream: orders-pool }
   - { name: catalog, host: catalog.internal, upstream: catalog-pool }
   - { name: payments, host: payments.internal, port: 8080, retries: 0 }
+  - { name: assistant, host: llm.internal, port: 8080 }
 
 routes:
   - { name: orders, service: orders, hosts: [api.example.com], paths: [/orders], methods: [GET, POST] }
   - { name: catalog, service: catalog, hosts: [api.example.com], paths: [/catalog], methods: [GET] }
   - { name: payments, service: payments, hosts: [api.example.com], paths: [/payments] }
+  - { name: assistant, service: assistant, hosts: [api.example.com], paths: [/assistant] }
 
 consumers:
   - { name: mobile-app, groups: [first-party] }
   - { name: web-shop, groups: [first-party] }
   - { name: acme, custom_id: partner-042, groups: [partners] }
+  - { name: emma, groups: [support] }
+  - { name: lina, groups: [support] }
+  - { name: noah, groups: [support] }
+  - { name: support-bot, groups: [support] }
 
 plugins:
   - { name: request-id, plugin: correlation-id }
@@ -40,3 +46,14 @@ plugins:
     config: { limits: [{ window: second, limit: 100 }] }
   - { name: catalog-cors, plugin: cors, route: catalog, config: { origins: ["https://shop.example.com"] } }
   - { name: catalog-firewall, plugin: waf, route: catalog, config: { mode: detect } }
+  - { name: assistant-key, plugin: key-auth, route: assistant }
+  - { name: assistant-model, plugin: llm-proxy, route: assistant, config: { format: openai } }
+  - name: daily-tokens
+    plugin: token-budget
+    route: assistant
+    config: { budgets: [{ window: day, tokens: 100000 }] }
+  - name: support-bot-tokens
+    plugin: token-budget
+    route: assistant
+    consumer: support-bot
+    config: { budgets: [{ window: month, tokens: 5000000 }] }

@@ -32,7 +32,7 @@ from pathlib import Path
 from PIL import Image
 from playwright.sync_api import expect, sync_playwright
 
-VERSION = "0.4.0"
+VERSION = "0.5.0"
 HERE = Path(__file__).parent
 IMAGES = HERE.parents[1] / "docs/assets/portal"
 ADMIN_API = "http://localhost:18001"
@@ -49,6 +49,9 @@ ATTACKS = (
     "/catalog?search=%3Cscript%3Ealert(1)%3C/script%3E",
     "/catalog?image=../../../../etc/passwd",
 )
+
+# How many times each person calls the model: 2,242 tokens a call, 100,000 a day for a person.
+MODEL_CALLS = {"emma": 50, "noah": 38, "lina": 17, "support-bot": 260}
 
 ADMIN_TOKEN = secrets.token_hex(24)
 PASSWORDS = {name: secrets.token_urlsafe(18) for name in ("camille", "lucas", "sarah")}
@@ -85,7 +88,7 @@ def sign_in(name):
 def fill():
     """Creates the shop as its team would do it, so that the audit log has a history.
 
-    Returns the session of the administrator and the API key of a consumer.
+    Returns the session of the administrator and the API key of each consumer that calls the gateways.
     """
     for workspace in (WORKSPACE, "staging"):
         call("POST", "/v1/workspaces", {"name": workspace})
@@ -102,7 +105,10 @@ def fill():
     call("PUT", f"{shop}/config", (HERE / "shop.yaml").read_text(), camille)
     for consumer in ("web-shop", "acme"):
         call("POST", f"{shop}/keys", {"name": f"{consumer}-2026", "consumer": consumer}, lucas)
-    key = call("POST", f"{shop}/keys", {"name": "mobile-app-2026", "consumer": "mobile-app"}, lucas)["key"]
+    keys = {
+        consumer: call("POST", f"{shop}/keys", {"name": f"{consumer}-2026", "consumer": consumer}, lucas)["key"]
+        for consumer in ("mobile-app", *MODEL_CALLS)
+    }
     quota = {
         "name": "orders-quota",
         "plugin": "rate-limiting",
@@ -113,7 +119,7 @@ def fill():
     for name, days in (("ci-deployment", 90), ("laptop", 30)):
         expiry = time.strftime("%Y-%m-%dT00:00:00Z", time.gmtime(time.time() + days * 86_400))
         call("POST", "/v1/me/tokens", {"name": name, "expires_at": expiry}, camille)
-    return camille, key
+    return camille, keys
 
 
 def send_traffic(port, key):
@@ -132,6 +138,27 @@ def send_traffic(port, key):
             time.sleep(1)
         rate = 45 + 18 * math.sin(started / 40 + port) + 7 * math.sin(started / 13)
         time.sleep(max(0, 1 / rate - (time.monotonic() - started)))
+
+
+def is_known(connection, headers):
+    """Tells if the gateway has received the key of the consumer."""
+    connection.request("GET", "/assistant/token-budget", headers=headers)
+    response = connection.getresponse()
+    response.read()
+    return response.status == http.HTTPStatus.OK
+
+
+def call_model(keys):
+    """Uses the tokens of the consumers through one gateway: without Redis, each gateway counts alone."""
+    question = json.dumps({"model": "demo", "messages": [{"role": "user", "content": "Where is my order?"}]})
+    connection = http.client.HTTPConnection("localhost", GATEWAY_PORTS[0])
+    for consumer, calls in MODEL_CALLS.items():
+        headers = {"Host": "api.example.com", "X-API-Key": keys[consumer], "Content-Type": "application/json"}
+        while not is_known(connection, headers):
+            time.sleep(1)
+        for _ in range(calls):
+            connection.request("POST", "/assistant/chat/completions", question, headers)
+            connection.getresponse().read()
 
 
 # ===== Screens: each function brings a page to the state to show =====
@@ -208,6 +235,11 @@ def attacks(page):
     page.locator("main table").last.wait_for()
 
 
+def quotas(page):
+    open_path(page, f"quotas?workspace={WORKSPACE}")
+    expect(page.locator("tbody tr")).to_have_count(len(MODEL_CALLS), timeout=30_000)  # reported every 10 seconds
+
+
 def agents(page):
     open_path(page, f"w/{WORKSPACE}/services/catalog/+mcp")
     page.locator("textarea").fill((HERE / "catalog.openapi.yaml").read_text())
@@ -245,6 +277,7 @@ SCREENS = {
     "infrastructure": infrastructure,
     "agents": agents,
     "attacks": attacks,
+    "quotas": quotas,
     "user": user,
     "account": account,
     "key": key,
@@ -314,9 +347,10 @@ def main(names):
     fleet_screens = [name for name in FLEET_SCREENS if not names or name in names]
     try:
         compose("up", "--detach", "--wait", "postgres", "control-plane", "paris-1", "paris-2", "frankfurt-1", "apis")
-        token, key = fill()
+        token, keys = fill()
         for port in GATEWAY_PORTS:
-            threading.Thread(target=send_traffic, args=(port, key), daemon=True).start()
+            threading.Thread(target=send_traffic, args=(port, keys["mobile-app"]), daemon=True).start()
+        call_model(keys)
         with sync_playwright() as playwright:
             browser = playwright.chromium.launch(executable_path=os.environ.get("PLAYWRIGHT_CHROMIUM"))
             started = time.monotonic()
