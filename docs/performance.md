@@ -1,11 +1,11 @@
 ---
 title: "API gateway benchmark: Soaig compared with Kong"
-description: "Soaig 0.3.0 and Kong 3.9 on the same machine: throughput, latency, conditions, limits and the commands to run the test again."
+description: "Soaig 0.4.0 and Kong 3.9 on the same machine: throughput, latency, conditions, limits and the commands to run the test again."
 ---
 
 # Performance and stability
 
-On the same machine, with the same configuration, Soaig 0.3.0 serves more requests than Kong 3.9 in the four
+On the same machine, with the same configuration, Soaig 0.4.0 serves more requests than Kong 3.9 in the four
 scenarios measured. The conditions and the limits of this test are below: read them with the numbers.
 
 ## Compared with Kong
@@ -14,13 +14,13 @@ scenarios measured. The conditions and the limits of this test are below: read t
 
 | Scenario | Soaig, req/s | Kong, req/s | Ratio | Soaig, p99 | Kong, p99 |
 | --- | --- | --- | --- | --- | --- |
-| 1 route | 76,515 | 58,094 | 132% | 1.2 ms | 2.5 ms |
-| 100 routes | 74,663 | 57,039 | 131% | 1.3 ms | 2.5 ms |
-| 100 routes, rate limiting | 66,484 | 20,317 | 327% | 1.4 ms | 10.4 ms |
-| 100 routes, rate limiting, API key | 60,204 | 18,816 | 320% | 1.6 ms | 12.5 ms |
+| 1 route | 72,894 | 58,398 | 125% | 1.3 ms | 2.4 ms |
+| 100 routes | 71,415 | 57,219 | 125% | 1.3 ms | 2.4 ms |
+| 100 routes, rate limiting | 64,392 | 20,374 | 316% | 1.5 ms | 11.1 ms |
+| 100 routes, rate limiting, API key | 57,957 | 17,958 | 323% | 1.7 ms | 12.6 ms |
 
-Median of 3 rounds of 20 seconds, in the night of December 22 to 23, 2026. No error on either side. Between the slowest and the
-fastest round, Soaig varied by 2 to 7%, and Kong by 2 to 16%: small gaps mean nothing.
+Median of 3 rounds of 20 seconds on December 23, 2026. No error on either side. Between the slowest and the fastest round, Soaig
+varied by 4 to 6%, and Kong by 2 to 21%: small gaps mean nothing.
 
 ### On four CPUs
 
@@ -28,31 +28,28 @@ The same test, with 4 workers and 256 connections, in 3 rounds of 15 seconds:
 
 | Scenario | Soaig, req/s | Kong, req/s | Ratio | Soaig, p99 | Kong, p99 |
 | --- | --- | --- | --- | --- | --- |
-| 1 route | 149,689 | 119,306 | 125% | 2.5 ms | 3.8 ms |
-| 100 routes | 145,368 | 117,465 | 124% | 2.5 ms | 3.9 ms |
-| 100 routes, rate limiting | 134,220 | 59,625 | 225% | 2.9 ms | 14.7 ms |
-| 100 routes, rate limiting, API key | 128,849 | 54,094 | 238% | 3.0 ms | 16.0 ms |
+| 1 route | 147,261 | 120,384 | 122% | 2.5 ms | 3.7 ms |
+| 100 routes | 143,620 | 116,736 | 123% | 2.5 ms | 4.0 ms |
+| 100 routes, rate limiting | 131,815 | 63,887 | 206% | 2.7 ms | 12.2 ms |
+| 100 routes, rate limiting, API key | 126,080 | 56,062 | 225% | 3.0 ms | 15.4 ms |
 
-!!! note "250 timeouts in one round"
-    The third round of Soaig with rate limiting and an API key counted 250 timeouts in 1.92 million requests (0.013%). A timeout
-    means more than 2 seconds, but the slowest answer of this round took 6.1 ms, and the gateway logged no error. We think that
-    the load generator was wrong: when the clock of the machine steps back, it counts timeouts that did not happen. We
-    reproduced this without a gateway, but we did not see the clock move during this round: it is very likely, not proven. The
-    251 errors published for 0.2.0 look the same. Kong had no error.
+No error on either side here too.
 
-### Compared with Soaig 0.2.0
+### Compared with Soaig 0.3.0
 
-Soaig 0.3.0 is a little slower than 0.2.0, on one CPU:
+On one CPU, in 4 rounds of 20 seconds, with the two versions in turn first:
 
-| Scenario | 0.2.0, req/s | 0.3.0, req/s | Gap |
+| Scenario | 0.3.0, req/s | 0.4.0, req/s | Gap |
 | --- | --- | --- | --- |
-| 1 route | 77,787 | 72,412 | -7% |
-| 100 routes | 76,344 | 73,564 | -4% |
-| 100 routes, rate limiting | 67,038 | 65,094 | -3% |
-| 100 routes, rate limiting, API key | 61,292 | 60,621 | -1% |
+| 1 route | 73,547 | 73,952 | +1% |
+| 100 routes | 72,961 | 73,378 | +1% |
+| 100 routes, rate limiting | 65,380 | 63,593 | -3% |
+| 100 routes, rate limiting, API key | 58,974 | 57,927 | -2% |
 
-The gap is close to the variation between two rounds. But 0.2.0 stays ahead when it runs first: by 2% with 1 route, and by 5%
-with 100 routes, the two scenarios that we ran again. We did not measure the cause.
+These gaps are within the variation between two rounds: the test shows no difference. The [load of each worker](operations.md#watch-the-load),
+which 0.4.0 measures all the time, has no visible cost.
+
+With the same test, 0.3.0 was 1 to 7% slower than 0.2.0. We did not measure the cause.
 
 ### Conditions
 
@@ -60,23 +57,24 @@ with 100 routes, the two scenarios that we ran again. We did not measure the cau
 | --- | --- |
 | Machine | Mac mini, Apple M5 Pro with 15 cores, 24 GB of memory, macOS 27.2.1 |
 | Docker | Docker Desktop 4.102.0, virtual machine with 15 CPUs and 8.3 GB, Linux arm64 |
-| Gateways | Soaig 0.3.0 and Kong 3.9.5, from their images on Docker Hub, one after the other |
+| Gateways | Soaig 0.4.0 and Kong 3.9.5, from their images on Docker Hub, one after the other |
 | One CPU | One CPU and one worker for the gateway, one CPU for the test API, two for the load generator, 64 connections |
 | Four CPUs | Four CPUs and four workers for the gateway, four CPUs for the test API, seven for the load generator, 256 connections |
 | Load | wrk 4.1.0, `GET` requests over HTTP with a tiny JSON answer |
 | Soaig settings | Declarative file, access logs off, quota counted on the node |
 | Kong settings | Declarative file, access logs off, `policy: local` for the quota, the rest by default |
 
-Between the steps of the test, the processor of the Mac was idle at 81 to 99%.
+Between the steps of the test, the processor of the Mac was idle at 95% or more.
 
 ### What these numbers do not say
 
 - **Read the ratio, not the throughput.** Docker runs in a virtual machine on this Mac, and the load generator
   shares the computer with the gateways. A server gives other numbers.
 - **The gap with rate limiting is about one plugin of Kong, in one mode.** It does not say that Soaig is three times
-  faster in general: without a plugin, the gap is about a third on one CPU, and a quarter on four.
+  faster in general: without a plugin, the gap is about a quarter.
 - Kong was not tuned. An expert may get more from it.
-- HTTPS, large bodies, slow APIs, amd64, long runs, and the LLM and MCP plugins are not measured.
+- HTTPS, large bodies, slow APIs, amd64, long runs, gRPC, and the LLM and MCP plugins are not measured. The WAF has
+  [its own test](#the-plugin-waf).
 - We wrote Soaig and this benchmark. Run it yourself, and
   [tell us](https://github.com/soaig-org/soaig-core/issues) if a setting is unfair to Kong.
 
@@ -86,17 +84,17 @@ Docker is the only requirement. The [scripts](https://github.com/soaig-org/soaig
 configuration of both gateways:
 
 ```bash
-git clone --branch v0.3.0 https://github.com/soaig-org/soaig-core
+git clone --branch v0.4.0 https://github.com/soaig-org/soaig-core
 cd soaig-core
 docker build -f docker/bench.Dockerfile -t soaig-bench .
-SOAIG_GATEWAY_IMAGE=ltoinel/soaig-gateway:0.3.0 bench/run.sh 20 3
+SOAIG_GATEWAY_IMAGE=ltoinel/soaig-gateway:0.4.0 bench/run.sh 20 3
 ```
 
 For four CPUs, on a machine that has 15:
 
 ```bash
 GATEWAY_CPUS=0-3 UPSTREAM_CPUS=4-7 LOAD_CPUS=8-14 CONNECTIONS=256 \
-  SOAIG_GATEWAY_IMAGE=ltoinel/soaig-gateway:0.3.0 bench/run.sh 15 3
+  SOAIG_GATEWAY_IMAGE=ltoinel/soaig-gateway:0.4.0 bench/run.sh 15 3
 ```
 
 ## The plugin waf
@@ -140,20 +138,32 @@ GATEWAY_CPUS=0-3 UPSTREAM_CPUS=4-5 LOAD_CPUS=6-7 WORKERS=4 bench/waf.sh 15 3
 
 ## Endurance
 
-With nine plugins, quotas shared in Valkey and a new configuration about every 3 seconds, Soaig served 18 million
-requests in 10 minutes, without an error.
+With nine plugins, quotas shared in Valkey and a new configuration about every 3 seconds, Soaig served 19 million
+requests in 10 minutes, without an error. This is the second run: the first one counted 7 timeouts, explained below.
 
 | Measure | Result |
 | --- | --- |
-| Throughput, 2 workers | 30,807 requests per second |
-| Latency | 1.0 ms at the median, 6.0 ms at p99 |
+| Throughput, 2 workers | 31,881 requests per second |
+| Latency | 1.0 ms at the median, 6.2 ms at p99 |
 | Changes of configuration | 189 |
-| Memory of the workers | 184 MB early in the test, 192 MB at the end |
+| Memory of the workers | 195 MB early in the test, 193 MB at the end |
 
 - At this load, `http-log` and `fluent-bit` could not send everything: log entries were lost. The requests were not
   affected.
-- With the same test, 0.2.0 served as many requests, with about 25 MB less memory.
-- The memory grew mostly in the first 100 seconds. Ten minutes are too short to rule out a slow leak. Longer tests will follow.
+- The memory was stable. Ten minutes are too short to rule out a slow leak. Longer tests will follow.
+
+### Timeouts that the load generator invents
+
+wrk 4.1.0 reads the clock of the machine. When this clock steps back, wrk counts timeouts that did not happen. This time, we recorded
+every step of the clock:
+
+- In another test of this session, one round counted 63 timeouts. The clock stepped back by 2.7 ms during this round.
+- The first endurance test counted 7 timeouts in 19.1 million requests. The clock stepped back by 2.9 ms during it. wrk does not date
+  its errors, so the link is very likely, not proven.
+- For the second one, we gave wrk a clock that never goes back: no timeout in 19.1 million requests.
+
+The 250 timeouts that we published for 0.3.0 very likely have the same cause, and the 251 errors of 0.2.0 probably too. We also
+wrote that the slowest answer had taken 6.1 ms: this proved nothing, because wrk leaves the timeouts out of this number.
 
 ## Stability goals
 
