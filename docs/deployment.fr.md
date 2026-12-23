@@ -121,6 +121,28 @@ La gateway reçoit le contenu de ses workspaces et rien d'autre. Le certificat p
 rejoindre le cluster d'un autre. Un cluster que personne n'a déclaré apparaît dans le portail quand il se connecte, et
 reçoit une configuration vide.
 
+### Refuser une gateway volée
+
+Depuis la version 0.5.0, vous pouvez révoquer le certificat d'une gateway. Sur la machine de l'administrateur, donnez son nom, ou
+celui de son cluster, à côté de l'autorité du control plane :
+
+```bash
+soaigctl certs --dir certs --revoke orders-1
+```
+
+Copiez `certs/control-plane/crl.pem` dans le dossier `SOAIG_TLS_DIR` de chaque instance du control plane. Aucun redémarrage n'est
+nécessaire : la gateway est coupée en moins de 20 secondes, et ne reçoit plus rien.
+
+!!! warning "Elle garde ce qu'elle a déjà"
+    Une gateway volée a toujours sa dernière configuration, et peut la servir. Changez les clés des consumers qu'elle servait, et
+    les secrets qu'elle avait dans des fichiers.
+
+- Les gateways d'un cluster partagent leur certificat : elles sont révoquées ensemble.
+- Pour remplacer la gateway sous le même nom, émettez un nouveau certificat : `soaigctl certs --dir certs --data-plane orders-1`.
+- Avec votre propre autorité, mettez sa liste de certificats révoqués (CRL, en PEM) dans ce fichier.
+- Dans Kubernetes, une gateway qui prouve son cluster avec un compte de service n'a pas de certificat : supprimez son pod, ou
+  retirez le compte du cluster.
+
 ### Avec Helm
 
 Le même chart peut installer le control plane centralisé dans un cluster, et les gateways de chaque projet dans le leur.

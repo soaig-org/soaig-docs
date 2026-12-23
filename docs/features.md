@@ -6,7 +6,7 @@ description: "What Soaig does today and what comes next: API management, securit
 # Features
 
 **Available** means that the feature works in
-[version 0.4.0](https://github.com/soaig-org/soaig-core/releases/tag/v0.4.0). For the others, the last
+[version 0.5.0](https://github.com/soaig-org/soaig-core/releases/tag/v0.5.0). For the others, the last
 column gives the planned step, see the [roadmap](roadmap.md).
 
 ## API management
@@ -34,6 +34,7 @@ column gives the planned step, see the [roadmap](roadmap.md).
 | JWT | Tokens checked with the public keys of their issuer | Available |
 | IP restriction | Addresses allowed or denied | Available |
 | Web application firewall | Attacks [detected, then blocked](plugins.md#waf), with the rules of OWASP | Available |
+| Accounts of a SaaS | Your clients use [a service with an account](plugins.md#upstream-auth) that stays in the gateway: API token, password or OAuth | Available |
 | Groups | Routes allowed or denied by consumer group | Available |
 | Rate limiting | Quotas per consumer, address, header or route, on each gateway or shared between them | Available |
 | CORS | Calls from browsers on another origin | Available |
@@ -68,7 +69,7 @@ column gives the planned step, see the [roadmap](roadmap.md).
 | MCP Apps | The answer of a tool opens [as a table or as fields](ai-gateway.md#a-table-instead-of-json) in the conversation | Available |
 | Your own MCP Apps | The interfaces that you wrote open in the conversation, with the same checks | Planned |
 | LLM gateway | [Model providers](ai-gateway.md#llm-gateway) called with a key that stays in the gateway | Available |
-| Token budgets | An amount of LLM tokens for each consumer, per day or per month | Available |
+| Token budgets | An amount of LLM tokens for each consumer, per day or per month, with [its consumption](ai-gateway.md#follow-the-budget-of-each-consumer) | Available |
 | Agent guard | Agents that loop, or whose session is too long, are stopped | Available |
 | LLM fallback | Another provider after an error or a limit | Planned |
 

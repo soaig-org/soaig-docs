@@ -36,8 +36,8 @@ ends after 12 hours, or when you close the tab.
 
 The menu on the left has three parts:
 
-- **Fleet**, **Infrastructure**, **Clusters** and **Security**: the gateways, their traffic, what they serve, and the
-  attacks that they find.
+- **Fleet**, **Infrastructure**, **Security**, **Quotas** and **Clusters**: the gateways, their traffic, the attacks that they
+  find, the LLM tokens that they count, and what they serve.
 - **Workspace**: the APIs and their rules. The list at the top changes the workspace.
 - **Users** and **Audit log**: who can do what, and who did it. Only an administrator sees **Users**.
 
@@ -168,6 +168,19 @@ exception to the plugin. When only attacks are left, change the `mode` of the pl
 
 The gateways keep these findings in memory, and a gateway that restarts forgets its own. For a longer history, or to receive an
 alert, use the metric `soaig_waf_requests_total` in Prometheus, or send the logs with `http-log` or `fluent-bit`.
+
+### Follow the token quotas
+
+When the plugin [`token-budget`](plugins.md#token-budget) limits the calls to your models, the page **Quotas** shows what each
+consumer used today or this month, what is left, and when the count goes back to zero. The ones that are the closest to their limit
+come first.
+
+<!-- screenshot: quotas | The token quotas of the consumers: one is used up, another one nearly -->
+
+**Nearly** appears from 80% of the quota, and **Used up** when the gateway refuses the next calls. To give more tokens to a
+consumer, choose the quota in the last column. **Set a quota** creates one, for everyone or for one consumer.
+
+A consumer appears after its first call of the day or of the month. The past days and months are not kept.
 
 ## Offer an API to AI agents
 

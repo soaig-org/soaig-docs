@@ -189,6 +189,15 @@ If you limit the container to a part of a CPU, such as 0.8 for one worker, look 
 4. Use the new plugins and settings once every gateway runs the new version. An older gateway refuses a configuration
    that contains them, and keeps the previous one.
 
+!!! warning "From 0.4.0 to 0.5.0"
+    - Wait until every gateway runs 0.5.0 before you add the plugin `upstream-auth`.
+    - The WAF has a new engine. Its logs name the first field that a rule of OWASP matched, and not the next ones. A multipart body
+      whose lines end without a carriage return is now refused.
+    - A rule of yours on `REQUEST_BODY` now also sees the text of a JSON or XML body.
+    - A rule of yours whose pattern would take too much memory, such as `\pL{0,100}`, is refused at the next change of its
+      workspace: shorten it before.
+    - A gateway whose certificate expires loses its control plane at once. Its traffic goes on.
+
 !!! warning "From 0.3.0 to 0.4.0"
     - Wait until every gateway runs 0.4.0 before you add the plugin `waf` or a gRPC service.
     - Your APIs now receive the port that the client called in `X-Forwarded-Port`: 80 or 443 most of the time, instead of

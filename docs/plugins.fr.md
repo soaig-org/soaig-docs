@@ -10,7 +10,7 @@ besoin.
 
 <!-- diagram: request -->
 
-Vingt sont livrés avec la version 0.4.0. Pour les relier à Prometheus, à Grafana ou à votre fournisseur d'identité,
+Vingt et un sont livrés avec la version 0.5.0. Pour les relier à Prometheus, à Grafana ou à votre fournisseur d'identité,
 voyez les [intégrations](integrations.md).
 
 <!-- diagram: plugins -->
@@ -91,8 +91,9 @@ Derrière un répartiteur de charge, réglez d'abord `SOAIG_TRUSTED_PROXIES`, vo
 ### waf
 
 Détecte les attaques dans les requêtes, comme les injections SQL et les scripts, puis les bloque. Les règles sont celles de
-l'[OWASP Core Rule Set](https://coreruleset.org), exécutées par [Coraza](https://coraza.io) dans l'image de la gateway. Il
-n'y a rien d'autre à installer.
+l'[OWASP Core Rule Set](https://coreruleset.org), exécutées par
+[zentinel-modsec](https://crates.io/crates/zentinel-modsec), un moteur en Rust, dans l'image de la gateway. Il n'y a rien d'autre
+à installer.
 
 | Réglage | Défaut | Sens |
 | --- | --- | --- |
@@ -133,7 +134,8 @@ Les règles de l'OWASP ne changent qu'avec l'image de la gateway. Ajoutez les v�
 Une règle ajoute son `score` à celui des règles de l'OWASP quand son `pattern`, une
 [expression régulière](https://pkg.go.dev/regexp/syntax), se trouve dans le `field`. `ARGS` contient tous les paramètres de
 l'URL et du corps, `REQUEST_FILENAME` le chemin. La
-[page du plugin](https://github.com/soaig-org/soaig-core/blob/main/plugins/waf/README.md) donne les autres.
+[page du plugin](https://github.com/soaig-org/soaig-core/blob/main/plugins/waf/README.md) donne les autres. Un motif qui
+prendrait trop de mémoire, comme `\pL{0,100}`, est refusé à l'enregistrement.
 
 Une attaque reçoit un 403 avec le code `request_blocked`. `http-log` et `fluent-bit` envoient ce qui a été trouvé avec la
 requête. Les métriques `soaig_waf_requests_total` et `soaig_waf_duration_seconds` comptent les requêtes et leur temps
@@ -147,7 +149,12 @@ d'inspection.
       nécessaire : beaucoup de gros corps à la fois peuvent occuper tout le moteur.
     - Si vous augmentez `max_body_size`, augmentez aussi `timeout`. Quand une inspection dépasse `timeout`, `on_failure`
       s'applique : avec `block`, la requête reçoit un 503.
-    - Les règles lisent moins bien certains endroits : les attributs d'un document XML et le contenu d'un fichier envoyé.
+    - La gateway garde les règles compilées de 32 listes d'`exceptions` différentes. Au-delà, les inspections deviennent lentes :
+      donnez la même liste à plusieurs routes.
+    - Une règle de l'OWASP nomme le premier champ où elle s'applique. Après une exception pour ce champ, elle peut en nommer un
+      autre.
+    - Les règles lisent moins bien certains endroits : les attributs d'un document XML, le contenu d'un fichier envoyé, et un
+      corps JSON annoncé comme un formulaire.
     - Les réponses de vos API ne sont pas inspectées.
     - Pour un WebSocket, seule la requête qui ouvre la connexion est inspectée, pas les messages.
     - Les prompts parlent souvent de code et de commandes, qui ressemblent à des attaques. Laissez de côté les routes de

@@ -225,6 +225,34 @@ real ones, only Ollama was tried, by hand.
     answers 403 to the names that it does not know: use an IP address, `localhost`, or `host.docker.internal` from
     Docker Desktop.
 
+### Follow the budget of each consumer
+
+From version 0.5.0, the page [**Quotas**](portal.md#follow-the-token-quotas) of the portal shows what each consumer used and
+what is left. The Admin API gives the same, for all the gateways together:
+
+```bash
+curl -H "Authorization: Bearer $SOAIG_ADMIN_TOKEN" \
+  "http://localhost:8001/v1/token-budgets?workspace=default&consumer=ann"
+```
+
+```json
+{"items": [{"workspace": "default", "consumer": "ann", "plugin_id": "…", "window": "month", "limit": 5000000, "used": 1250000,
+  "remaining": 3750000, "resets_at": "2027-02-01T00:00:00Z", "shared": true, "last_used_at": "2027-01-14T09:12:40Z"}]}
+```
+
+A consumer reads its own budgets with its key, at `/token-budget` under the path of the route. This call uses no token, and works
+when nothing is left:
+
+```bash
+curl -H "Authorization: Bearer $SOAIG_KEY" https://gateway.example.com/openai/token-budget
+```
+
+- Give each user a consumer and a key: each one then has a budget and a consumption.
+- The list is up to 10 seconds late, and shows the current day and month only.
+- A consumer appears after its first call of the day or of the month.
+- With several gateways, set `shared: true` in the plugin: they [count together](operations.md#quotas-shared-between-gateways).
+  Otherwise each one counts alone, and a consumer can go past its limit.
+
 ### Following the tokens
 
 [Prometheus](plugins.md#prometheus) counts the tokens by route and model, and measures the time before the first

@@ -121,6 +121,28 @@ The gateway receives the content of its workspaces and nothing else. The certifi
 join the cluster of another. A cluster that nobody declared appears in the portal when it connects, and receives an empty
 configuration.
 
+### Refuse a stolen gateway
+
+From version 0.5.0, you can revoke the certificate of a gateway. On the machine of the administrator, give its name, or the one of
+its cluster, beside the authority of the control plane:
+
+```bash
+soaigctl certs --dir certs --revoke orders-1
+```
+
+Copy `certs/control-plane/crl.pem` to the folder `SOAIG_TLS_DIR` of every instance of the control plane. No restart is needed: the
+gateway is cut off within 20 seconds, and receives nothing more.
+
+!!! warning "It keeps what it already has"
+    A stolen gateway still holds its last configuration, and can serve it. Change the keys of the consumers that it served, and
+    the secrets that it had in files.
+
+- The gateways of a cluster share their certificate: they are revoked together.
+- To replace the gateway under the same name, issue a new certificate: `soaigctl certs --dir certs --data-plane orders-1`.
+- With your own authority, put its list of revoked certificates (CRL, in PEM) in this file.
+- In Kubernetes, a gateway that proves its cluster with a service account has no certificate: delete its pod, or remove the
+  account from the cluster.
+
 ### With Helm
 
 The same chart can install the central control plane in one cluster, and the gateways of each project in theirs. Follow

@@ -196,6 +196,15 @@ l'avertissement peut ne pas venir.
 4. N'utilisez les nouveaux plugins et réglages qu'une fois toutes les gateways à jour. Une gateway plus ancienne refuse
    une configuration qui en contient, et garde la précédente.
 
+!!! warning "De la 0.4.0 à la 0.5.0"
+    - Attendez que toutes les gateways soient en 0.5.0 avant d'ajouter le plugin `upstream-auth`.
+    - Le WAF a un nouveau moteur. Ses journaux nomment le premier champ où une règle de l'OWASP s'applique, et pas les suivants. Un
+      corps multipart dont les lignes finissent sans retour chariot est maintenant refusé.
+    - Une règle à vous sur `REQUEST_BODY` voit maintenant aussi le texte d'un corps JSON ou XML.
+    - Une règle à vous dont le motif prendrait trop de mémoire, comme `\pL{0,100}`, est refusée au prochain changement de son
+      workspace : raccourcissez-la avant.
+    - Une gateway dont le certificat expire perd aussitôt son control plane. Son trafic continue.
+
 !!! warning "De la 0.3.0 à la 0.4.0"
     - Attendez que toutes les gateways soient en 0.4.0 avant d'ajouter le plugin `waf` ou un service gRPC.
     - Vos API reçoivent maintenant dans `X-Forwarded-Port` le port que le client a appelé : le plus souvent 80 ou 443, au

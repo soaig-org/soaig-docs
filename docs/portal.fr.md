@@ -37,8 +37,8 @@ dire qui s'en est servi. Une session se termine au bout de 12 heures, ou quand v
 
 Le menu de gauche a trois parties :
 
-- **Flotte**, **Infrastructure**, **Clusters** et **Sécurité** : les gateways, leur trafic, ce qu'elles servent, et les
-  attaques qu'elles trouvent.
+- **Flotte**, **Infrastructure**, **Sécurité**, **Quotas** et **Clusters** : les gateways, leur trafic, les attaques qu'elles
+  trouvent, les tokens de LLM qu'elles comptent, et ce qu'elles servent.
 - **Workspace** : les API et leurs règles. La liste, en haut, change de workspace.
 - **Utilisateurs** et **Journal d'audit** : qui peut faire quoi, et qui l'a fait. Seul un administrateur voit
   **Utilisateurs**.
@@ -174,6 +174,20 @@ ajoute l'exception au plugin. Quand il ne reste que des attaques, passez le `mod
 Les gateways gardent ces résultats en mémoire, et une gateway qui redémarre oublie les siens. Pour un historique plus long, ou
 pour recevoir une alerte, utilisez la métrique `soaig_waf_requests_total` dans Prometheus, ou envoyez les journaux avec
 `http-log` ou `fluent-bit`.
+
+### Suivre les quotas de tokens
+
+Quand le plugin [`token-budget`](plugins.md#token-budget) limite les appels à vos modèles, la page **Quotas** montre ce que chaque
+consumer a consommé aujourd'hui ou ce mois-ci, ce qui lui reste, et quand le compte revient à zéro. Les plus proches de leur limite
+viennent en premier.
+
+<!-- screenshot: quotas | Les quotas de tokens des consumers : un est épuisé, un autre presque -->
+
+**Bientôt épuisé** apparaît à partir de 80 % du quota, et **Épuisé** quand la gateway refuse les appels suivants. Pour donner plus de
+tokens à un consumer, choisissez le quota dans la dernière colonne. **Définir un quota** en crée un, pour tous ou pour un seul
+consumer.
+
+Un consumer apparaît après son premier appel du jour ou du mois. Les jours et les mois passés ne sont pas gardés.
 
 ## Offrir une API aux agents IA
 

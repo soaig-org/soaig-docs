@@ -228,6 +228,35 @@ fournisseur. Parmi les vrais, seul Ollama a été essayé, à la main.
     `127.0.0.1`, il répond 403 aux noms qu'il ne connaît pas : utilisez une adresse IP, `localhost`, ou
     `host.docker.internal` depuis Docker Desktop.
 
+### Suivre le budget de chaque consumer
+
+Depuis la version 0.5.0, la page [**Quotas**](portal.md#suivre-les-quotas-de-tokens) du portail montre ce que chaque consumer a
+consommé et ce qui lui reste. L'Admin API donne la même chose, pour toutes les gateways réunies :
+
+```bash
+curl -H "Authorization: Bearer $SOAIG_ADMIN_TOKEN" \
+  "http://localhost:8001/v1/token-budgets?workspace=default&consumer=ann"
+```
+
+```json
+{"items": [{"workspace": "default", "consumer": "ann", "plugin_id": "…", "window": "month", "limit": 5000000, "used": 1250000,
+  "remaining": 3750000, "resets_at": "2027-02-01T00:00:00Z", "shared": true, "last_used_at": "2027-01-14T09:12:40Z"}]}
+```
+
+Un consumer lit ses propres budgets avec sa clé, à l'adresse `/token-budget` sous le chemin de la route. Cet appel ne consomme aucun
+token, et marche même quand il ne reste rien :
+
+```bash
+curl -H "Authorization: Bearer $SOAIG_KEY" https://gateway.example.com/openai/token-budget
+```
+
+- Donnez à chaque utilisateur un consumer et une clé : chacun a alors son budget et sa consommation.
+- La liste a jusqu'à 10 secondes de retard, et ne montre que le jour et le mois en cours.
+- Un consumer apparaît après son premier appel du jour ou du mois.
+- Avec plusieurs gateways, réglez `shared: true` dans le plugin : elles
+  [comptent ensemble](operations.md#quotas-partages-entre-gateways). Sinon, chacune compte de son côté, et un consumer peut
+  dépasser sa limite.
+
 ### Suivre les tokens
 
 [Prometheus](plugins.md#prometheus) compte les tokens par route et par modèle, et mesure le temps avant la première

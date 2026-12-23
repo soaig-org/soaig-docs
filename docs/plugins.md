@@ -9,7 +9,7 @@ Authentication, quotas, metrics: every policy of Soaig is a plugin. You enable t
 
 <!-- diagram: request -->
 
-Twenty come with version 0.4.0. To connect them to Prometheus, Grafana or your identity provider, see
+Twenty-one come with version 0.5.0. To connect them to Prometheus, Grafana or your identity provider, see
 [Integrations](integrations.md).
 
 <!-- diagram: plugins -->
@@ -89,8 +89,8 @@ Behind a load balancer, set `SOAIG_TRUSTED_PROXIES` first, see [Operating Soaig]
 ### waf
 
 Detects the attacks in the requests, such as SQL injections and scripts, then blocks them. The rules are the
-[OWASP Core Rule Set](https://coreruleset.org), run by [Coraza](https://coraza.io) inside the image of the gateway. There
-is nothing else to install.
+[OWASP Core Rule Set](https://coreruleset.org), run by [zentinel-modsec](https://crates.io/crates/zentinel-modsec), an engine
+in Rust, inside the image of the gateway. There is nothing else to install.
 
 | Setting | Default | Meaning |
 | --- | --- | --- |
@@ -130,7 +130,8 @@ The rules of OWASP only change with the image of the gateway. Add your own besid
 
 A rule adds its `score` to the ones of OWASP when its `pattern`, a [regular expression](https://pkg.go.dev/regexp/syntax),
 is in the `field`. `ARGS` holds every parameter of the URL and of the body, `REQUEST_FILENAME` the path. The
-[page of the plugin](https://github.com/soaig-org/soaig-core/blob/main/plugins/waf/README.md) lists the others.
+[page of the plugin](https://github.com/soaig-org/soaig-core/blob/main/plugins/waf/README.md) lists the others. A pattern that
+would take too much memory, such as `\pL{0,100}`, is refused when you save it.
 
 An attack gets a 403 with the code `request_blocked`. `http-log` and `fluent-bit` send what was found with the request, and
 the metrics `soaig_waf_requests_total` and `soaig_waf_duration_seconds` count the requests and their inspection time.
@@ -143,7 +144,11 @@ the metrics `soaig_waf_requests_total` and `soaig_waf_duration_seconds` count th
       many large bodies at once can keep the engine busy.
     - If you raise `max_body_size`, raise `timeout` too. When an inspection takes longer than `timeout`, `on_failure` applies:
       with `block`, the request gets a 503.
-    - The rules read less of some places: the attributes of an XML document and the content of an uploaded file.
+    - The gateway keeps the compiled rules of 32 different lists of `exceptions`. With more of them in use, inspections become
+      slow: give the same list to several routes.
+    - A rule of OWASP names the first field where it matches. After an exception for this field, it may name another one.
+    - The rules read less of some places: the attributes of an XML document, the content of an uploaded file, and a JSON body
+      announced as a form.
     - The answers of your APIs are not inspected.
     - For a WebSocket, only the request that opens the connection is inspected, not the messages.
     - Prompts often speak of code and commands, which look like attacks. Leave the routes of your models out.

@@ -6,7 +6,7 @@ description: "Ce que Soaig fait aujourd'hui et ce qui vient ensuite : gestion d'
 # Fonctionnalités
 
 **Disponible** veut dire que la fonction marche dans la
-[version 0.4.0](https://github.com/soaig-org/soaig-core/releases/tag/v0.4.0). Pour les autres,
+[version 0.5.0](https://github.com/soaig-org/soaig-core/releases/tag/v0.5.0). Pour les autres,
 la dernière colonne donne l'étape prévue, voir la [feuille de route](roadmap.md).
 
 ## Gestion des API
@@ -34,6 +34,7 @@ la dernière colonne donne l'étape prévue, voir la [feuille de route](roadmap.
 | JWT | Jetons vérifiés avec les clés publiques de leur émetteur | Disponible |
 | Restriction d'IP | Adresses autorisées ou refusées | Disponible |
 | Pare-feu applicatif (WAF) | Attaques [détectées, puis bloquées](plugins.md#waf), avec les règles de l'OWASP | Disponible |
+| Comptes d'un SaaS | Vos clients utilisent [un service avec un compte](plugins.md#upstream-auth) qui reste dans la gateway : token d'API, mot de passe ou OAuth | Disponible |
 | Groupes | Routes autorisées ou refusées selon le groupe du consumer | Disponible |
 | Rate limiting | Quotas par consumer, adresse, en-tête ou route, sur chaque gateway ou partagés entre elles | Disponible |
 | CORS | Appels depuis un navigateur sur une autre origine | Disponible |
@@ -68,7 +69,7 @@ la dernière colonne donne l'étape prévue, voir la [feuille de route](roadmap.
 | MCP Apps | La réponse d'un outil s'ouvre [en tableau ou en fiche](ai-gateway.md#un-tableau-a-la-place-du-json) dans la conversation | Disponible |
 | Vos propres MCP Apps | Les interfaces que vous avez écrites s'ouvrent dans la conversation, avec les mêmes contrôles | Prévu |
 | LLM Gateway | Des [fournisseurs de modèles](ai-gateway.md#llm-gateway) appelés avec une clé qui reste dans la gateway | Disponible |
-| Budgets de tokens | Un montant de tokens de LLM pour chaque consumer, par jour ou par mois | Disponible |
+| Budgets de tokens | Un montant de tokens de LLM pour chaque consumer, par jour ou par mois, avec [sa consommation](ai-gateway.md#suivre-le-budget-de-chaque-consumer) | Disponible |
 | Garde des agents | Les agents qui tournent en boucle, ou dont la session est trop longue, sont arrêtés | Disponible |
 | Repli entre LLM | Un autre fournisseur après une erreur ou une limite | Prévu |
 
