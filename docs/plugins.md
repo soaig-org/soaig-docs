@@ -9,7 +9,7 @@ Authentication, quotas, metrics: every policy of Soaig is a plugin. You enable t
 
 <!-- diagram: request -->
 
-Twenty-one come with version 0.5.0. To connect them to Prometheus, Grafana or your identity provider, see
+Twenty-two come with version 0.5.0. To connect them to Prometheus, Grafana or your identity provider, see
 [Integrations](integrations.md).
 
 <!-- diagram: plugins -->
@@ -85,6 +85,45 @@ Allows or denies addresses, such as `192.0.2.7` or `10.0.0.0/8`. At least one se
 | `deny` | These addresses are refused, even if `allow` lets them in |
 
 Behind a load balancer, set `SOAIG_TRUSTED_PROXIES` first, see [Operating Soaig](operations.md#behind-a-load-balancer).
+
+### geoip
+
+Finds the country of each client from its address. It allows or denies countries, and tells the country to your API and to your
+logs. The database is in the image of the gateway: there is nothing to download, and nobody else learns the addresses of your
+clients.
+
+| Setting | Meaning |
+| --- | --- |
+| `allow` | Only these countries may pass, such as `FR` or `GB` |
+| `deny` | These countries are refused, even if `allow` lets them in |
+| `header` | Header that tells the country to your API. It replaces the one that the client sent |
+
+```yaml
+plugins:
+  - name: countries
+    plugin: geoip
+    route: orders
+    config:
+      allow: [FR, BE, CH]
+      header: X-Country-Code
+```
+
+A refused client gets a 403. Without any setting, the plugin refuses nobody: it only adds the field `country` to what
+`http-log` and `fluent-bit` send.
+
+`XX` stands for the addresses without a known country, such as the private ones. An `allow` list refuses them: add `XX` to it
+if your own services call the route from a private network.
+
+Behind a load balancer, set `SOAIG_TRUSTED_PROXIES` first, see [Operating Soaig](operations.md#behind-a-load-balancer).
+Otherwise every client has the address of the load balancer.
+
+The database, [user-country](https://github.com/sapics/ip-location-db), dates from the day when the image was built. To use a
+newer one, or the one of MaxMind, DB-IP or IPinfo, give its file to the gateway in `SOAIG_GEOIP_DATABASE`. The gateway
+applies a new file within a minute, without restart. The
+[page of the plugin](https://github.com/soaig-org/soaig-core/blob/main/plugins/geoip/README.md) has the commands.
+
+!!! note "What to expect"
+    The country of an address is a guess, and a VPN changes it. Do not rely on it alone to protect something.
 
 ### waf
 
