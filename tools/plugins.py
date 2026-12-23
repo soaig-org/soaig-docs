@@ -8,12 +8,14 @@
 The manifests and the JSON Schemas come from the release VERSION of soaig-core. The logos and the
 French texts come from the commit of soaig-portal that this release serves.
 
-Usage: tools/plugins.py
+Usage: tools/plugins.py [revision of soaig-core [revision of soaig-portal]]
+Give revisions, such as main, to prepare the pages of a version that is not released yet.
 """
 
 import ast
 import json
 import re
+import sys
 import tarfile
 import tempfile
 import urllib.request
@@ -57,7 +59,7 @@ def download(repository, revision, folder):
     return next((folder / repository).iterdir())
 
 
-def portal_revision(core):
+def served_portal(core):
     dockerfile = (core / "docker/control-plane.Dockerfile").read_text(encoding="utf-8")
     return re.search(r"soaig-portal\.git#([0-9a-f]{40})", dockerfile)[1]
 
@@ -139,10 +141,10 @@ def read_plugin(folder, french, logos):
     }
 
 
-def main():
+def main(core_revision=f"refs/tags/v{VERSION}", portal_revision=None):
     with tempfile.TemporaryDirectory() as folder:
-        core = download("soaig-core", f"refs/tags/v{VERSION}", Path(folder))
-        portal = download("soaig-portal", portal_revision(core), Path(folder))
+        core = download("soaig-core", core_revision, Path(folder))
+        portal = download("soaig-portal", portal_revision or served_portal(core), Path(folder))
         french, logos = read_french(portal), read_logos(portal)
         folders = [path.parent for path in core.glob("plugins/*/plugin.yaml")]
         plugins = {path.name: read_plugin(path, french, logos) for path in folders}
@@ -153,4 +155,4 @@ def main():
 
 
 if __name__ == "__main__":
-    main()
+    main(*sys.argv[1:])
