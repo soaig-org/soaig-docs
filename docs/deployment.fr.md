@@ -140,10 +140,6 @@ nom dépend de l'endroit où ils tournent :
 Le [chart Helm](https://github.com/soaig-org/soaig-charts/tree/main/charts/soaig) installe les deux. Il demande Kubernetes
 1.30 ou plus, et une base PostgreSQL qui existe déjà.
 
-!!! note "Le chart installe la version 0.3.0"
-    La version 0.2.0 du chart est sortie avant Soaig 0.4.0. Le WAF, les services gRPC et les hôtes réservés arrivent avec
-    sa prochaine version.
-
 <!-- diagram: cluster -->
 
 - **Tout est au même endroit** : le control plane, ses gateways et vos API. Le projet ne dépend d'aucune autre équipe.
@@ -168,6 +164,8 @@ helm install soaig oci://registry-1.docker.io/ltoinel/soaig --namespace soaig \
 Helm affiche ensuite comment joindre le portail et l'Admin API. Le chart a d'autres
 [exemples](https://github.com/soaig-org/soaig-charts/tree/main/examples) : HTTPS, quotas partagés et autoscaling, ou une base
 pour un essai.
+
+Pour passer à une nouvelle version, sauvegardez la base, puis suivez la [mise à jour du chart](https://github.com/soaig-org/soaig-charts/tree/main/charts/soaig#update), en anglais.
 
 !!! warning "Gardez l'autorité des certificats"
     `helm uninstall` laisse le secret `soaig-authority`. Sauvegardez-le avec la base : une nouvelle installation sur la

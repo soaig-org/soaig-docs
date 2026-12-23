@@ -53,6 +53,9 @@ scrape_configs:
       - targets: [control-plane:8001]
 ```
 
+On Kubernetes with the Prometheus operator, the Helm chart declares it with `controlPlane.podMonitor`, once the token is in a secret: see its
+[update section](https://github.com/soaig-org/soaig-charts/tree/main/charts/soaig#update).
+
 `soaig_gateways_to_upgrade` gives the number of gateways, by cluster. This rule leaves you an hour to update them:
 
 ```yaml
