@@ -121,6 +121,47 @@ services:
 
 Un corps envoyé sans sa longueur est stocké jusqu'à ce plafond avant d'être refusé.
 
+## Services gRPC
+
+Depuis la version 0.4.0, un service peut parler gRPC. Son protocole est `grpc`, ou `grpcs` avec TLS. Une route prend tout
+un service gRPC, ou une seule méthode :
+
+```yaml
+services:
+  - name: orders
+    protocol: grpc
+    host: orders.internal
+    port: 50051
+
+routes:
+  - name: orders
+    service: orders
+    paths: [/shop.v1.Orders]
+  - name: cancel
+    service: orders
+    paths: [/shop.v1.Orders/Cancel]
+```
+
+Les clients se connectent aux ports habituels de la gateway, avec ou sans TLS. Mettez toutes les gateways en 0.4.0 avant
+d'ajouter le premier service gRPC : une plus ancienne ne connaît pas ce protocole.
+
+- **Plugins.** Les clés, les jetons, les groupes, les quotas, les journaux et les métriques fonctionnent. Un refus est une
+  erreur gRPC, comme `UNAUTHENTICATED`. Les plugins qui ont besoin d'un corps ou d'une réponse HTTP ne fonctionnent pas :
+  `waf`, `request-size-limiting`, `mock` et les plugins d'IA. Le control plane refuse une configuration qui en place un sur
+  une route gRPC.
+- **Flux.** Ils fonctionnent dans les deux sens. `read_timeout` termine un flux quand le service n'envoie rien pendant
+  60 secondes : augmentez-le pour ceux qui restent silencieux plus longtemps, jusqu'à une heure. Un client qui garde son
+  côté ouvert sans rien envoyer pendant une heure est coupé aussi.
+- **Tailles.** `max_body_size` ne s'applique pas. Votre serveur gRPC limite chaque message. Un appel qui annonce une
+  longueur supérieure à `SOAIG_BODY_SIZE_CEILING` est refusé, mais les clients gRPC en annoncent rarement une.
+- **Nouvelles tentatives.** Seule une connexion qui a échoué est retentée. Un appel déjà envoyé n'est jamais répété.
+- **Métriques.** Le résultat d'un appel est compté comme le statut HTTP de même sens : `UNAVAILABLE` est un 503.
+
+Dans un upstream, un contrôle de santé avec `protocol: grpc` appelle le service standard `grpc.health.v1.Health` de chaque
+cible.
+
+gRPC-Web, pour les navigateurs, n'est pas pris en charge.
+
 ## Mettre à jour
 
 1. Sauvegardez la base, par exemple avec `pg_dump` : revenir à une version plus ancienne n'est pas pris en charge une fois
