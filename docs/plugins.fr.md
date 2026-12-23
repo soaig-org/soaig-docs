@@ -10,7 +10,7 @@ besoin.
 
 <!-- diagram: request -->
 
-Vingt et un sont livrés avec la version 0.5.0. Pour les relier à Prometheus, à Grafana ou à votre fournisseur d'identité,
+Vingt-trois sont livrés avec la version 0.5.0. Pour les relier à Prometheus, à Grafana ou à votre fournisseur d'identité,
 voyez les [intégrations](integrations.md).
 
 <!-- diagram: plugins -->
@@ -221,6 +221,47 @@ plugins:
         - { window: second, limit: 20 }
         - { window: day, limit: 10000 }
 ```
+
+### response-cache
+
+Garde en mémoire les réponses d'un service et les redonne pendant un moment. Votre API travaille moins, et vos clients
+attendent moins.
+
+| Réglage | Défaut | Sens |
+| --- | --- | --- |
+| `ttl` | obligatoire | Secondes pendant lesquelles garder une réponse quand votre API n'indique pas de durée, un jour au plus. Avec `0`, seul ce que votre API permet de garder l'est |
+| `per_client` | `true` | Sépare les réponses de chaque client |
+| `vary_headers` | | Autres en-têtes de la requête qui changent la réponse, comme `X-Tenant` |
+| `max_bytes` | `1048576` | Taille maximale d'une réponse à garder, en octets |
+| `generation` | `1` | Augmentez ce nombre pour tout oublier, sur toutes les gateways |
+
+```yaml
+plugins:
+  - name: catalog-cache
+    plugin: response-cache
+    service: catalog
+    config:
+      ttl: 60
+```
+
+Les réponses 200, 301 et 308 à un GET sont gardées. Votre API a le dernier mot : `Cache-Control`, `Expires` et `Vary` sont
+respectés, et une réponse avec un cookie n'est jamais gardée. L'en-tête de réponse `Cache-Status` dit ce qui s'est passé :
+`Soaig; hit` quand la réponse vient du cache.
+
+Par défaut, une réponse ne revient qu'au client qui l'a demandée : le même consumer, avec les mêmes en-têtes `Authorization` et
+`Cookie`. Quand votre API donne les mêmes réponses à tout le monde, `per_client: false` les partage. Les clients ont toujours
+besoin de leur clé, et leurs quotas comptent toujours.
+
+Un POST, PUT, PATCH ou DELETE que votre API accepte fait oublier les réponses de la même adresse, quand il passe par la même
+route.
+
+!!! warning "Quand votre API vérifie elle-même une clé"
+    Si votre API lit une clé dans un autre en-tête, comme `X-API-Key`, ajoutez cet en-tête à `vary_headers`. Sans lui, un client
+    pourrait recevoir la réponse d'un autre.
+
+Chaque gateway a son propre cache, qu'un redémarrage vide. Un changement qui passe par une gateway laisse l'ancienne réponse aux
+autres jusqu'à son expiration. `SOAIG_CACHE_SIZE` limite la mémoire pour toutes les réponses d'une gateway, `64m` par défaut :
+une fois pleine, les réponses qui n'ont pas servi depuis le plus longtemps partent en premier.
 
 ### request-size-limiting
 
@@ -451,7 +492,7 @@ Envoie chaque requête et sa réponse, en-têtes et corps compris, à l'entrée 
 
 | Plugin | Prévu pour |
 | --- | --- |
-| OpenID Connect, mTLS, validation des requêtes, cache, bascule de trafic | v1.0 |
+| OpenID Connect, mTLS, validation des requêtes, bascule de trafic | v1.0 |
 | [Proxy MCP, vos propres MCP Apps](ai-gateway.md) | Prévu |
 
 ## Où s'applique un plugin

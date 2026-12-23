@@ -37,6 +37,7 @@ column gives the planned step, see the [roadmap](roadmap.md).
 | Accounts of a SaaS | Your clients use [a service with an account](plugins.md#upstream-auth) that stays in the gateway: API token, password or OAuth | Available |
 | Groups | Routes allowed or denied by consumer group | Available |
 | Rate limiting | Quotas per consumer, address, header or route, on each gateway or shared between them | Available |
+| Response cache | Answers of a service [given again from memory](plugins.md#response-cache), without mixing the clients | Available |
 | CORS | Calls from browsers on another origin | Available |
 | Request size | A [largest body](operations.md#largest-request-body) for each API | Available |
 | Transformations | Headers and URL parameters added, replaced or removed | Available |

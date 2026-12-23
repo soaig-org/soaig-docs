@@ -9,7 +9,7 @@ Authentication, quotas, metrics: every policy of Soaig is a plugin. You enable t
 
 <!-- diagram: request -->
 
-Twenty-one come with version 0.5.0. To connect them to Prometheus, Grafana or your identity provider, see
+Twenty-three come with version 0.5.0. To connect them to Prometheus, Grafana or your identity provider, see
 [Integrations](integrations.md).
 
 <!-- diagram: plugins -->
@@ -213,6 +213,45 @@ plugins:
         - { window: second, limit: 20 }
         - { window: day, limit: 10000 }
 ```
+
+### response-cache
+
+Keeps the answers of a service in memory and gives them again for a while. Your API works less, and your clients wait less.
+
+| Setting | Default | Meaning |
+| --- | --- | --- |
+| `ttl` | required | Seconds to keep an answer when your API does not say how long, up to a day. With `0`, only what your API allows is kept |
+| `per_client` | `true` | Keeps the answers of each client apart |
+| `vary_headers` | | Other request headers that change the answer, such as `X-Tenant` |
+| `max_bytes` | `1048576` | Largest answer to keep, in bytes |
+| `generation` | `1` | Raise this number to forget everything, on every gateway |
+
+```yaml
+plugins:
+  - name: catalog-cache
+    plugin: response-cache
+    service: catalog
+    config:
+      ttl: 60
+```
+
+The answers 200, 301 and 308 to a GET are kept. Your API has the last word: `Cache-Control`, `Expires` and `Vary` are respected,
+and an answer with a cookie is never kept. The response header `Cache-Status` tells what happened: `Soaig; hit` when the answer
+comes from the cache.
+
+By default, an answer only goes back to the client that asked for it: the same consumer, with the same headers `Authorization`
+and `Cookie`. When your API gives everyone the same answers, `per_client: false` shares them. The clients still need their key,
+and their quotas still count.
+
+A POST, PUT, PATCH or DELETE that your API accepts forgets the answers of the same address, when it uses the same route.
+
+!!! warning "When your API checks a key by itself"
+    If your API reads a key in another header, such as `X-API-Key`, add this header to `vary_headers`. Without it, a client could
+    receive the answer of another.
+
+Each gateway has its own cache, which a restart empties. A change that goes through one gateway leaves the others with the old
+answer until it expires. `SOAIG_CACHE_SIZE` limits the memory for all the answers of a gateway, `64m` by default: once it is
+full, the ones that were not used for the longest time leave first.
 
 ### request-size-limiting
 
@@ -441,7 +480,7 @@ Sends each request and its response, headers and bodies included, to the HTTP in
 
 | Plugin | Planned for |
 | --- | --- |
-| OpenID Connect, mTLS, request validation, cache, traffic split | v1.0 |
+| OpenID Connect, mTLS, request validation, traffic split | v1.0 |
 | [MCP proxy, your own MCP Apps](ai-gateway.md) | Planned |
 
 ## Where a plugin applies
