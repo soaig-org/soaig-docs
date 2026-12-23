@@ -5,7 +5,8 @@ description: "The official Soaig plugins and their settings, how plugins apply t
 
 # Plugins
 
-Authentication, quotas, metrics: every policy of Soaig is a plugin. You enable the ones you need.
+Authentication, quotas, metrics: every policy of Soaig is a plugin. You enable the ones you need, and
+the others do not run: this is how Soaig [stays light](architecture.md#small-on-purpose).
 
 <!-- diagram: request -->
 

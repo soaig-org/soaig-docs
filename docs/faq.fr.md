@@ -25,6 +25,10 @@ description: "Questions fréquentes sur Soaig : état du projet, licence, Kong, 
 ??? question "Suis-je obligé d'utiliser la partie IA ?"
     Non. C'est un ensemble de plugins. Si vous ne les activez pas, Soaig est une simple gateway API.
 
+??? question "Que veut dire minimaliste pour Soaig ?"
+    Un petit cœur, et des plugins éteints tant que vous n'en avez pas besoin. Une fonction qui peut être un plugin n'entre pas dans
+    le cœur. Voyez [Léger par choix](architecture.md#leger-par-choix).
+
 ??? question "Pourquoi Lua pour les plugins ?"
     Lua s'exécute dans NGINX, sans appel à un autre processus à chaque requête. D'autres langages sont
     prévus après la v1.0 grâce à une exécution externe, pour les plugins plus lourds.

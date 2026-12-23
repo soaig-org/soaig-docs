@@ -6,7 +6,7 @@ description: "Les plugins officiels de Soaig et leurs réglages, comment ils s'a
 # Plugins
 
 Authentification, quotas, métriques : chaque règle de Soaig est un plugin. Vous activez ceux dont vous avez
-besoin.
+besoin, et les autres ne s'exécutent pas : c'est ainsi que Soaig [reste léger](architecture.md#leger-par-choix).
 
 <!-- diagram: request -->
 

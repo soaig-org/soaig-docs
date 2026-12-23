@@ -58,6 +58,24 @@ you set them once, in front of all of them.
 </div>
 </div>
 
+<div class="soaig-section soaig-section--split" markdown>
+<div markdown>
+
+## Small on purpose
+
+Soaig keeps its core small: routes, load balancing, HTTPS. The rest is a plugin, off until you turn it on, for one API or for
+a whole workspace. What you do not use does not run on your requests.
+
+The gateway and the control plane are about 92 MB to download, together.
+
+[Why Soaig stays light](architecture.md#small-on-purpose){ .soaig-more }
+
+</div>
+
+<!-- diagram: minimal -->
+
+</div>
+
 <div class="soaig-section" markdown>
 
 ## Nobody gets in without being checked
