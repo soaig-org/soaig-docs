@@ -10,7 +10,7 @@ besoin, et les autres ne s'exécutent pas : c'est ainsi que Soaig [reste léger]
 
 <!-- diagram: request -->
 
-Vingt-trois sont livrés avec la version 0.5.0. Pour les relier à Prometheus, à Grafana ou à votre fournisseur d'identité,
+Vingt-cinq sont livrés avec la version 0.5.0. Pour les relier à Prometheus, à Grafana ou à votre fournisseur d'identité,
 voyez les [intégrations](integrations.md).
 
 <!-- diagram: plugins -->
@@ -328,6 +328,47 @@ plugins:
         - { window: day, limit: 10000 }
 ```
 
+### response-cache
+
+Garde en mémoire les réponses d'un service et les redonne pendant un moment. Votre API travaille moins, et vos clients
+attendent moins.
+
+| Réglage | Défaut | Sens |
+| --- | --- | --- |
+| `ttl` | obligatoire | Secondes pendant lesquelles garder une réponse quand votre API n'indique pas de durée, un jour au plus. Avec `0`, seul ce que votre API permet de garder l'est |
+| `per_client` | `true` | Sépare les réponses de chaque client |
+| `vary_headers` | | Autres en-têtes de la requête qui changent la réponse, comme `X-Tenant` |
+| `max_bytes` | `1048576` | Taille maximale d'une réponse à garder, en octets |
+| `generation` | `1` | Augmentez ce nombre pour tout oublier, sur toutes les gateways |
+
+```yaml
+plugins:
+  - name: catalog-cache
+    plugin: response-cache
+    service: catalog
+    config:
+      ttl: 60
+```
+
+Les réponses 200, 301 et 308 à un GET sont gardées. Votre API a le dernier mot : `Cache-Control`, `Expires` et `Vary` sont
+respectés, et une réponse avec un cookie n'est jamais gardée. L'en-tête de réponse `Cache-Status` dit ce qui s'est passé :
+`Soaig; hit` quand la réponse vient du cache.
+
+Par défaut, une réponse ne revient qu'au client qui l'a demandée : le même consumer, avec les mêmes en-têtes `Authorization` et
+`Cookie`. Quand votre API donne les mêmes réponses à tout le monde, `per_client: false` les partage. Les clients ont toujours
+besoin de leur clé, et leurs quotas comptent toujours.
+
+Un POST, PUT, PATCH ou DELETE que votre API accepte fait oublier les réponses de la même adresse, quand il passe par la même
+route.
+
+!!! warning "Quand votre API vérifie elle-même une clé"
+    Si votre API lit une clé dans un autre en-tête, comme `X-API-Key`, ajoutez cet en-tête à `vary_headers`. Sans lui, un client
+    pourrait recevoir la réponse d'un autre.
+
+Chaque gateway a son propre cache, qu'un redémarrage vide. Un changement qui passe par une gateway laisse l'ancienne réponse aux
+autres jusqu'à son expiration. `SOAIG_CACHE_SIZE` limite la mémoire pour toutes les réponses d'une gateway, `64m` par défaut :
+une fois pleine, les réponses qui n'ont pas servi depuis le plus longtemps partent en premier.
+
 ### request-size-limiting
 
 Refuse les requêtes dont le corps est trop gros.
@@ -351,6 +392,51 @@ Permet aux navigateurs d'appeler une API depuis une autre origine.
 | `exposed_headers` | | En-têtes de réponse que les scripts peuvent lire |
 | `credentials` | `false` | Autorise les cookies et l'autorisation. Refusé avec l'origine `*` |
 | `max_age` | `600` | Secondes pendant lesquelles un navigateur garde la réponse préliminaire |
+
+### pricing
+
+Donne un prix à chaque appel, pour savoir ce que coûte chaque mois par consumer, service, route et workspace.
+
+| Réglage | Défaut | Sens |
+| --- | --- | --- |
+| `price` | obligatoire | Prix d'un appel, comme `0.002`. Avec `0`, les appels sont comptés et ne coûtent rien |
+| `currency` | `EUR` | Code de la devise, en trois lettres majuscules. Les devises ne sont jamais converties : chacune a son total |
+
+```yaml
+plugins:
+  - name: price-of-payments
+    plugin: pricing
+    service: payments
+    config: { price: 0.012, currency: EUR }
+  - name: price-for-acme
+    plugin: pricing
+    service: payments
+    consumer: acme
+    config: { price: 0.010, currency: EUR }
+```
+
+Ici, `acme` paie 0,010 par appel, et les autres 0,012.
+
+Un appel compte quand votre service l'a reçu et n'a pas échoué : une réponse 4xx compte, une 5xx non. Les appels que la gateway
+refuse ne comptent pas, ni ceux auxquels répond un plugin comme `mock` ou un cache. Un appel relancé compte une fois.
+
+Lisez les coûts sur la [page Coûts du portail](portal.md#lire-les-couts), ou demandez à l'[Admin API](admin-api.md#etat-de-la-plateforme) du
+JSON ou un fichier CSV :
+
+```bash
+curl -H "Authorization: Bearer $SOAIG_ADMIN_TOKEN" \
+  "http://localhost:8001/v1/costs?month=2026-12&workspace=default&format=csv"
+```
+
+C'est une estimation, pas une facture :
+
+- Une gateway envoie ses comptes toutes les 10 secondes, et une dernière fois quand elle s'arrête. Une gateway tuée perd les appels
+  qu'elle n'avait pas encore envoyés.
+- Un nouveau prix s'applique aux appels suivants. Le mois a alors une ligne pour chaque prix.
+- Les mois sont en UTC, et rien n'est arrondi.
+- Les coûts restent quand vous supprimez un consumer, une route ou un service. Ils partent avec leur workspace.
+
+Le plugin a besoin du control plane, et n'a aucun effet en mode autonome.
 
 ## Transformation
 
@@ -462,6 +548,39 @@ plugins:
 
 Sans `shared`, une gateway qui redémarre compte à nouveau depuis zéro.
 
+### llm-cache
+
+Redonne la réponse d'un modèle à une requête exactement identique. Le fournisseur n'est pas appelé, et la réponse ne coûte aucun
+token. Demande `llm-proxy`.
+
+| Réglage | Défaut | Sens |
+| --- | --- | --- |
+| `ttl` | obligatoire | Secondes pendant lesquelles garder une réponse, une semaine au plus |
+| `per_client` | `true` | Sépare les réponses de chaque consumer, ou de chaque adresse IP sans consumer |
+| `shared` | `false` | Partage les réponses entre les gateways, par [leur Redis](operations.md#quotas-partages-entre-gateways) |
+| `max_bytes` | `1048576` | Taille maximale d'une réponse à garder, en octets |
+| `generation` | `1` | Augmentez ce nombre pour tout oublier, sur toutes les gateways |
+
+```yaml
+plugins:
+  - name: openai-cache
+    plugin: llm-cache
+    service: openai
+    config:
+      ttl: 3600
+```
+
+Il aide quand la même requête revient : tests d'un agent, embeddings de documents qui n'ont pas changé. Il n'aide pas une
+conversation, où chaque message fait une nouvelle requête. Une espace de plus fait aussi une nouvelle requête : Soaig ne compare
+jamais le sens de deux prompts, donc un client ne reçoit jamais la réponse à une autre question.
+
+Les flux sont gardés aussi, et reviennent en flux. Une réponse coupée n'est jamais gardée, ni un appel où le fournisseur lance
+ses propres outils, comme une recherche sur le web. Un client qui veut une nouvelle réponse envoie l'en-tête
+`Cache-Control: no-cache`.
+
+Avec `shared`, les réponses sont en clair dans Redis : protégez-le par un mot de passe et TLS. Si Redis s'arrête, les appels
+continuent vers le fournisseur.
+
 ### agent-guard
 
 Arrête un agent IA qui tourne en rond, ou dont la session dure trop longtemps. Demande `llm-proxy`.
@@ -541,34 +660,36 @@ Envoie le journal d'accès à une adresse HTTP, par lots, sous forme de tableau 
 
 ### fluent-bit
 
-Envoie chaque requête et sa réponse, en-têtes et corps compris, à l'entrée HTTP de Fluent Bit.
+Envoie un résumé de chaque requête à l'entrée HTTP de Fluent Bit, avec les en-têtes, les paramètres et les corps que vous
+choisissez.
 
 | Réglage | Défaut | Sens |
 | --- | --- | --- |
 | `url` | obligatoire | Adresse de l'entrée HTTP. Son chemin devient le tag |
 | `headers` |  | En-têtes à envoyer, comme `Authorization` |
+| `include` | tout | Ce qui s'ajoute au résumé : `request_headers`, `query_parameters`, `request_body`, `response_headers`, `response_body`. `[]` n'envoie que le résumé |
 | `max_body_bytes` | `65536` | Plus longue partie de chaque corps à envoyer, 262144 au plus. `0` n'envoie aucun corps |
 | `hide` |  | En-têtes et paramètres à masquer, en plus des plus courants |
 | `batch_size`, `flush_interval` | `200`, `1` | Taille maximale d'un lot, et secondes d'attente avant son envoi |
 
 !!! warning "Les corps partent tels quels"
     Les secrets courants des en-têtes et des paramètres sont masqués, comme `Authorization`, `Cookie` ou `X-API-Key`.
-    Les corps ne sont pas modifiés : ils peuvent contenir des mots de passe et des données personnelles. Réglez
-    `max_body_bytes: 0` là où cela compte.
+    Les corps ne sont pas modifiés : ils peuvent contenir des mots de passe et des données personnelles. Retirez
+    `request_body` et `response_body` de `include` là où cela compte.
 
 ## À venir
 
 | Plugin | Prévu pour |
 | --- | --- |
-| OpenID Connect, mTLS, validation des requêtes, cache, bascule de trafic | v1.0 |
+| OpenID Connect, mTLS, validation des requêtes, bascule de trafic | v1.0 |
 | [Proxy MCP, vos propres MCP Apps](ai-gateway.md) | Prévu |
 
 ## Où s'applique un plugin
 
 Un plugin se rattache à tout un workspace, à un service, à une route ou à un consumer. Un consumer peut se
 combiner avec un service ou une route. Parmi les plugins officiels,
-`waf`, `rate-limiting`, `request-size-limiting`, les deux transformers, `mock`, `upstream-auth`, `llm-proxy`, `token-budget` et `agent-guard`
-acceptent un consumer. Les plugins d'IA ne se rattachent jamais à tout un workspace.
+`waf`, `rate-limiting`, `request-size-limiting`, `pricing`, les deux transformers, `mock`, `upstream-auth`, `llm-proxy`, `token-budget`, `agent-guard`
+et les deux caches acceptent un consumer. Les plugins d'IA ne se rattachent jamais à tout un workspace.
 
 Quand plusieurs niveaux ont le même plugin, le plus précis l'emporte : voyez [Ordre des plugins](plugins/order.md).
 

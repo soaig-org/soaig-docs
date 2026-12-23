@@ -24,11 +24,12 @@ au même moment, que vous le rattachiez au service, à la route ou au consumer.
 | 7 | `waf` | Inspecte ce qui reste, car c'est lui qui coûte le plus |
 | 8 | `mcp` | Transforme l'appel d'un outil en requête |
 | 9 | `request-transformer` | Modifie la requête |
-| 10 | `llm-proxy`, `agent-guard`, puis `token-budget` | Préparent l'appel à un modèle, et vérifient son budget |
+| 10 | `llm-proxy`, `agent-guard`, `llm-cache`, puis `token-budget` | Préparent l'appel à un modèle, et vérifient son budget |
 | 11 | `response-transformer` | Modifie les en-têtes de la réponse, au retour |
-| 12 | `upstream-auth` | Ajoute le compte du service, juste avant l'appel |
-| 13 | `mock` | Répond à la place de votre API |
-| 14 | `fluent-bit`, `http-log`, puis `prometheus` | Enregistrent la requête une fois finie |
+| 12 | `response-cache` | Redonne une réponse déjà connue, une fois tous les contrôles passés |
+| 13 | `upstream-auth` | Ajoute le compte du service, juste avant l'appel |
+| 14 | `mock` | Répond à la place de votre API |
+| 15 | `fluent-bit`, `http-log`, `prometheus`, puis `pricing` | Enregistrent la requête une fois finie |
 
 Un plugin qui refuse une requête arrête la file : les suivants ne la contrôlent pas, mais ceux qui enregistrent la voient quand même.
 C'est aussi pourquoi un réglage de consumer ne peut changer que ce qui vient après l'authentification : avant elle, la gateway ne sait

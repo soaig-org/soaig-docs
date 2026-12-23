@@ -134,6 +134,7 @@ its problems. An accepted one publishes a new version, which the gateways apply 
 | `GET /v1/clusters` | The [clusters of gateways](deployment.md#separate-the-projects) and their workspaces |
 | `GET /v1/activity` | Which services answer, and which consumers use them |
 | `GET /v1/token-budgets` | What each consumer used of its [budget of LLM tokens](ai-gateway.md#follow-the-budget-of-each-consumer) |
+| `GET /v1/costs` | What the [calls that have a price](plugins.md#pricing) cost each month, in JSON or in CSV |
 | `GET /v1/snapshot` | The version of the active configuration |
 | `GET /v1/plugins` | The available plugins and the schema of their configuration |
 | `GET /metrics` | The [metrics of the control plane](integrations.md#know-which-gateways-are-late), for Prometheus |

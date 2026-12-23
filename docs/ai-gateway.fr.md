@@ -148,10 +148,11 @@ Une application qui ne prend pas en charge MCP Apps reçoit toujours la réponse
 <!-- diagram: llm -->
 
 Une seule adresse devant vos fournisseurs de modèles. Vos applications utilisent une clé Soaig, et les clés des
-fournisseurs ne quittent jamais la gateway. Trois [plugins](plugins.md#ia), disponibles aujourd'hui, font le travail :
+fournisseurs ne quittent jamais la gateway. Quatre [plugins](plugins.md#ia), disponibles aujourd'hui, font le travail :
 
 - **[`llm-proxy`](plugins.md#llm-proxy)** appelle le fournisseur avec sa clé et compte les tokens, flux compris.
 - **[`token-budget`](plugins.md#token-budget)** donne à chaque consumer un montant de tokens par jour ou par mois.
+- **[`llm-cache`](plugins.md#llm-cache)** redonne la réponse à une requête identique, sans la payer deux fois.
 - **[`agent-guard`](plugins.md#agent-guard)** arrête un agent qui tourne en boucle, ou dont la session est trop longue.
 
 ### Un premier modèle derrière Soaig
