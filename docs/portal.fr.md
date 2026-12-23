@@ -221,8 +221,12 @@ Un workspace a ses propres services, routes, consumers et plugins, pour une équ
 **Gérer** à côté de la liste des workspaces pour en créer un. Seul un workspace vide peut être supprimé.
 
 La route d'un workspace peut prendre le trafic d'un autre, si les deux utilisent le même hôte et le même chemin. Pour
-l'éviter, un administrateur choisit **Hôtes** sur la ligne d'un workspace, puis **Limiter à certains hôtes**. Les autres
-workspaces ne peuvent plus utiliser ces hôtes, et le formulaire d'une route montre ceux qui sont autorisés. Voyez
+l'éviter, un administrateur choisit **Domaines** sur la ligne d'un workspace, puis ce qu'il sert :
+
+- **Tout le trafic** : une route sans hôte répond sur tous les domaines, sauf ceux des autres workspaces.
+- **Domaines précis** : une route sans hôte répond sur tous ceux-ci. Les autres workspaces ne peuvent plus les utiliser.
+
+Le formulaire d'une route montre les domaines de son workspace. Voyez
 [réserver des hôtes à un workspace](admin-api.md#reserver-des-hotes-a-un-workspace).
 
 ## Utilisateurs et rôles

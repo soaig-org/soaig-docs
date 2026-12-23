@@ -214,8 +214,12 @@ A workspace holds its own services, routes, consumers and plugins, for a team or
 the list of workspaces to create one. Only an empty workspace can be deleted.
 
 A route of one workspace can take the traffic of another, if both use the same host and path. To prevent it, an
-administrator chooses **Hosts** on the line of a workspace, then **Only serve some hosts**. The other workspaces can no
-longer use these hosts, and the form of a route shows which ones are allowed. See
+administrator chooses **Domains** on the line of a workspace, then what it serves:
+
+- **All the traffic**: a route without host answers on every domain, except those of other workspaces.
+- **Specific domains**: a route without host answers on all of these. The other workspaces can no longer use them.
+
+The form of a route shows the domains of its workspace. See
 [reserve hosts for a workspace](admin-api.md#reserve-hosts-for-a-workspace).
 
 ## Users and roles
