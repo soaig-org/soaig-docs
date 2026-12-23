@@ -97,7 +97,7 @@ clients.
 | --- | --- |
 | `allow` | Only these countries may pass, such as `FR` or `GB` |
 | `deny` | These countries are refused, even if `allow` lets them in |
-| `header` | Header that tells the country to your API. It replaces the one that the client sent |
+| `header_name` | Header that tells the country to your API. It replaces the one that the client sent |
 
 ```yaml
 plugins:
@@ -106,7 +106,7 @@ plugins:
     route: orders
     config:
       allow: [FR, BE, CH]
-      header: X-Country-Code
+      header_name: X-Country-Code
 ```
 
 A refused client gets a 403. Without any setting, the plugin refuses nobody: it only adds the field `country` to what
@@ -267,9 +267,9 @@ application. Your clients keep their Soaig key to use a SaaS, and never see its 
 | Setting | Default | Meaning |
 | --- | --- | --- |
 | `secret` | required | Name of the file that holds the token, the password or the client secret, in `SOAIG_SECRETS_DIR/<workspace>` |
-| `header` | `Authorization` | Header that carries the credentials |
+| `header_name` | `Authorization` | Header that carries the credentials |
 | `scheme` | `Bearer` in `Authorization` | Word before the token, such as `Token`. `none` for the token alone |
-| `query` | | URL parameter that carries the token, in place of the header |
+| `query_name` | | URL parameter that carries the token, in place of the header |
 | `username` | | Name of the account, for a service that asks for a name and a password |
 | `oauth2` | | `token_url`, `client_id`, `client_authentication`, `scopes` and `parameters`, to obtain a token with `client_credentials` |
 | `hide_client` | `true` | Does not tell the service the address of the client nor the name of the consumer |
