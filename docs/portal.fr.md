@@ -200,6 +200,14 @@ consumer.
 
 Un consumer apparaît après son premier appel du jour ou du mois. Les jours et les mois passés ne sont pas gardés.
 
+### Lire les coûts
+
+Quand le plugin [`pricing`](plugins.md#pricing) donne un prix à vos appels, la page **Coûts** montre ce que coûte le mois jusqu'ici, ce
+qu'il coûtera au même rythme, et ce qu'a coûté le mois précédent. Le menu affiche cette page dès qu'un premier appel a un prix.
+
+Regroupez les coûts par consumer, service, route ou workspace, et choisissez un nom pour voir chacune de ses routes et chacun de ses
+prix. **Exporter en CSV** donne le mois dans un fichier pour tableur. Les mois passés restent disponibles.
+
 ## Offrir une API aux agents IA
 
 Sur la page d'un service, choisissez **Exposer en MCP**, puis donnez le document OpenAPI de votre API. Chaque opération

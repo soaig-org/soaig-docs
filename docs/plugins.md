@@ -343,6 +343,50 @@ Lets browsers call an API from another origin.
 | `credentials` | `false` | Allows cookies and authorization. Refused together with the `*` origin |
 | `max_age` | `600` | Seconds a browser may cache the preflight answer |
 
+### pricing
+
+Gives a price to each call, to know what each month costs by consumer, service, route and workspace.
+
+| Setting | Default | Meaning |
+| --- | --- | --- |
+| `price` | required | Price of one call, such as `0.002`. With `0`, calls are counted and cost nothing |
+| `currency` | `EUR` | Code of the currency, in three capital letters. Currencies are never converted: each one has its own total |
+
+```yaml
+plugins:
+  - name: price-of-payments
+    plugin: pricing
+    service: payments
+    config: { price: 0.012, currency: EUR }
+  - name: price-for-acme
+    plugin: pricing
+    service: payments
+    consumer: acme
+    config: { price: 0.010, currency: EUR }
+```
+
+Here, `acme` pays 0.010 for each call, and the others 0.012.
+
+A call counts when your service received it and did not fail: a 4xx answer counts, a 5xx does not. The calls that the gateway
+refuses do not count, nor those that a plugin such as `mock` answers. A call that is retried counts once.
+
+Read the costs on the [page Costs of the portal](portal.md#read-the-costs), or ask the [Admin API](admin-api.md#state-of-the-platform) for
+JSON or for a CSV file:
+
+```bash
+curl -H "Authorization: Bearer $SOAIG_ADMIN_TOKEN" \
+  "http://localhost:8001/v1/costs?month=2026-12&workspace=default&format=csv"
+```
+
+It is an estimate, not an invoice:
+
+- A gateway reports every 10 seconds, and once more when it stops. One that is killed loses the calls that it had not reported.
+- A new price applies to the next calls. The month then has one line for each price.
+- Months are in UTC, and nothing is rounded.
+- The costs stay when you delete a consumer, a route or a service. They go away with their workspace.
+
+The plugin needs the control plane, and has no effect in standalone mode.
+
 ## Transformation
 
 ### request-transformer
@@ -554,7 +598,7 @@ Sends each request and its response, headers and bodies included, to the HTTP in
 
 A plugin can be bound to a whole workspace, to a service, to a route or to a consumer. A consumer can be
 combined with a service or a route. Among the official plugins,
-`waf`, `rate-limiting`, `request-size-limiting`, the two transformers, `mock`, `upstream-auth`, `llm-proxy`, `token-budget` and `agent-guard` accept a
+`waf`, `rate-limiting`, `request-size-limiting`, `pricing`, the two transformers, `mock`, `upstream-auth`, `llm-proxy`, `token-budget` and `agent-guard` accept a
 consumer. The AI plugins are never bound to a whole workspace.
 
 When several levels have the same plugin, the most precise one wins: see [Order of the plugins](plugins/order.md).

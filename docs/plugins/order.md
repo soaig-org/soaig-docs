@@ -28,7 +28,7 @@ moment whether you bind it to the service, to the route or to the consumer.
 | 11 | `response-transformer` | Changes the headers of the response, on the way back |
 | 12 | `upstream-auth` | Adds the account of the service, just before the call |
 | 13 | `mock` | Answers in place of your API |
-| 14 | `fluent-bit`, `http-log`, then `prometheus` | Record the request once it is over |
+| 14 | `fluent-bit`, `http-log`, `prometheus`, then `pricing` | Record the request once it is over |
 
 A plugin that refuses a request stops the line: the next ones do not check it, but those that record still see it. This is also why a
 setting for a consumer can only change what comes after the authentication: before it, the gateway does not know who calls.
