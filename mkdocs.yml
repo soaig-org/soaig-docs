@@ -21,7 +21,7 @@ theme:
   # Variable fonts (overrides/main.html), served with the site (privacy plugin): no call to
   # Google Fonts by the visitors
   font:
-    text: Geist
+    text: Saira
     code: Geist Mono
   palette:
     - media: "(prefers-color-scheme: light)"
