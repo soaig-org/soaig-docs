@@ -255,8 +255,12 @@ L'onglet **Plugins autorisés** limite ce qu'une équipe peut utiliser. Sans cho
 
 ## Utilisateurs et rôles
 
-Un administrateur crée un compte pour chaque personne dans **Utilisateurs**, puis lui transmet son mot de passe. Elle peut
-le changer depuis son compte.
+Un administrateur crée un compte pour chaque personne dans **Utilisateurs** : un identifiant, un prénom, un nom, une
+adresse e-mail et un mot de passe. La personne se connecte avec l'identifiant ou l'adresse, et peut changer le mot de
+passe depuis son compte.
+
+Avec l'authentification unique, le prénom, le nom et l'adresse viennent du fournisseur d'identité, et sont relus à chaque
+connexion.
 
 <!-- screenshot: user | Les droits d'un utilisateur : lecteur partout, éditeur dans deux workspaces -->
 
