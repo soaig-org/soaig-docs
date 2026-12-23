@@ -10,7 +10,7 @@ configuration without writing a file.
 
 <!-- screenshot: fleet | The fleet page: requests per second, errors, and the state of three gateways -->
 
-The screenshots show version 0.3.0, with the APIs of an imaginary shop. Click one to see it in full size.
+The screenshots show version 0.4.0, with the APIs of an imaginary shop. Click one to see it in full size.
 
 ## Sign in
 
@@ -36,12 +36,13 @@ ends after 12 hours, or when you close the tab.
 
 The menu on the left has three parts:
 
-- **Fleet**, **Infrastructure** and **Clusters**: the gateways, their traffic, and what they serve.
+- **Fleet**, **Infrastructure**, **Clusters** and **Security**: the gateways, their traffic, what they serve, and the
+  attacks that they find.
 - **Workspace**: the APIs and their rules. The list at the top changes the workspace.
 - **Users** and **Audit log**: who can do what, and who did it. Only an administrator sees **Users**.
 
 At the bottom, a line tells which version of the configuration is active, and how many gateways run it. After each change,
-it turns green when all of them are up to date, in a few seconds. The language and the light or dark theme are just below.
+it turns green when all of them are synchronized, in a few seconds. The language and the light or dark theme are just below.
 
 <!-- screenshot: palette | The search window, with the objects whose name contains "orders" -->
 
@@ -56,12 +57,18 @@ page updates by itself. Move the pointer over the chart to read a moment.
 The chart starts when you open the portal: it keeps no history. To keep one, connect
 [Prometheus and Grafana](integrations.md).
 
+Below, a summary of the workspaces shows first the ones that need care. Then comes the list of the gateways:
+
 | State | Meaning |
 | --- | --- |
-| Up to date | The gateway runs the latest configuration |
-| Updating | It has not applied the latest one yet |
+| Synchronized | The gateway runs the latest configuration |
+| Synchronizing | It has not applied the latest one yet |
 | Configuration refused | It keeps the previous one. Its page says why |
 | Offline | It has not reported for 30 seconds. It may still serve your clients |
+
+The table also gives the version of Soaig of each gateway. **To upgrade** marks the ones that are older than the control
+plane: they refuse a configuration that uses newer features. **Clusters** counts them for each cluster. To get an alert,
+see [Know which gateways are late](integrations.md#know-which-gateways-are-late).
 
 Choose a gateway to see its details.
 
@@ -147,6 +154,21 @@ list of plugins.
 !!! warning "Deleting a plugin can open an API"
     Without its `key-auth` plugin, a route answers everyone.
 
+### Read what the WAF finds
+
+The page **Security** shows what the plugin [`waf`](plugins.md#waf) found in the last 24 hours: the suspicious requests by hour,
+and the routes that they target. Choose a route to see the rules that match the most and its last requests. **Details** tells
+why a request looks like an attack: its rules, and the fields where they match. The values of the fields never leave the
+gateway.
+
+<!-- screenshot: attacks | The attacks on the catalog: the rules that match the most, and the last suspicious requests -->
+
+When you know that a request is harmless, choose **Ignore…** next to its rule. The portal proposes the field, and adds the
+exception to the plugin. When only attacks are left, change the `mode` of the plugin to `block`.
+
+The gateways keep these findings in memory, and a gateway that restarts forgets its own. For a longer history, or to receive an
+alert, use the metric `soaig_waf_requests_total` in Prometheus, or send the logs with `http-log` or `fluent-bit`.
+
 ## Offer an API to AI agents
 
 On the page of a service, choose **Expose as MCP**, then give the OpenAPI document of your API. Each operation becomes a
@@ -165,7 +187,8 @@ edit it there.
 
 <!-- screenshot: configuration | The file of the workspace, and the list of the changes before they are applied -->
 
-1. Edit the file, or paste another one.
+1. Edit the file, or paste another one. The portal checks it as you type: each error gives its line, and a click takes you
+   there.
 2. Choose **Review the changes**. Nothing is applied yet.
 3. Read the list: what is created, changed and deleted.
 4. Choose **Apply these changes**.
@@ -177,9 +200,10 @@ An object that you remove from a section is deleted. A section that you remove w
 A workspace holds its own services, routes, consumers and plugins, for a team or an environment. Choose **Manage** next to
 the list of workspaces to create one. Only an empty workspace can be deleted.
 
-!!! warning "Workspaces share the routes"
-    A route of one workspace can take the traffic of another, if both use the same host and path. See
-    [users and roles](admin-api.md#users-and-roles).
+A route of one workspace can take the traffic of another, if both use the same host and path. To prevent it, an
+administrator chooses **Hosts** on the line of a workspace, then **Only serve some hosts**. The other workspaces can no
+longer use these hosts, and the form of a route shows which ones are allowed. See
+[reserve hosts for a workspace](admin-api.md#reserve-hosts-for-a-workspace).
 
 ## Users and roles
 

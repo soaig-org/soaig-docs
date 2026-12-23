@@ -93,13 +93,29 @@ curl -X PUT http://localhost:8001/v1/groups/platform-team \
   -d '{"administrator": false, "roles": {"default": "editor"}}'
 ```
 
-!!! warning "Les workspaces partagent les routes"
-    Les workspaces partagent les hôtes et les chemins des gateways : la route d'un `editor` peut prendre le trafic d'un
-    autre workspace. Ne donnez ce rôle qu'aux personnes à qui vous confieriez toute la gateway.
-
 !!! warning "Un viewer lit aussi les secrets"
     Un secret écrit dans les réglages d'un plugin est gardé et renvoyé tel quel, voir
     [les limites connues](security.md#limites-connues).
+
+## Réserver des hôtes à un workspace
+
+Les workspaces partagent les hôtes et les chemins des gateways. Sans limite, la route d'un `editor` peut prendre le trafic
+d'un autre workspace. Depuis la version 0.4.0, un administrateur donne à un workspace les hôtes qu'il sert :
+
+```bash
+curl -X PUT http://localhost:8001/v1/workspaces/default \
+  -H "Authorization: Bearer $SOAIG_ADMIN_TOKEN" \
+  -d '{"hosts": ["shop.example.com", "*.shop.example.com"]}'
+```
+
+- Chaque route de ce workspace doit nommer ses hôtes, parmi ceux-ci. `*.shop.example.com` couvre tous les hôtes en dessous.
+- Les autres workspaces ne peuvent pas utiliser ces hôtes, sauf si un administrateur leur donne les mêmes.
+- Une liste qu'une route existante ne respecte pas est refusée, avec le nom de la route.
+- `null` retire la limite. Une liste vide n'autorise aucune route.
+
+!!! warning "Donnez une liste à chaque workspace"
+    Un workspace sans liste peut avoir une route sans hôte. Elle reçoit alors les requêtes vers vos hôtes réservés qu'aucune
+    autre route ne prend. Quand chaque workspace a sa liste, cela ne peut pas arriver.
 
 ## Vérifiée avant d'être enregistrée
 
@@ -111,9 +127,10 @@ gateways appliquent en quelques secondes.
 
 | Adresse | Ce qu'elle indique |
 | --- | --- |
-| `GET /v1/data-planes` | Les gateways et leur état |
+| `GET /v1/data-planes` | Les gateways, leur état, et celles à mettre à jour |
 | `GET /v1/clusters` | Les [clusters de gateways](deployment.md#separer-les-projets) et leurs workspaces |
 | `GET /v1/activity` | Quels services répondent, et quels consumers les utilisent |
 | `GET /v1/snapshot` | La version de la configuration active |
 | `GET /v1/plugins` | Les plugins disponibles et le schéma de leur configuration |
+| `GET /metrics` | Les [métriques du control plane](integrations.md#savoir-quelles-gateways-sont-en-retard), pour Prometheus |
 | `GET /healthz`, `GET /readyz` | Si le processus tourne, si la base de données répond |

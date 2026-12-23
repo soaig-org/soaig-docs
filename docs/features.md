@@ -6,7 +6,7 @@ description: "What Soaig does today and what comes next: API management, securit
 # Features
 
 **Available** means that the feature works in
-[version 0.3.0](https://github.com/soaig-org/soaig-core/releases/tag/v0.3.0). For the others, the last
+[version 0.4.0](https://github.com/soaig-org/soaig-core/releases/tag/v0.4.0). For the others, the last
 column gives the planned step, see the [roadmap](roadmap.md).
 
 ## API management
@@ -15,6 +15,7 @@ column gives the planned step, see the [roadmap](roadmap.md).
 | --- | --- | --- |
 | Services and routes | Routing by host, wildcard, path prefix, method and header | Available |
 | Load balancing | Weights, [timeouts and retries](operations.md#timeouts-and-retries) by service or route, connection reuse, streams and WebSocket | Available |
+| gRPC | [Services and methods](operations.md#grpc-services), streams in both directions, errors of gRPC | Available |
 | Live configuration | A new configuration is applied within seconds, without dropping requests | Available |
 | Declarative files | YAML kept in Git, with a dry run | Available |
 | Workspaces | A separate configuration for each team | Available |
@@ -22,7 +23,7 @@ column gives the planned step, see the [roadmap](roadmap.md).
 | Helm chart | [Installation on Kubernetes](deployment.md#install-the-chart), 1.30 or later | Available |
 | Standalone mode | A gateway and a file, without control plane or database | Available |
 | Health checks | Targets that fail get no traffic until they recover | Available |
-| Circuit breaker, gRPC and TCP services | | Planned |
+| Circuit breaker, TCP services | | Planned |
 | Admin portal | [Web interface](portal.md) to see the traffic and edit the configuration | Available |
 
 ## Security and traffic
@@ -32,6 +33,7 @@ column gives the planned step, see the [roadmap](roadmap.md).
 | API keys | Several keys per consumer, with an expiry date. Only their hash is stored | Available |
 | JWT | Tokens checked with the public keys of their issuer | Available |
 | IP restriction | Addresses allowed or denied | Available |
+| Web application firewall | Attacks [detected, then blocked](plugins.md#waf), with the rules of OWASP | Available |
 | Groups | Routes allowed or denied by consumer group | Available |
 | Rate limiting | Quotas per consumer, address, header or route, on each gateway or shared between them | Available |
 | CORS | Calls from browsers on another origin | Available |
@@ -41,8 +43,9 @@ column gives the planned step, see the [roadmap](roadmap.md).
 | HTTPS | Certificates by host, renewed without restart | Available |
 | Automatic certificates (ACME) | Obtained and renewed by Soaig | Planned |
 | Users, roles and audit log | [Who can change what](admin-api.md#users-and-roles), and who did | Available |
+| Reserved hosts | An administrator [chooses the hosts of a workspace](admin-api.md#reserve-hosts-for-a-workspace), closed to the others | Available |
 | Single sign-on | The portal opens with [the accounts of your company](admin-api.md#single-sign-on), over OpenID Connect, with roles by group | Available |
-| OpenID Connect for your APIs, request validation, WAF | More [plugins](plugins.md) | v1.0 |
+| OpenID Connect for your APIs, request validation | More [plugins](plugins.md) | v1.0 |
 
 ## Observability
 

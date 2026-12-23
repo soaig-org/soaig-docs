@@ -121,20 +121,90 @@ services:
 
 Un corps envoyé sans sa longueur est stocké jusqu'à ce plafond avant d'être refusé.
 
+## Services gRPC
+
+Depuis la version 0.4.0, un service peut parler gRPC. Son protocole est `grpc`, ou `grpcs` avec TLS. Une route prend tout
+un service gRPC, ou une seule méthode :
+
+```yaml
+services:
+  - name: orders
+    protocol: grpc
+    host: orders.internal
+    port: 50051
+
+routes:
+  - name: orders
+    service: orders
+    paths: [/shop.v1.Orders]
+  - name: cancel
+    service: orders
+    paths: [/shop.v1.Orders/Cancel]
+```
+
+Les clients se connectent aux ports habituels de la gateway, avec ou sans TLS. Mettez toutes les gateways en 0.4.0 avant
+d'ajouter le premier service gRPC : une plus ancienne ne connaît pas ce protocole.
+
+- **Plugins.** Les clés, les jetons, les groupes, les quotas, les journaux et les métriques fonctionnent. Un refus est une
+  erreur gRPC, comme `UNAUTHENTICATED`. Les plugins qui ont besoin d'un corps ou d'une réponse HTTP ne fonctionnent pas :
+  `waf`, `request-size-limiting`, `mock` et les plugins d'IA. Le control plane refuse une configuration qui en place un sur
+  une route gRPC.
+- **Flux.** Ils fonctionnent dans les deux sens. `read_timeout` termine un flux quand le service n'envoie rien pendant
+  60 secondes : augmentez-le pour ceux qui restent silencieux plus longtemps, jusqu'à une heure. Un client qui garde son
+  côté ouvert sans rien envoyer pendant une heure est coupé aussi.
+- **Tailles.** `max_body_size` ne s'applique pas. Votre serveur gRPC limite chaque message. Un appel qui annonce une
+  longueur supérieure à `SOAIG_BODY_SIZE_CEILING` est refusé, mais les clients gRPC en annoncent rarement une.
+- **Nouvelles tentatives.** Seule une connexion qui a échoué est retentée. Un appel déjà envoyé n'est jamais répété.
+- **Métriques.** Le résultat d'un appel est compté comme le statut HTTP de même sens : `UNAVAILABLE` est un 503.
+
+Dans un upstream, un contrôle de santé avec `protocol: grpc` appelle le service standard `grpc.health.v1.Health` de chaque
+cible.
+
+gRPC-Web, pour les navigateurs, n'est pas pris en charge.
+
+## Surveiller la charge
+
+Une gateway partage son travail entre plusieurs workers, et chacun utilise un processeur au maximum. Un worker plein fait
+attendre les requêtes, même quand la machine semble tranquille.
+
+La page d'une gateway dans le [portail](portal.md) montre la charge de chaque worker sur la dernière minute. La flotte
+signale les gateways saturées. Pour une alerte, Prometheus lit les mêmes chiffres sur `/metrics`, sur le port d'état de la
+gateway :
+
+| Métrique | Signification |
+| --- | --- |
+| `soaig_worker_cpu_ratio` | Part d'un processeur utilisée par le worker |
+| `soaig_worker_event_loop_lag_seconds` | Temps pendant lequel une requête attend le worker, en moyenne |
+| `soaig_worker_saturated` | 1 après une minute à 90 % d'un processeur, ou à 10 ms d'attente en moyenne, ou quand le worker est bloqué |
+| `soaig_node_connections_active`, `soaig_node_connections_limit` | Connexions des clients, et ce que les workers peuvent tenir |
+
+Quand une gateway est saturée, augmentez le nombre de workers avec `SOAIG_WORKERS` si des processeurs sont libres, ou
+ajoutez une gateway. Une gateway est aussi saturée quand les clients occupent la moitié des connexions, car chaque requête
+vers un service en prend une deuxième.
+
+Si vous limitez le conteneur à une partie d'un processeur, comme 0,8 pour un worker, regardez les chiffres :
+l'avertissement peut ne pas venir.
+
 ## Mettre à jour
 
 1. Sauvegardez la base, par exemple avec `pg_dump` : revenir à une version plus ancienne n'est pas pris en charge une fois
    son schéma modifié.
 2. Lancez la nouvelle version du control plane. Il met le schéma à jour tout seul. En cas d'échec, rien ne change et il ne
    démarre pas.
-3. Lancez la nouvelle version des gateways. Les autres continuent de servir pendant ce temps.
+3. Lancez la nouvelle version des gateways. Les autres continuent de servir pendant ce temps. Le
+   [portail](portal.md#suivre-le-trafic) montre celles qui restent.
 4. N'utilisez les nouveaux plugins et réglages qu'une fois toutes les gateways à jour. Une gateway plus ancienne refuse
    une configuration qui en contient, et garde la précédente.
 
-!!! warning "De la 0.2.0 à la 0.3.0"
-    La gateway réessaie maintenant aussi après un 502, 503 ou 504 : un service en panne peut recevoir un `GET` jusqu'à 3
-    fois. Réglez `retries: 0` sur un service ou une route pour l'éviter. Les corps jusqu'à 1 Mo restent maintenant en
-    mémoire : la gateway peut donc en utiliser plus.
+!!! warning "De la 0.3.0 à la 0.4.0"
+    - Attendez que toutes les gateways soient en 0.4.0 avant d'ajouter le plugin `waf` ou un service gRPC.
+    - Vos API reçoivent maintenant dans `X-Forwarded-Port` le port que le client a appelé : le plus souvent 80 ou 443, au
+      lieu de 8000 ou 8443.
+    - Le port HTTP de la gateway accepte aussi HTTP/2 sans TLS, pour les clients gRPC.
+    - La gateway ne transmet l'en-tête `Upgrade` que pour WebSocket. Une demande de passage à un autre protocole continue
+      sans lui. La gateway en est plus sûre : mettez d'abord à jour celles qui reçoivent des requêtes de clients en qui vous
+      n'avez pas confiance.
+    - Un script qui crée des workspaces ne doit envoyer que des champs connus : l'Admin API refuse les autres.
 
 ## Tous les réglages
 

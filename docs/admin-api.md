@@ -92,13 +92,29 @@ curl -X PUT http://localhost:8001/v1/groups/platform-team \
   -d '{"administrator": false, "roles": {"default": "editor"}}'
 ```
 
-!!! warning "Workspaces share the routes"
-    Workspaces share the hosts and the paths of the gateways: the route of an `editor` can take the traffic of another
-    workspace. Only give this role to people that you trust with the whole gateway.
-
 !!! warning "A viewer reads the secrets too"
     A secret written in the settings of a plugin is stored and returned as it is, see
     [the known limits](security.md#known-limits).
+
+## Reserve hosts for a workspace
+
+Workspaces share the hosts and the paths of the gateways. Without a limit, the route of an `editor` can take the traffic of
+another workspace. From version 0.4.0, an administrator gives a workspace the hosts that it serves:
+
+```bash
+curl -X PUT http://localhost:8001/v1/workspaces/default \
+  -H "Authorization: Bearer $SOAIG_ADMIN_TOKEN" \
+  -d '{"hosts": ["shop.example.com", "*.shop.example.com"]}'
+```
+
+- Each route of this workspace must name its hosts, among these ones. `*.shop.example.com` covers every host under it.
+- The other workspaces cannot use these hosts, unless an administrator gives them the same ones.
+- A list that an existing route breaks is refused, with the name of the route.
+- `null` removes the limit. An empty list allows no route.
+
+!!! warning "Give a list to every workspace"
+    A workspace without list can have a route without host. It then receives the requests to your reserved hosts that no
+    other route matches. When every workspace has its list, this cannot happen.
 
 ## Checked before it is saved
 
@@ -109,9 +125,10 @@ its problems. An accepted one publishes a new version, which the gateways apply 
 
 | Address | What it tells |
 | --- | --- |
-| `GET /v1/data-planes` | The gateways and their state |
+| `GET /v1/data-planes` | The gateways, their state, and which ones are to upgrade |
 | `GET /v1/clusters` | The [clusters of gateways](deployment.md#separate-the-projects) and their workspaces |
 | `GET /v1/activity` | Which services answer, and which consumers use them |
 | `GET /v1/snapshot` | The version of the active configuration |
 | `GET /v1/plugins` | The available plugins and the schema of their configuration |
+| `GET /metrics` | The [metrics of the control plane](integrations.md#know-which-gateways-are-late), for Prometheus |
 | `GET /healthz`, `GET /readyz` | Whether the process runs, whether the database answers |

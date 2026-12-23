@@ -10,7 +10,7 @@ besoin.
 
 <!-- diagram: request -->
 
-Dix-neuf sont livrés avec la version 0.3.0. Pour les relier à Prometheus, à Grafana ou à votre fournisseur d'identité,
+Vingt sont livrés avec la version 0.4.0. Pour les relier à Prometheus, à Grafana ou à votre fournisseur d'identité,
 voyez les [intégrations](integrations.md).
 
 <!-- diagram: plugins -->
@@ -87,6 +87,71 @@ Autorise ou refuse des adresses, comme `192.0.2.7` ou `10.0.0.0/8`. Au moins un 
 
 Derrière un répartiteur de charge, réglez d'abord `SOAIG_TRUSTED_PROXIES`, voir
 [Exploiter Soaig](operations.md#derriere-un-repartiteur-de-charge).
+
+### waf
+
+Détecte les attaques dans les requêtes, comme les injections SQL et les scripts, puis les bloque. Les règles sont celles de
+l'[OWASP Core Rule Set](https://coreruleset.org), exécutées par [Coraza](https://coraza.io) dans l'image de la gateway. Il
+n'y a rien d'autre à installer.
+
+| Réglage | Défaut | Sens |
+| --- | --- | --- |
+| `mode` | `detect` | `detect` écrit les attaques dans les journaux et les laisse passer, `block` les refuse |
+| `paranoia_level` | `1` | De 1 à 4. Un niveau plus haut trouve plus d'attaques, mais aussi plus de requêtes sans danger |
+| `threshold` | `5` | Score à partir duquel une requête est une attaque. Une règle grave ajoute 5 points |
+| `exceptions` | `[]` | Règles à ignorer, partout ou dans un seul champ (`field`) |
+| `rules` | `[]` | Vos propres règles : un nom (`name`), un champ (`field`), un motif à y trouver (`pattern`) et un `score`, 5 par défaut |
+| `max_body_size` | `131072` | Plus gros corps à inspecter, en octets |
+| `on_large_body` | `refuse` | Avec `block`, un corps plus gros reçoit un 413. `pass` l'accepte sans l'inspecter |
+| `on_failure` | `refuse` | Avec `block`, une requête reçoit un 503 quand le moteur ne répond pas. `pass` l'accepte |
+| `timeout` | `2000` | Millisecondes d'attente du moteur |
+
+Commencez par `detect` et ouvrez la page **Sécurité** du [portail](portal.md#lire-ce-que-trouve-le-waf). Quand une requête
+sans danger est prise pour une attaque, ignorez la règle depuis cette page, puis passez à `block`. Les journaux de la gateway
+donnent aussi le numéro de la règle et le champ, pour écrire l'exception vous-même :
+
+```yaml
+plugins:
+  - name: firewall
+    plugin: waf
+    route: orders
+    config:
+      mode: block
+      exceptions:
+        - { rule: 942100, field: "ARGS:json.items.*.note" }
+```
+
+Les règles de l'OWASP ne changent qu'avec l'image de la gateway. Ajoutez les vôtres à côté, dans le portail ou en YAML :
+
+```yaml
+    config:
+      rules:
+        - { name: scanner, field: "REQUEST_HEADERS:user-agent", pattern: "(?i)sqlmap|nikto" }
+        - { name: links, field: "ARGS:json.items.*.note", pattern: "https?://", score: 3 }
+```
+
+Une règle ajoute son `score` à celui des règles de l'OWASP quand son `pattern`, une
+[expression régulière](https://pkg.go.dev/regexp/syntax), se trouve dans le `field`. `ARGS` contient tous les paramètres de
+l'URL et du corps, `REQUEST_FILENAME` le chemin. La
+[page du plugin](https://github.com/soaig-org/soaig-core/blob/main/plugins/waf/README.md) donne les autres.
+
+Une attaque reçoit un 403 avec le code `request_blocked`. `http-log` et `fluent-bit` envoient ce qui a été trouvé avec la
+requête. Les métriques `soaig_waf_requests_total` et `soaig_waf_duration_seconds` comptent les requêtes et leur temps
+d'inspection.
+
+!!! note "À quoi s'attendre"
+    - Une inspection [prend du temps](performance.md#le-plugin-waf), davantage avec un gros corps. Activez le plugin là où il est utile, et mesurez.
+    - Seuls le JSON, le XML et les formulaires sont acceptés au départ. Pour les autres types, comme le PDF, ajoutez
+      l'exception `{ rule: 920420 }`.
+    - Les routes qui ont ce plugin partagent un seul moteur. Ajoutez-leur `rate-limiting`, et réduisez `max_body_size` au
+      nécessaire : beaucoup de gros corps à la fois peuvent occuper tout le moteur.
+    - Si vous augmentez `max_body_size`, augmentez aussi `timeout`. Quand une inspection dépasse `timeout`, `on_failure`
+      s'applique : avec `block`, la requête reçoit un 503.
+    - Les règles lisent moins bien certains endroits : les attributs d'un document XML et le contenu d'un fichier envoyé.
+    - Les réponses de vos API ne sont pas inspectées.
+    - Pour un WebSocket, seule la requête qui ouvre la connexion est inspectée, pas les messages.
+    - Les prompts parlent souvent de code et de commandes, qui ressemblent à des attaques. Laissez de côté les routes de
+      vos modèles.
 
 ## Trafic
 
@@ -343,14 +408,14 @@ Envoie chaque requête et sa réponse, en-têtes et corps compris, à l'entrée 
 
 | Plugin | Prévu pour |
 | --- | --- |
-| OpenID Connect, mTLS, validation des requêtes, cache, bascule de trafic, WAF | v1.0 |
+| OpenID Connect, mTLS, validation des requêtes, cache, bascule de trafic | v1.0 |
 | [Proxy MCP, vos propres MCP Apps](ai-gateway.md) | Prévu |
 
 ## Où s'applique un plugin
 
 Un plugin se rattache à tout un workspace, à un service, à une route ou à un consumer. Un consumer peut se
 combiner avec un service ou une route. Parmi les plugins officiels,
-`rate-limiting`, `request-size-limiting`, les deux transformers, `llm-proxy`, `token-budget` et `agent-guard`
+`waf`, `rate-limiting`, `request-size-limiting`, les deux transformers, `llm-proxy`, `token-budget` et `agent-guard`
 acceptent un consumer. Les plugins d'IA ne se rattachent jamais à tout un workspace.
 
 ## Écrire un plugin
@@ -362,7 +427,7 @@ Un plugin est un dossier de trois fichiers. Partez de
 | --- | --- |
 | `handler.lua` | Le code, qui n'utilise que le module `soaig` |
 | `schema.json` | Le JSON Schema de ses réglages, vérifié par l'Admin API et la ligne de commande |
-| `plugin.yaml` | Nom, version, phases, priorité, rattachements possibles, versions de Soaig compatibles |
+| `plugin.yaml` | Nom, version, phases, priorité, rattachements possibles, `protocols` (`http` seul par défaut, ajoutez `grpc` s'il n'a pas besoin du corps), versions de Soaig compatibles |
 
 Placez-le dans `/etc/soaig/plugins/<nom>` et autorisez-le sur la gateway avec
 `SOAIG_PLUGINS=bundled,<nom>`.

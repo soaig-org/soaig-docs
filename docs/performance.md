@@ -99,6 +99,45 @@ GATEWAY_CPUS=0-3 UPSTREAM_CPUS=4-7 LOAD_CPUS=8-14 CONNECTIONS=256 \
   SOAIG_GATEWAY_IMAGE=ltoinel/soaig-gateway:0.3.0 bench/run.sh 15 3
 ```
 
+## The plugin waf
+
+The [WAF](plugins.md#waf) reads each request with hundreds of rules, which takes computing time. On one CPU, for one request at a
+time:
+
+| Request | Without WAF, median | With WAF, median | Added |
+| --- | --- | --- | --- |
+| `GET`, two parameters | 0.07 ms | 0.34 ms | 0.3 ms |
+| `POST`, 1 JSON object, 95 bytes | 0.07 ms | 0.64 ms | 0.6 ms |
+| `POST`, 10 JSON objects, 942 bytes | 0.07 ms | 3.43 ms | 3.4 ms |
+
+What counts is how many values there are to inspect. With 64 connections, the processor of the gateway is the limit.
+In requests per second:
+
+| Request | 1 CPU, without | 1 CPU, with | 4 CPUs, without | 4 CPUs, with |
+| --- | --- | --- | --- | --- |
+| `GET`, two parameters | 70,724 | 3,098 | 247,995 | 10,479 |
+| `POST`, 1 JSON object, 95 bytes | 69,310 | 1,408 | 247,691 | 4,653 |
+| `POST`, 10 JSON objects, 942 bytes | 65,964 | 246 | 241,015 | 950 |
+
+So turn it on for the routes that need it, and give the gateway more CPUs. A route without the plugin does not go through the
+engine.
+
+Median of 3 rounds of 15 seconds, in the night of December 22 to 23, 2026, on the same machine as above, with the plugin in the mode
+`block` and its other settings by default. The gateway was built on the
+Mac from the code of version 0.4.0. Four CPUs means four workers. One request failed, without the plugin, in one of the 72
+rounds: we do not know why, and it did not come back when we ran this case again. Attacks and large bodies are not measured.
+
+To run it yourself:
+
+```bash
+git clone --branch v0.4.0 https://github.com/soaig-org/soaig-core
+cd soaig-core
+docker build -f docker/gateway.Dockerfile -t soaig-gateway .
+docker build -f docker/bench.Dockerfile -t soaig-bench .
+bench/waf.sh 15 3
+GATEWAY_CPUS=0-3 UPSTREAM_CPUS=4-5 LOAD_CPUS=6-7 WORKERS=4 bench/waf.sh 15 3
+```
+
 ## Endurance
 
 With nine plugins, quotas shared in Valkey and a new configuration about every 3 seconds, Soaig served 18 million

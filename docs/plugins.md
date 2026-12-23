@@ -9,7 +9,7 @@ Authentication, quotas, metrics: every policy of Soaig is a plugin. You enable t
 
 <!-- diagram: request -->
 
-Nineteen come with version 0.3.0. To connect them to Prometheus, Grafana or your identity provider, see
+Twenty come with version 0.4.0. To connect them to Prometheus, Grafana or your identity provider, see
 [Integrations](integrations.md).
 
 <!-- diagram: plugins -->
@@ -85,6 +85,68 @@ Allows or denies addresses, such as `192.0.2.7` or `10.0.0.0/8`. At least one se
 | `deny` | These addresses are refused, even if `allow` lets them in |
 
 Behind a load balancer, set `SOAIG_TRUSTED_PROXIES` first, see [Operating Soaig](operations.md#behind-a-load-balancer).
+
+### waf
+
+Detects the attacks in the requests, such as SQL injections and scripts, then blocks them. The rules are the
+[OWASP Core Rule Set](https://coreruleset.org), run by [Coraza](https://coraza.io) inside the image of the gateway. There
+is nothing else to install.
+
+| Setting | Default | Meaning |
+| --- | --- | --- |
+| `mode` | `detect` | `detect` writes the attacks in the logs and lets them pass, `block` refuses them |
+| `paranoia_level` | `1` | From 1 to 4. A higher level finds more attacks, and more harmless requests too |
+| `threshold` | `5` | Score that makes a request an attack. A serious rule adds 5 points |
+| `exceptions` | `[]` | Rules to ignore, everywhere or in one `field` |
+| `rules` | `[]` | Your own rules: a `name`, a `field`, a `pattern` to find in it, and a `score` of 5 by default |
+| `max_body_size` | `131072` | Largest body to inspect, in bytes |
+| `on_large_body` | `refuse` | With `block`, a larger body gets a 413. `pass` accepts it without inspection |
+| `on_failure` | `refuse` | With `block`, a request gets a 503 when the engine does not answer. `pass` accepts it |
+| `timeout` | `2000` | Milliseconds to wait for the engine |
+
+Start with `detect` and open the page **Security** of the [portal](portal.md#read-what-the-waf-finds). When a harmless request
+is taken for an attack, ignore the rule from there, then change to `block`. The logs of the gateway also give the number of the
+rule and the field, to write the exception yourself:
+
+```yaml
+plugins:
+  - name: firewall
+    plugin: waf
+    route: orders
+    config:
+      mode: block
+      exceptions:
+        - { rule: 942100, field: "ARGS:json.items.*.note" }
+```
+
+The rules of OWASP only change with the image of the gateway. Add your own beside them, in the portal or in YAML:
+
+```yaml
+    config:
+      rules:
+        - { name: scanner, field: "REQUEST_HEADERS:user-agent", pattern: "(?i)sqlmap|nikto" }
+        - { name: links, field: "ARGS:json.items.*.note", pattern: "https?://", score: 3 }
+```
+
+A rule adds its `score` to the ones of OWASP when its `pattern`, a [regular expression](https://pkg.go.dev/regexp/syntax),
+is in the `field`. `ARGS` holds every parameter of the URL and of the body, `REQUEST_FILENAME` the path. The
+[page of the plugin](https://github.com/soaig-org/soaig-core/blob/main/plugins/waf/README.md) lists the others.
+
+An attack gets a 403 with the code `request_blocked`. `http-log` and `fluent-bit` send what was found with the request, and
+the metrics `soaig_waf_requests_total` and `soaig_waf_duration_seconds` count the requests and their inspection time.
+
+!!! note "What to expect"
+    - An inspection [takes time](performance.md#the-plugin-waf), more with a large body. Turn the plugin on where it is useful, and measure.
+    - Only JSON, XML and forms are accepted at first. For the other types, such as PDF, add the exception
+      `{ rule: 920420 }`.
+    - The routes with this plugin share one engine. Add `rate-limiting` to them, and lower `max_body_size` to what they need:
+      many large bodies at once can keep the engine busy.
+    - If you raise `max_body_size`, raise `timeout` too. When an inspection takes longer than `timeout`, `on_failure` applies:
+      with `block`, the request gets a 503.
+    - The rules read less of some places: the attributes of an XML document and the content of an uploaded file.
+    - The answers of your APIs are not inspected.
+    - For a WebSocket, only the request that opens the connection is inspected, not the messages.
+    - Prompts often speak of code and commands, which look like attacks. Leave the routes of your models out.
 
 ## Traffic
 
@@ -339,14 +401,14 @@ Sends each request and its response, headers and bodies included, to the HTTP in
 
 | Plugin | Planned for |
 | --- | --- |
-| OpenID Connect, mTLS, request validation, cache, traffic split, WAF | v1.0 |
+| OpenID Connect, mTLS, request validation, cache, traffic split | v1.0 |
 | [MCP proxy, your own MCP Apps](ai-gateway.md) | Planned |
 
 ## Where a plugin applies
 
 A plugin can be bound to a whole workspace, to a service, to a route or to a consumer. A consumer can be
 combined with a service or a route. Among the official plugins,
-`rate-limiting`, `request-size-limiting`, the two transformers, `llm-proxy`, `token-budget` and `agent-guard` accept a
+`waf`, `rate-limiting`, `request-size-limiting`, the two transformers, `llm-proxy`, `token-budget` and `agent-guard` accept a
 consumer. The AI plugins are never bound to a whole workspace.
 
 ## Writing a plugin
@@ -358,7 +420,7 @@ A plugin is a folder with three files. Start from
 | --- | --- |
 | `handler.lua` | The code, which only uses the `soaig` module |
 | `schema.json` | The JSON Schema of its settings, checked by the Admin API and the command line |
-| `plugin.yaml` | Name, version, phases, priority, where it can be bound, supported Soaig versions |
+| `plugin.yaml` | Name, version, phases, priority, where it can be bound, `protocols` (`http` alone by default, add `grpc` if it needs no body), supported Soaig versions |
 
 Put it in `/etc/soaig/plugins/<name>` and allow it on the gateway with `SOAIG_PLUGINS=bundled,<name>`.
 

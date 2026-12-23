@@ -101,6 +101,45 @@ GATEWAY_CPUS=0-3 UPSTREAM_CPUS=4-7 LOAD_CPUS=8-14 CONNECTIONS=256 \
   SOAIG_GATEWAY_IMAGE=ltoinel/soaig-gateway:0.3.0 bench/run.sh 15 3
 ```
 
+## Le plugin waf
+
+Le [WAF](plugins.md#waf) lit chaque requête avec des centaines de règles, ce qui prend du temps de calcul. Sur un CPU, avec une
+requête à la fois :
+
+| Requête | Sans WAF, médiane | Avec WAF, médiane | Ajouté |
+| --- | --- | --- | --- |
+| `GET`, deux paramètres | 0,07 ms | 0,34 ms | 0,3 ms |
+| `POST`, 1 objet JSON, 95 octets | 0,07 ms | 0,64 ms | 0,6 ms |
+| `POST`, 10 objets JSON, 942 octets | 0,07 ms | 3,43 ms | 3,4 ms |
+
+Ce qui compte est le nombre de valeurs à inspecter. Avec 64 connexions, c'est le processeur de la gateway qui
+limite. En requêtes par seconde :
+
+| Requête | 1 CPU, sans | 1 CPU, avec | 4 CPU, sans | 4 CPU, avec |
+| --- | --- | --- | --- | --- |
+| `GET`, deux paramètres | 70 724 | 3 098 | 247 995 | 10 479 |
+| `POST`, 1 objet JSON, 95 octets | 69 310 | 1 408 | 247 691 | 4 653 |
+| `POST`, 10 objets JSON, 942 octets | 65 964 | 246 | 241 015 | 950 |
+
+Activez-le donc sur les routes qui en ont besoin, et donnez plus de CPU à la gateway. Une route sans le plugin ne passe pas par le
+moteur.
+
+Médiane de 3 tours de 15 secondes, dans la nuit du 22 au 23 décembre 2026, sur la même machine que plus haut, avec le plugin en mode
+`block` et ses autres réglages par défaut. La gateway a été construite sur le
+Mac, depuis le code de la version 0.4.0. Quatre CPU veut dire quatre workers. Une requête a échoué, sans le plugin, dans un des 72 tours : nous ne savons pas pourquoi,
+et cela ne s'est pas reproduit quand nous avons relancé ce cas. Les attaques et les gros corps ne sont pas mesurés.
+
+Pour refaire la mesure :
+
+```bash
+git clone --branch v0.4.0 https://github.com/soaig-org/soaig-core
+cd soaig-core
+docker build -f docker/gateway.Dockerfile -t soaig-gateway .
+docker build -f docker/bench.Dockerfile -t soaig-bench .
+bench/waf.sh 15 3
+GATEWAY_CPUS=0-3 UPSTREAM_CPUS=4-5 LOAD_CPUS=6-7 WORKERS=4 bench/waf.sh 15 3
+```
+
 ## Endurance
 
 Avec neuf plugins, des quotas partagés dans Valkey et une nouvelle configuration toutes les 3 secondes environ, Soaig

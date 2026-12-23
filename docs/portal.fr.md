@@ -10,7 +10,7 @@ Le portail est l'interface web de Soaig. Vous y suivez le trafic de vos gateways
 
 <!-- screenshot: fleet | La page Flotte : requêtes par seconde, erreurs et état de trois gateways -->
 
-Les copies d'écran montrent la version 0.3.0, avec les API d'une boutique imaginaire. Cliquez sur l'une d'elles pour la
+Les copies d'écran montrent la version 0.4.0, avec les API d'une boutique imaginaire. Cliquez sur l'une d'elles pour la
 voir en grand.
 
 ## Se connecter
@@ -37,13 +37,14 @@ dire qui s'en est servi. Une session se termine au bout de 12 heures, ou quand v
 
 Le menu de gauche a trois parties :
 
-- **Flotte**, **Infrastructure** et **Clusters** : les gateways, leur trafic, et ce qu'elles servent.
+- **Flotte**, **Infrastructure**, **Clusters** et **Sécurité** : les gateways, leur trafic, ce qu'elles servent, et les
+  attaques qu'elles trouvent.
 - **Workspace** : les API et leurs règles. La liste, en haut, change de workspace.
 - **Utilisateurs** et **Journal d'audit** : qui peut faire quoi, et qui l'a fait. Seul un administrateur voit
   **Utilisateurs**.
 
 En bas, une ligne indique la version active de la configuration et le nombre de gateways qui l'utilisent. Après chaque
-changement, elle passe au vert quand toutes sont à jour, en quelques secondes. La langue et le thème, clair ou sombre, se
+changement, elle passe au vert quand toutes sont synchronisées, en quelques secondes. La langue et le thème, clair ou sombre, se
 règlent juste en dessous.
 
 <!-- screenshot: palette | La fenêtre de recherche, avec les objets dont le nom contient « orders » -->
@@ -59,12 +60,19 @@ réunies. La page se met à jour toute seule. Passez le pointeur sur la courbe p
 La courbe commence quand vous ouvrez le portail : il ne garde pas d'historique. Pour en avoir un, branchez
 [Prometheus et Grafana](integrations.md).
 
+En dessous, un résumé des workspaces montre d'abord ceux qui demandent une action. Vient ensuite la liste des gateways :
+
 | État | Sens |
 | --- | --- |
-| À jour | La gateway utilise la dernière configuration |
-| Mise à jour | Elle n'a pas encore appliqué la dernière |
+| Synchronisée | La gateway utilise la dernière configuration |
+| Synchronisation | Elle n'a pas encore appliqué la dernière |
 | Configuration refusée | Elle garde la précédente. Sa page dit pourquoi |
 | Hors ligne | Elle n'a rien envoyé depuis 30 secondes. Elle sert peut-être encore vos clients |
+
+Le tableau donne aussi la version de Soaig de chaque gateway. **À mettre à jour** signale celles qui sont plus anciennes
+que le control plane : elles refusent une configuration qui utilise des fonctions plus récentes. **Clusters** les compte
+pour chaque cluster. Pour recevoir une alerte, voyez
+[Savoir quelles gateways sont en retard](integrations.md#savoir-quelles-gateways-sont-en-retard).
 
 Choisissez une gateway pour voir son détail.
 
@@ -151,6 +159,22 @@ dans la liste des plugins.
 !!! warning "Supprimer un plugin peut ouvrir une API"
     Sans son plugin `key-auth`, une route répond à tout le monde.
 
+### Lire ce que trouve le WAF
+
+La page **Sécurité** montre ce que le plugin [`waf`](plugins.md#waf) a trouvé depuis 24 heures : les requêtes suspectes par
+heure, et les routes visées. Choisissez une route pour voir les règles les plus touchées et ses dernières requêtes. **Détails**
+explique pourquoi une requête ressemble à une attaque : ses règles, et les champs où elles s'appliquent. La valeur des champs
+ne quitte jamais la gateway.
+
+<!-- screenshot: attacks | Les attaques sur le catalogue : les règles les plus touchées et les dernières requêtes suspectes -->
+
+Quand vous savez qu'une requête est sans danger, choisissez **Ignorer…** à côté de sa règle. Le portail propose le champ, puis
+ajoute l'exception au plugin. Quand il ne reste que des attaques, passez le `mode` du plugin à `block`.
+
+Les gateways gardent ces résultats en mémoire, et une gateway qui redémarre oublie les siens. Pour un historique plus long, ou
+pour recevoir une alerte, utilisez la métrique `soaig_waf_requests_total` dans Prometheus, ou envoyez les journaux avec
+`http-log` ou `fluent-bit`.
+
 ## Offrir une API aux agents IA
 
 Sur la page d'un service, choisissez **Exposer en MCP**, puis donnez le document OpenAPI de votre API. Chaque opération
@@ -169,7 +193,8 @@ Git, ou modifiez-le sur place.
 
 <!-- screenshot: configuration | Le fichier du workspace, et la liste des changements avant leur application -->
 
-1. Modifiez le fichier, ou collez-en un autre.
+1. Modifiez le fichier, ou collez-en un autre. Le portail le vérifie pendant que vous tapez : chaque erreur donne sa ligne,
+   et un clic vous y amène.
 2. Choisissez **Voir les changements**. Rien n'est encore appliqué.
 3. Lisez la liste : ce qui est créé, modifié et supprimé.
 4. Choisissez **Appliquer ces changements**.
@@ -181,9 +206,10 @@ Un objet retiré d'une section est supprimé. Une section retirée en entier res
 Un workspace a ses propres services, routes, consumers et plugins, pour une équipe ou un environnement. Choisissez
 **Gérer** à côté de la liste des workspaces pour en créer un. Seul un workspace vide peut être supprimé.
 
-!!! warning "Les workspaces partagent les routes"
-    La route d'un workspace peut prendre le trafic d'un autre, si les deux utilisent le même hôte et le même chemin. Voyez
-    [les utilisateurs et les rôles](admin-api.md#utilisateurs-et-roles).
+La route d'un workspace peut prendre le trafic d'un autre, si les deux utilisent le même hôte et le même chemin. Pour
+l'éviter, un administrateur choisit **Hôtes** sur la ligne d'un workspace, puis **Limiter à certains hôtes**. Les autres
+workspaces ne peuvent plus utiliser ces hôtes, et le formulaire d'une route montre ceux qui sont autorisés. Voyez
+[réserver des hôtes à un workspace](admin-api.md#reserver-des-hotes-a-un-workspace).
 
 ## Utilisateurs et rôles
 

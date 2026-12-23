@@ -6,7 +6,7 @@ description: "Ce que Soaig fait aujourd'hui et ce qui vient ensuite : gestion d'
 # Fonctionnalités
 
 **Disponible** veut dire que la fonction marche dans la
-[version 0.3.0](https://github.com/soaig-org/soaig-core/releases/tag/v0.3.0). Pour les autres,
+[version 0.4.0](https://github.com/soaig-org/soaig-core/releases/tag/v0.4.0). Pour les autres,
 la dernière colonne donne l'étape prévue, voir la [feuille de route](roadmap.md).
 
 ## Gestion des API
@@ -15,6 +15,7 @@ la dernière colonne donne l'étape prévue, voir la [feuille de route](roadmap.
 | --- | --- | --- |
 | Services et routes | Routage par hôte, joker, préfixe de chemin, méthode et en-tête | Disponible |
 | Répartition de charge | Poids, [délais et nouvelles tentatives](operations.md#delais-et-nouvelles-tentatives) par service ou par route, réutilisation des connexions, flux et WebSocket | Disponible |
+| gRPC | [Services et méthodes](operations.md#services-grpc), flux dans les deux sens, erreurs au format gRPC | Disponible |
 | Configuration à chaud | Une nouvelle configuration s'applique en quelques secondes, sans requête perdue | Disponible |
 | Fichiers déclaratifs | YAML gardé dans Git, avec simulation | Disponible |
 | Workspaces | Une configuration séparée pour chaque équipe | Disponible |
@@ -22,7 +23,7 @@ la dernière colonne donne l'étape prévue, voir la [feuille de route](roadmap.
 | Chart Helm | [Installation sur Kubernetes](deployment.md#installer-le-chart), 1.30 ou plus | Disponible |
 | Mode autonome | Une gateway et un fichier, sans control plane ni base de données | Disponible |
 | Contrôles de santé | Une cible en panne ne reçoit plus de trafic avant son rétablissement | Disponible |
-| Disjoncteur, services gRPC et TCP | | Prévu |
+| Disjoncteur, services TCP | | Prévu |
 | Portail d'admin | [Interface web](portal.md) pour voir le trafic et changer la configuration | Disponible |
 
 ## Sécurité et trafic
@@ -32,6 +33,7 @@ la dernière colonne donne l'étape prévue, voir la [feuille de route](roadmap.
 | Clés d'API | Plusieurs clés par consumer, avec une date d'expiration. Seul leur hash est gardé | Disponible |
 | JWT | Jetons vérifiés avec les clés publiques de leur émetteur | Disponible |
 | Restriction d'IP | Adresses autorisées ou refusées | Disponible |
+| Pare-feu applicatif (WAF) | Attaques [détectées, puis bloquées](plugins.md#waf), avec les règles de l'OWASP | Disponible |
 | Groupes | Routes autorisées ou refusées selon le groupe du consumer | Disponible |
 | Rate limiting | Quotas par consumer, adresse, en-tête ou route, sur chaque gateway ou partagés entre elles | Disponible |
 | CORS | Appels depuis un navigateur sur une autre origine | Disponible |
@@ -41,8 +43,9 @@ la dernière colonne donne l'étape prévue, voir la [feuille de route](roadmap.
 | HTTPS | Certificats par hôte, renouvelés sans redémarrage | Disponible |
 | Certificats automatiques (ACME) | Obtenus et renouvelés par Soaig | Prévu |
 | Utilisateurs, rôles et journal d'audit | [Qui peut changer quoi](admin-api.md#utilisateurs-et-roles), et qui l'a fait | Disponible |
+| Hôtes réservés | Un administrateur [choisit les hôtes d'un workspace](admin-api.md#reserver-des-hotes-a-un-workspace), fermés aux autres | Disponible |
 | Authentification unique | Le portail s'ouvre avec [les comptes de votre entreprise](admin-api.md#authentification-unique), en OpenID Connect, avec des rôles par groupe | Disponible |
-| OpenID Connect pour vos API, validation des requêtes, WAF | D'autres [plugins](plugins.md) | v1.0 |
+| OpenID Connect pour vos API, validation des requêtes | D'autres [plugins](plugins.md) | v1.0 |
 
 ## Observabilité
 
