@@ -118,3 +118,11 @@ def test_every_language_shows_the_same_commands():
     for french in (ROOT / "docs").glob("*.fr.md"):
         english = french.with_name(french.name.replace(".fr.md", ".md"))
         assert samples(english) == samples(french), english.name
+
+
+@pytest.mark.parametrize("home", ["index.html", "fr/index.html"])
+def test_every_tab_has_its_icon(home):
+    html = (SITE / home).read_text(encoding="utf-8")
+    tabs = re.findall(r'<li class="md-tabs__item.*?</li>', html, re.S)
+    assert tabs
+    assert not [tab for tab in tabs if "md-tabs__icon" not in tab]

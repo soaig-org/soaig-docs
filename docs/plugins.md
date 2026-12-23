@@ -10,7 +10,7 @@ the others do not run: this is how Soaig [stays light](architecture.md#small-on-
 
 <!-- diagram: request -->
 
-Twenty-three come with version 0.5.0. To connect them to Prometheus, Grafana or your identity provider, see
+Twenty-five come with version 0.5.0. To connect them to Prometheus, Grafana or your identity provider, see
 [Integrations](integrations.md).
 
 <!-- diagram: plugins -->
@@ -320,6 +320,45 @@ plugins:
         - { window: day, limit: 10000 }
 ```
 
+### response-cache
+
+Keeps the answers of a service in memory and gives them again for a while. Your API works less, and your clients wait less.
+
+| Setting | Default | Meaning |
+| --- | --- | --- |
+| `ttl` | required | Seconds to keep an answer when your API does not say how long, up to a day. With `0`, only what your API allows is kept |
+| `per_client` | `true` | Keeps the answers of each client apart |
+| `vary_headers` | | Other request headers that change the answer, such as `X-Tenant` |
+| `max_bytes` | `1048576` | Largest answer to keep, in bytes |
+| `generation` | `1` | Raise this number to forget everything, on every gateway |
+
+```yaml
+plugins:
+  - name: catalog-cache
+    plugin: response-cache
+    service: catalog
+    config:
+      ttl: 60
+```
+
+The answers 200, 301 and 308 to a GET are kept. Your API has the last word: `Cache-Control`, `Expires` and `Vary` are respected,
+and an answer with a cookie is never kept. The response header `Cache-Status` tells what happened: `Soaig; hit` when the answer
+comes from the cache.
+
+By default, an answer only goes back to the client that asked for it: the same consumer, with the same headers `Authorization`
+and `Cookie`. When your API gives everyone the same answers, `per_client: false` shares them. The clients still need their key,
+and their quotas still count.
+
+A POST, PUT, PATCH or DELETE that your API accepts forgets the answers of the same address, when it uses the same route.
+
+!!! warning "When your API checks a key by itself"
+    If your API reads a key in another header, such as `X-API-Key`, add this header to `vary_headers`. Without it, a client could
+    receive the answer of another.
+
+Each gateway has its own cache, which a restart empties. A change that goes through one gateway leaves the others with the old
+answer until it expires. `SOAIG_CACHE_SIZE` limits the memory for all the answers of a gateway, `64m` by default: once it is
+full, the ones that were not used for the longest time leave first.
+
 ### request-size-limiting
 
 Refuses requests whose body is too large.
@@ -368,7 +407,7 @@ plugins:
 Here, `acme` pays 0.010 for each call, and the others 0.012.
 
 A call counts when your service received it and did not fail: a 4xx answer counts, a 5xx does not. The calls that the gateway
-refuses do not count, nor those that a plugin such as `mock` answers. A call that is retried counts once.
+refuses do not count, nor those that a plugin such as `mock` or a cache answers. A call that is retried counts once.
 
 Read the costs on the [page Costs of the portal](portal.md#read-the-costs), or ask the [Admin API](admin-api.md#state-of-the-platform) for
 JSON or for a CSV file:
@@ -494,6 +533,38 @@ plugins:
 
 Without `shared`, a gateway that restarts counts from zero.
 
+### llm-cache
+
+Gives again the answer of a model to a request that is exactly the same. The provider is not called, and the answer costs no
+token. Needs `llm-proxy`.
+
+| Setting | Default | Meaning |
+| --- | --- | --- |
+| `ttl` | required | Seconds to keep an answer, up to a week |
+| `per_client` | `true` | Keeps the answers of each consumer apart, or of each IP address without one |
+| `shared` | `false` | Shares the answers between the gateways, through [their Redis](operations.md#quotas-shared-between-gateways) |
+| `max_bytes` | `1048576` | Largest answer to keep, in bytes |
+| `generation` | `1` | Raise this number to forget everything, on every gateway |
+
+```yaml
+plugins:
+  - name: openai-cache
+    plugin: llm-cache
+    service: openai
+    config:
+      ttl: 3600
+```
+
+It helps when the same request comes back: tests of an agent, embeddings of documents that did not change. It does not help a
+conversation, where each message makes a new request. One more space also makes a new request: Soaig never compares the meaning
+of two prompts, so a client never receives the answer to another question.
+
+Streams are kept too, and come back as streams. An answer that was cut is never kept, nor a call where the provider runs its own
+tools, such as a web search. A client that wants a new answer sends the header `Cache-Control: no-cache`.
+
+With `shared`, the answers are in clear in Redis: protect it with a password and TLS. If Redis stops, the calls go on to the
+provider.
+
 ### agent-guard
 
 Stops an AI agent that turns in circles, or whose session goes on for too long. Needs `llm-proxy`.
@@ -591,15 +662,15 @@ Sends each request and its response, headers and bodies included, to the HTTP in
 
 | Plugin | Planned for |
 | --- | --- |
-| OpenID Connect, mTLS, request validation, cache, traffic split | v1.0 |
+| OpenID Connect, mTLS, request validation, traffic split | v1.0 |
 | [MCP proxy, your own MCP Apps](ai-gateway.md) | Planned |
 
 ## Where a plugin applies
 
 A plugin can be bound to a whole workspace, to a service, to a route or to a consumer. A consumer can be
 combined with a service or a route. Among the official plugins,
-`waf`, `rate-limiting`, `request-size-limiting`, `pricing`, the two transformers, `mock`, `upstream-auth`, `llm-proxy`, `token-budget` and `agent-guard` accept a
-consumer. The AI plugins are never bound to a whole workspace.
+`waf`, `rate-limiting`, `request-size-limiting`, `pricing`, the two transformers, `mock`, `upstream-auth`, `llm-proxy`, `token-budget`, `agent-guard` and
+the two caches accept a consumer. The AI plugins are never bound to a whole workspace.
 
 When several levels have the same plugin, the most precise one wins: see [Order of the plugins](plugins/order.md).
 

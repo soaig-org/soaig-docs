@@ -21,7 +21,7 @@ theme:
   # Variable fonts (overrides/main.html), served with the site (privacy plugin): no call to
   # Google Fonts by the visitors
   font:
-    text: Geist
+    text: Saira
     code: Geist Mono
   palette:
     - media: "(prefers-color-scheme: light)"
@@ -95,6 +95,7 @@ plugins:
           nav_translations:
             Home: Accueil
             Discover: Découvrir
+            Why Soaig: Pourquoi Soaig
             Features: Fonctionnalités
             Roadmap: Feuille de route
             Documentation: Documentation
@@ -181,6 +182,7 @@ markdown_extensions:
 nav:
   - Home: index.md
   - Discover:
+      - Why Soaig: why.md
       - Features: features.md
       - Roadmap: roadmap.md
   - Documentation:

@@ -10,7 +10,7 @@ besoin, et les autres ne s'exécutent pas : c'est ainsi que Soaig [reste léger]
 
 <!-- diagram: request -->
 
-Vingt-trois sont livrés avec la version 0.5.0. Pour les relier à Prometheus, à Grafana ou à votre fournisseur d'identité,
+Vingt-cinq sont livrés avec la version 0.5.0. Pour les relier à Prometheus, à Grafana ou à votre fournisseur d'identité,
 voyez les [intégrations](integrations.md).
 
 <!-- diagram: plugins -->
@@ -328,6 +328,47 @@ plugins:
         - { window: day, limit: 10000 }
 ```
 
+### response-cache
+
+Garde en mémoire les réponses d'un service et les redonne pendant un moment. Votre API travaille moins, et vos clients
+attendent moins.
+
+| Réglage | Défaut | Sens |
+| --- | --- | --- |
+| `ttl` | obligatoire | Secondes pendant lesquelles garder une réponse quand votre API n'indique pas de durée, un jour au plus. Avec `0`, seul ce que votre API permet de garder l'est |
+| `per_client` | `true` | Sépare les réponses de chaque client |
+| `vary_headers` | | Autres en-têtes de la requête qui changent la réponse, comme `X-Tenant` |
+| `max_bytes` | `1048576` | Taille maximale d'une réponse à garder, en octets |
+| `generation` | `1` | Augmentez ce nombre pour tout oublier, sur toutes les gateways |
+
+```yaml
+plugins:
+  - name: catalog-cache
+    plugin: response-cache
+    service: catalog
+    config:
+      ttl: 60
+```
+
+Les réponses 200, 301 et 308 à un GET sont gardées. Votre API a le dernier mot : `Cache-Control`, `Expires` et `Vary` sont
+respectés, et une réponse avec un cookie n'est jamais gardée. L'en-tête de réponse `Cache-Status` dit ce qui s'est passé :
+`Soaig; hit` quand la réponse vient du cache.
+
+Par défaut, une réponse ne revient qu'au client qui l'a demandée : le même consumer, avec les mêmes en-têtes `Authorization` et
+`Cookie`. Quand votre API donne les mêmes réponses à tout le monde, `per_client: false` les partage. Les clients ont toujours
+besoin de leur clé, et leurs quotas comptent toujours.
+
+Un POST, PUT, PATCH ou DELETE que votre API accepte fait oublier les réponses de la même adresse, quand il passe par la même
+route.
+
+!!! warning "Quand votre API vérifie elle-même une clé"
+    Si votre API lit une clé dans un autre en-tête, comme `X-API-Key`, ajoutez cet en-tête à `vary_headers`. Sans lui, un client
+    pourrait recevoir la réponse d'un autre.
+
+Chaque gateway a son propre cache, qu'un redémarrage vide. Un changement qui passe par une gateway laisse l'ancienne réponse aux
+autres jusqu'à son expiration. `SOAIG_CACHE_SIZE` limite la mémoire pour toutes les réponses d'une gateway, `64m` par défaut :
+une fois pleine, les réponses qui n'ont pas servi depuis le plus longtemps partent en premier.
+
 ### request-size-limiting
 
 Refuse les requêtes dont le corps est trop gros.
@@ -377,7 +418,7 @@ plugins:
 Ici, `acme` paie 0,010 par appel, et les autres 0,012.
 
 Un appel compte quand votre service l'a reçu et n'a pas échoué : une réponse 4xx compte, une 5xx non. Les appels que la gateway
-refuse ne comptent pas, ni ceux auxquels répond un plugin comme `mock`. Un appel relancé compte une fois.
+refuse ne comptent pas, ni ceux auxquels répond un plugin comme `mock` ou un cache. Un appel relancé compte une fois.
 
 Lisez les coûts sur la [page Coûts du portail](portal.md#lire-les-couts), ou demandez à l'[Admin API](admin-api.md#etat-de-la-plateforme) du
 JSON ou un fichier CSV :
@@ -504,6 +545,39 @@ plugins:
 
 Sans `shared`, une gateway qui redémarre compte à nouveau depuis zéro.
 
+### llm-cache
+
+Redonne la réponse d'un modèle à une requête exactement identique. Le fournisseur n'est pas appelé, et la réponse ne coûte aucun
+token. Demande `llm-proxy`.
+
+| Réglage | Défaut | Sens |
+| --- | --- | --- |
+| `ttl` | obligatoire | Secondes pendant lesquelles garder une réponse, une semaine au plus |
+| `per_client` | `true` | Sépare les réponses de chaque consumer, ou de chaque adresse IP sans consumer |
+| `shared` | `false` | Partage les réponses entre les gateways, par [leur Redis](operations.md#quotas-partages-entre-gateways) |
+| `max_bytes` | `1048576` | Taille maximale d'une réponse à garder, en octets |
+| `generation` | `1` | Augmentez ce nombre pour tout oublier, sur toutes les gateways |
+
+```yaml
+plugins:
+  - name: openai-cache
+    plugin: llm-cache
+    service: openai
+    config:
+      ttl: 3600
+```
+
+Il aide quand la même requête revient : tests d'un agent, embeddings de documents qui n'ont pas changé. Il n'aide pas une
+conversation, où chaque message fait une nouvelle requête. Une espace de plus fait aussi une nouvelle requête : Soaig ne compare
+jamais le sens de deux prompts, donc un client ne reçoit jamais la réponse à une autre question.
+
+Les flux sont gardés aussi, et reviennent en flux. Une réponse coupée n'est jamais gardée, ni un appel où le fournisseur lance
+ses propres outils, comme une recherche sur le web. Un client qui veut une nouvelle réponse envoie l'en-tête
+`Cache-Control: no-cache`.
+
+Avec `shared`, les réponses sont en clair dans Redis : protégez-le par un mot de passe et TLS. Si Redis s'arrête, les appels
+continuent vers le fournisseur.
+
 ### agent-guard
 
 Arrête un agent IA qui tourne en rond, ou dont la session dure trop longtemps. Demande `llm-proxy`.
@@ -602,15 +676,15 @@ Envoie chaque requête et sa réponse, en-têtes et corps compris, à l'entrée 
 
 | Plugin | Prévu pour |
 | --- | --- |
-| OpenID Connect, mTLS, validation des requêtes, cache, bascule de trafic | v1.0 |
+| OpenID Connect, mTLS, validation des requêtes, bascule de trafic | v1.0 |
 | [Proxy MCP, vos propres MCP Apps](ai-gateway.md) | Prévu |
 
 ## Où s'applique un plugin
 
 Un plugin se rattache à tout un workspace, à un service, à une route ou à un consumer. Un consumer peut se
 combiner avec un service ou une route. Parmi les plugins officiels,
-`waf`, `rate-limiting`, `request-size-limiting`, `pricing`, les deux transformers, `mock`, `upstream-auth`, `llm-proxy`, `token-budget` et `agent-guard`
-acceptent un consumer. Les plugins d'IA ne se rattachent jamais à tout un workspace.
+`waf`, `rate-limiting`, `request-size-limiting`, `pricing`, les deux transformers, `mock`, `upstream-auth`, `llm-proxy`, `token-budget`, `agent-guard`
+et les deux caches acceptent un consumer. Les plugins d'IA ne se rattachent jamais à tout un workspace.
 
 Quand plusieurs niveaux ont le même plugin, le plus précis l'emporte : voyez [Ordre des plugins](plugins/order.md).
 
