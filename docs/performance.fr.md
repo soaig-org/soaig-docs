@@ -1,40 +1,27 @@
 ---
-title: "Performance : Soaig comparé à Kong"
-description: "Soaig 0.4.0 et Kong 3.9 sur la même machine : débit, latence, conditions, limites et commandes pour refaire la mesure."
+title: "Performance de l'API Gateway : débit et latence"
+description: "Combien de requêtes Soaig 0.4.0 sert sur un et quatre CPU, sa latence, le coût de son WAF, les conditions et les commandes pour refaire la mesure."
 ---
 
 # Performance et stabilité
 
-Sur la même machine, avec la même configuration, Soaig 0.4.0 sert plus de requêtes que Kong 3.9 dans les
-quatre scénarios mesurés. Les conditions et les limites de ce test sont plus bas : lisez-les avec les chiffres.
+Sur un CPU, Soaig 0.4.0 sert environ 73 000 requêtes par seconde sans plugin, et 58 000 avec un quota et une clé d'API. Les
+conditions et les limites de ce test sont plus bas : lisez-les avec les chiffres.
 Le WAF a un coût élevé, [mesuré à part](#limpact-du-waf).
 
-## Comparé à Kong
+## Débit et latence
 
 <!-- diagram: performance -->
 
-| Scénario | Soaig, req/s | Kong, req/s | Ratio | Soaig, p99 | Kong, p99 |
-| --- | --- | --- | --- | --- | --- |
-| 1 route | 72 894 | 58 398 | 125 % | 1,3 ms | 2,4 ms |
-| 100 routes | 71 415 | 57 219 | 125 % | 1,3 ms | 2,4 ms |
-| 100 routes, quota | 64 392 | 20 374 | 316 % | 1,5 ms | 11,1 ms |
-| 100 routes, quota, clé d'API | 57 957 | 17 958 | 323 % | 1,7 ms | 12,6 ms |
+| Scénario | 1 CPU, req/s | 1 CPU, p99 | 4 CPU, req/s | 4 CPU, p99 |
+| --- | --- | --- | --- | --- |
+| 1 route | 72 894 | 1,3 ms | 147 261 | 2,5 ms |
+| 100 routes | 71 415 | 1,3 ms | 143 620 | 2,5 ms |
+| 100 routes, quota | 64 392 | 1,5 ms | 131 815 | 2,7 ms |
+| 100 routes, quota, clé d'API | 57 957 | 1,7 ms | 126 080 | 3,0 ms |
 
-Médiane de 3 tours de 20 secondes, le 23 décembre 2026. Aucune erreur d'un côté comme de l'autre. Entre le tour le plus lent et
-le plus rapide, Soaig a varié de 4 à 6 % et Kong de 2 à 21 % : les petits écarts ne veulent rien dire.
-
-### Sur quatre CPU
-
-Le même test, avec 4 workers et 256 connexions, en 3 tours de 15 secondes :
-
-| Scénario | Soaig, req/s | Kong, req/s | Ratio | Soaig, p99 | Kong, p99 |
-| --- | --- | --- | --- | --- | --- |
-| 1 route | 147 261 | 120 384 | 122 % | 2,5 ms | 3,7 ms |
-| 100 routes | 143 620 | 116 736 | 123 % | 2,5 ms | 4,0 ms |
-| 100 routes, quota | 131 815 | 63 887 | 206 % | 2,7 ms | 12,2 ms |
-| 100 routes, quota, clé d'API | 126 080 | 56 062 | 225 % | 3,0 ms | 15,4 ms |
-
-Aucune erreur d'un côté comme de l'autre, ici aussi.
+Médiane de 3 tours, le 23 décembre 2026 : 20 secondes chacun avec un CPU, 15 secondes avec quatre. Aucune erreur. Sur un CPU, le tour
+le plus lent et le plus rapide diffèrent de 4 à 6 % : les petits écarts ne veulent rien dire.
 
 ### Comparé à Soaig 0.3.0
 
@@ -58,31 +45,28 @@ Avec le même test, la 0.3.0 était de 1 à 7 % plus lente que la 0.2.0. Nous n'
 | --- | --- |
 | Machine | Mac mini, Apple M5 Pro à 15 cœurs, 24 Go de mémoire, macOS 27.2.1 |
 | Docker | Docker Desktop 4.102.0, machine virtuelle avec 15 CPU et 8,3 Go, Linux arm64 |
-| Gateways | Soaig 0.4.0 et Kong 3.9.5, depuis leurs images sur Docker Hub, l'une après l'autre |
+| Gateway | Soaig 0.4.0, depuis son image sur Docker Hub |
 | Un CPU | Un CPU et un worker pour la gateway, un CPU pour l'API de test, deux pour le générateur de charge, 64 connexions |
 | Quatre CPU | Quatre CPU et quatre workers pour la gateway, quatre CPU pour l'API de test, sept pour le générateur de charge, 256 connexions |
 | Charge | wrk 4.1.0, requêtes `GET` en HTTP avec une minuscule réponse JSON |
 | Réglages de Soaig | Fichier déclaratif, journaux d'accès coupés, quota compté sur le nœud |
-| Réglages de Kong | Fichier déclaratif, journaux d'accès coupés, `policy: local` pour le quota, le reste par défaut |
 
 Entre les étapes du test, le processeur du Mac était inactif à 95 % ou plus.
 
 ### Ce que ces chiffres ne disent pas
 
-- **Lisez le ratio, pas le débit.** Docker tourne dans une machine virtuelle sur ce Mac, et le générateur de
-  charge partage l'ordinateur avec les gateways. Un serveur donnera d'autres chiffres.
-- **L'écart avec quota ne concerne qu'un plugin de Kong, dans un seul mode.** Il ne dit pas que Soaig est trois fois plus
-  rapide en général : sans plugin, l'écart est d'environ un quart.
-- Kong n'a pas été optimisé. Un expert peut en tirer davantage.
+- **Ne prenez pas ces chiffres pour ceux de votre serveur.** Docker tourne dans une machine virtuelle sur ce Mac, et le générateur de
+  charge partage l'ordinateur avec la gateway.
+- Les réponses sont minuscules et immédiates. Vos API sont plus lentes, et ce sont elles qui limiteront le plus souvent.
 - HTTPS, les gros corps, les API lentes, amd64, les tests longs, gRPC et les plugins LLM et MCP ne sont pas mesurés. Le WAF a
   [son propre test](#limpact-du-waf).
 - Nous avons écrit Soaig et ce banc de mesure. Lancez-le vous-même, et
-  [dites-nous](https://github.com/soaig-org/soaig-core/issues) si un réglage désavantage Kong.
+  [dites-nous](https://github.com/soaig-org/soaig-core/issues) ce que vous trouvez.
 
 ### Refaire la mesure
 
-Docker suffit. Les [scripts](https://github.com/soaig-org/soaig-core/tree/main/bench) écrivent la configuration
-des deux gateways :
+Docker suffit. Les [scripts](https://github.com/soaig-org/soaig-core/tree/main/bench) écrivent la configuration.
+`run.sh` mesure aussi une autre gateway, comme référence :
 
 ```bash
 git clone --branch v0.4.0 https://github.com/soaig-org/soaig-core
@@ -201,7 +185,6 @@ Ces tests sont l'objectif de la v1.0. Aujourd'hui, un test d'endurance d'une heu
 
 ## Objectifs de performance
 
-- Au moins 90 % du débit de Kong dès la v0.1, sur les mêmes scénarios et la même machine.
 - Un changement qui coûte plus de 5 % de débit ou de latence p99 n'est pas fusionné.
 
 ## Ce qui le permet

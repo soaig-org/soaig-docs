@@ -1,6 +1,6 @@
 ---
-title: "FAQ: license, Kong, database, MCP"
-description: "Frequently asked questions about Soaig: status, license, Kong, database, MCP, languages of the plugins."
+title: "FAQ: license, database, MCP"
+description: "Frequently asked questions about Soaig: status, license, database, MCP, languages of the plugins."
 ---
 
 # FAQ
@@ -12,10 +12,8 @@ description: "Frequently asked questions about Soaig: status, license, Kong, dat
     Yes. The gateway, the control plane, the admin portal and the official plugins are under the Apache
     2.0 license. There is no paid edition with reserved features.
 
-??? question "How does Soaig relate to Kong?"
-    Soaig is an independent project. It takes up the same proven base, OpenResty and Lua plugins, and
-    similar notions: services, routes, consumers, plugins. The code is not Kong's, and Kong plugins do not
-    run on Soaig as they are.
+??? question "Is Soaig built on another gateway?"
+    No. Soaig has its own code. It runs on OpenResty, which joins NGINX and Lua, and is proven under heavy traffic.
 
 ??? question "Do I need a database?"
     Not to serve requests: the gateways have none. PostgreSQL is only needed by the control plane, and the

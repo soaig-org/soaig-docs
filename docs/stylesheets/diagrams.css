@@ -298,7 +298,7 @@
 }
 
 .soaig-chart__soaig { --bar: var(--soaig-orange); }
-.soaig-chart__kong { --bar: var(--soaig-other); }
+.soaig-chart__other { --bar: var(--soaig-other); }
 
 .md-typeset .soaig-chart dl { margin: 0; }
 
