@@ -1,11 +1,11 @@
 ---
 title: "Performance : Soaig comparé à Kong"
-description: "Soaig 0.3.0 et Kong 3.9 sur la même machine : débit, latence, conditions, limites et commandes pour refaire la mesure."
+description: "Soaig 0.4.0 et Kong 3.9 sur la même machine : débit, latence, conditions, limites et commandes pour refaire la mesure."
 ---
 
 # Performance et stabilité
 
-Sur la même machine, avec la même configuration, Soaig 0.3.0 sert plus de requêtes que Kong 3.9 dans les
+Sur la même machine, avec la même configuration, Soaig 0.4.0 sert plus de requêtes que Kong 3.9 dans les
 quatre scénarios mesurés. Les conditions et les limites de ce test sont plus bas : lisez-les avec les chiffres.
 
 ## Comparé à Kong
@@ -14,14 +14,13 @@ quatre scénarios mesurés. Les conditions et les limites de ce test sont plus b
 
 | Scénario | Soaig, req/s | Kong, req/s | Ratio | Soaig, p99 | Kong, p99 |
 | --- | --- | --- | --- | --- | --- |
-| 1 route | 76 515 | 58 094 | 132 % | 1,2 ms | 2,5 ms |
-| 100 routes | 74 663 | 57 039 | 131 % | 1,3 ms | 2,5 ms |
-| 100 routes, quota | 66 484 | 20 317 | 327 % | 1,4 ms | 10,4 ms |
-| 100 routes, quota, clé d'API | 60 204 | 18 816 | 320 % | 1,6 ms | 12,5 ms |
+| 1 route | 72 894 | 58 398 | 125 % | 1,3 ms | 2,4 ms |
+| 100 routes | 71 415 | 57 219 | 125 % | 1,3 ms | 2,4 ms |
+| 100 routes, quota | 64 392 | 20 374 | 316 % | 1,5 ms | 11,1 ms |
+| 100 routes, quota, clé d'API | 57 957 | 17 958 | 323 % | 1,7 ms | 12,6 ms |
 
-Médiane de 3 tours de 20 secondes, dans la nuit du 22 au 23 décembre 2026. Aucune erreur d'un côté comme de l'autre.
-Entre le tour le plus lent et le plus rapide, Soaig a varié de 2 à 7 % et Kong de 2 à 16 % : les petits écarts ne
-veulent rien dire.
+Médiane de 3 tours de 20 secondes, le 23 décembre 2026. Aucune erreur d'un côté comme de l'autre. Entre le tour le plus lent et
+le plus rapide, Soaig a varié de 4 à 6 % et Kong de 2 à 21 % : les petits écarts ne veulent rien dire.
 
 ### Sur quatre CPU
 
@@ -29,32 +28,28 @@ Le même test, avec 4 workers et 256 connexions, en 3 tours de 15 secondes :
 
 | Scénario | Soaig, req/s | Kong, req/s | Ratio | Soaig, p99 | Kong, p99 |
 | --- | --- | --- | --- | --- | --- |
-| 1 route | 149 689 | 119 306 | 125 % | 2,5 ms | 3,8 ms |
-| 100 routes | 145 368 | 117 465 | 124 % | 2,5 ms | 3,9 ms |
-| 100 routes, quota | 134 220 | 59 625 | 225 % | 2,9 ms | 14,7 ms |
-| 100 routes, quota, clé d'API | 128 849 | 54 094 | 238 % | 3,0 ms | 16,0 ms |
+| 1 route | 147 261 | 120 384 | 122 % | 2,5 ms | 3,7 ms |
+| 100 routes | 143 620 | 116 736 | 123 % | 2,5 ms | 4,0 ms |
+| 100 routes, quota | 131 815 | 63 887 | 206 % | 2,7 ms | 12,2 ms |
+| 100 routes, quota, clé d'API | 126 080 | 56 062 | 225 % | 3,0 ms | 15,4 ms |
 
-!!! note "250 délais dépassés dans un tour"
-    Le troisième tour de Soaig avec quota et clé d'API a compté 250 délais dépassés sur 1,92 million de requêtes (0,013 %). Un
-    délai dépassé veut dire plus de 2 secondes, mais la réponse la plus lente de ce tour a pris 6,1 ms, et la gateway n'a
-    noté aucune erreur. Nous pensons que le générateur de charge s'est trompé : quand l'horloge de la machine recule, il compte
-    des délais dépassés qui n'ont pas eu lieu. Nous l'avons reproduit sans gateway, mais nous n'avons pas vu l'horloge bouger
-    pendant ce tour : c'est très probable, pas prouvé. Les 251 erreurs publiées pour la 0.2.0 ont la même allure. Kong n'a eu
-    aucune erreur.
+Aucune erreur d'un côté comme de l'autre, ici aussi.
 
-### Comparé à Soaig 0.2.0
+### Comparé à Soaig 0.3.0
 
-Soaig 0.3.0 est un peu plus lent que la 0.2.0, sur un CPU :
+Sur un CPU, en 4 tours de 20 secondes, chaque version passant en premier à son tour :
 
-| Scénario | 0.2.0, req/s | 0.3.0, req/s | Écart |
+| Scénario | 0.3.0, req/s | 0.4.0, req/s | Écart |
 | --- | --- | --- | --- |
-| 1 route | 77 787 | 72 412 | -7 % |
-| 100 routes | 76 344 | 73 564 | -4 % |
-| 100 routes, quota | 67 038 | 65 094 | -3 % |
-| 100 routes, quota, clé d'API | 61 292 | 60 621 | -1 % |
+| 1 route | 73 547 | 73 952 | +1 % |
+| 100 routes | 72 961 | 73 378 | +1 % |
+| 100 routes, quota | 65 380 | 63 593 | -3 % |
+| 100 routes, quota, clé d'API | 58 974 | 57 927 | -2 % |
 
-L'écart est proche de la variation d'un tour à l'autre. Mais la 0.2.0 reste devant quand elle passe en premier : de 2 % avec
-1 route et de 5 % avec 100 routes, les deux scénarios que nous avons refaits. Nous n'en avons pas mesuré la cause.
+Ces écarts restent dans la variation d'un tour à l'autre : le test ne montre pas de différence entre les deux. La
+[charge de chaque worker](operations.md#surveiller-la-charge), que la 0.4.0 mesure en permanence, n'a pas de coût visible.
+
+Avec le même test, la 0.3.0 était de 1 à 7 % plus lente que la 0.2.0. Nous n'en avons pas mesuré la cause.
 
 ### Conditions
 
@@ -62,23 +57,24 @@ L'écart est proche de la variation d'un tour à l'autre. Mais la 0.2.0 reste de
 | --- | --- |
 | Machine | Mac mini, Apple M5 Pro à 15 cœurs, 24 Go de mémoire, macOS 27.2.1 |
 | Docker | Docker Desktop 4.102.0, machine virtuelle avec 15 CPU et 8,3 Go, Linux arm64 |
-| Gateways | Soaig 0.3.0 et Kong 3.9.5, depuis leurs images sur Docker Hub, l'une après l'autre |
+| Gateways | Soaig 0.4.0 et Kong 3.9.5, depuis leurs images sur Docker Hub, l'une après l'autre |
 | Un CPU | Un CPU et un worker pour la gateway, un CPU pour l'API de test, deux pour le générateur de charge, 64 connexions |
 | Quatre CPU | Quatre CPU et quatre workers pour la gateway, quatre CPU pour l'API de test, sept pour le générateur de charge, 256 connexions |
 | Charge | wrk 4.1.0, requêtes `GET` en HTTP avec une minuscule réponse JSON |
 | Réglages de Soaig | Fichier déclaratif, journaux d'accès coupés, quota compté sur le nœud |
 | Réglages de Kong | Fichier déclaratif, journaux d'accès coupés, `policy: local` pour le quota, le reste par défaut |
 
-Entre les étapes du test, le processeur du Mac était inactif de 81 à 99 %.
+Entre les étapes du test, le processeur du Mac était inactif à 95 % ou plus.
 
 ### Ce que ces chiffres ne disent pas
 
 - **Lisez le ratio, pas le débit.** Docker tourne dans une machine virtuelle sur ce Mac, et le générateur de
   charge partage l'ordinateur avec les gateways. Un serveur donnera d'autres chiffres.
 - **L'écart avec quota ne concerne qu'un plugin de Kong, dans un seul mode.** Il ne dit pas que Soaig est trois fois plus
-  rapide en général : sans plugin, l'écart est d'environ un tiers sur un CPU, et d'un quart sur quatre.
+  rapide en général : sans plugin, l'écart est d'environ un quart.
 - Kong n'a pas été optimisé. Un expert peut en tirer davantage.
-- HTTPS, les gros corps, les API lentes, amd64, les tests longs et les plugins LLM et MCP ne sont pas mesurés.
+- HTTPS, les gros corps, les API lentes, amd64, les tests longs, gRPC et les plugins LLM et MCP ne sont pas mesurés. Le WAF a
+  [son propre test](#le-plugin-waf).
 - Nous avons écrit Soaig et ce banc de mesure. Lancez-le vous-même, et
   [dites-nous](https://github.com/soaig-org/soaig-core/issues) si un réglage désavantage Kong.
 
@@ -88,17 +84,17 @@ Docker suffit. Les [scripts](https://github.com/soaig-org/soaig-core/tree/main/b
 des deux gateways :
 
 ```bash
-git clone --branch v0.3.0 https://github.com/soaig-org/soaig-core
+git clone --branch v0.4.0 https://github.com/soaig-org/soaig-core
 cd soaig-core
 docker build -f docker/bench.Dockerfile -t soaig-bench .
-SOAIG_GATEWAY_IMAGE=ltoinel/soaig-gateway:0.3.0 bench/run.sh 20 3
+SOAIG_GATEWAY_IMAGE=ltoinel/soaig-gateway:0.4.0 bench/run.sh 20 3
 ```
 
 Pour quatre CPU, sur une machine qui en a 15 :
 
 ```bash
 GATEWAY_CPUS=0-3 UPSTREAM_CPUS=4-7 LOAD_CPUS=8-14 CONNECTIONS=256 \
-  SOAIG_GATEWAY_IMAGE=ltoinel/soaig-gateway:0.3.0 bench/run.sh 15 3
+  SOAIG_GATEWAY_IMAGE=ltoinel/soaig-gateway:0.4.0 bench/run.sh 15 3
 ```
 
 ## Le plugin waf
@@ -143,19 +139,33 @@ GATEWAY_CPUS=0-3 UPSTREAM_CPUS=4-5 LOAD_CPUS=6-7 WORKERS=4 bench/waf.sh 15 3
 ## Endurance
 
 Avec neuf plugins, des quotas partagés dans Valkey et une nouvelle configuration toutes les 3 secondes environ, Soaig
-a servi 18 millions de requêtes en 10 minutes, sans erreur.
+a servi 19 millions de requêtes en 10 minutes, sans erreur. C'est le second passage : le premier a compté 7 délais dépassés,
+expliqués plus bas.
 
 | Mesure | Résultat |
 | --- | --- |
-| Débit, 2 workers | 30 807 requêtes par seconde |
-| Latence | 1,0 ms en médiane, 6,0 ms au p99 |
+| Débit, 2 workers | 31 881 requêtes par seconde |
+| Latence | 1,0 ms en médiane, 6,2 ms au p99 |
 | Changements de configuration | 189 |
-| Mémoire des workers | 184 Mo en début de test, 192 Mo à la fin |
+| Mémoire des workers | 195 Mo en début de test, 193 Mo à la fin |
 
 - À cette charge, `http-log` et `fluent-bit` n'ont pas pu tout envoyer : des entrées de journal ont été perdues. Les
   requêtes n'ont pas été touchées.
-- Avec le même test, la 0.2.0 servait autant de requêtes, avec environ 25 Mo de mémoire en moins.
-- La mémoire a surtout augmenté dans les 100 premières secondes. Dix minutes, c'est trop court pour exclure une fuite lente. Des tests plus longs suivront.
+- La mémoire est restée stable. Dix minutes, c'est trop court pour exclure une fuite lente. Des tests plus longs suivront.
+
+### Des délais dépassés que le générateur de charge invente
+
+wrk 4.1.0 lit l'horloge de la machine. Quand cette horloge recule, wrk compte des délais dépassés qui n'ont pas eu lieu. Cette fois,
+nous avons noté tous les sauts de l'horloge :
+
+- Dans une autre mesure de cette session, un tour a compté 63 délais dépassés. L'horloge a reculé de 2,7 ms pendant ce tour.
+- Le premier test d'endurance a compté 7 délais dépassés sur 19,1 millions de requêtes. L'horloge a reculé de 2,9 ms pendant ce
+  test. wrk ne date pas ses erreurs : le lien est donc très probable, pas prouvé.
+- Pour le second, nous avons donné à wrk une horloge qui ne recule jamais : aucun délai dépassé sur 19,1 millions de requêtes.
+
+Les 250 délais dépassés publiés pour la 0.3.0 ont très probablement la même cause, et les 251 erreurs de la 0.2.0 sans doute aussi.
+Nous avions aussi écrit que la réponse la plus lente avait pris 6,1 ms : cela ne prouvait rien, car wrk exclut les délais dépassés de
+ce chiffre.
 
 ## Objectifs de stabilité
 
