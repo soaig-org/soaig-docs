@@ -110,9 +110,10 @@ time:
 | `POST`, 1 JSON object, 95 bytes | 0.07 ms | 0.64 ms | 0.6 ms |
 | `POST`, 10 JSON objects, 942 bytes | 0.07 ms | 3.43 ms | 3.4 ms |
 
-What counts is how many values there are to inspect. With 64 connections, the processor of the gateway is the limit:
+What counts is how many values there are to inspect. With 64 connections, the processor of the gateway is the limit.
+In requests per second:
 
-| Request | 1 CPU without, req/s | 1 CPU with, req/s | 4 CPUs without, req/s | 4 CPUs with, req/s |
+| Request | 1 CPU, without | 1 CPU, with | 4 CPUs, without | 4 CPUs, with |
 | --- | --- | --- | --- | --- |
 | `GET`, two parameters | 70,724 | 3,098 | 247,995 | 10,479 |
 | `POST`, 1 JSON object, 95 bytes | 69,310 | 1,408 | 247,691 | 4,653 |

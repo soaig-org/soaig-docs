@@ -112,9 +112,10 @@ requête à la fois :
 | `POST`, 1 objet JSON, 95 octets | 0,07 ms | 0,64 ms | 0,6 ms |
 | `POST`, 10 objets JSON, 942 octets | 0,07 ms | 3,43 ms | 3,4 ms |
 
-Ce qui compte est le nombre de valeurs à inspecter. Avec 64 connexions, c'est le processeur de la gateway qui limite :
+Ce qui compte est le nombre de valeurs à inspecter. Avec 64 connexions, c'est le processeur de la gateway qui
+limite. En requêtes par seconde :
 
-| Requête | 1 CPU sans, req/s | 1 CPU avec, req/s | 4 CPU sans, req/s | 4 CPU avec, req/s |
+| Requête | 1 CPU, sans | 1 CPU, avec | 4 CPU, sans | 4 CPU, avec |
 | --- | --- | --- | --- | --- |
 | `GET`, deux paramètres | 70 724 | 3 098 | 247 995 | 10 479 |
 | `POST`, 1 objet JSON, 95 octets | 69 310 | 1 408 | 247 691 | 4 653 |
