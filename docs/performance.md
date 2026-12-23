@@ -94,6 +94,8 @@ plugin that we measured: here is the same gateway without it, then with it.
 Version 0.5.0 replaces the engine of the WAF, Coraza, by an engine in Rust. On one CPU with 64 connections, it serves 4 to 11 times
 more requests:
 
+<!-- diagram: waf-engine -->
+
 | Request | Before, req/s | After, req/s | Times | Before, p99 | After, p99 |
 | --- | --- | --- | --- | --- | --- |
 | `GET` | 3,157 | 12,081 | 3.8 | 56 ms | 11 ms |

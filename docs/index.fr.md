@@ -89,7 +89,8 @@ Votre code ne reçoit que les requêtes qui ont passé la porte.
 
 </div>
 
-<div class="soaig-section" markdown>
+<div class="soaig-section soaig-section--split" markdown>
+<div markdown>
 
 ## Un pare-feu 4 à 11 fois plus rapide
 
@@ -99,6 +100,10 @@ Rust, sert 4 à 11 fois plus de requêtes que le précédent. Il coûte encore u
 Une adresse qui insiste peut être bannie, sur l'avis d'AbuseIPDB si vous le choisissez.
 
 [Voir les mesures](performance.md#limpact-du-waf){ .soaig-more } · [Voir les bannissements](plugins.md#ban){ .soaig-more }
+
+</div>
+
+<!-- diagram: waf-engine -->
 
 </div>
 

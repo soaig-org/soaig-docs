@@ -94,6 +94,8 @@ coûteux que nous avons mesuré : voici la même gateway sans lui, puis avec lui
 La version 0.5.0 remplace le moteur du WAF, Coraza, par un moteur en Rust. Sur un CPU avec 64 connexions, il sert 4 à 11 fois plus
 de requêtes :
 
+<!-- diagram: waf-engine -->
+
 | Requête | Avant, req/s | Après, req/s | Fois | Avant, p99 | Après, p99 |
 | --- | --- | --- | --- | --- | --- |
 | `GET` | 3 157 | 12 081 | 3,8 | 56 ms | 11 ms |

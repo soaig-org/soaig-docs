@@ -209,6 +209,8 @@ If you limit the container to a part of a CPU, such as 0.8 for one worker, look 
     - A rule of yours whose pattern would take too much memory, such as `\pL{0,100}`, is refused at the next change of its
       workspace: shorten it before.
     - A gateway whose certificate expires loses its control plane at once. Its traffic goes on.
+    - Update all the control planes together. A control plane in 0.4.0 refuses every change of a workspace that reserves
+      hosts and has a route without a host, which 0.5.0 accepts.
 
 !!! warning "From 0.3.0 to 0.4.0"
     - Wait until every gateway runs 0.4.0 before you add the plugin `waf` or a gRPC service.

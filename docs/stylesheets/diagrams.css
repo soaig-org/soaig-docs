@@ -307,7 +307,7 @@
   font-size: 0.7rem;
 }
 
-/* The longest bar, 80,000 requests, leaves room for its number */
+/* The longest bar, 80,000 requests unless the chart sets --max, leaves room for its number */
 .md-typeset .soaig-chart dd {
   display: flex;
   align-items: center;
@@ -320,7 +320,7 @@
 
 .soaig-chart dd::before {
   content: "";
-  width: calc(var(--value) / 80000 * (100% - 3rem));
+  width: calc(var(--value) / var(--max, 80000) * (100% - 3rem));
   height: 0.8rem;
   border-radius: 0 4px 4px 0;
   background-color: var(--bar);

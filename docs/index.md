@@ -89,7 +89,8 @@ Your code only receives the requests that passed.
 
 </div>
 
-<div class="soaig-section" markdown>
+<div class="soaig-section soaig-section--split" markdown>
+<div markdown>
 
 ## A firewall 4 to 11 times faster
 
@@ -99,6 +100,10 @@ times more requests than the previous one. It still costs a large part of the th
 An address that insists can be banned, on the advice of AbuseIPDB if you choose so.
 
 [See the measurements](performance.md#the-impact-of-the-waf){ .soaig-more } · [See the bans](plugins.md#ban){ .soaig-more }
+
+</div>
+
+<!-- diagram: waf-engine -->
 
 </div>
 

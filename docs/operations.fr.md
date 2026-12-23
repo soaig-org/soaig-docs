@@ -217,6 +217,8 @@ l'avertissement peut ne pas venir.
     - Une règle à vous dont le motif prendrait trop de mémoire, comme `\pL{0,100}`, est refusée au prochain changement de son
       workspace : raccourcissez-la avant.
     - Une gateway dont le certificat expire perd aussitôt son control plane. Son trafic continue.
+    - Mettez à jour tous les control planes ensemble. Un control plane en 0.4.0 refuse tout changement d'un workspace qui réserve
+      des hôtes et contient une route sans hôte, ce que la 0.5.0 accepte.
 
 !!! warning "De la 0.3.0 à la 0.4.0"
     - Attendez que toutes les gateways soient en 0.4.0 avant d'ajouter le plugin `waf` ou un service gRPC.
