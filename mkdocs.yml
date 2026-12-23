@@ -21,7 +21,7 @@ theme:
   # Variable fonts (overrides/main.html), served with the site (privacy plugin): no call to
   # Google Fonts by the visitors
   font:
-    text: Geist
+    text: Saira
     code: Geist Mono
   palette:
     - media: "(prefers-color-scheme: light)"
@@ -95,6 +95,7 @@ plugins:
           nav_translations:
             Home: Accueil
             Discover: Découvrir
+            Why Soaig: Pourquoi Soaig
             Features: Fonctionnalités
             Roadmap: Feuille de route
             Documentation: Documentation
@@ -108,6 +109,7 @@ plugins:
             Connect AI applications: Connecter les applications IA
             Extend: Étendre
             Plugins: Plugins
+            Order of the plugins: Ordre des plugins
             Settings of the plugins: Réglages des plugins
             Access: Accès
             Traffic: Trafic
@@ -188,6 +190,7 @@ markdown_extensions:
 nav:
   - Home: index.md
   - Discover:
+      - Why Soaig: why.md
       - Features: features.md
       - Roadmap: roadmap.md
   - Documentation:
@@ -201,6 +204,7 @@ nav:
       - Connect AI applications: connect-ai-apps.md
   - Extend:
       - Plugins: plugins.md
+      - Order of the plugins: plugins/order.md
       - Settings of the plugins:
           - Access: plugins/access.md
           - Security: plugins/security.md

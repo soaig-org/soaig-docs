@@ -61,6 +61,8 @@ Measure, trace and record the requests. [The settings of these plugins](plugins/
 A plugin can be bound to a whole workspace, to a service, to a route or to a consumer. A consumer can be
 combined with a service or a route. The page of each plugin says where it applies.
 
+When several levels have the same plugin, the most precise one wins: see [Order of the plugins](plugins/order.md).
+
 ## Writing a plugin
 
 A plugin is a folder with three files. Start from

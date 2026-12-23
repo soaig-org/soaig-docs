@@ -261,6 +261,71 @@
   }
 }
 
+/* ===== Performance chart (diagrams/performance.html) ===== */
+
+[data-md-color-scheme="default"] { --soaig-other: #858BAC; }
+[data-md-color-scheme="slate"] { --soaig-other: #6C75A3; }
+
+.md-typeset .soaig-chart {
+  display: block;
+  width: auto;
+  margin: 1.2rem 0;
+  text-align: left;
+}
+
+.md-typeset .soaig-chart figcaption {
+  max-width: none;
+  margin: 0;
+  font-style: normal;
+  font-weight: 600;
+}
+
+.md-typeset .soaig-chart__legend {
+  display: flex;
+  gap: 1.2rem;
+  margin: 0.4rem 0 1rem;
+  font-size: 0.7rem;
+}
+
+.soaig-chart__legend span::before {
+  content: "";
+  display: inline-block;
+  width: 0.6rem;
+  height: 0.6rem;
+  margin-right: 0.4rem;
+  border-radius: 2px;
+  background-color: var(--bar);
+}
+
+.soaig-chart__soaig { --bar: var(--soaig-orange); }
+.soaig-chart__other { --bar: var(--soaig-other); }
+
+.md-typeset .soaig-chart dl { margin: 0; }
+
+.md-typeset .soaig-chart dt {
+  margin: 0.9rem 0 0.25rem;
+  font-size: 0.7rem;
+}
+
+/* The longest bar, 80,000 requests, leaves room for its number */
+.md-typeset .soaig-chart dd {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin: 0 0 2px;
+  font-size: 0.65rem;
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+}
+
+.soaig-chart dd::before {
+  content: "";
+  width: calc(var(--value) / 80000 * (100% - 3rem));
+  height: 0.8rem;
+  border-radius: 0 4px 4px 0;
+  background-color: var(--bar);
+}
+
 /* ===== The core and the plugins of each API (diagrams/minimal.html) ===== */
 
 .soaig-minimal {

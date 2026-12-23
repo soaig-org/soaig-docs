@@ -61,6 +61,8 @@ Mesurer, tracer et enregistrer les requêtes. [Les réglages de ces plugins](plu
 Un plugin se rattache à tout un workspace, à un service, à une route ou à un consumer. Un consumer peut se
 combiner avec un service ou une route. La page de chaque plugin dit où il s'applique.
 
+Quand plusieurs niveaux ont le même plugin, le plus précis l'emporte : voyez [Ordre des plugins](plugins/order.md).
+
 ## Écrire un plugin
 
 Un plugin est un dossier de trois fichiers. Partez de
