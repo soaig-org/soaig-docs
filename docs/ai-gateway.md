@@ -225,6 +225,45 @@ real ones, only Ollama was tried, by hand.
     answers 403 to the names that it does not know: use an IP address, `localhost`, or `host.docker.internal` from
     Docker Desktop.
 
+### When a provider fails
+
+From version 0.5.0, `fallbacks` names other providers, tried in order. Each one is a service, which needs no route:
+
+```yaml
+services:
+  - { name: openai, protocol: https, host: api.openai.com, path: /v1, read_timeout: 60000 }
+  - { name: mistral, protocol: https, host: api.mistral.ai, path: /v1, read_timeout: 600000 }
+
+plugins:
+  - name: openai
+    plugin: llm-proxy
+    service: openai
+    config:
+      format: openai
+      secret: openai
+      aliases: { fast: a-model-of-openai }
+      fallbacks:
+        - service: mistral
+          secret: mistral
+          stream_usage: false
+          models: { fast: a-model-of-mistral }
+```
+
+Soaig calls the next provider when the one before cannot be reached, is too slow, refuses the key of the gateway, or answers
+that it is overloaded. Your application changes nothing.
+
+- **One format.** A provider that speaks the format of OpenAI is replaced by another one that speaks it, and the same for
+  Anthropic.
+- **Models.** `models` gives the model to use in place of the one that the client asked for. A model that is not in this list
+  is not tried there.
+- **Before the answer only.** Once an answer has begun, a failure cuts it.
+- **Waiting time.** A provider that stays silent makes each request wait for its `read_timeout`: lower it if your models answer
+  fast.
+- **Your data.** Prompts go to each provider that is tried. Only list the ones that may receive them.
+
+The [page of the plugin](https://github.com/soaig-org/soaig-core/blob/main/plugins/llm-proxy/README.md#when-a-provider-fails)
+gives the calls that stay with the first provider, such as embeddings. This was tried with false providers only.
+
 ### Follow the budget of each consumer
 
 From version 0.5.0, the page [**Quotas**](portal.md#follow-the-token-quotas) of the portal shows what each consumer used and
@@ -261,4 +300,4 @@ them for each call. Prompts and answers are not stored by these three plugins.
 
 ### Coming next
 
-Fallback to another provider after an error or a limit, and rules on the tools that an agent may call.
+Rules on the tools that an agent may call.

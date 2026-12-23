@@ -228,6 +228,46 @@ fournisseur. Parmi les vrais, seul Ollama a été essayé, à la main.
     `127.0.0.1`, il répond 403 aux noms qu'il ne connaît pas : utilisez une adresse IP, `localhost`, ou
     `host.docker.internal` depuis Docker Desktop.
 
+### Quand un fournisseur est en panne
+
+Depuis la version 0.5.0, `fallbacks` cite d'autres fournisseurs, essayés dans l'ordre. Chacun est un service, qui n'a pas besoin
+de route :
+
+```yaml
+services:
+  - { name: openai, protocol: https, host: api.openai.com, path: /v1, read_timeout: 60000 }
+  - { name: mistral, protocol: https, host: api.mistral.ai, path: /v1, read_timeout: 600000 }
+
+plugins:
+  - name: openai
+    plugin: llm-proxy
+    service: openai
+    config:
+      format: openai
+      secret: openai
+      aliases: { fast: a-model-of-openai }
+      fallbacks:
+        - service: mistral
+          secret: mistral
+          stream_usage: false
+          models: { fast: a-model-of-mistral }
+```
+
+Soaig appelle le fournisseur suivant quand le précédent est injoignable, trop lent, refuse la clé de la gateway, ou répond qu'il
+est surchargé. Votre application ne change rien.
+
+- **Un seul format.** Un fournisseur qui parle le format d'OpenAI est remplacé par un autre qui le parle, et de même pour
+  Anthropic.
+- **Modèles.** `models` donne le modèle à utiliser à la place de celui que le client a demandé. Un modèle absent de cette liste
+  n'y est pas essayé.
+- **Avant la réponse seulement.** Quand une réponse a commencé, une panne la coupe.
+- **Attente.** Un fournisseur qui reste muet fait attendre chaque requête pendant son `read_timeout` : baissez-le si vos modèles
+  répondent vite.
+- **Vos données.** Les prompts partent vers chaque fournisseur essayé. Ne citez que ceux qui ont le droit de les recevoir.
+
+La [page du plugin](https://github.com/soaig-org/soaig-core/blob/main/plugins/llm-proxy/README.md#when-a-provider-fails) donne les
+appels qui restent chez le premier fournisseur, comme les embeddings. Seuls de faux fournisseurs ont servi aux essais.
+
 ### Suivre le budget de chaque consumer
 
 Depuis la version 0.5.0, la page [**Quotas**](portal.md#suivre-les-quotas-de-tokens) du portail montre ce que chaque consumer a
@@ -265,4 +305,4 @@ gardent pour chaque appel. Ces trois plugins ne gardent ni les prompts ni les r�
 
 ### À venir
 
-Le repli vers un autre fournisseur après une erreur ou une limite, et des règles sur les outils qu'un agent peut appeler.
+Des règles sur les outils qu'un agent peut appeler.

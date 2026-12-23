@@ -44,8 +44,10 @@ Le menu de gauche a trois parties :
   **Utilisateurs**.
 
 En bas, une ligne indique la version active de la configuration et le nombre de gateways qui l'utilisent. Après chaque
-changement, elle passe au vert quand toutes sont synchronisées, en quelques secondes. La langue et le thème, clair ou sombre, se
-règlent juste en dessous.
+changement, elle passe au vert quand toutes sont synchronisées, en quelques secondes.
+
+La barre du haut montre la version du control plane. Vous y choisissez la langue et le thème, clair ou sombre, et vous y ouvrez
+votre compte.
 
 <!-- screenshot: palette | La fenêtre de recherche, avec les objets dont le nom contient « orders » -->
 
@@ -123,6 +125,11 @@ Choisissez **Créer**. Les gateways servent votre API quelques secondes plus tar
 
 Créez un **upstream** avec les adresses de votre API, puis choisissez-le dans le service. Activez son contrôle de santé :
 une adresse qui ne répond plus ne reçoit plus de trafic jusqu'à son retour.
+
+### Arrêter un service ou une route
+
+Les listes des services et des routes ont un interrupteur. Coupez-le, et les requêtes reçoivent un 503 quelques secondes plus
+tard. Un service arrêté arrête toutes ses routes. Rien n'est perdu : rallumez-le, et le trafic revient.
 
 ## Protéger une API
 
@@ -243,7 +250,7 @@ le changer depuis son compte.
 
 ## Votre compte
 
-Votre nom, en bas du menu, ouvre votre compte. Vous y changez votre mot de passe, et vous y créez des jetons pour
+Votre nom, en haut de la page, ouvre votre compte. Vous y changez votre mot de passe, et vous y créez des jetons pour
 `soaigctl` et vos scripts.
 
 <!-- screenshot: account | La page du compte, avec deux jetons personnels et leur date de fin -->

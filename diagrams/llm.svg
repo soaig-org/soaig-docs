@@ -1,4 +1,4 @@
-<svg class="soaig-diagram" viewBox="0 0 520 220" role="img" aria-label="{{Your application calls Soaig with a Soaig key. Soaig applies budgets, counts the tokens, stops the agents that loop and calls the provider with its own key. Next, it will fall back to a second provider.|Votre application appelle Soaig avec une clé Soaig. Soaig applique les budgets, compte les tokens, arrête les agents qui tournent en boucle et appelle le fournisseur avec sa propre clé. Ensuite, il basculera vers un second fournisseur.}}">
+<svg class="soaig-diagram" viewBox="0 0 520 220" role="img" aria-label="{{Your application calls Soaig with a Soaig key. Soaig applies budgets, counts the tokens, stops the agents that loop and calls the provider with its own key. When it fails, Soaig calls a second provider.|Votre application appelle Soaig avec une clé Soaig. Soaig applique les budgets, compte les tokens, arrête les agents qui tournent en boucle et appelle le fournisseur avec sa propre clé. S'il est en panne, Soaig appelle un second fournisseur.}}">
   <path class="sd-line" d="M118 110C147 110 147 110 176 110"/>
   <path class="sd-dot" d="M118 110C147 110 147 110 176 110"/>
   <path class="sd-line" d="M344 110C372 110 372 50 400 50"/>
@@ -12,7 +12,7 @@
   <text class="sd-s" x="458" y="64">{{its own key|sa propre clé}}</text>
   <rect class="sd-box" x="400" y="142" width="116" height="56" rx="10"/>
   <text class="sd-t" x="458" y="167">{{Provider B|Fournisseur B}}</text>
-  <text class="sd-s" x="458" y="184">{{fallback, next|repli, ensuite}}</text>
+  <text class="sd-s" x="458" y="184">{{fallback|repli}}</text>
   <rect class="sd-gate" x="176" y="4" width="168" height="212" rx="16"/>
   <g class="sd-logo" transform="translate(230 10) scale(0.234375)">{{logo}}</g>
   <rect class="sd-chip" x="194" y="82" width="132" height="32" rx="16"/>

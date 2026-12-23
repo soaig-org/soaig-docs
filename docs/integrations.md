@@ -35,6 +35,7 @@ scrape_configs:
 | `soaig_http_requests_total` | Requests, by route and status |
 | `soaig_http_request_duration_seconds` | Total time to serve a request |
 | `soaig_http_upstream_duration_seconds` | Time spent waiting for your API |
+| `soaig_http_fallbacks_total` | Failures of a provider that [another one replaced](ai-gateway.md#when-a-provider-fails), by status |
 
 For Grafana, import the [dashboard of soaig-core](https://github.com/soaig-org/soaig-core/blob/main/deploy/observability/soaig.json). It reads the
 data source whose identifier is `prometheus`. To see both at work, run `./start.sh --obs` in soaig-core.

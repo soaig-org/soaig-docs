@@ -64,6 +64,17 @@ seconde. Si Redis s'arrête, le trafic continue et chaque gateway compte seule.
 Donnez à `SOAIG_TRUSTED_PROXIES` les adresses de vos répartiteurs, comme `10.0.0.0/8`. La gateway lit alors
 l'adresse du client dans `X-Forwarded-For`. Elle ignore cet en-tête s'il vient de quelqu'un d'autre.
 
+Depuis la version 0.5.0, elle lit aussi `X-Forwarded-Proto` quand il vient de ces adresses. Quand le répartiteur termine le HTTPS,
+vos API reçoivent alors `https` et le port 443, comme le client les a appelées. Le répartiteur doit remplacer le
+`X-Forwarded-Proto` envoyé par un client, et non le compléter.
+
+## Arrêter un service un moment
+
+Depuis la version 0.5.0, mettez `enabled: false` sur un service ou sur une route, ou utilisez son interrupteur dans le
+[portail](portal.md#arreter-un-service-ou-une-route). Ses requêtes reçoivent un 503, et aucune autre route ne les prend. Les
+réglages restent, et `enabled: true` le relance. Les contrôles de santé continuent : vous voyez si l'API est prête avant de la
+relancer.
+
 ## Délais et nouvelles tentatives
 
 Un service a ses délais, en millisecondes, et son nombre de nouvelles tentatives. Une route peut remplacer chacun d'eux :
@@ -197,7 +208,9 @@ l'avertissement peut ne pas venir.
    une configuration qui en contient, et garde la précédente.
 
 !!! warning "De la 0.4.0 à la 0.5.0"
-    - Attendez que toutes les gateways soient en 0.5.0 avant d'ajouter le plugin `upstream-auth`.
+    - Attendez que toutes les gateways soient en 0.5.0 avant d'ajouter le plugin `upstream-auth`, d'utiliser
+      `fallbacks`, et d'arrêter un service ou une route : une gateway plus ancienne continuerait à les servir.
+    - Derrière un répartiteur de `SOAIG_TRUSTED_PROXIES` qui termine le HTTPS, vos API reçoivent maintenant `https` et le port 443.
     - Le WAF a un nouveau moteur. Ses journaux nomment le premier champ où une règle de l'OWASP s'applique, et pas les suivants. Un
       corps multipart dont les lignes finissent sans retour chariot est maintenant refusé.
     - Une règle à vous sur `REQUEST_BODY` voit maintenant aussi le texte d'un corps JSON ou XML.

@@ -312,6 +312,7 @@ Calls an LLM provider with a key that stays in the gateway, and counts the token
 | `models` | all | Models that clients may call |
 | `aliases` | | Names that clients may use in place of a model, such as `fast` |
 | `stream_usage` | `true` | Asks for the consumption of the streams. Turn it off only for a service that refuses `stream_options` |
+| `fallbacks` | | [Other providers](ai-gateway.md#when-a-provider-fails) to try when this one fails: 4 at most |
 
 Only the calls whose tokens can be counted pass. The key would also open the files and the batches of your account:
 those get a 404. A field written twice, or `Model` in place of `model`, gets a 400.

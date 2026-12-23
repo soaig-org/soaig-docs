@@ -24,7 +24,6 @@ La version 1.0 vient après ces étapes, quand la gateway sera prête pour la pr
 
 - Proxy MCP, devant les serveurs MCP que vous avez déjà.
 - Vos propres interfaces dans les MCP Apps.
-- Repli vers un autre fournisseur de LLM après une erreur ou une limite.
 - Un assistant dans le portail.
 
 ## Après la v1.0

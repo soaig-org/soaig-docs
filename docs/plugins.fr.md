@@ -321,6 +321,7 @@ Appelle un fournisseur de LLM avec une clé qui reste dans la gateway, et compte
 | `models` | tous | Modèles que les clients peuvent appeler |
 | `aliases` | | Noms que les clients peuvent utiliser à la place d'un modèle, comme `fast` |
 | `stream_usage` | `true` | Demande la consommation des flux. À désactiver seulement pour un service qui refuse `stream_options` |
+| `fallbacks` | | [Autres fournisseurs](ai-gateway.md#quand-un-fournisseur-est-en-panne) à essayer quand celui-ci est en panne : 4 au plus |
 
 Seuls passent les appels dont les tokens peuvent être comptés. La clé ouvrirait aussi les fichiers et les lots de
 votre compte : ceux-là reçoivent un 404. Un champ écrit deux fois, ou `Model` à la place de `model`, reçoit un 400.

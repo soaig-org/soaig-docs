@@ -63,6 +63,16 @@ second. If Redis stops, the traffic goes on and each gateway counts alone.
 Set `SOAIG_TRUSTED_PROXIES` to the addresses of your load balancers, such as `10.0.0.0/8`. The gateway then
 reads the address of the client in `X-Forwarded-For`. It ignores this header from anyone else.
 
+From version 0.5.0, it also reads `X-Forwarded-Proto` from these addresses. When the load balancer ends HTTPS, your APIs then
+receive `https` and the port 443, as the client called them. The load balancer must replace the `X-Forwarded-Proto` that a
+client sends, not add to it.
+
+## Stop a service for a while
+
+From version 0.5.0, set `enabled: false` on a service or on a route, or use its switch in the
+[portal](portal.md#stop-a-service-or-a-route). Its requests get a 503, and no other route takes them. The settings stay, and
+`enabled: true` starts it again. The health checks go on: you see whether the API is ready before you start it.
+
 ## Timeouts and retries
 
 A service has its timeouts, in milliseconds, and its number of retries. A route can replace each of them:
@@ -190,7 +200,9 @@ If you limit the container to a part of a CPU, such as 0.8 for one worker, look 
    that contains them, and keeps the previous one.
 
 !!! warning "From 0.4.0 to 0.5.0"
-    - Wait until every gateway runs 0.5.0 before you add the plugin `upstream-auth`.
+    - Wait until every gateway runs 0.5.0 before you add the plugin `upstream-auth`, before you use
+      `fallbacks`, and before you turn a service or a route off: an older gateway would keep serving it.
+    - Behind a load balancer of `SOAIG_TRUSTED_PROXIES` that ends HTTPS, your APIs now receive `https` and the port 443.
     - The WAF has a new engine. Its logs name the first field that a rule of OWASP matched, and not the next ones. A multipart body
       whose lines end without a carriage return is now refused.
     - A rule of yours on `REQUEST_BODY` now also sees the text of a JSON or XML body.

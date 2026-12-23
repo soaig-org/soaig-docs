@@ -42,7 +42,10 @@ The menu on the left has three parts:
 - **Users** and **Audit log**: who can do what, and who did it. Only an administrator sees **Users**.
 
 At the bottom, a line tells which version of the configuration is active, and how many gateways run it. After each change,
-it turns green when all of them are synchronized, in a few seconds. The language and the light or dark theme are just below.
+it turns green when all of them are synchronized, in a few seconds.
+
+The bar at the top shows the version of the control plane. You choose there the language and the light or dark theme, and you
+open your account.
 
 <!-- screenshot: palette | The search window, with the objects whose name contains "orders" -->
 
@@ -119,6 +122,11 @@ Choose **Create**. The gateways serve your API a few seconds later.
 
 Create an **upstream** with the addresses of your API, then choose it in the service. Turn on its health check: an address
 that stops answering gets no more traffic until it is back.
+
+### Stop a service or a route
+
+The lists of the services and of the routes have a switch. Turn it off, and the requests get a 503 a few seconds later. A
+service that is off stops all its routes. Nothing is lost: turn it on, and the traffic comes back.
 
 ## Protect an API
 
@@ -236,7 +244,7 @@ their account.
 
 ## Your account
 
-Your name, at the bottom of the menu, opens your account. You change your password there, and you create tokens for
+Your name, at the top of the page, opens your account. You change your password there, and you create tokens for
 `soaigctl` and your scripts.
 
 <!-- screenshot: account | The account page, with two personal tokens and their end dates -->
