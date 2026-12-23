@@ -202,7 +202,8 @@ l'avertissement peut ne pas venir.
       lieu de 8000 ou 8443.
     - Le port HTTP de la gateway accepte aussi HTTP/2 sans TLS, pour les clients gRPC.
     - La gateway ne transmet l'en-tête `Upgrade` que pour WebSocket. Une demande de passage à un autre protocole continue
-      sans lui.
+      sans lui. La gateway en est plus sûre : mettez d'abord à jour celles qui reçoivent des requêtes de clients en qui vous
+      n'avez pas confiance.
     - Un script qui crée des workspaces ne doit envoyer que des champs connus : l'Admin API refuse les autres.
 
 ## Tous les réglages

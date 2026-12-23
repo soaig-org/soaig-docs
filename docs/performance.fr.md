@@ -125,14 +125,15 @@ Activez-le donc sur les routes qui en ont besoin, et donnez plus de CPU à la ga
 moteur.
 
 Médiane de 3 tours de 15 secondes, dans la nuit du 22 au 23 décembre 2026, sur la même machine que plus haut, avec le plugin en mode
-`block` et ses autres réglages par défaut. La gateway a été construite depuis le
-[commit 897628a](https://github.com/soaig-org/soaig-core/commit/897628ae2ef2165ca9b00d49f15d3c95d0e05d9c), avant la sortie de la
-0.4.0. Quatre CPU veut dire quatre workers. Une requête a échoué, sans le plugin, dans un des 72 tours : nous ne savons pas pourquoi,
+`block` et ses autres réglages par défaut. La gateway a été construite sur le
+Mac, depuis le code de la version 0.4.0. Quatre CPU veut dire quatre workers. Une requête a échoué, sans le plugin, dans un des 72 tours : nous ne savons pas pourquoi,
 et cela ne s'est pas reproduit quand nous avons relancé ce cas. Les attaques et les gros corps ne sont pas mesurés.
 
-Pour refaire la mesure, dans une copie de soaig-core à ce commit :
+Pour refaire la mesure :
 
 ```bash
+git clone --branch v0.4.0 https://github.com/soaig-org/soaig-core
+cd soaig-core
 docker build -f docker/gateway.Dockerfile -t soaig-gateway .
 docker build -f docker/bench.Dockerfile -t soaig-bench .
 bench/waf.sh 15 3

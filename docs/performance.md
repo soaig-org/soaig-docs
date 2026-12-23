@@ -123,14 +123,15 @@ So turn it on for the routes that need it, and give the gateway more CPUs. A rou
 engine.
 
 Median of 3 rounds of 15 seconds, in the night of December 22 to 23, 2026, on the same machine as above, with the plugin in the mode
-`block` and its other settings by default. The gateway was built from the
-[commit 897628a](https://github.com/soaig-org/soaig-core/commit/897628ae2ef2165ca9b00d49f15d3c95d0e05d9c), before the release of
-0.4.0. Four CPUs means four workers. One request failed, without the plugin, in one of the 72 rounds: we do not know why, and it did
-not come back when we ran this case again. Attacks and large bodies are not measured.
+`block` and its other settings by default. The gateway was built on the
+Mac from the code of version 0.4.0. Four CPUs means four workers. One request failed, without the plugin, in one of the 72
+rounds: we do not know why, and it did not come back when we ran this case again. Attacks and large bodies are not measured.
 
-To run it yourself, in a copy of soaig-core at this commit:
+To run it yourself:
 
 ```bash
+git clone --branch v0.4.0 https://github.com/soaig-org/soaig-core
+cd soaig-core
 docker build -f docker/gateway.Dockerfile -t soaig-gateway .
 docker build -f docker/bench.Dockerfile -t soaig-bench .
 bench/waf.sh 15 3

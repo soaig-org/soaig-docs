@@ -19,6 +19,7 @@ import itertools
 import json
 import math
 import os
+import re
 import secrets
 import subprocess
 import sys
@@ -29,7 +30,7 @@ import urllib.request
 from pathlib import Path
 
 from PIL import Image
-from playwright.sync_api import sync_playwright
+from playwright.sync_api import expect, sync_playwright
 
 VERSION = "0.4.0"
 HERE = Path(__file__).parent
@@ -193,7 +194,7 @@ def configuration(page):
     file.fill(yaml.replace("limit: 250", "limit: 400").replace("web-shop-2026", "web-shop-2027"))
     page.locator(".form-footer .primary").click()
     page.locator(".changes").wait_for()
-    page.wait_for_function("!document.querySelector('.editor-status p').textContent.endsWith('…')")
+    expect(page.locator(".editor-status p").first).not_to_have_text(re.compile("…$"))  # still checking
     page.locator(".form-footer").scroll_into_view_if_needed()
 
 

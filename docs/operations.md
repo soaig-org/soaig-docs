@@ -195,6 +195,7 @@ If you limit the container to a part of a CPU, such as 0.8 for one worker, look 
       8000 or 8443.
     - The HTTP port of the gateway also accepts HTTP/2 without TLS, for the gRPC clients.
     - The gateway only relays the header `Upgrade` for WebSocket. A request to change to another protocol goes on without it.
+      This makes the gateway safer: update first the ones that receive requests from clients that you do not trust.
     - A script that creates workspaces must only send known fields: the Admin API refuses the others.
 
 ## All the settings
