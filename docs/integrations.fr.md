@@ -119,8 +119,8 @@ plugins:
 
 ## Échanges complets : Fluent Bit
 
-Gardez les requêtes et les réponses, puis envoyez-les partout où Fluent Bit sait écrire. Cet exemple laisse de côté les
-corps, qui peuvent contenir des données personnelles :
+Gardez les requêtes et les réponses, puis envoyez-les partout où Fluent Bit sait écrire. Vous choisissez ce que contient
+chaque entrée. Cet exemple envoie les en-têtes, et laisse de côté les corps, qui peuvent contenir des données personnelles :
 
 ```yaml
 plugins:
@@ -129,7 +129,7 @@ plugins:
     route: orders
     config:
       url: http://fluent-bit:9880/soaig
-      max_body_bytes: 0
+      include: [request_headers, response_headers]
 ```
 
 Du côté de Fluent Bit, ouvrez son entrée HTTP. Le chemin de l'adresse devient le tag :
