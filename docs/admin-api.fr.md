@@ -133,7 +133,7 @@ gateways appliquent en quelques secondes.
 
 | Adresse | Ce qu'elle indique |
 | --- | --- |
-| `GET /v1/data-planes` | Les gateways, leur état, et celles à mettre à jour |
+| `GET /v1/data-planes` | Les gateways, leur état, et celles à mettre à jour. Aussi la dernière version de Soaig, quand elle est plus récente |
 | `GET /v1/clusters` | Les [clusters de gateways](deployment.md#separer-les-projets) et leurs workspaces |
 | `GET /v1/activity` | Quels services répondent, et quels consumers les utilisent |
 | `GET /v1/token-budgets` | Ce que chaque consumer a consommé de son [budget de tokens de LLM](ai-gateway.md#suivre-le-budget-de-chaque-consumer) |

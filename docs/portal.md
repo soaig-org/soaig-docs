@@ -73,6 +73,9 @@ The table also gives the version of Soaig of each gateway. **To upgrade** marks 
 plane: they refuse a configuration that uses newer features. **Clusters** counts them for each cluster. To get an alert,
 see [Know which gateways are late](integrations.md#know-which-gateways-are-late).
 
+When a newer Soaig is published, a banner at the top of every page gives the link to its release notes. Once you close it, this
+browser does not show it again for that version. [Update](operations.md#update) tells how to turn this off for everyone.
+
 Choose a gateway to see its details.
 
 <!-- screenshot: gateway | The page of a gateway: its traffic, its version, its memory and the health of its targets -->

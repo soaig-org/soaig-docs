@@ -190,6 +190,11 @@ If you limit the container to a part of a CPU, such as 0.8 for one worker, look 
 
 ## Update
 
+The [portal](portal.md) announces a new version of Soaig, with a link to its release notes. For this, the control plane asks
+GitHub for the last release when it starts, then once a day. The request says nothing of your installation, not even its
+version. `SOAIG_UPDATE_CHECK=off` on the control plane turns this off. Without access to the Internet, Soaig works the same
+and announces nothing. A development version or a pre-release does not look for a newer one.
+
 1. Save the database, for example with `pg_dump`: going back to an older version is not supported once its schema has
    changed.
 2. Start the new version of the control plane. It updates the schema by itself. If that fails, nothing changes and it does

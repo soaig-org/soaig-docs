@@ -130,7 +130,7 @@ its problems. An accepted one publishes a new version, which the gateways apply 
 
 | Address | What it tells |
 | --- | --- |
-| `GET /v1/data-planes` | The gateways, their state, and which ones are to upgrade |
+| `GET /v1/data-planes` | The gateways, their state, and which ones are to upgrade. Also the last release of Soaig, when it is newer |
 | `GET /v1/clusters` | The [clusters of gateways](deployment.md#separate-the-projects) and their workspaces |
 | `GET /v1/activity` | Which services answer, and which consumers use them |
 | `GET /v1/token-budgets` | What each consumer used of its [budget of LLM tokens](ai-gateway.md#follow-the-budget-of-each-consumer) |
