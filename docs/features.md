@@ -72,6 +72,7 @@ column gives the planned step, see the [roadmap](roadmap.md).
 | LLM gateway | [Model providers](ai-gateway.md#llm-gateway) called with a key that stays in the gateway | Available |
 | Token budgets | An amount of LLM tokens for each consumer, per day or per month, with [its consumption](ai-gateway.md#follow-the-budget-of-each-consumer) | Available |
 | Agent guard | Agents that loop, or whose session is too long, are stopped | Available |
+| LLM cache | The answer to [the same request](plugins.md#llm-cache) given again, without calling the provider | Available |
 | LLM fallback | [Another provider](ai-gateway.md#when-a-provider-fails) when one is down, slow or overloaded | Available |
 
 More in [AI gateway and MCP](ai-gateway.md).

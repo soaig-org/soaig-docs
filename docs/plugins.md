@@ -9,7 +9,7 @@ Authentication, quotas, metrics: every policy of Soaig is a plugin. You enable t
 
 <!-- diagram: request -->
 
-Twenty-three come with version 0.5.0. To connect them to Prometheus, Grafana or your identity provider, see
+Twenty-four come with version 0.5.0. To connect them to Prometheus, Grafana or your identity provider, see
 [Integrations](integrations.md).
 
 <!-- diagram: plugins -->
@@ -383,6 +383,38 @@ plugins:
 
 Without `shared`, a gateway that restarts counts from zero.
 
+### llm-cache
+
+Gives again the answer of a model to a request that is exactly the same. The provider is not called, and the answer costs no
+token. Needs `llm-proxy`.
+
+| Setting | Default | Meaning |
+| --- | --- | --- |
+| `ttl` | required | Seconds to keep an answer, up to a week |
+| `per_client` | `true` | Keeps the answers of each consumer apart, or of each IP address without one |
+| `shared` | `false` | Shares the answers between the gateways, through [their Redis](operations.md#quotas-shared-between-gateways) |
+| `max_bytes` | `1048576` | Largest answer to keep, in bytes |
+| `generation` | `1` | Raise this number to forget everything, on every gateway |
+
+```yaml
+plugins:
+  - name: openai-cache
+    plugin: llm-cache
+    service: openai
+    config:
+      ttl: 3600
+```
+
+It helps when the same request comes back: tests of an agent, embeddings of documents that did not change. It does not help a
+conversation, where each message makes a new request. One more space also makes a new request: Soaig never compares the meaning
+of two prompts, so a client never receives the answer to another question.
+
+Streams are kept too, and come back as streams. An answer that was cut is never kept, nor a call where the provider runs its own
+tools, such as a web search. A client that wants a new answer sends the header `Cache-Control: no-cache`.
+
+With `shared`, the answers are in clear in Redis: protect it with a password and TLS. If Redis stops, the calls go on to the
+provider.
+
 ### agent-guard
 
 Stops an AI agent that turns in circles, or whose session goes on for too long. Needs `llm-proxy`.
@@ -487,8 +519,8 @@ Sends each request and its response, headers and bodies included, to the HTTP in
 
 A plugin can be bound to a whole workspace, to a service, to a route or to a consumer. A consumer can be
 combined with a service or a route. Among the official plugins,
-`waf`, `rate-limiting`, `request-size-limiting`, the two transformers, `upstream-auth`, `llm-proxy`, `token-budget` and `agent-guard` accept a
-consumer. The AI plugins are never bound to a whole workspace.
+`waf`, `rate-limiting`, `request-size-limiting`, the two transformers, `upstream-auth`, `llm-proxy`, `token-budget`, `agent-guard` and
+the two caches accept a consumer. The AI plugins are never bound to a whole workspace.
 
 ## Writing a plugin
 

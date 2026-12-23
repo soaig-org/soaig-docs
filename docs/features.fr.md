@@ -72,6 +72,7 @@ la dernière colonne donne l'étape prévue, voir la [feuille de route](roadmap.
 | LLM Gateway | Des [fournisseurs de modèles](ai-gateway.md#llm-gateway) appelés avec une clé qui reste dans la gateway | Disponible |
 | Budgets de tokens | Un montant de tokens de LLM pour chaque consumer, par jour ou par mois, avec [sa consommation](ai-gateway.md#suivre-le-budget-de-chaque-consumer) | Disponible |
 | Garde des agents | Les agents qui tournent en boucle, ou dont la session est trop longue, sont arrêtés | Disponible |
+| Cache LLM | La réponse à [une requête identique](plugins.md#llm-cache) redonnée, sans appeler le fournisseur | Disponible |
 | Repli entre LLM | [Un autre fournisseur](ai-gateway.md#quand-un-fournisseur-est-en-panne) quand le premier est en panne, lent ou surchargé | Disponible |
 
 Plus de détails dans [AI Gateway et MCP](ai-gateway.md).

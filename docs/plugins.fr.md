@@ -10,7 +10,7 @@ besoin.
 
 <!-- diagram: request -->
 
-Vingt-trois sont livrés avec la version 0.5.0. Pour les relier à Prometheus, à Grafana ou à votre fournisseur d'identité,
+Vingt-quatre sont livrés avec la version 0.5.0. Pour les relier à Prometheus, à Grafana ou à votre fournisseur d'identité,
 voyez les [intégrations](integrations.md).
 
 <!-- diagram: plugins -->
@@ -394,6 +394,39 @@ plugins:
 
 Sans `shared`, une gateway qui redémarre compte à nouveau depuis zéro.
 
+### llm-cache
+
+Redonne la réponse d'un modèle à une requête exactement identique. Le fournisseur n'est pas appelé, et la réponse ne coûte aucun
+token. Demande `llm-proxy`.
+
+| Réglage | Défaut | Sens |
+| --- | --- | --- |
+| `ttl` | obligatoire | Secondes pendant lesquelles garder une réponse, une semaine au plus |
+| `per_client` | `true` | Sépare les réponses de chaque consumer, ou de chaque adresse IP sans consumer |
+| `shared` | `false` | Partage les réponses entre les gateways, par [leur Redis](operations.md#quotas-partages-entre-gateways) |
+| `max_bytes` | `1048576` | Taille maximale d'une réponse à garder, en octets |
+| `generation` | `1` | Augmentez ce nombre pour tout oublier, sur toutes les gateways |
+
+```yaml
+plugins:
+  - name: openai-cache
+    plugin: llm-cache
+    service: openai
+    config:
+      ttl: 3600
+```
+
+Il aide quand la même requête revient : tests d'un agent, embeddings de documents qui n'ont pas changé. Il n'aide pas une
+conversation, où chaque message fait une nouvelle requête. Une espace de plus fait aussi une nouvelle requête : Soaig ne compare
+jamais le sens de deux prompts, donc un client ne reçoit jamais la réponse à une autre question.
+
+Les flux sont gardés aussi, et reviennent en flux. Une réponse coupée n'est jamais gardée, ni un appel où le fournisseur lance
+ses propres outils, comme une recherche sur le web. Un client qui veut une nouvelle réponse envoie l'en-tête
+`Cache-Control: no-cache`.
+
+Avec `shared`, les réponses sont en clair dans Redis : protégez-le par un mot de passe et TLS. Si Redis s'arrête, les appels
+continuent vers le fournisseur.
+
 ### agent-guard
 
 Arrête un agent IA qui tourne en rond, ou dont la session dure trop longtemps. Demande `llm-proxy`.
@@ -499,8 +532,8 @@ Envoie chaque requête et sa réponse, en-têtes et corps compris, à l'entrée 
 
 Un plugin se rattache à tout un workspace, à un service, à une route ou à un consumer. Un consumer peut se
 combiner avec un service ou une route. Parmi les plugins officiels,
-`waf`, `rate-limiting`, `request-size-limiting`, les deux transformers, `upstream-auth`, `llm-proxy`, `token-budget` et `agent-guard`
-acceptent un consumer. Les plugins d'IA ne se rattachent jamais à tout un workspace.
+`waf`, `rate-limiting`, `request-size-limiting`, les deux transformers, `upstream-auth`, `llm-proxy`, `token-budget`, `agent-guard`
+et les deux caches acceptent un consumer. Les plugins d'IA ne se rattachent jamais à tout un workspace.
 
 ## Écrire un plugin
 
