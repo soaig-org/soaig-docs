@@ -139,7 +139,7 @@ requête. Les métriques `soaig_waf_requests_total` et `soaig_waf_duration_secon
 d'inspection.
 
 !!! note "À quoi s'attendre"
-    - Une inspection prend du temps, davantage avec un gros corps. Activez le plugin là où il est utile, et mesurez.
+    - Une inspection [prend du temps](performance.md#le-plugin-waf), davantage avec un gros corps. Activez le plugin là où il est utile, et mesurez.
     - Seuls le JSON, le XML et les formulaires sont acceptés au départ. Pour les autres types, comme le PDF, ajoutez
       l'exception `{ rule: 920420 }`.
     - Les routes qui ont ce plugin partagent un seul moteur. Ajoutez-leur `rate-limiting`, et réduisez `max_body_size` au
