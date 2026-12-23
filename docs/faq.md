@@ -24,6 +24,10 @@ description: "Frequently asked questions about Soaig: status, license, Kong, dat
 ??? question "Do I need the AI part?"
     No. It is a set of plugins. If you do not enable them, Soaig is a plain API gateway.
 
+??? question "What does minimalist mean for Soaig?"
+    A small core, and plugins that are off until you need them. A feature that can be a plugin does not enter the core. See
+    [Small on purpose](architecture.md#small-on-purpose).
+
 ??? question "Why Lua for the plugins?"
     Lua runs inside NGINX, without a call to another process on each request. Other languages are planned
     after v1.0 through an external runner, for heavier plugins.

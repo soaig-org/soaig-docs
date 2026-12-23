@@ -58,6 +58,24 @@ vous les réglez une fois, devant tous.
 </div>
 </div>
 
+<div class="soaig-section soaig-section--split" markdown>
+<div markdown>
+
+## Léger par choix
+
+Le cœur de Soaig reste petit : routes, répartition de charge, HTTPS. Le reste est un plugin, éteint tant que vous ne l'activez
+pas, pour une API ou pour tout un workspace. Ce que vous n'utilisez pas ne s'exécute pas sur vos requêtes.
+
+La gateway et le control plane pèsent environ 92 Mo à télécharger, à eux deux.
+
+[Pourquoi Soaig reste léger](architecture.md#leger-par-choix){ .soaig-more }
+
+</div>
+
+<!-- diagram: minimal -->
+
+</div>
+
 <div class="soaig-section" markdown>
 
 ## Chaque requête montre patte blanche

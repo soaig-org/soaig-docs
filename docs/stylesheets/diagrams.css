@@ -374,3 +374,60 @@
   display: block;
   font-size: 0.7rem;
 }
+
+/* ===== The core and the plugins of each API (diagrams/minimal.html) ===== */
+
+.soaig-minimal {
+  padding: 1rem;
+  border: 1px solid var(--md-default-fg-color--lightest);
+  border-radius: 1rem;
+  background-color: var(--soaig-tint);
+}
+
+.md-typeset .soaig-minimal > p {
+  margin: 0;
+  padding: 0.7rem 0.9rem;
+  border-radius: 0.7rem;
+  background-color: var(--soaig-ink);
+  color: #FFFFFF;
+}
+
+.md-typeset .soaig-minimal > p > strong {
+  display: block;
+  color: var(--soaig-orange);
+}
+
+.md-typeset .soaig-minimal > ul:not([hidden]) {
+  display: block;
+  margin: 0.4rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.md-typeset .soaig-minimal li:nth-child(n) {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.4rem;
+  margin: 0;
+  padding: 0.55rem 0.9rem;
+}
+
+.md-typeset .soaig-minimal li + li {
+  border-top: 1px solid var(--md-default-fg-color--lightest);
+}
+
+.soaig-minimal li > strong {
+  flex: 0 0 100%;
+}
+
+.md-typeset .soaig-minimal code {
+  padding: 0.1rem 0.5rem;
+  border: 1px solid var(--soaig-orange);
+  border-radius: 1rem;
+  background: none;
+}
+
+.soaig-minimal li > span {
+  color: var(--md-default-fg-color--light);
+}

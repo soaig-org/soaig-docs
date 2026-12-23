@@ -18,6 +18,29 @@ manages the configuration, and only the control plane touches the database.
 | Control plane | Go, PostgreSQL | Checks and stores the configuration, serves the Admin API |
 | Admin portal | Web application | Client of the Admin API, embedded in the control plane |
 
+## Small on purpose
+
+Being light is the first rule of Soaig, and it decides what enters the code:
+
+- **A small core.** It routes, balances the load and ends HTTPS. Authentication, quotas, metrics, WAF and AI are plugins.
+- **Off by default.** A plugin only runs on the requests of the services, routes or consumers where you turn it on, or of the
+  workspace when you choose nothing smaller.
+- **Few parts.** The gateway starts with one container and one file. PostgreSQL only comes with the control plane, and Redis only
+  if you share quotas.
+- **Your own list.** `SOAIG_PLUGINS=key-auth,rate-limiting` limits a gateway to these plugins. It refuses a configuration that
+  uses another one.
+
+| Measured on version 0.4.0 | |
+| --- | --- |
+| Image of the gateway, to download | 83 MB, most of it OpenResty |
+| Image of the control plane with the portal, to download | 9 MB |
+| Memory of a gateway at rest | About 20 MB |
+
+The images are the ones for amd64, compressed. The memory is the one of the container with one worker and one route, without
+traffic: it grows with the workers, the configuration and the load.
+
+Today, the official plugins are all in the image. A [marketplace](marketplace.md), to install only the ones you want, is planned.
+
 ## The path of a request
 
 <!-- diagram: request -->

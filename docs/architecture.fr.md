@@ -18,6 +18,31 @@ la configuration, et lui seul touche à la base de données.
 | Control plane | Go, PostgreSQL | Vérifie et garde la configuration, sert l'Admin API |
 | Portail d'admin | Application web | Client de l'Admin API, embarqué dans le control plane |
 
+## Léger par choix
+
+La légèreté est la première règle de Soaig, et elle décide de ce qui entre dans le code :
+
+- **Un petit cœur.** Il route, répartit la charge et termine le HTTPS. L'authentification, les quotas, les métriques, le WAF et
+  l'IA sont des plugins.
+- **Éteint par défaut.** Un plugin ne s'exécute que sur les requêtes des services, des routes ou des consumers où vous l'activez,
+  ou du workspace si vous ne choisissez rien de plus petit.
+- **Peu de pièces.** La gateway démarre avec un conteneur et un fichier. PostgreSQL ne vient qu'avec le control plane, et Redis
+  que si vous partagez des quotas.
+- **Votre propre liste.** `SOAIG_PLUGINS=key-auth,rate-limiting` limite une gateway à ces plugins. Elle refuse une configuration
+  qui en utilise un autre.
+
+| Mesuré sur la version 0.4.0 | |
+| --- | --- |
+| Image de la gateway, à télécharger | 83 Mo, OpenResty pour l'essentiel |
+| Image du control plane avec le portail, à télécharger | 9 Mo |
+| Mémoire d'une gateway au repos | Environ 20 Mo |
+
+Les images sont celles pour amd64, compressées. La mémoire est celle du conteneur avec un worker et une route, sans trafic : elle
+augmente avec les workers, la configuration et la charge.
+
+Aujourd'hui, les plugins officiels sont tous dans l'image. Une [marketplace](marketplace.md), pour n'installer que ceux que vous
+voulez, est prévue.
+
 ## Le chemin d'une requête
 
 <!-- diagram: request -->
