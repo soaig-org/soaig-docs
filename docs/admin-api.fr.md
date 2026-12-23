@@ -63,9 +63,13 @@ avant et après :
 ```bash
 curl -X POST http://localhost:8001/v1/users \
   -H "Authorization: Bearer $SOAIG_ADMIN_TOKEN" \
-  -d '{"name": "ada", "password": "change me at once", "roles": {"default": "editor"}}'
+  -d '{"name": "ada", "first_name": "Ada", "last_name": "Lovelace", "email": "ada@example.com",
+       "password": "change me at once", "roles": {"default": "editor"}}'
 curl "http://localhost:8001/v1/audit?workspace=default" -H "Authorization: Bearer $SOAIG_ADMIN_TOKEN"
 ```
+
+Le prénom, le nom et l'adresse e-mail sont facultatifs. Chacun se connecte avec son identifiant ou avec son adresse, qui
+n'appartient qu'à un seul compte. Le journal d'audit dit que ces informations ont changé, sans les montrer.
 
 Un script utilise un jeton qui porte un nom et une date de fin, avec les droits de son utilisateur.
 

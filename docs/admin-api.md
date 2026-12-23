@@ -62,9 +62,13 @@ and after:
 ```bash
 curl -X POST http://localhost:8001/v1/users \
   -H "Authorization: Bearer $SOAIG_ADMIN_TOKEN" \
-  -d '{"name": "ada", "password": "change me at once", "roles": {"default": "editor"}}'
+  -d '{"name": "ada", "first_name": "Ada", "last_name": "Lovelace", "email": "ada@example.com",
+       "password": "change me at once", "roles": {"default": "editor"}}'
 curl "http://localhost:8001/v1/audit?workspace=default" -H "Authorization: Bearer $SOAIG_ADMIN_TOKEN"
 ```
+
+The names and the email address are optional. A person signs in with their username or with their address, which
+belongs to one account only. The audit log tells that these details changed, without showing them.
 
 A script uses a token with a name and an end date, which has the rights of its user.
 

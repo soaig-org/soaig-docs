@@ -207,8 +207,10 @@ longer use these hosts, and the form of a route shows which ones are allowed. Se
 
 ## Users and roles
 
-An administrator creates an account for each person in **Users**, then gives them their password. They can change it from
-their account.
+An administrator creates an account for each person in **Users**: a username, a first and a last name, an email address
+and a password. The person signs in with the username or the address, and can change the password from their account.
+
+With single sign-on, the names and the address come from the identity provider, and are read again at each sign in.
 
 <!-- screenshot: user | The rights of a user: viewer everywhere, editor in two workspaces -->
 
