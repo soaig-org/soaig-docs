@@ -187,6 +187,12 @@ l'avertissement peut ne pas venir.
 
 ## Mettre à jour
 
+Le [portail](portal.md) annonce une nouvelle version de Soaig, avec un lien vers ses notes de version. Pour cela, le control
+plane demande à GitHub la dernière version publiée quand il démarre, puis une fois par jour. La requête ne dit rien de votre
+installation, pas même sa version. `SOAIG_UPDATE_CHECK=off` sur le control plane désactive cette vérification. Sans accès à
+Internet, Soaig fonctionne de la même façon et n'annonce rien. Une version de développement ou une préversion ne cherche pas
+de version plus récente.
+
 1. Sauvegardez la base, par exemple avec `pg_dump` : revenir à une version plus ancienne n'est pas pris en charge une fois
    son schéma modifié.
 2. Lancez la nouvelle version du control plane. Il met le schéma à jour tout seul. En cas d'échec, rien ne change et il ne

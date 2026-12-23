@@ -74,6 +74,10 @@ que le control plane : elles refusent une configuration qui utilise des fonction
 pour chaque cluster. Pour recevoir une alerte, voyez
 [Savoir quelles gateways sont en retard](integrations.md#savoir-quelles-gateways-sont-en-retard).
 
+Quand une version plus récente de Soaig est publiée, un bandeau en haut de chaque page donne le lien vers ses notes de version.
+Une fois fermé, il ne revient plus dans ce navigateur pour cette version. [Mettre à jour](operations.md#mettre-a-jour) explique
+comment le désactiver pour tout le monde.
+
 Choisissez une gateway pour voir son détail.
 
 <!-- screenshot: gateway | La page d'une gateway : son trafic, sa version, sa mémoire et la santé de ses cibles -->
