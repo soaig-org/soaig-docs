@@ -162,6 +162,29 @@ cible.
 
 gRPC-Web, pour les navigateurs, n'est pas pris en charge.
 
+## Surveiller la charge
+
+Une gateway partage son travail entre plusieurs workers, et chacun utilise un processeur au maximum. Un worker plein fait
+attendre les requêtes, même quand la machine semble tranquille.
+
+La page d'une gateway dans le [portail](portal.md) montre la charge de chaque worker sur la dernière minute. La flotte
+signale les gateways saturées. Pour une alerte, Prometheus lit les mêmes chiffres sur `/metrics`, sur le port d'état de la
+gateway :
+
+| Métrique | Signification |
+| --- | --- |
+| `soaig_worker_cpu_ratio` | Part d'un processeur utilisée par le worker |
+| `soaig_worker_event_loop_lag_seconds` | Temps pendant lequel une requête attend le worker, en moyenne |
+| `soaig_worker_saturated` | 1 après une minute à 90 % d'un processeur, ou à 10 ms d'attente en moyenne, ou quand le worker est bloqué |
+| `soaig_node_connections_active`, `soaig_node_connections_limit` | Connexions des clients, et ce que les workers peuvent tenir |
+
+Quand une gateway est saturée, augmentez le nombre de workers avec `SOAIG_WORKERS` si des processeurs sont libres, ou
+ajoutez une gateway. Une gateway est aussi saturée quand les clients occupent la moitié des connexions, car chaque requête
+vers un service en prend une deuxième.
+
+Si vous limitez le conteneur à une partie d'un processeur, comme 0,8 pour un worker, regardez les chiffres :
+l'avertissement peut ne pas venir.
+
 ## Mettre à jour
 
 1. Sauvegardez la base, par exemple avec `pg_dump` : revenir à une version plus ancienne n'est pas pris en charge une fois

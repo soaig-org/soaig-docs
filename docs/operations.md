@@ -157,6 +157,27 @@ In an upstream, a health check with `protocol: grpc` calls the standard service 
 
 gRPC-Web, for browsers, is not supported.
 
+## Watch the load
+
+A gateway shares its work between several workers, and each one uses one CPU at most. A full worker makes requests wait,
+even when the machine looks idle.
+
+The page of a gateway in the [portal](portal.md) shows the load of each worker over the last minute. The fleet marks the
+gateways that are saturated. For an alert, Prometheus reads the same figures on `/metrics`, on the status port of the
+gateway:
+
+| Metric | Meaning |
+| --- | --- |
+| `soaig_worker_cpu_ratio` | Share of one CPU that the worker uses |
+| `soaig_worker_event_loop_lag_seconds` | Time that a request waits for the worker, on average |
+| `soaig_worker_saturated` | 1 after a minute at 90% of a CPU, or with 10 ms of wait on average, or when the worker is stuck |
+| `soaig_node_connections_active`, `soaig_node_connections_limit` | Connections of the clients, and what the workers can hold |
+
+When a gateway is saturated, set more workers with `SOAIG_WORKERS` if CPUs are free, or add a gateway. A gateway is also
+saturated when clients hold half of the connections, because each request to a service takes a second one.
+
+If you limit the container to a part of a CPU, such as 0.8 for one worker, look at the figures: the warning may not come.
+
 ## Update
 
 1. Save the database, for example with `pg_dump`: going back to an older version is not supported once its schema has
