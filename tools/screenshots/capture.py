@@ -184,7 +184,7 @@ def palette(page):
 
 def new_service(page):
     open_path(page, f"w/{WORKSPACE}/services/+new")
-    fields = page.locator("form input")
+    fields = page.locator("form input:not([type=checkbox])")
     fields.nth(0).fill("invoices")
     fields.nth(1).fill("invoices.internal")
     fields.nth(2).fill("8080")
