@@ -657,20 +657,22 @@ Envoie le journal d'accès à une adresse HTTP, par lots, sous forme de tableau 
 
 ### fluent-bit
 
-Envoie chaque requête et sa réponse, en-têtes et corps compris, à l'entrée HTTP de Fluent Bit.
+Envoie un résumé de chaque requête à l'entrée HTTP de Fluent Bit, avec les en-têtes, les paramètres et les corps que vous
+choisissez.
 
 | Réglage | Défaut | Sens |
 | --- | --- | --- |
 | `url` | obligatoire | Adresse de l'entrée HTTP. Son chemin devient le tag |
 | `headers` |  | En-têtes à envoyer, comme `Authorization` |
+| `include` | tout | Ce qui s'ajoute au résumé : `request_headers`, `query_parameters`, `request_body`, `response_headers`, `response_body`. `[]` n'envoie que le résumé |
 | `max_body_bytes` | `65536` | Plus longue partie de chaque corps à envoyer, 262144 au plus. `0` n'envoie aucun corps |
 | `hide` |  | En-têtes et paramètres à masquer, en plus des plus courants |
 | `batch_size`, `flush_interval` | `200`, `1` | Taille maximale d'un lot, et secondes d'attente avant son envoi |
 
 !!! warning "Les corps partent tels quels"
     Les secrets courants des en-têtes et des paramètres sont masqués, comme `Authorization`, `Cookie` ou `X-API-Key`.
-    Les corps ne sont pas modifiés : ils peuvent contenir des mots de passe et des données personnelles. Réglez
-    `max_body_bytes: 0` là où cela compte.
+    Les corps ne sont pas modifiés : ils peuvent contenir des mots de passe et des données personnelles. Retirez
+    `request_body` et `response_body` de `include` là où cela compte.
 
 ## À venir
 

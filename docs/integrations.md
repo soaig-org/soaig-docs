@@ -117,8 +117,8 @@ plugins:
 
 ## Whole exchanges: Fluent Bit
 
-Keep the requests and the responses, then send them wherever Fluent Bit can. This example leaves out the bodies, which may
-hold personal data:
+Keep the requests and the responses, then send them wherever Fluent Bit can. You choose what each entry holds. This example
+sends the headers, and leaves out the bodies, which may hold personal data:
 
 ```yaml
 plugins:
@@ -127,7 +127,7 @@ plugins:
     route: orders
     config:
       url: http://fluent-bit:9880/soaig
-      max_body_bytes: 0
+      include: [request_headers, response_headers]
 ```
 
 On the side of Fluent Bit, open its HTTP input. The path of the address becomes the tag:
