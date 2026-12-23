@@ -33,6 +33,7 @@ column gives the planned step, see the [roadmap](roadmap.md).
 | API keys | Several keys per consumer, with an expiry date. Only their hash is stored | Available |
 | JWT | Tokens checked with the public keys of their issuer | Available |
 | IP restriction | Addresses allowed or denied | Available |
+| Countries | Clients [allowed or denied by country](plugins.md#geoip), without calling another service | Available |
 | Web application firewall | Attacks [detected, then blocked](plugins.md#waf), with the rules of OWASP | Available |
 | Accounts of a SaaS | Your clients use [a service with an account](plugins.md#upstream-auth) that stays in the gateway: API token, password or OAuth | Available |
 | Groups | Routes allowed or denied by consumer group | Available |
