@@ -24,11 +24,12 @@ moment whether you bind it to the service, to the route or to the consumer.
 | 7 | `waf` | Inspects what is left, because it costs the most |
 | 8 | `mcp` | Turns the call of a tool into a request |
 | 9 | `request-transformer` | Changes the request |
-| 10 | `llm-proxy`, `agent-guard`, then `token-budget` | Prepare the call to a model, and check its budget |
+| 10 | `llm-proxy`, `agent-guard`, `llm-cache`, then `token-budget` | Prepare the call to a model, and check its budget |
 | 11 | `response-transformer` | Changes the headers of the response, on the way back |
-| 12 | `upstream-auth` | Adds the account of the service, just before the call |
-| 13 | `mock` | Answers in place of your API |
-| 14 | `fluent-bit`, `http-log`, then `prometheus` | Record the request once it is over |
+| 12 | `response-cache` | Gives again an answer already known, once every check has passed |
+| 13 | `upstream-auth` | Adds the account of the service, just before the call |
+| 14 | `mock` | Answers in place of your API |
+| 15 | `fluent-bit`, `http-log`, then `prometheus` | Record the request once it is over |
 
 A plugin that refuses a request stops the line: the next ones do not check it, but those that record still see it. This is also why a
 setting for a consumer can only change what comes after the authentication: before it, the gateway does not know who calls.
