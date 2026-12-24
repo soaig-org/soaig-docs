@@ -114,6 +114,7 @@ plugins:
             Extend: Étendre
             Plugins: Plugins
             Order of the plugins: Ordre des plugins
+            Licenses of the plugins: Licences des plugins
             Settings of the plugins: Réglages des plugins
             Access: Accès
             Traffic: Trafic
@@ -222,6 +223,7 @@ nav:
           - Transformation: plugins/transformation.md
           - AI: plugins/ai.md
           - Observability: plugins/observability.md
+      - Licenses of the plugins: plugins/licenses.md
       - Integrations: integrations.md
       - Marketplace: marketplace.md
   - Technical:

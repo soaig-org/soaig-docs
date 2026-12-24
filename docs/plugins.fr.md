@@ -49,6 +49,8 @@ Mesurer, tracer et enregistrer les requêtes. [Les réglages de ces plugins](plu
 
 <!-- plugins: observability -->
 
+Chaque plugin est sous licence Apache 2.0. Certains utilisent des composants d'autres projets : voir les [licences des plugins](plugins/licenses.md).
+
 ## À venir
 
 | Plugin | Prévu pour |
