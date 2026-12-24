@@ -149,9 +149,9 @@ def _measure(rps, plugins=(), tls="off", cpus=1):
     return measure | {"memory_mb": 200 * cpus + 100 * ("waf" in plugins), "rps_without_tls": 10_000}
 
 
-def _estimate(measures, **values):
+def _estimate(measures, invalid=None, **values):
     command = ["node", ROOT / "tests/calculator.js", SITE / "sizing/index.html"]
-    content = json.dumps({"values": CALCULATOR | values, "measures": measures})
+    content = json.dumps({"values": CALCULATOR | values, "measures": measures, "invalid": invalid})
     return json.loads(subprocess.run(command, input=content, text=True, capture_output=True, check=True).stdout)
 
 
@@ -189,6 +189,36 @@ def test_every_choice_of_the_calculator_was_measured():
             for body in ("GET", "POST-1", "POST-10"):
                 result = _estimate(None, plugins=plugins, cpus=cpus, body=body, waf=100)
                 assert int(result["gateways"]) >= 2
+
+
+def test_the_calculator_names_the_refused_field():
+    assert _estimate(None, invalid=" Requests ")["message"] == "Requests"
+
+
+@pytest.mark.parametrize(("home", "search"), [("index.html", "Search"), ("fr/index.html", "Recherche")])
+def test_the_header_works_with_a_keyboard_and_a_screen_reader(home, search):
+    header = re.search(r"<header.*?</header>", (SITE / home).read_text(encoding="utf-8"), re.S)[0]
+    names = {"__drawer": "Menu", "__search": search}
+    for toggle, name in names.items():
+        button = re.search(rf'<label class="md-header__button[^>]*for="{toggle}"[^>]*>', header)[0]
+        for attribute in ('role="button"', 'tabindex="0"', 'aria-expanded="false"', f'aria-label="{name}"'):
+            assert attribute in button
+    assert f'role="dialog" aria-label="{search}"' in header
+
+
+@pytest.mark.parametrize("name", ["performance-waf", "waf-engine"])
+def test_a_chart_does_not_rely_on_its_colors(name):
+    chart = (ROOT / f"diagrams/{name}.html").read_text(encoding="utf-8")
+    for series, text in re.findall(r'<span class="soaig-chart__(\w+)">(.*?)</span>', chart):
+        bars = re.findall(rf'<dd class="soaig-chart__{series}".*?</dd>', chart)
+        assert bars
+        assert all(f'<span class="soaig-read-out">{text}</span>' in bar for bar in bars)
+
+
+def test_what_moves_alone_stops():
+    for stylesheet in (ROOT / "docs/stylesheets").glob("*.css"):
+        endless = re.findall(r"animation:[^;]*infinite", stylesheet.read_text(encoding="utf-8"))
+        assert not endless, stylesheet.name
 
 
 @pytest.mark.parametrize("home", ["index.html", "fr/index.html"])

@@ -72,7 +72,7 @@
       <div><dt>{{Answers sent, at peak|Réponses envoyées, en pointe}}</dt><dd><output name="network"></output></dd></div>
     </dl>
   </div>
-  <p class="soaig-sizing__invalid" hidden>{{Check the values above: one is missing or out of range.|Vérifiez les valeurs ci-dessus : il en manque une, ou l'une est hors limites.}}</p>
+  <p class="soaig-sizing__invalid" role="alert" hidden>{{Missing or out of range:|Valeur absente ou hors limites :}} <strong></strong></p>
 </form>
 <noscript><p>{{The calculator needs JavaScript. The formula and the measurements are below.|Le calculateur a besoin de JavaScript. La formule et les mesures sont plus bas.}}</p></noscript>
 <script type="application/json" id="sizing-measures"><!-- abaques: json --></script>
@@ -129,7 +129,11 @@
     const valid = form.checkValidity();
     form.querySelector(".soaig-sizing__result").hidden = !valid;
     form.querySelector(".soaig-sizing__invalid").hidden = valid;
-    if (!valid) return;
+    if (!valid) {
+      const { labels } = form.querySelector("input:invalid");
+      form.querySelector(".soaig-sizing__invalid strong").textContent = labels[0].firstChild.data.trim();
+      return;
+    }
 
     const cpus = number("cpus");
     const rps = number("requests") / number("period") * (shown.average ? number("peak") : 1);
