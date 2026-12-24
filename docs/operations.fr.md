@@ -5,6 +5,9 @@ description: "Exploiter Soaig : contrôles de santé, certificats HTTPS par hôt
 
 # Exploiter Soaig
 
+!!! warning "Pas prêt pour la production avant la version 1.0"
+    Les versions avant la 1.0 servent à essayer Soaig. Voir la [feuille de route](roadmap.md).
+
 ## Contrôles de santé
 
 Un upstream partage le trafic entre plusieurs cibles. Avec un contrôle de santé, une cible en panne ne reçoit

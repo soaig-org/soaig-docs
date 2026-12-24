@@ -6,7 +6,7 @@ description: "Lancez Soaig avec Docker en quelques minutes, appelez une API prot
 # Démarrer
 
 !!! warning "Première version"
-    La version 0.5 sert à essayer Soaig. Ne l'utilisez pas encore en production.
+    La version 0.5 sert à essayer Soaig. Il ne sera pas prêt pour la production avant la version 1.0.
 
 Il vous faut Git, Docker avec Compose v2, et les ports 8000, 8001 et 8100 libres sur votre machine.
 

@@ -6,7 +6,7 @@ description: "Combien de gateways Soaig, de CPU et de mémoire pour votre trafic
 # Dimensionner votre infrastructure
 
 Donnez votre trafic, et le calculateur estime les gateways nécessaires. Il utilise nos propres mesures, listées
-[plus bas](#les-mesures). **C'est une estimation, pas une promesse** : testez avec votre propre trafic avant la mise en production.
+[plus bas](#les-mesures). **C'est une estimation, pas une promesse** : testez avec votre propre trafic.
 
 <!-- diagram: sizing -->
 
@@ -62,7 +62,7 @@ Nous n'avons pas mesuré le CPU et la mémoire qu'il leur faut : le calculateur 
 - **Les autres plugins**, y compris ceux de l'IA. Le test à neuf plugins ne cherchait pas la limite de la gateway : elle peut faire mieux.
 - **Le WAF face aux attaques et aux gros corps.** Son coût dépend du nombre de valeurs à inspecter.
 
-En production, [surveillez la charge des workers](operations.md#surveiller-la-charge) : elle vous dit quand ajouter une gateway.
+Ensuite, [surveillez la charge des workers](operations.md#surveiller-la-charge) : elle vous dit quand ajouter une gateway.
 
 ## Les mesures
 
