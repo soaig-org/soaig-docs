@@ -238,8 +238,7 @@ de version plus récente.
    une configuration qui en contient, et garde la précédente.
 
 !!! warning "De la 0.6.0 à la 0.7.0"
-    - Attendez que toutes les gateways soient en 0.7.0 avant d'installer les plugins `waf` ou `data-mapper` depuis la marketplace, ou de
-      donner un `budget` à une API.
+    - Attendez que toutes les gateways soient en 0.7.0 avant de donner un `budget` à une API.
     - Dans `llm-proxy`, `fallbacks` est déprécié. Il marche jusqu'à la version 1.0 : [passez à
       `providers`](ai-gateway.md#quand-un-fournisseur-est-en-panne) quand vous le pouvez.
     - Avant de revenir à la 0.6.0, remplacez chaque rôle `none` : l'ancien control plane le prend pour un droit de lecture. Restaurez
