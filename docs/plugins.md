@@ -33,7 +33,7 @@ Set quotas and limits, answer the browsers, keep answers in memory and give a pr
 
 ## Transformation
 
-Change the headers and the parameters, without a change in your API. [The settings of these plugins](plugins/transformation.md).
+Change the headers, the parameters and the JSON, without a change in your API. [The settings of these plugins](plugins/transformation.md).
 
 <!-- plugins: transformation -->
 

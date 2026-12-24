@@ -33,7 +33,7 @@ Poser des quotas et des limites, répondre aux navigateurs, garder des réponses
 
 ## Transformation
 
-Changer les en-têtes et les paramètres, sans modifier votre API. [Les réglages de ces plugins](plugins/transformation.md).
+Changer les en-têtes, les paramètres et le JSON, sans modifier votre API. [Les réglages de ces plugins](plugins/transformation.md).
 
 <!-- plugins: transformation -->
 

@@ -44,7 +44,7 @@ column gives the planned step, see the [roadmap](roadmap.md).
 | Response cache | Answers of a service [given again from memory](plugins/traffic.md#response-cache), without mixing the clients | Available |
 | CORS | Calls from browsers on another origin | Available |
 | Request size | A [largest body](operations.md#largest-request-body) for each API | Available |
-| Transformations | Headers and URL parameters added, replaced or removed | Available |
+| Transformations | Headers and URL parameters added, replaced or removed, and [JSON changed by filters of jq](plugins/transformation.md#data-mapper) | Available |
 | Mock responses | A fixed answer in place of an API that does not exist yet | Available |
 | HTTPS | Certificates by host, renewed without restart | Available |
 | Automatic certificates (ACME) | Obtained and renewed by Soaig | Planned |

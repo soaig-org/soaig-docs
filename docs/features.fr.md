@@ -44,7 +44,7 @@ la dernière colonne donne l'étape prévue, voir la [feuille de route](roadmap.
 | Cache des réponses | Réponses d'un service [redonnées depuis la mémoire](plugins/traffic.md#response-cache), sans mélanger les clients | Disponible |
 | CORS | Appels depuis un navigateur sur une autre origine | Disponible |
 | Taille des requêtes | Un [corps maximal](operations.md#taille-maximale-des-requetes) pour chaque API | Disponible |
-| Transformations | En-têtes et paramètres d'URL ajoutés, remplacés ou retirés | Disponible |
+| Transformations | En-têtes et paramètres d'URL ajoutés, remplacés ou retirés, et [JSON changé par des filtres jq](plugins/transformation.md#data-mapper) | Disponible |
 | Réponses simulées | Une réponse fixe à la place d'une API qui n'existe pas encore | Disponible |
 | HTTPS | Certificats par hôte, renouvelés sans redémarrage | Disponible |
 | Certificats automatiques (ACME) | Obtenus et renouvelés par Soaig | Prévu |

@@ -1932,6 +1932,89 @@
         }
       ]
     },
+    "data-mapper": {
+      "category": "transformation",
+      "priority": 744,
+      "scopes": [
+        "global",
+        "service",
+        "route",
+        "consumer"
+      ],
+      "protocols": [
+        "http"
+      ],
+      "summary": {
+        "en": "Changes the JSON of the requests and of the answers, with filters in the language of jq.",
+        "fr": "Change le JSON des requêtes et des réponses, avec des filtres dans le langage de jq."
+      },
+      "logo": {
+        "tint": "M3 4h7v6H3zM14 14h7v6h-7z",
+        "line": "M14 7h4a2 2 0 0 1 2 2v2M10 17H6a2 2 0 0 1-2-2v-2M18 9.5l2 2 2-2M2 14.5l2-2 2 2"
+      },
+      "settings": [
+        {
+          "name": "request",
+          "required": false,
+          "type": "object",
+          "description": {
+            "en": "Change of the body that the service receives.",
+            "fr": "Changement du corps que reçoit le service."
+          }
+        },
+        {
+          "name": "request.filter",
+          "required": true,
+          "type": "string",
+          "description": {
+            "en": "Filter of jq that turns the body of the client into the one of the service.",
+            "fr": "Filtre jq qui transforme le corps du client en celui du service."
+          }
+        },
+        {
+          "name": "response",
+          "required": false,
+          "type": "object",
+          "description": {
+            "en": "Change of the body that the client receives, when the service succeeds (2xx). The client then waits for the whole answer: no streams and no WebSocket.",
+            "fr": "Changement du corps que reçoit le client, quand le service réussit (2xx). Le client attend alors la réponse entière : ni flux, ni WebSocket."
+          }
+        },
+        {
+          "name": "response.filter",
+          "required": true,
+          "type": "string",
+          "description": {
+            "en": "Filter of jq that turns the answer of the service into the one of the client.",
+            "fr": "Filtre jq qui transforme la réponse du service en celle du client."
+          }
+        },
+        {
+          "name": "max_body_size",
+          "required": false,
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 1048576,
+          "default": 1048576,
+          "description": {
+            "en": "Largest body to change, in bytes. A larger one is refused.",
+            "fr": "Corps le plus grand à changer, en octets. Un corps plus grand est refusé."
+          }
+        },
+        {
+          "name": "timeout",
+          "required": false,
+          "type": "integer",
+          "minimum": 10,
+          "maximum": 1000,
+          "default": 1000,
+          "description": {
+            "en": "Longest time for one filter, in milliseconds.",
+            "fr": "Durée maximale d'un filtre, en millisecondes."
+          }
+        }
+      ]
+    },
     "upstream-auth": {
       "category": "authentication",
       "priority": 740,
