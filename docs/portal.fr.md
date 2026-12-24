@@ -66,6 +66,8 @@ Quand une route a le plugin [geoip](plugins/security.md#geoip), une carte montre
 une heure. Passez le pointeur sur un disque, ou sur une ligne du tableau, pour le lire. Les routes sans ce plugin ne sont pas
 comptées.
 
+<!-- screenshot: countries | La carte des requêtes par pays, depuis une heure -->
+
 En dessous, un résumé des workspaces montre d'abord ceux qui demandent une action. Vient ensuite la liste des gateways :
 
 | État | Sens |
@@ -96,7 +98,7 @@ trafic à `catalog-1`.
 **Infrastructure** dessine la plateforme sur une page : le control plane, les gateways, les services de chaque workspace et
 les consumers qui les utilisent.
 
-<!-- screenshot: infrastructure | La carte de l'infrastructure : trois gateways, les services de la boutique et un consumer actif -->
+<!-- screenshot: infrastructure | La carte de l'infrastructure : trois gateways, les services de la boutique et les consumers actifs -->
 
 Un service montre la dernière réponse 5xx des deux dernières minutes, ou les cibles en panne. Un consumer apparaît pendant
 cinq minutes après une requête faite avec sa clé ou son jeton. La liste, en haut, garde un seul workspace.
@@ -150,6 +152,8 @@ Un service, un consumer et un workspace ont le même onglet. Un plugin du worksp
 
 L'onglet montre tout ce qui s'applique à cet endroit, du premier au dernier à s'exécuter, avec ce qui vient du service ou du
 workspace. Pour changer l'ordre, glissez un plugin ou utilisez ses flèches : voyez [Ordre des plugins](plugins/order.md).
+
+<!-- screenshot: order | Les plugins de la route « orders », du premier au dernier exécuté -->
 
 ### Demander une clé d'API
 
@@ -215,8 +219,17 @@ Un consumer apparaît après son premier appel du jour ou du mois. Les jours et 
 Quand le plugin [`pricing`](plugins/traffic.md#pricing) donne un prix à vos appels, la page **Coûts** montre ce que coûte le mois jusqu'ici, ce
 qu'il coûtera au même rythme, et ce qu'a coûté le mois précédent. Le menu affiche cette page dès qu'un premier appel a un prix.
 
+<!-- screenshot: costs | Les coûts du mois par consumer -->
+
 Regroupez les coûts par consumer, service, route ou workspace, et choisissez un nom pour voir chacune de ses routes et chacun de ses
 prix. **Exporter en CSV** donne le mois dans un fichier pour tableur. Les mois passés restent disponibles.
+
+### Changer le JSON d'une API
+
+Le formulaire du plugin [`data-mapper`](plugins/transformation.md#data-mapper) essaie votre filtre pendant que vous l'écrivez. Collez un
+exemple du JSON qui arrive : le résultat s'affiche à côté, ou la place de l'erreur. L'exemple n'est pas enregistré.
+
+<!-- screenshot: mapper | Un filtre qui raccourcit une commande, avec un exemple et son résultat -->
 
 ## Offrir une API aux agents IA
 
@@ -259,6 +272,9 @@ Le formulaire d'une route montre les domaines de son workspace. Voyez
 [réserver des hôtes à un workspace](admin-api.md#reserver-des-hotes-a-un-workspace).
 
 L'onglet **Plugins autorisés** limite ce qu'une équipe peut utiliser. Sans choix, tous les plugins sont autorisés.
+Un plugin utilisé ne peut pas quitter la liste : supprimez-le d'abord du workspace.
+
+<!-- screenshot: workspace | Les plugins qu'un workspace peut utiliser -->
 
 ## Utilisateurs et rôles
 

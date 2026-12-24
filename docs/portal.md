@@ -63,6 +63,8 @@ The chart starts when you open the portal: it keeps no history. To keep one, con
 When a route has the plugin [geoip](plugins/security.md#geoip), a map shows how many requests came from each country in the last hour.
 Move the pointer over a disc, or over a row of the table, to read it. The routes without this plugin are not counted.
 
+<!-- screenshot: countries | The map of the requests by country, in the last hour -->
+
 Below, a summary of the workspaces shows first the ones that need care. Then comes the list of the gateways:
 
 | State | Meaning |
@@ -91,7 +93,7 @@ traffic to `catalog-1`.
 **Infrastructure** draws the platform on one page: the control plane, the gateways, the services of each workspace and the
 consumers that use them.
 
-<!-- screenshot: infrastructure | The infrastructure map: three gateways, the services of the shop and an active consumer -->
+<!-- screenshot: infrastructure | The infrastructure map: three gateways, the services of the shop and the active consumers -->
 
 A service shows the last 5xx answer of the past two minutes, or the targets that are down. A consumer appears for five
 minutes after a request with its key or its token. The list at the top keeps a single workspace.
@@ -144,6 +146,8 @@ A service, a consumer and a workspace have the same tab. A plugin of the workspa
 
 The tab lists everything that applies there, from the first to the last to run, with what comes from the service or from the
 workspace. To change the order, drag a plugin or use its arrows: see [Order of the plugins](plugins/order.md).
+
+<!-- screenshot: order | The plugins of the route "orders", from the first to the last to run -->
 
 ### Ask for an API key
 
@@ -207,8 +211,17 @@ A consumer appears after its first call of the day or of the month. The past day
 When the plugin [`pricing`](plugins/traffic.md#pricing) gives a price to your calls, the page **Costs** shows what the month costs so far, what it
 will cost at this pace, and what the month before cost. The menu shows this page once a first call has a price.
 
+<!-- screenshot: costs | The costs of the month by consumer -->
+
 Group the costs by consumer, service, route or workspace, and choose a name to see each of its routes and prices. **Export as CSV** gives
 the month as a file for a spreadsheet. The past months stay available.
+
+### Change the JSON of an API
+
+The form of the plugin [`data-mapper`](plugins/transformation.md#data-mapper) tries your filter while you write it. Paste an example of
+the JSON that arrives: the result appears next to it, or the place of the mistake. The example is not saved.
+
+<!-- screenshot: mapper | A filter that shortens an order, with an example and its result -->
 
 ## Offer an API to AI agents
 
@@ -251,6 +264,9 @@ The form of a route shows the domains of its workspace. See
 [reserve hosts for a workspace](admin-api.md#reserve-hosts-for-a-workspace).
 
 The tab **Allowed plugins** limits what a team may use. Without a choice, every plugin is allowed.
+A plugin in use cannot leave the list: delete it from the workspace first.
+
+<!-- screenshot: workspace | The plugins that a workspace may use -->
 
 ## Users and roles
 
