@@ -10,8 +10,7 @@ Donnez votre trafic, et le calculateur estime les gateways nécessaires. Il util
 
 <!-- diagram: sizing -->
 
-Donnez à `SOAIG_WORKERS` le nombre de CPU de la gateway quand son conteneur a une limite. Le HTTPS sur la gateway apparaîtra dans le
-calculateur dès que nos mesures le couvriront.
+Donnez à `SOAIG_WORKERS` le nombre de CPU de la gateway quand son conteneur a une limite.
 
 ## Trois valeurs à choisir avec soin
 
@@ -21,6 +20,16 @@ calculateur dès que nos mesures le couvriront.
 - **Utilisation maximale des CPU.** À 90 %, un worker est [saturé](operations.md#surveiller-la-charge) et des requêtes attendent. 60 %
   laissent de la place pour une pointe imprévue.
 - **Pointe.** Le trafic d'une journée n'est pas plat. Regardez vos propres courbes : dix fois la moyenne n'est qu'un point de départ.
+
+## Avec HTTPS
+
+Le chiffrement lui-même coûte peu. Ce qui coûte, c'est d'ouvrir une connexion : la poignée de main demande bien plus de travail qu'une
+requête. Sur un CPU, notre gateway a servi <!-- abaques: tls-keep-alive --> requêtes par seconde quand les clients gardaient leurs connexions,
+et <!-- abaques: tls-new-connection --> quand chaque requête en ouvrait une nouvelle.
+
+- **Laissez les clients garder leurs connexions.** Les navigateurs le font. Regardez vos scripts et votre répartiteur de charge.
+- **Préférez un certificat ECDSA.** Nous avons mesuré avec P-256, en TLS 1.3 et sans reprise de session. Avec un certificat RSA de 2048 bits, la
+  gateway a ouvert environ trois fois moins de connexions : comptez trois fois plus de CPU pour les nouvelles connexions.
 
 ## Le calcul
 
@@ -63,6 +72,9 @@ Les neuf plugins sont `correlation-id`, `prometheus`, `key-auth`, `rate-limiting
 ### Débit
 
 <!-- abaques: throughput -->
+
+Avec une connexion par requête, le p99 part de l'envoi de la requête. Le client attend aussi la connexion et la poignée de main, qui ne
+sont pas dans ce chiffre.
 
 ### Mémoire
 

@@ -140,7 +140,7 @@ A plugin applies to a service, a route or a consumer. Without any of them, it ap
     Copy it at once. Soaig only keeps its hash: if you lose it, delete it and create another one.
 
 The application sends its key in the `X-API-Key` header. To use
-[another header](plugins.md#choose-the-header-of-the-key), change `header_names` in the settings of the plugin.
+[another header](plugins/access.md#choose-the-header-of-the-key), change `header_names` in the settings of the plugin.
 
 ### Set a quota
 
@@ -156,7 +156,7 @@ list of plugins.
 
 ### Read what the WAF finds
 
-The page **Security** shows what the plugin [`waf`](plugins.md#waf) found in the last 24 hours: the suspicious requests by hour,
+The page **Security** shows what the plugin [`waf`](plugins/security.md#waf) found in the last 24 hours: the suspicious requests by hour,
 and the routes that they target. Choose a route to see the rules that match the most and its last requests. **Details** tells
 why a request looks like an attack: its rules, and the fields where they match. The values of the fields never leave the
 gateway.

@@ -53,6 +53,18 @@
   width: 22%;
 }
 
+.md-typeset .soaig-table--settings[data-columns="4"] :is(th, td):first-child {
+  width: 22%;
+}
+
+.md-typeset .soaig-table--settings[data-columns="4"] :is(th, td):nth-child(2) {
+  width: 18%;
+}
+
+.md-typeset .soaig-table--settings[data-columns="4"] :is(th, td):nth-child(3) {
+  width: 14%;
+}
+
 .md-typeset .soaig-table--status :is(th, td):last-child {
   width: 6.5rem;
   white-space: nowrap;

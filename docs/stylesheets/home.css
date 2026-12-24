@@ -91,7 +91,7 @@
 .md-typeset .soaig-hero h1 {
   margin: 1rem 0 0;
   font-size: clamp(2.1rem, 5.4vw, 3.3rem);
-  letter-spacing: -0.045em;
+  letter-spacing: -0.015em;
   line-height: 1.04;
 }
 
@@ -232,7 +232,7 @@
   display: block;
   font-size: 1.3rem;
   font-weight: 600;
-  letter-spacing: -0.03em;
+  letter-spacing: -0.015em;
 }
 
 .md-typeset .soaig-section {
@@ -244,7 +244,7 @@
   margin: 0 0 0.6rem;
   font-size: clamp(1.5rem, 3.6vw, 2.1rem);
   font-weight: 600;
-  letter-spacing: -0.04em;
+  letter-spacing: -0.015em;
   line-height: 1.12;
 }
 

@@ -10,8 +10,7 @@ Give your traffic, and the calculator estimates the gateways that you need. It u
 
 <!-- diagram: sizing -->
 
-Set `SOAIG_WORKERS` to the number of CPUs of the gateway when its container has a limit. HTTPS on the gateway appears in the
-calculator once our measurements include it.
+Set `SOAIG_WORKERS` to the number of CPUs of the gateway when its container has a limit.
 
 ## Three values to choose with care
 
@@ -21,6 +20,16 @@ calculator once our measurements include it.
 - **Highest use of the CPUs.** At 90%, a worker is [saturated](operations.md#watch-the-load) and requests wait. 60% leaves room for a
   peak that you did not expect.
 - **Peak.** The traffic of a day is not flat. Look at your own graphs: ten times the average is only a starting point.
+
+## With HTTPS
+
+The encryption itself costs little. What costs is to open a connection: the handshake takes many times the work of a request. On one
+CPU, our gateway served <!-- abaques: tls-keep-alive --> requests per second when the clients kept their connections,
+and <!-- abaques: tls-new-connection --> when each request opened a new one.
+
+- **Let the clients keep their connections.** Browsers do. Look at your scripts and at your load balancer.
+- **Prefer an ECDSA certificate.** We measured with P-256, in TLS 1.3 and without resuming a session. With an RSA certificate of 2048 bits, the
+  gateway opened about three times fewer connections: count three times more CPUs for the new connections.
 
 ## How it is computed
 
@@ -63,6 +72,9 @@ The nine plugins are `correlation-id`, `prometheus`, `key-auth`, `rate-limiting`
 ### Throughput
 
 <!-- abaques: throughput -->
+
+With one connection per request, the p99 starts when the request is sent. The client also waits for the connection and the handshake,
+which are not in this number.
 
 ### Memory
 

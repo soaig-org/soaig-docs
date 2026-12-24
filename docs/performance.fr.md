@@ -60,7 +60,7 @@ Entre les étapes du test, le processeur du Mac était inactif à 95 % ou plus.
 - **Ne prenez pas ces chiffres pour ceux de votre serveur.** Docker tourne dans une machine virtuelle sur ce Mac, et le générateur de
   charge partage l'ordinateur avec la gateway.
 - Les réponses sont minuscules et immédiates. Vos API sont plus lentes, et ce sont elles qui limiteront le plus souvent.
-- HTTPS, les gros corps, les API lentes, amd64, les tests longs, gRPC et les plugins LLM et MCP ne sont pas mesurés. Le WAF a
+- Le [HTTPS](sizing.md#avec-https) a ses propres chiffres. Les gros corps, les API lentes, amd64, les tests longs, gRPC et les plugins LLM et MCP ne sont pas mesurés. Le WAF a
   [son propre test](#limpact-du-waf).
 - Nous avons écrit Soaig et ce banc de mesure. Lancez-le vous-même, et
   [dites-nous](https://github.com/soaig-org/soaig-core/issues) ce que vous trouvez.
@@ -86,7 +86,7 @@ GATEWAY_CPUS=0-3 UPSTREAM_CPUS=4-7 LOAD_CPUS=8-14 CONNECTIONS=256 \
 
 ## L'impact du WAF
 
-Le [WAF](plugins.md#waf) lit chaque requête avec des centaines de règles, ce qui prend du temps de calcul. C'est le plugin le plus
+Le [WAF](plugins/security.md#waf) lit chaque requête avec des centaines de règles, ce qui prend du temps de calcul. C'est le plugin le plus
 coûteux que nous avons mesuré : voici la même gateway sans lui, puis avec lui.
 
 <!-- diagram: performance-waf -->

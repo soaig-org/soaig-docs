@@ -23,7 +23,7 @@ condition. C'est une partie de ce qui rend Soaig [léger par choix](architecture
 
 ## Métriques : Prometheus et Grafana
 
-Voyez le trafic, les erreurs et la latence de chaque route. Activez le plugin [`prometheus`](plugins.md#prometheus) pour
+Voyez le trafic, les erreurs et la latence de chaque route. Activez le plugin [`prometheus`](plugins/observability.md#prometheus) pour
 toute la gateway :
 
 ```yaml
@@ -85,7 +85,7 @@ La métrique compte les gateways sans cluster, et celles des clusters dont l'uti
 
 ## Traces : OpenTelemetry
 
-Trouvez où une requête lente passe son temps. Le plugin [`opentelemetry`](plugins.md#opentelemetry) envoie les traces à
+Trouvez où une requête lente passe son temps. Le plugin [`opentelemetry`](plugins/observability.md#opentelemetry) envoie les traces à
 tout collecteur qui reçoit de l'OTLP en HTTP. Ici, une requête sur dix :
 
 ```yaml
@@ -101,7 +101,7 @@ Une trace commencée par le client continue à travers la gateway, jusqu'à votr
 
 ## Journaux : tout récepteur HTTP
 
-La gateway écrit son journal d'accès en JSON sur la sortie standard. Le plugin [`http-log`](plugins.md#http-log) l'envoie
+La gateway écrit son journal d'accès en JSON sur la sortie standard. Le plugin [`http-log`](plugins/observability.md#http-log) l'envoie
 aussi à l'adresse de votre choix, par lots :
 
 ```yaml
@@ -142,7 +142,7 @@ pipeline:
 
 ## Identité : votre fournisseur
 
-Gardez les comptes que vous avez déjà. Le plugin [`jwt`](plugins.md#jwt) vérifie les jetons avec les clés publiques de
+Gardez les comptes que vous avez déjà. Le plugin [`jwt`](plugins/access.md#jwt) vérifie les jetons avec les clés publiques de
 leur émetteur, sans l'appeler à chaque requête :
 
 ```yaml

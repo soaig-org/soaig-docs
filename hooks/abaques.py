@@ -3,7 +3,7 @@
 Each performance test adds a run to this file (tools/abaques.py). `<!-- abaques: json -->` becomes
 the measurements that the calculator uses, `<!-- abaques: throughput -->` and `<!-- abaques: memory -->` the same
 ones for the reader, and `<!-- abaques: reference -->` the throughput to which another machine is
-compared.
+compared. `<!-- abaques: tls-keep-alive -->` and `<!-- abaques: tls-new-connection -->` are the same with TLS.
 """
 
 import datetime
@@ -14,7 +14,7 @@ import textwrap
 
 PATH = pathlib.Path(__file__).resolve().parents[1] / "data/abaques.json"
 _FORMAT = 1
-_MARKER = re.compile(r"<!-- abaques: (json|throughput|memory|reference) -->")
+_MARKER = re.compile(r"<!-- abaques: (json|throughput|memory|reference|tls-keep-alive|tls-new-connection) -->")
 
 _RUN = {"version": str, "commit": str, "date": str, "machine": str, "arch": str, "measures": list}
 _MEASURE = {"cpus": int, "connections": int, "routes": int, "plugins": list, "request": str, "tls": str}
@@ -102,11 +102,17 @@ def dump(abaques):
 
 
 def latest(abaques):
-    """The last measure of each scenario. Throughputs only compare on the machine of reference."""
+    """The last measure of each scenario. Throughputs only compare on the machine of reference.
+
+    A test of TLS has another load generator: its measures without TLS only serve to compare.
+    """
     found = {}
     for run in abaques["runs"]:
+        about_tls = any(measure["tls"] != "off" for measure in run["measures"])
         for measure in run["measures"]:
             if "rps" in measure and run["machine"] != abaques["reference_machine"]:
+                continue
+            if about_tls and measure["tls"] == "off":
                 continue
             scenario = (measure["cpus"], *sorted(measure["plugins"]), measure["request"], measure["tls"])
             key = ("rps" in measure, scenario)
@@ -136,7 +142,7 @@ def _table(measures, language, *fields):
     plugins, cpus, version = _HEADS[language]
     rows = [(plugins, cpus, *(_COLUMNS[language][field] for field in fields), version)]
     for measure in measures:
-        if fields[0] in measure:
+        if fields[0] in measure and ("rps" in fields) == ("rps" in measure):
             details = filter(None, (_REQUESTS[measure["request"]][index], _TLS[measure["tls"]][index]))
             values = (_number(round(measure[field], 1), language) + _UNITS[language][field] for field in fields)
             case = f"{_plugins(measure['plugins'], language)} ({', '.join(details)})"
@@ -148,8 +154,8 @@ def _table(measures, language, *fields):
     return f"<table><thead>{head}</thead><tbody>{''.join(body)}</tbody></table>"
 
 
-def _reference(measures, language):
-    plain = {"cpus": 1, "plugins": [], "request": "GET", "tls": "off"}
+def _plain(measures, language, tls):
+    plain = {"cpus": 1, "plugins": [], "request": "GET", "tls": tls}
     measure = next(measure for measure in measures if "rps" in measure and plain.items() <= measure.items())
     return _number(measure["rps"], language)
 
@@ -163,7 +169,9 @@ def on_page_content(html, page, config, **kwargs):
         "json": lambda: json.dumps(measures, separators=(",", ":")).replace("<", "\\u003c"),
         "throughput": lambda: _table(measures, language, "rps", "p99_ms"),
         "memory": lambda: _table(measures, language, "memory_mb"),
-        "reference": lambda: _reference(measures, language),
+        "reference": lambda: _plain(measures, language, "off"),
+        "tls-keep-alive": lambda: _plain(measures, language, "keep-alive"),
+        "tls-new-connection": lambda: _plain(measures, language, "new-connection"),
     }
     return _MARKER.sub(lambda match: contents[match[1]](), html)
 

@@ -15,7 +15,7 @@ La page [Fonctionnalités](features.md) dit ce qui marche déjà.
 | 1. Gateway | v0.1 | Gateway, control plane, Admin API, plugins essentiels, contrôles de santé, quotas partagés, gabarit de plugin | Fait |
 | 2. Portail | v0.2 | Portail d'admin, vue de la flotte, utilisateurs et rôles, journal d'audit, chart Helm | Fait |
 | 3. AI Gateway | v0.3 | [LLM Gateway](ai-gateway.md#llm-gateway), [REST vers MCP](ai-gateway.md#exposer-une-api-en-un-clic), première [MCP App](ai-gateway.md#mcp-apps). Aussi les clusters de gateways et l'authentification unique | Fait |
-| 4. WAF | v0.4 | [Les attaques détectées, puis bloquées](plugins.md#waf), avant d'atteindre vos API. Aussi les [services gRPC](operations.md#services-grpc) et les [hôtes réservés à un workspace](admin-api.md#reserver-des-hotes-a-un-workspace) | Fait |
+| 4. WAF | v0.4 | [Les attaques détectées, puis bloquées](plugins/security.md#waf), avant d'atteindre vos API. Aussi les [services gRPC](operations.md#services-grpc) et les [hôtes réservés à un workspace](admin-api.md#reserver-des-hotes-a-un-workspace) | Fait |
 | 5. Marketplace | | Un [catalogue de plugins](marketplace.md) de la communauté | Prochaine étape |
 
 La version 1.0 vient après ces étapes, quand la gateway sera prête pour la production.

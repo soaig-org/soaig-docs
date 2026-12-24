@@ -60,7 +60,7 @@ Between the steps of the test, the processor of the Mac was idle at 95% or more.
 - **Do not take these numbers as the ones of your server.** Docker runs in a virtual machine on this Mac, and the load generator
   shares the computer with the gateway.
 - The answers are tiny and come at once. Your APIs are slower, and they will most often be the limit.
-- HTTPS, large bodies, slow APIs, amd64, long runs, gRPC, and the LLM and MCP plugins are not measured. The WAF has
+- [HTTPS](sizing.md#with-https) has its own numbers. Large bodies, slow APIs, amd64, long runs, gRPC, and the LLM and MCP plugins are not measured. The WAF has
   [its own test](#the-impact-of-the-waf).
 - We wrote Soaig and this benchmark. Run it yourself, and
   [tell us](https://github.com/soaig-org/soaig-core/issues) what you find.
@@ -86,7 +86,7 @@ GATEWAY_CPUS=0-3 UPSTREAM_CPUS=4-7 LOAD_CPUS=8-14 CONNECTIONS=256 \
 
 ## The impact of the WAF
 
-The [WAF](plugins.md#waf) reads each request with hundreds of rules, which takes computing time. It is the most expensive
+The [WAF](plugins/security.md#waf) reads each request with hundreds of rules, which takes computing time. It is the most expensive
 plugin that we measured: here is the same gateway without it, then with it.
 
 <!-- diagram: performance-waf -->

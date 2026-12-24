@@ -47,12 +47,12 @@ the same route: the key, the quotas and the logs apply, and a tool never reaches
 directly.
 
 !!! warning "Ask for a key first"
-    A route without [authentication](plugins.md#access) is open to every agent that reaches the gateway. The portal
+    A route without [authentication](plugins/access.md) is open to every agent that reaches the gateway. The portal
     warns you.
 
 ### The same from Git
 
-`soaigctl tools orders openapi.yaml` writes the plugin [`mcp`](plugins.md#mcp) of the service `orders`, ready for your
+`soaigctl tools orders openapi.yaml` writes the plugin [`mcp`](plugins/ai.md#mcp) of the service `orders`, ready for your
 declarative file. A tool needs little:
 
 ```yaml
@@ -100,7 +100,7 @@ anyone may read.
 ## Access control for each tool
 
 Today, a client may call every enabled tool of the route. To offer other tools to another group, create a second route
-with its own `mcp` and [`acl`](plugins.md#acl) plugins.
+with its own `mcp` and [`acl`](plugins/access.md#acl) plugins.
 
 Planned: rights for each tool, by consumer or by group. The descriptions of third-party tools will be pinned: a change
 that nobody approved will not be passed on to agents.
@@ -145,11 +145,11 @@ An application that does not support MCP Apps still receives the text answer of 
 <!-- diagram: llm -->
 
 One address in front of your model providers. Your applications use a Soaig key, and the keys of the providers never
-leave the gateway. Three [plugins](plugins.md#ai), available today, do the work:
+leave the gateway. Three [plugins](plugins/ai.md), available today, do the work:
 
-- **[`llm-proxy`](plugins.md#llm-proxy)** calls the provider with its key and counts the tokens, streams included.
-- **[`token-budget`](plugins.md#token-budget)** gives each consumer an amount of tokens per day or per month.
-- **[`agent-guard`](plugins.md#agent-guard)** stops an agent that loops, or whose session is too long.
+- **[`llm-proxy`](plugins/ai.md#llm-proxy)** calls the provider with its key and counts the tokens, streams included.
+- **[`token-budget`](plugins/ai.md#token-budget)** gives each consumer an amount of tokens per day or per month.
+- **[`agent-guard`](plugins/ai.md#agent-guard)** stops an agent that loops, or whose session is too long.
 
 ### Your first model behind Soaig
 
@@ -227,8 +227,8 @@ real ones, only Ollama was tried, by hand.
 
 ### Following the tokens
 
-[Prometheus](plugins.md#prometheus) counts the tokens by route and model, and measures the time before the first
-answer. [OpenTelemetry](plugins.md#opentelemetry) adds them to the traces, and the [logs](plugins.md#http-log) hold
+[Prometheus](plugins/observability.md#prometheus) counts the tokens by route and model, and measures the time before the first
+answer. [OpenTelemetry](plugins/observability.md#opentelemetry) adds them to the traces, and the [logs](plugins/observability.md#http-log) hold
 them for each call. Prompts and answers are not stored by these three plugins.
 
 ### Coming next

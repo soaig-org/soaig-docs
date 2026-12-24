@@ -10,6 +10,7 @@ import abaques
 import asset_versions
 import french_spacing
 import llms
+import plugins
 import project_stats
 import pytest
 import screenshots
@@ -67,6 +68,78 @@ def test_missing_screenshot_stops_the_build():
         screenshots.on_page_content("<!-- screenshot: nothing | Nothing -->", SimpleNamespace(url=""), config("en"))
 
 
+PLUGIN = {
+    "category": "authentication",
+    "scopes": ["global", "consumer"],
+    "protocols": ["http", "grpc"],
+    "summary": {"en": "Checks <keys>.", "fr": "Vérifie les <clés>."},
+    "logo": {"tint": "M1 1z", "line": "M2 2z"},
+    "settings": [],
+}
+
+
+def _setting(**values):
+    return {"name": "size", "required": False, "description": {"en": "Largest size.", "fr": "Taille."}} | values
+
+
+@pytest.fixture
+def known_plugins(monkeypatch):
+    known = {"keys": PLUGIN | {"settings": [_setting(type="integer", minimum=1, required=True)]}}
+    monkeypatch.setattr(plugins, "_plugins", lambda: known)
+    return known
+
+
+def test_plugins_of_a_chapter_lead_to_their_page(known_plugins):
+    html = plugins.on_page_markdown("<!-- plugins: access -->", None, config("fr"))
+    assert '<li id="keys"><a href="access/#keys"><svg' in html
+    assert "<span>Vérifie les &lt;clés&gt;.</span>" in html
+
+
+def test_plugin_tells_what_it_does_and_where_it_applies(known_plugins):
+    text = plugins.on_page_markdown("<!-- plugin: keys -->", None, config("en"))
+    assert text.startswith("Checks <keys>.\n\nApplies to: workspace, consumer. Protocols: HTTP, gRPC.")
+
+
+def test_settings_are_a_table_in_the_language_of_the_page(known_plugins):
+    marker = "<!-- settings: keys -->"
+    english = plugins.on_page_markdown(marker, None, config("en")).splitlines()
+    assert english[0] == "| Setting | Values | Default | Meaning |"
+    assert english[2] == "| `size` | integer, 1 or more | required | Largest size |"
+    assert plugins.on_page_markdown(marker, None, config("fr")).endswith(
+        "| `size` | entier, 1 ou plus | obligatoire | Taille |"
+    )
+
+
+@pytest.mark.parametrize(
+    ("setting", "values", "default"),
+    [
+        ({"type": "string"}, "text", ""),
+        ({"type": "boolean", "default": False}, "`true` or `false`", "`false`"),
+        ({"type": "integer", "minimum": 0, "maximum": 9, "default": 0}, "integer, 0 to 9", "`0`"),
+        ({"type": "number", "exclusiveMinimum": 0, "maximum": 1}, "number, above 0, 1 at most", ""),
+        ({"type": "array", "maxItems": 4}, "list, 4 at most", ""),
+        ({"type": "string", "values": ["a", "b"], "default": "a"}, "`a`, `b`", "`a`"),
+        ({"type": "array", "values": ["a", "b"], "default": ["a", "b"]}, "list: `a`, `b`", "`a`, `b`"),
+    ],
+)
+def test_setting_shows_the_values_it_accepts(known_plugins, setting, values, default):
+    known_plugins["keys"]["settings"] = [_setting(**setting)]
+    table = plugins.on_page_markdown("<!-- settings: keys -->", None, config("en"))
+    assert table.splitlines()[2] == f"| `size` | {values} | {default} | Largest size |"
+
+
+def test_title_of_a_plugin_gets_its_logo(known_plugins):
+    html = plugins.on_page_content('<h2 id="keys">keys<a></a></h2><h2 id="other">other</h2>', None, config("en"))
+    assert html.startswith('<h2 id="keys"><svg class="soaig-plugin-logo"')
+    assert html.endswith('</svg>keys<a></a></h2><h2 id="other">other</h2>')
+
+
+@pytest.mark.parametrize("marker", ["<!-- settings: nothing -->", "<!-- plugins: nothing -->"])
+def test_unknown_plugin_or_chapter_stops_the_build(marker):
+    with pytest.raises(ValueError, match="nothing"):
+        plugins.on_page_markdown(marker, None, config("en"))
+
+
 def _table(headers, *rows):
     head = "".join(f"<th>{header}</th>" for header in headers)
     body = "".join("<tr>" + "".join(f"<td>{cell}</td>" for cell in row) + "</tr>" for row in rows)
@@ -112,7 +185,7 @@ def test_summary_for_assistants_lists_the_english_pages_by_section(tmp_path):
     def page(title, section):
         return SimpleNamespace(
             title=title,
-            parent=SimpleNamespace(title=section),
+            ancestors=[SimpleNamespace(title=section)],
             is_homepage=section is None,
             canonical_url=f"https://example.org/{title}/",
             meta={"description": f"About {title}."},
@@ -262,14 +335,18 @@ def test_the_last_test_counts_on_the_machine_of_reference():
 
 
 def test_the_cost_of_tls_is_compared_in_the_same_test():
-    content = _abaques(_run(_measure(rps=900), _measure(rps=600, tls="keep-alive")), _run(_measure(rps=1000)))
-    assert [measure.get("rps_without_tls") for measure in abaques.latest(content)] == [900, None]
+    content = _abaques(_run(_measure(rps=1000)), _run(_measure(rps=900), _measure(rps=600, tls="keep-alive")))
+    assert [(measure["rps"], measure.get("rps_without_tls")) for measure in abaques.latest(content)] == [
+        (1000, None),
+        (600, 900),
+    ]
 
 
 def test_measurements_are_shown_in_each_language(monkeypatch, tmp_path):
     path = tmp_path / "abaques.json"
+    memory = {**_without(_measure(), "rps", "p50_ms", "p99_ms", "errors"), "memory_mb": 99}
     path.write_text(
-        abaques.dump(_abaques(_run(_measure(rps=12345, memory_mb=99), _measure(plugins=[*"abcdefghi", "waf"])))),
+        abaques.dump(_abaques(_run(_measure(rps=12345), _measure(plugins=[*"abcdefghi", "waf"]), memory))),
         encoding="utf-8",
     )
     monkeypatch.setattr(abaques, "PATH", path)

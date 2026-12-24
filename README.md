@@ -43,7 +43,8 @@ the measure for the badge above. CI runs the same commands. Commit messages foll
 | `docs/` | Pages in Markdown, stylesheets and images |
 | `data/` | Measurements of the performance tests, for the calculator |
 | `diagrams/` | Diagrams of the pages |
-| `hooks/` | MkDocs hooks: diagrams, screenshots, tables, counters, metadata for the search engines |
+| `data/` | The official plugins, written by `tools/plugins.py` from a release of soaig-core |
+| `hooks/` | MkDocs hooks: diagrams, plugins, screenshots, tables, counters, metadata for the search engines |
 | `overrides/` | Templates that extend the Material theme |
 | `tests/` | Tests of the hooks and of the built site |
 | `tools/` | Checks run by the Git hooks and by CI |
