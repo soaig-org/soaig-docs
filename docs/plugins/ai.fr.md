@@ -60,8 +60,8 @@ plugins:
 <!-- settings: llm-proxy -->
 
 Avec `paths`, le plugin n'a besoin ni de service ni de route, et ne prend que `providers` : la [liste des
-fournisseurs](../ai-gateway.md#ce-que-soaig-cree-pour-vous), dans l'ordre où les essayer. Sur un service, il prend les autres réglages, et `fallbacks` nomme les
-[autres fournisseurs](../ai-gateway.md#quand-un-fournisseur-est-en-panne), 4 au plus.
+fournisseurs](../ai-gateway.md#ce-que-soaig-cree-pour-vous), dans l'ordre où les essayer. Sur un service, il prend les autres réglages.
+`fallbacks` est [dépassé](../ai-gateway.md#quand-un-fournisseur-est-en-panne) : utilisez `providers` à la place.
 
 Seuls passent les appels dont les tokens peuvent être comptés. La clé ouvrirait aussi les fichiers et les lots de votre
 compte : ceux-là sont refusés.
