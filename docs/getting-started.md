@@ -6,7 +6,7 @@ description: "Start Soaig with Docker in a few minutes, call a protected API, th
 # Getting started
 
 !!! warning "Early version"
-    Version 0.5 is there to try Soaig. It is not ready for production before version 1.0.
+    Version 0.6 is there to try Soaig. It is not ready for production before version 1.0.
 
 You need Git, Docker with Compose v2, and the ports 8000, 8001 and 8100 free on your machine.
 

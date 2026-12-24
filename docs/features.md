@@ -63,6 +63,7 @@ Available does not mean ready for production: Soaig will not be before version 1
 | Access log | JSON on the standard output | Available |
 | State of the gateways | In the portal and the [Admin API](admin-api.md) | Available |
 | Monitoring | [Problems found](monitoring.md) by the control plane, for Prometheus, by email or for your AI agent over MCP. Off by default | Available |
+| Installation of plugins | An administrator installs a plugin, or changes its version, from the [marketplace](marketplace.md). The gateways do not restart | Available |
 | Status page | A [public page](monitoring.md#publish-a-status-page) for the customers of your APIs: state, availability and incidents. Closed by default | Available |
 | Infrastructure map | [Gateways, services and active consumers](portal.md#see-the-whole-platform) on one page of the portal | Available |
 | OpenTelemetry | Traces sent to your collector | Available |

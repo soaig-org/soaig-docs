@@ -10,7 +10,7 @@ besoin, et les autres ne s'exécutent pas : c'est ainsi que Soaig [reste léger]
 
 <!-- diagram: request -->
 
-Vingt-huit sont livrés avec la version 0.5.0. Ils sont tous dans l'image de la gateway : choisissez-en un pour lire ce qu'il fait,
+Vingt-neuf sont livrés avec la version 0.6.0. Ils sont tous dans l'image de la gateway : choisissez-en un pour lire ce qu'il fait,
 un exemple et tous ses réglages.
 
 ## Accès
@@ -75,7 +75,8 @@ Un plugin est un dossier de trois fichiers. Partez de
 | `plugin.yaml` | Nom, version, `author` (facultatif, montré dans le portail), phases, priorité, rattachements possibles, `protocols` (`http` seul par défaut, ajoutez `grpc` s'il n'a pas besoin du corps), versions de Soaig compatibles |
 
 Placez-le dans `/etc/soaig/plugins/<nom>` et autorisez-le sur la gateway avec
-`SOAIG_PLUGINS=bundled,<nom>`. Donnez au control plane un dossier avec les mêmes plugins dans `SOAIG_PLUGINS_DIR` : il contrôle leurs
+`SOAIG_PLUGINS=bundled,installed,<nom>` : `bundled` pour les plugins de l'image, `installed` pour ceux de la
+[marketplace](marketplace.md). Donnez au control plane un dossier avec les mêmes plugins dans `SOAIG_PLUGINS_DIR` : il contrôle leurs
 réglages.
 
 Un plugin de ce dossier remplace celui de l'image qui porte le même nom, à partir de la version 0.6.0. Il garde alors sa version quand vous

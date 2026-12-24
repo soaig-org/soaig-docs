@@ -80,9 +80,9 @@ curl -X PUT http://localhost:8001/v1/workspaces/default/status-page \
 ```
 
 La réponse donne le `path` de la page, comme `/status/<token>`. Toute personne qui a ce lien lit la page. `DELETE` sur la même adresse
-la ferme, et ce lien ne fonctionne plus jamais.
+la ferme en 10 secondes environ, et ce lien ne fonctionne plus jamais.
 
-La page montre l'état de chaque service, sa disponibilité sur 30 jours, et les incidents des sept derniers jours. Elle ne montre jamais une
+La page montre l'état de chaque service, sa disponibilité et ses incidents sur 30 jours. Elle ne montre jamais une
 adresse, le nom d'un service dans Soaig, le trafic, le détail des erreurs ou les attaques.
 
 La page est en français ou en anglais, selon le navigateur. Elle n'a aucun script et ne charge rien depuis un autre site.

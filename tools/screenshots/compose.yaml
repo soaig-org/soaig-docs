@@ -41,6 +41,10 @@ services:
       SOAIG_DATABASE_URL: postgres://soaig:${SOAIG_POSTGRES_PASSWORD}@postgres:5432/soaig?sslmode=disable
       SOAIG_ADMIN_TOKEN: ${SOAIG_ADMIN_TOKEN}
       SOAIG_TLS_DIR: /tls/control-plane
+      SOAIG_MONITORING: "on"
+      # Nobody answers there: the page of the alerts only needs to know that a server is set.
+      SOAIG_SMTP_SERVER: smtp.example.com:587
+      SOAIG_SMTP_FROM: soaig@example.com
     volumes: [tls:/tls:ro]
     depends_on:
       certificates: { condition: service_completed_successfully }

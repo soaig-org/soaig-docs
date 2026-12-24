@@ -78,9 +78,9 @@ curl -X PUT http://localhost:8001/v1/workspaces/default/status-page \
 ```
 
 The answer gives the `path` of the page, such as `/status/<token>`. Whoever has this link reads the page. `DELETE` on the same address
-closes it, and this link never works again.
+closes it within about 10 seconds, and this link never works again.
 
-The page shows the state of each service, its availability over 30 days, and the incidents of the last seven days. It never shows an
+The page shows the state of each service, its availability and its incidents over 30 days. It never shows an
 address, the name of a service in Soaig, the traffic, the detail of the errors or the attacks.
 
 The page is in English or in French, as the browser asks. It has no script and loads nothing from another site.

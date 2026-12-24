@@ -32,7 +32,7 @@ from pathlib import Path
 from PIL import Image
 from playwright.sync_api import expect, sync_playwright
 
-VERSION = "0.5.0"
+VERSION = "0.6.0"
 HERE = Path(__file__).parent
 IMAGES = HERE.parents[1] / "docs/assets/portal"
 ADMIN_API = "http://localhost:18001"
@@ -137,9 +137,13 @@ def fill():
         "config": {"limits": [{"window": "second", "limit": 250}, {"window": "day", "limit": 1_000_000}]},
     }
     call("PUT", f"{shop}/plugins/orders-quota", quota, lucas)
-    for name, days in (("ci-deployment", 90), ("laptop", 30)):
+    for name, days, scope in (("ci-deployment", 90, {}), ("agent", 30, {"scope": "monitoring"})):
         expiry = time.strftime("%Y-%m-%dT00:00:00Z", time.gmtime(time.time() + days * 86_400))
-        call("POST", "/v1/me/tokens", {"name": name, "expires_at": expiry}, camille)
+        call("POST", "/v1/me/tokens", {"name": name, "expires_at": expiry, **scope}, camille)
+    call("PUT", "/v1/alerts", {"addresses": ["platform@example.com"], "min_severity": "warning"}, camille)
+    services = [{"service": name.lower(), "name": name} for name in ("Orders", "Catalog", "Payments")]
+    status_page = {"title": "Example shop", "time_zone": "Europe/Paris", "services": services}
+    call("PUT", f"{shop}/status-page", status_page, camille)
     return camille, keys
 
 
@@ -263,6 +267,27 @@ def attacks(page):
     page.locator("main table").last.wait_for()
 
 
+def under_attack(page):
+    open_path(page, "security")
+    page.locator("main button", has_text=re.compile("(Under attack|sous attaque)…$")).click()
+    page.get_by_role("dialog").wait_for()
+
+
+def alerts(page):
+    open_path(page, "alerts")
+    page.locator("main textarea").wait_for()
+
+
+def status_page(page):
+    open_path(page, f"workspaces/{WORKSPACE}?tab=status-page")
+    page.locator(".published-page").wait_for()
+
+
+def marketplace(page):
+    open_path(page, "marketplace")
+    page.locator("main table").first.wait_for()
+
+
 def quotas(page):
     open_path(page, f"quotas?workspace={WORKSPACE}")
     expect(page.locator("tbody tr")).to_have_count(len(MODEL_CALLS), timeout=30_000)  # reported every 10 seconds
@@ -335,10 +360,14 @@ SCREENS = {
     "agents": agents,
     "mapper": mapper,
     "attacks": attacks,
+    "under-attack": under_attack,
     "quotas": quotas,
     "costs": costs,
     "countries": countries,
     "workspace": workspace,
+    "status-page": status_page,
+    "marketplace": marketplace,
+    "alerts": alerts,
     "user": user,
     "account": account,
     "key": key,
