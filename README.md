@@ -13,7 +13,7 @@
   <a href="https://github.com/soaig-org/soaig-docs/actions/workflows/docs.yml?query=branch%3Amain"><img src="https://img.shields.io/endpoint?url=https%3A%2F%2Fsoaig.org%2Fbadges%2Fcoverage.json" alt="Unit test coverage of the hooks"></a>
 </p>
 
-<p align="center">Source of <a href="https://soaig.org">soaig.org</a>, the website and documentation of Soaig.<br>Questions and ideas are welcome on <a href="https://discord.gg/WNWESv4jex">Discord</a>.</p>
+<p align="center">Source of <a href="https://soaig.org">soaig.org</a>, the website and documentation of Soaig, the 3A gateway: API / AI / APP.<br>Questions and ideas are welcome on <a href="https://discord.gg/WNWESv4jex">Discord</a>.</p>
 
 Built with [Material for MkDocs](https://squidfunk.github.io/mkdocs-material/) and published on GitHub
 Pages by the [Docs workflow](.github/workflows/docs.yml), on each push to `main` and once a day.
