@@ -75,6 +75,8 @@ the requests in progress. You prefer a screen or a script? The [portal](portal.m
 - **For AI agents**: your API becomes a set of [MCP tools](ai-gateway.md#exposing-an-api-in-one-click), without rewriting it.
 - **For a rule of your own**: write a [plugin in Lua](plugins.md#writing-a-plugin).
 
+Still comparing? See [Soaig next to the other gateways](comparison.md).
+
 ## When you do not need it
 
 - You have one API, called by one application that you also write. A library in your code is enough.

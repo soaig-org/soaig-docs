@@ -76,6 +76,8 @@ même chose.
 - **Pour les agents IA** : votre API devient un ensemble d'[outils MCP](ai-gateway.md#exposer-une-api-en-un-clic), sans la réécrire.
 - **Pour une règle à vous** : écrivez un [plugin en Lua](plugins.md#ecrire-un-plugin).
 
+Vous hésitez encore ? Regardez [Soaig à côté des autres gateways](comparison.md).
+
 ## Quand vous n'en avez pas besoin
 
 - Vous avez une seule API, appelée par une seule application que vous écrivez aussi. Une bibliothèque dans votre code suffit.
