@@ -233,6 +233,7 @@ and announces nothing. A development version or a pre-release does not look for 
     - Wait until every gateway runs 0.7.0 before you give a `budget` to an API.
     - In `llm-proxy`, `fallbacks` is deprecated. It works until version 1.0: [move to `providers`](ai-gateway.md#when-a-provider-fails)
       when you can.
+    - If you wrote a plugin that calls `soaig.start_engine`, update it: this function changed.
     - Before you go back to 0.6.0, replace every role `none`: the older control plane takes it for a right to read. Then restore the
       database that you saved before the update.
 

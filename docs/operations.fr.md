@@ -241,6 +241,7 @@ de version plus récente.
     - Attendez que toutes les gateways soient en 0.7.0 avant de donner un `budget` à une API.
     - Dans `llm-proxy`, `fallbacks` est déprécié. Il marche jusqu'à la version 1.0 : [passez à
       `providers`](ai-gateway.md#quand-un-fournisseur-est-en-panne) quand vous le pouvez.
+    - Si vous avez écrit un plugin qui appelle `soaig.start_engine`, mettez-le à jour : cette fonction a changé.
     - Avant de revenir à la 0.6.0, remplacez chaque rôle `none` : l'ancien control plane le prend pour un droit de lecture. Restaurez
       ensuite la base que vous avez sauvegardée avant la mise à jour.
 

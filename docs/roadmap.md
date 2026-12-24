@@ -18,8 +18,9 @@ The [features](features.md) page says what already works, and the [changelog](ch
 | 4. WAF | v0.4 | [Attacks detected, then blocked](plugins/security.md#waf), before they reach your APIs. Also [gRPC services](operations.md#grpc-services) and [hosts reserved for a workspace](admin-api.md#reserve-hosts-for-a-workspace) | Done |
 | 5. Protection and costs | v0.5 | A [faster WAF](performance.md#the-impact-of-the-waf), [bans](plugins/security.md#ban), [countries](plugins/security.md#geoip), [caches](plugins/traffic.md#response-cache), [a price for each call](plugins/traffic.md#pricing), and the [plugins of each workspace](admin-api.md#choose-the-plugins-of-a-workspace) | Done |
 | 6. Marketplace | v0.6 | Plugins [installed from the portal](marketplace.md) on every gateway. Also the mode [under attack](plugins/security.md#under-attack), the [status page](monitoring.md#publish-a-status-page), and [chaos tests](https://github.com/soaig-org/soaig-core/tree/main/tests/chaos) before each version | Done |
-| 7. Certificates | | Certificates for each workspace, requested from Let's Encrypt and renewed by Soaig | Next |
-| 8. Version 1.0 | v1.0 | Soaig ready for production. OpenID Connect, mTLS, request validation, traffic split, and the marketplace open to the plugins of the community | Planned |
+| 7. Teams and budgets | v0.7 | A [budget for each API](plugins/traffic.md#cost-budget), a [manager for each workspace](portal.md#choose-who-to-contact), the [rights of a user](portal.md#users-and-roles) in one tab, and a new light theme for the portal | Done |
+| 8. Certificates | | Certificates for each workspace, requested from Let's Encrypt and renewed by Soaig | Next |
+| 9. Version 1.0 | v1.0 | Soaig ready for production. OpenID Connect, mTLS, request validation, traffic split, and the marketplace open to the plugins of the community | Planned |
 
 **Soaig is not ready for production before version 1.0**. The versions until then are there to try it.
 
@@ -27,8 +28,6 @@ The [features](features.md) page says what already works, and the [changelog](ch
 
 - WAF rules written as plain conditions in YAML.
 - Calls to functions hosted elsewhere, such as AWS Lambda, signed by the gateway. Then small functions in WebAssembly.
-- The roles of a user in each workspace, chosen on the page of this user.
-- A new light theme for the portal.
 
 ## The AI gateway goes on
 

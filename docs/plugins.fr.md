@@ -10,7 +10,7 @@ besoin, et les autres ne s'exécutent pas : c'est ainsi que Soaig [reste léger]
 
 <!-- diagram: request -->
 
-Vingt-neuf sont livrés avec la version 0.6.0. Ils sont tous dans l'image de la gateway : choisissez-en un pour lire ce qu'il fait,
+Vingt-neuf sont livrés avec la version 0.7.0. Ils sont tous dans l'image de la gateway : choisissez-en un pour lire ce qu'il fait,
 un exemple et tous ses réglages.
 
 ## Accès

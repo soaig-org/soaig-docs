@@ -1,5 +1,5 @@
 {
-  "version": "0.6.0",
+  "version": "0.7.0",
   "plugins": {
     "correlation-id": {
       "category": "observability",
@@ -1567,8 +1567,8 @@
           "type": "array",
           "maxItems": 4,
           "description": {
-            "en": "Other providers of the same format, tried in order while the one before is down, slow or overloaded, or refuses the key of the gateway.",
-            "fr": "Autres fournisseurs du même format, essayés dans l'ordre quand le précédent est en panne, lent ou surchargé, ou refuse la clé de la gateway."
+            "en": "Deprecated: version 1.0 removes this option. Use `providers`, on paths of the plugin, in its place. Other providers of the same format, tried in order while the one before is down, slow or overloaded, or refuses the key of the gateway.",
+            "fr": "Dépassé : la version 1.0 retire cette option. Utilisez à la place `providers`, sur des chemins propres au plugin. Autres fournisseurs du même format, essayés dans l'ordre quand le précédent est en panne, lent ou surchargé, ou refuse la clé de la gateway."
           }
         },
         {
@@ -2550,8 +2550,8 @@
         "grpc"
       ],
       "summary": {
-        "en": "Gives a price to each call, for a cost by month, consumer and service.",
-        "fr": "Donne un prix à chaque appel, pour un coût par mois, par consumer et par service."
+        "en": "Gives a price to each call and a budget to each API, for a cost by month, consumer and service.",
+        "fr": "Donne un prix à chaque appel et un budget à chaque API, pour un coût par mois, par consumer et par service."
       },
       "logo": {
         "tint": "M12.5 3H20v7.5L11 20l-8-8z",
@@ -2577,6 +2577,43 @@
           "description": {
             "en": "Code of the currency, such as EUR or USD. Each currency has its own total.",
             "fr": "Code de la devise, comme EUR ou USD. Chaque devise a son propre total."
+          }
+        },
+        {
+          "name": "budget",
+          "required": false,
+          "type": "number",
+          "exclusiveMinimum": 0,
+          "maximum": 1000000000000,
+          "description": {
+            "en": "Most that the calls may cost in a month, in the same currency. Every call to the same service or route counts, even when another setting gives it another price.",
+            "fr": "Coût maximal des appels sur un mois, dans la même devise. Chaque appel au même service ou à la même route compte, même quand un autre réglage lui donne un autre prix."
+          }
+        },
+        {
+          "name": "over_budget",
+          "required": false,
+          "type": "string",
+          "values": [
+            "alert",
+            "block"
+          ],
+          "default": "alert",
+          "description": {
+            "en": "What happens once the budget is spent. `alert` only warns, and `block` also refuses the calls until the end of the month.",
+            "fr": "Ce qui se passe une fois le budget dépensé. `alert` prévient seulement, `block` refuse aussi les appels jusqu'à la fin du mois."
+          }
+        },
+        {
+          "name": "alert_at",
+          "required": false,
+          "type": "number",
+          "exclusiveMinimum": 0,
+          "maximum": 1,
+          "default": 0.8,
+          "description": {
+            "en": "Part of the budget that gives a first warning, such as 0.8.",
+            "fr": "Part du budget qui déclenche une première alerte, comme 0,8."
           }
         }
       ]

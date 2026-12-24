@@ -6,7 +6,7 @@ description: "Ce que Soaig fait aujourd'hui et ce qui vient ensuite : gestion d'
 # Fonctionnalités
 
 **Disponible** veut dire que la fonction marche dans la
-[version 0.6.0](https://github.com/soaig-org/soaig-core/releases/tag/v0.6.0). Pour les autres,
+[version 0.7.0](https://github.com/soaig-org/soaig-core/releases/tag/v0.7.0). Pour les autres,
 la dernière colonne donne l'étape prévue, voir la [feuille de route](roadmap.md).
 Disponible ne veut pas dire prêt pour la production : Soaig ne le sera pas avant la version 1.0.
 
@@ -19,7 +19,7 @@ Disponible ne veut pas dire prêt pour la production : Soaig ne le sera pas avan
 | gRPC | [Services et méthodes](operations.md#services-grpc), flux dans les deux sens, erreurs au format gRPC | Disponible |
 | Configuration à chaud | Une nouvelle configuration s'applique en quelques secondes, sans requête perdue | Disponible |
 | Fichiers déclaratifs | YAML gardé dans Git, avec simulation | Disponible |
-| Workspaces | Une configuration séparée pour chaque équipe, avec [les plugins que vous autorisez](admin-api.md#choisir-les-plugins-dun-workspace) | Disponible |
+| Workspaces | Une configuration séparée pour chaque équipe, avec [les plugins que vous autorisez](admin-api.md#choisir-les-plugins-dun-workspace) et [une personne à contacter](portal.md#choisir-qui-contacter) | Disponible |
 | Clusters | Des gateways qui ne reçoivent que les [workspaces de leur projet](deployment.md#separer-les-projets) | Disponible |
 | Chart Helm | [Installation sur Kubernetes](deployment.md#installer-le-chart), 1.30 ou plus | Disponible |
 | Mode autonome | Une gateway et un fichier, sans control plane ni base de données | Disponible |
@@ -50,7 +50,7 @@ Disponible ne veut pas dire prêt pour la production : Soaig ne le sera pas avan
 | Réponses simulées | Une réponse fixe à la place d'une API qui n'existe pas encore | Disponible |
 | HTTPS | Certificats par hôte, renouvelés sans redémarrage | Disponible |
 | Certificats automatiques (ACME) | Obtenus et renouvelés par Soaig | Prévu |
-| Utilisateurs, rôles et journal d'audit | [Qui peut changer quoi](admin-api.md#utilisateurs-et-roles), et qui l'a fait | Disponible |
+| Utilisateurs, rôles et journal d'audit | [Qui peut lire ou changer chaque workspace](admin-api.md#utilisateurs-et-roles), et qui a changé quoi | Disponible |
 | Hôtes réservés | Un administrateur [choisit les hôtes d'un workspace](admin-api.md#reserver-des-hotes-a-un-workspace), fermés aux autres | Disponible |
 | Authentification unique | Le portail s'ouvre avec [les comptes de votre entreprise](admin-api.md#authentification-unique), en OpenID Connect, avec des rôles par groupe | Disponible |
 | OpenID Connect pour vos API, validation des requêtes | D'autres [plugins](plugins.md) | v1.0 |

@@ -6,7 +6,7 @@ description: "What Soaig does today and what comes next: API management, securit
 # Features
 
 **Available** means that the feature works in
-[version 0.6.0](https://github.com/soaig-org/soaig-core/releases/tag/v0.6.0). For the others, the last
+[version 0.7.0](https://github.com/soaig-org/soaig-core/releases/tag/v0.7.0). For the others, the last
 column gives the planned step, see the [roadmap](roadmap.md).
 Available does not mean ready for production: Soaig will not be before version 1.0.
 
@@ -19,7 +19,7 @@ Available does not mean ready for production: Soaig will not be before version 1
 | gRPC | [Services and methods](operations.md#grpc-services), streams in both directions, errors of gRPC | Available |
 | Live configuration | A new configuration is applied within seconds, without dropping requests | Available |
 | Declarative files | YAML kept in Git, with a dry run | Available |
-| Workspaces | A separate configuration for each team, with [the plugins that you allow](admin-api.md#choose-the-plugins-of-a-workspace) | Available |
+| Workspaces | A separate configuration for each team, with [the plugins that you allow](admin-api.md#choose-the-plugins-of-a-workspace) and [someone to contact](portal.md#choose-who-to-contact) | Available |
 | Clusters | Gateways that only receive the [workspaces of their project](deployment.md#separate-the-projects) | Available |
 | Helm chart | [Installation on Kubernetes](deployment.md#install-the-chart), 1.30 or later | Available |
 | Standalone mode | A gateway and a file, without control plane or database | Available |
@@ -50,7 +50,7 @@ Available does not mean ready for production: Soaig will not be before version 1
 | Mock responses | A fixed answer in place of an API that does not exist yet | Available |
 | HTTPS | Certificates by host, renewed without restart | Available |
 | Automatic certificates (ACME) | Obtained and renewed by Soaig | Planned |
-| Users, roles and audit log | [Who can change what](admin-api.md#users-and-roles), and who did | Available |
+| Users, roles and audit log | [Who can read or change each workspace](admin-api.md#users-and-roles), and who changed what | Available |
 | Reserved hosts | An administrator [chooses the hosts of a workspace](admin-api.md#reserve-hosts-for-a-workspace), closed to the others | Available |
 | Single sign-on | The portal opens with [the accounts of your company](admin-api.md#single-sign-on), over OpenID Connect, with roles by group | Available |
 | OpenID Connect for your APIs, request validation | More [plugins](plugins.md) | v1.0 |

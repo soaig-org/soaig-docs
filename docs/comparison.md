@@ -29,7 +29,7 @@ source code, on December 24, 2026, and the [sources](#sources) are at the end. S
 | | Soaig | Kong | Apache APISIX | Traefik Proxy | Tyk Gateway |
 | --- | --- | --- | --- | --- | --- |
 | License | Apache 2.0 | Apache 2.0 | Apache 2.0 | MIT | MPL 2.0 |
-| Newest open source version | 0.6.0 | 3.9.5 | 3.21.0 | 3.8.3 | 5.17.0 |
+| Newest open source version | 0.7.0 | 3.9.5 | 3.21.0 | 3.8.3 | 5.17.0 |
 | Ready for production | No, from 1.0 | Yes | Yes | Yes | Yes |
 | Commercial support | No | With the paid version | From other companies | Yes | Yes |
 | Runs from a file alone | Yes | Yes | Yes | Yes | No, needs Redis |

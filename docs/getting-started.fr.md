@@ -8,7 +8,7 @@ description: "Lancez Soaig sur votre ordinateur avec Docker en quelques minutes,
 Lancez Soaig sur votre ordinateur, publiez une première API avec une clé et un quota, puis retrouvez-la dans le portail.
 
 !!! warning "Première version"
-    La version 0.6 sert à essayer Soaig. Il ne sera pas prêt pour la production avant la version 1.0.
+    La version 0.7 sert à essayer Soaig. Il ne sera pas prêt pour la production avant la version 1.0.
 
 Il vous faut Docker avec Compose v2, un terminal (sous Windows, celui de WSL), et les ports 8000 et 8001 libres.
 
@@ -122,7 +122,7 @@ routes:
   - { name: httpbin, service: httpbin, paths: [/httpbin] }
 EOF
 docker run --rm -p 8000:8000 -e SOAIG_CONFIG=/soaig.yaml \
-  -v "$PWD/soaig.yaml:/soaig.yaml:ro" ltoinel/soaig-gateway:0.6.0
+  -v "$PWD/soaig.yaml:/soaig.yaml:ro" ltoinel/soaig-gateway:0.7.0
 ```
 
 Puis, dans un autre terminal :

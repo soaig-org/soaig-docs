@@ -25,6 +25,7 @@ What each version of Soaig brings, the newest first. Before you update, read
 **To change**
 
 - `fallbacks` of `llm-proxy` is deprecated and leaves in version 1.0. [Use `providers`](ai-gateway.md#when-a-provider-fails).
+- Some points [to check before the update](operations.md#update), above all if you wrote your own plugins.
 
 **Lighter**
 

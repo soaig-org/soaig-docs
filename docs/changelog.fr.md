@@ -26,6 +26,7 @@ Ce qu'apporte chaque version de Soaig, la plus récente en premier. Avant de met
 
 - `fallbacks` de `llm-proxy` est déprécié et disparaît dans la version 1.0. [Utilisez
   `providers`](ai-gateway.md#quand-un-fournisseur-est-en-panne).
+- Quelques points [à vérifier avant la mise à jour](operations.md#mettre-a-jour), surtout si vous avez écrit vos propres plugins.
 
 **Plus léger**
 
