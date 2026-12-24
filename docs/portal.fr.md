@@ -230,6 +230,9 @@ Un consumer apparaît après son premier appel du jour ou du mois. Les jours et 
 Quand le plugin [`pricing`](plugins/traffic.md#pricing) donne un prix à vos appels, la page **Coûts** montre ce que coûte le mois jusqu'ici, ce
 qu'il coûtera au même rythme, et ce qu'a coûté le mois précédent. Le menu affiche cette page dès qu'un premier appel a un prix.
 
+Les [budgets](plugins/traffic.md#cost-budget) du mois en cours viennent d'abord, le plus proche de sa fin en haut. Chacun montre ce qui est
+dépensé, et si les appels sont refusés. Choisissez son nom pour le modifier.
+
 <!-- screenshot: costs | Les coûts du mois par consumer -->
 
 Regroupez les coûts par consumer, service, route ou workspace, et choisissez un nom pour voir chacune de ses routes et chacun de ses

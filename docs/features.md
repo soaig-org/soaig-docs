@@ -42,7 +42,7 @@ Available does not mean ready for production: Soaig will not be before version 1
 | Groups | Routes allowed or denied by consumer group | Available |
 | Rate limiting | Quotas per consumer, address, header or route, on each gateway or shared between them | Available |
 | Requests in progress | A [limit by address](plugins/traffic.md#connection-limiting), against the clients that keep many requests open | Available |
-| Costs | A [price for each call](plugins/traffic.md#pricing), and what each month costs by consumer, service and route, with an export as CSV | Available |
+| Costs | A [price for each call](plugins/traffic.md#pricing), and what each month costs by consumer, service and route, with an export as CSV. A [budget for each API](plugins/traffic.md#cost-budget), that warns or refuses the calls once it is spent | Available |
 | Response cache | Answers of a service [given again from memory](plugins/traffic.md#response-cache), without mixing the clients | Available |
 | CORS | Calls from browsers on another origin | Available |
 | Request size | A [largest body](operations.md#largest-request-body) for each API | Available |

@@ -222,6 +222,9 @@ A consumer appears after its first call of the day or of the month. The past day
 When the plugin [`pricing`](plugins/traffic.md#pricing) gives a price to your calls, the page **Costs** shows what the month costs so far, what it
 will cost at this pace, and what the month before cost. The menu shows this page once a first call has a price.
 
+The [budgets](plugins/traffic.md#cost-budget) of the current month come first, the closest to their end at the top. Each one shows what is
+spent, and whether the calls are refused. Choose its name to change it.
+
 <!-- screenshot: costs | The costs of the month by consumer -->
 
 Group the costs by consumer, service, route or workspace, and choose a name to see each of its routes and prices. **Export as CSV** gives

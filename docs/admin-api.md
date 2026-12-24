@@ -159,6 +159,7 @@ its problems. An accepted one publishes a new version, which the gateways apply 
 | `GET /v1/activity` | Which services answer, and which consumers use them |
 | `GET /v1/token-budgets` | What each consumer used of its [budget of LLM tokens](ai-gateway.md#follow-the-budget-of-each-consumer) |
 | `GET /v1/costs` | What the [calls that have a price](plugins/traffic.md#pricing) cost each month, in JSON or in CSV |
+| `GET /v1/cost-budgets` | What is spent this month of the [budgets of your APIs](plugins/traffic.md#cost-budget) |
 | `GET /v1/traffic/countries` | How many requests came from each country in the last hour, with the plugin [geoip](plugins/security.md#geoip) |
 | `GET /v1/snapshot` | The version of the active configuration |
 | `GET /v1/plugins` | The available plugins and the schema of their configuration |
