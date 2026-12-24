@@ -106,3 +106,24 @@ jobs:
     steps:
       - id: deployment
         uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1
+
+  announce:
+    name: Tell the search engines
+    if: github.event_name == 'push'
+    needs: deploy
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    # The site is published: a search engine that does not answer is not a failure
+    continue-on-error: true
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+
+      - name: Changed pages, to IndexNow
+        env:
+          BEFORE: ${{ github.event.before }}
+        run: git diff --name-only "$BEFORE" "$GITHUB_SHA" | python3 tools/indexnow.py
