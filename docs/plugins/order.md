@@ -39,7 +39,7 @@ setting for a consumer can only change what comes after the authentication: befo
 
 This order suits most APIs. From version 0.5.0, you can give a plugin another place, with a `priority` from 1 to 10000: the
 highest runs first. `GET /v1/plugins` gives the usual number of each one, such as 1000 for `key-auth` and 900 for
-`rate-limiting`. In the portal, drag the plugin in the tab **Plugins** of a route, a service or a workspace.
+`rate-limiting`. In the portal, drag the plugin in the tab **Plugins** of a route, a service or a workspace. The empty field **Priority** of its form shows this number.
 
 This quota comes before the authentication. It also slows down those who try keys at random:
 

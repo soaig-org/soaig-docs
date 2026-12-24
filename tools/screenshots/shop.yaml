@@ -40,7 +40,7 @@ plugins:
   - { name: metrics, plugin: prometheus }
   - { name: countries, plugin: geoip }
   - { name: price-of-orders, plugin: pricing, service: orders, config: { price: 0.002, currency: EUR } }
-  - { name: price-of-payments, plugin: pricing, service: payments, config: { price: 0.012, currency: EUR } }
+  - { name: price-of-payments, plugin: pricing, service: payments, config: { price: 0.012, currency: EUR, budget: 250 } }
   - { name: orders-key, plugin: key-auth, route: orders }
   - { name: payments-key, plugin: key-auth, route: payments }
   - name: orders-quota

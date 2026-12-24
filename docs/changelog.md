@@ -8,6 +8,30 @@ description: "Every version of Soaig, the open source API and AI gateway, with i
 What each version of Soaig brings, the newest first. Before you update, read
 [what to check](operations.md#update). To know what comes next, see the [roadmap](roadmap.md).
 
+## 0.7.0
+
+*DATE.* You give an API a monthly budget, you say who to contact about a workspace, and the portal gets a new light theme.
+
+**New**
+
+- **[Budget of an API](plugins/traffic.md#cost-budget)**: once it is spent, Soaig warns you or refuses the calls until the next month.
+- **[Manager of a workspace](portal.md#choose-who-to-contact)**: everyone who works there sees who to ask, with a button to write to them.
+- **[Rights by workspace](portal.md#users-and-roles)**: chosen in one tab, on the page of a user. You can close one workspace to someone who
+  sees all the others.
+- **Portal**: a light theme that is light everywhere, the YAML and the `curl` command behind a button **Code**, the clusters next to the
+  infrastructure in the menu, and the usual priority of each plugin in its form.
+- **Accessibility**: the portal says more to screen readers, and keeps the focus of the keyboard.
+
+**To change**
+
+- `fallbacks` of `llm-proxy` is deprecated and leaves in version 1.0. [Use `providers`](ai-gateway.md#when-a-provider-fails).
+
+**Lighter**
+
+- The gateway stops the engine of the WAF and the one of `data-mapper` when nothing uses them any more.
+
+[All the notes of 0.7.0](https://github.com/soaig-org/soaig-core/releases/tag/v0.7.0)
+
 ## 0.6.0
 
 *December 24, 2026.* You install plugins from the portal, hold during an attack, and show the state of your APIs to your customers.

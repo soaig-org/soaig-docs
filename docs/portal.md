@@ -36,17 +36,16 @@ ends after 12 hours, or when you close the tab.
 
 The menu on the left has three parts:
 
-- **Fleet**, **Infrastructure**, **Security**, **Quotas** and **Clusters**: the gateways, their traffic, the attacks that they
-  find, the LLM tokens that they count, and what they serve.
+- **Fleet**, **Infrastructure**, **Clusters**, **Security** and **Quotas**: the gateways, their traffic, what they serve, the attacks
+  that they find, and the LLM tokens that they count.
 - **Workspace**: the APIs and their rules. The list at the top changes the workspace.
 - **Users**, **Email alerts**, **Marketplace** and **Audit log**: who can do what, who is told of a problem, the plugins to install,
   and who changed what. Only an administrator sees the first three.
 
-At the bottom, a line tells which version of the configuration is active, and how many gateways run it. After each change,
-it turns green when all of them are synchronized, in a few seconds.
+At the bottom, you read the version of the control plane. After a change, the page **Fleet** tells which gateways run it: all of them
+are synchronized in a few seconds.
 
-The bar at the top shows the version of the control plane. You choose there the language and the light or dark theme, and you
-open your account.
+In the bar at the top, you choose the language and the light or dark theme, and you open your account.
 
 <!-- screenshot: palette | The search window, with the objects whose name contains "orders" -->
 
@@ -111,9 +110,9 @@ Two objects are enough: a **service** says where your API is, a **route** says w
 Open **Services**, then **New service**. Give it a name, and the host and port of your API. The other fields have a
 default value.
 
-<!-- screenshot: service | The form of a new service, next to the same service in YAML -->
+<!-- screenshot: service | The form of a new service -->
 
-The panel on the right shows the same thing in YAML and in `curl`, as you type. Copy it to do it again from Git or from a
+The button **Code**, at the top of the page, shows the same thing in YAML and in `curl`. Copy it to do it again from Git or from a
 script.
 
 ### 2. Create the route
@@ -222,6 +221,9 @@ A consumer appears after its first call of the day or of the month. The past day
 When the plugin [`pricing`](plugins/traffic.md#pricing) gives a price to your calls, the page **Costs** shows what the month costs so far, what it
 will cost at this pace, and what the month before cost. The menu shows this page once a first call has a price.
 
+The [budgets](plugins/traffic.md#cost-budget) of the current month come first, the closest to their end at the top. Each one shows what is
+spent, and whether the calls are refused. Choose its name to change it.
+
 <!-- screenshot: costs | The costs of the month by consumer -->
 
 Group the costs by consumer, service, route or workspace, and choose a name to see each of its routes and prices. **Export as CSV** gives
@@ -279,6 +281,13 @@ A plugin in use cannot leave the list: delete it from the workspace first.
 
 <!-- screenshot: workspace | The plugins that a workspace may use -->
 
+### Choose who to contact
+
+In the tab **Manager**, an administrator chooses one of the users. Everyone who reads the workspace then sees their name, with a button
+that opens an email to them. Soaig sends nothing by itself.
+
+It is a contact, not a right: to let this person change the workspace, [give them a role](#users-and-roles).
+
 ### Publish a status page
 
 The tab **Status page** opens a public page with the state of the services that you choose. Your customers need its link, and no account.
@@ -314,16 +323,22 @@ and a password. The person signs in with the username or the address, and can ch
 
 With single sign-on, the names and the address come from the identity provider, and are read again at each sign in.
 
-<!-- screenshot: user | The rights of a user: viewer everywhere, editor in two workspaces -->
+The page of a user has two tabs: **Profile**, and **Role** for their rights.
+
+<!-- screenshot: user | The role of a user: viewer everywhere, editor in two workspaces -->
 
 | Right | What the person can do |
 | --- | --- |
 | Administrator | Everything, users and workspaces included |
 | Editor | Change the configuration of a workspace |
 | Viewer | Read it. The forms are locked |
+| No access | Nothing: the workspace does not appear |
 
-**Every workspace** gives a general role. The role in a workspace replaces it: Lucas reads everything, and edits only
-`production` and `staging`. Deleting a user closes their sessions and stops their tokens at once.
+**Every workspace** gives a general role, which the next workspaces inherit too. The role chosen in a workspace replaces it there: Lucas
+reads everything, and edits only `production` and `staging`. **No access** closes one workspace to someone who sees the others.
+
+The rights of an account that comes from the identity provider are those of its groups: the page shows them, without changing them.
+Deleting a user closes their sessions and stops their tokens at once.
 
 ## Your account
 

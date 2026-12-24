@@ -37,17 +37,16 @@ dire qui s'en est servi. Une session se termine au bout de 12 heures, ou quand v
 
 Le menu de gauche a trois parties :
 
-- **Flotte**, **Infrastructure**, **Sécurité**, **Quotas** et **Clusters** : les gateways, leur trafic, les attaques qu'elles
-  trouvent, les tokens de LLM qu'elles comptent, et ce qu'elles servent.
+- **Flotte**, **Infrastructure**, **Clusters**, **Sécurité** et **Quotas** : les gateways, leur trafic, ce qu'elles servent, les
+  attaques qu'elles trouvent, et les tokens de LLM qu'elles comptent.
 - **Workspace** : les API et leurs règles. La liste, en haut, change de workspace.
 - **Utilisateurs**, **Alertes par email**, **Marketplace** et **Journal d'audit** : qui peut faire quoi, qui est prévenu d'un problème,
   les plugins à installer, et qui a changé quoi. Seul un administrateur voit les trois premiers.
 
-En bas, une ligne indique la version active de la configuration et le nombre de gateways qui l'utilisent. Après chaque
-changement, elle passe au vert quand toutes sont synchronisées, en quelques secondes.
+En bas, vous lisez la version du control plane. Après un changement, la page **Flotte** dit quelles gateways l'utilisent : toutes sont
+synchronisées en quelques secondes.
 
-La barre du haut montre la version du control plane. Vous y choisissez la langue et le thème, clair ou sombre, et vous y ouvrez
-votre compte.
+Dans la barre du haut, vous choisissez la langue et le thème, clair ou sombre, et vous ouvrez votre compte.
 
 <!-- screenshot: palette | La fenêtre de recherche, avec les objets dont le nom contient « orders » -->
 
@@ -115,10 +114,10 @@ Deux objets suffisent : un **service** dit où se trouve votre API, une **route*
 Ouvrez **Services**, puis **Nouveau service**. Donnez-lui un nom, puis l'hôte et le port de votre API. Les autres champs
 ont une valeur par défaut.
 
-<!-- screenshot: service | Le formulaire d'un nouveau service, à côté du même service en YAML -->
+<!-- screenshot: service | Le formulaire d'un nouveau service -->
 
-Le panneau de droite montre la même chose en YAML et en `curl`, pendant que vous tapez. Copiez-le pour recommencer depuis
-Git ou depuis un script.
+Le bouton **Code**, en haut de la page, montre la même chose en YAML et en `curl`. Copiez-la pour recommencer depuis Git ou depuis un
+script.
 
 ### 2. Créer la route
 
@@ -230,6 +229,9 @@ Un consumer apparaît après son premier appel du jour ou du mois. Les jours et 
 Quand le plugin [`pricing`](plugins/traffic.md#pricing) donne un prix à vos appels, la page **Coûts** montre ce que coûte le mois jusqu'ici, ce
 qu'il coûtera au même rythme, et ce qu'a coûté le mois précédent. Le menu affiche cette page dès qu'un premier appel a un prix.
 
+Les [budgets](plugins/traffic.md#cost-budget) du mois en cours viennent d'abord, le plus proche de sa fin en haut. Chacun montre ce qui est
+dépensé, et si les appels sont refusés. Choisissez son nom pour le modifier.
+
 <!-- screenshot: costs | Les coûts du mois par consumer -->
 
 Regroupez les coûts par consumer, service, route ou workspace, et choisissez un nom pour voir chacune de ses routes et chacun de ses
@@ -287,6 +289,13 @@ Un plugin utilisé ne peut pas quitter la liste : supprimez-le d'abord du worksp
 
 <!-- screenshot: workspace | Les plugins qu'un workspace peut utiliser -->
 
+### Choisir qui contacter
+
+Dans l'onglet **Responsable**, un administrateur choisit un des utilisateurs. Toutes les personnes qui lisent le workspace voient alors son
+nom, avec un bouton qui ouvre un e-mail pour lui écrire. Soaig n'envoie rien de lui-même.
+
+C'est un contact, pas un droit : pour que cette personne puisse modifier le workspace, [donnez-lui un rôle](#utilisateurs-et-roles).
+
 ### Publier une page de statut
 
 L'onglet **Page de statut** ouvre une page publique avec l'état des services que vous choisissez. Vos clients ont besoin de son lien, et
@@ -326,16 +335,22 @@ passe depuis son compte.
 Avec l'authentification unique, le prénom, le nom et l'adresse viennent du fournisseur d'identité, et sont relus à chaque
 connexion.
 
-<!-- screenshot: user | Les droits d'un utilisateur : lecteur partout, éditeur dans deux workspaces -->
+La page d'un utilisateur a deux onglets : **Profil**, et **Rôle** pour ses droits.
+
+<!-- screenshot: user | Le rôle d'un utilisateur : lecteur partout, éditeur dans deux workspaces -->
 
 | Droit | Ce que la personne peut faire |
 | --- | --- |
 | Administrateur | Tout, y compris les utilisateurs et les workspaces |
 | Éditeur | Changer la configuration d'un workspace |
 | Lecteur | La lire. Les formulaires sont verrouillés |
+| Aucun accès | Rien : le workspace n'apparaît pas |
 
-**Tous les workspaces** donne un rôle général. Le rôle dans un workspace le remplace : Lucas lit tout, et ne modifie que
-`production` et `staging`. Supprimer un utilisateur ferme ses sessions et arrête ses jetons tout de suite.
+**Tous les workspaces** donne un rôle général, dont les prochains workspaces héritent aussi. Le rôle choisi dans un workspace l'y
+remplace : Lucas lit tout, et ne modifie que `production` et `staging`. **Aucun accès** ferme un workspace à quelqu'un qui voit les autres.
+
+Les droits d'un compte qui vient du fournisseur d'identité sont ceux de ses groupes : la page les montre, sans les changer.
+Supprimer un utilisateur ferme ses sessions et arrête ses jetons tout de suite.
 
 ## Votre compte
 

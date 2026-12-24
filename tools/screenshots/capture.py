@@ -124,6 +124,7 @@ def fill():
         call("POST", "/v1/users", {"name": name, "password": PASSWORDS[name], **profile, **person})
 
     camille, lucas = sign_in("camille"), sign_in("lucas")
+    call("PUT", f"/v1/workspaces/{WORKSPACE}", {"manager": "lucas"}, camille)
     shop = f"/v1/workspaces/{WORKSPACE}"
     call("PUT", f"{shop}/config", (HERE / "shop.yaml").read_text(), camille)
     keys = {
@@ -309,6 +310,11 @@ def workspace(page):
     page.get_by_role("radio").last.check()
 
 
+def manager(page):
+    open_path(page, f"workspaces/{WORKSPACE}?tab=manager")
+    page.locator("main select").wait_for()
+
+
 def mapper(page):
     open_path(page, f"w/{WORKSPACE}/plugins/+new?plugin=data-mapper")
     page.get_by_role("checkbox", name=re.compile("^(Request|Requête)")).check()
@@ -329,7 +335,7 @@ def agents(page):
 
 
 def user(page):
-    open_path(page, "users/lucas")
+    open_path(page, "users/lucas?tab=role")
 
 
 def account(page):
@@ -365,6 +371,7 @@ SCREENS = {
     "costs": costs,
     "countries": countries,
     "workspace": workspace,
+    "manager": manager,
     "status-page": status_page,
     "marketplace": marketplace,
     "alerts": alerts,
