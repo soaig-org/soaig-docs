@@ -63,6 +63,7 @@ Disponible ne veut pas dire prêt pour la production : Soaig ne le sera pas avan
 | Journal d'accès | JSON sur la sortie standard | Disponible |
 | État des gateways | Dans le portail et l'[Admin API](admin-api.md) | Disponible |
 | Surveillance | [Problèmes trouvés](monitoring.md) par le control plane, pour Prometheus, par e-mail ou pour votre agent IA en MCP. Désactivée par défaut | Disponible |
+| Page de statut | Une [page publique](monitoring.md#publier-une-page-de-statut) pour les clients de vos API : état, disponibilité et incidents. Fermée par défaut | Disponible |
 | Carte de l'infrastructure | [Gateways, services et consumers actifs](portal.md#voir-toute-la-plateforme) sur une page du portail | Disponible |
 | OpenTelemetry | Traces envoyées à votre collecteur | Disponible |
 | Envoi des journaux | Journal d'accès envoyé par lots à une adresse HTTP | Disponible |

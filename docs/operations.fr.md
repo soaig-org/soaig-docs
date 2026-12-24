@@ -238,8 +238,13 @@ de version plus récente.
    une configuration qui en contient, et garde la précédente.
 
 !!! warning "De la 0.5.0 à la 0.6.0"
-    Si vous utilisez le plugin `waf`, mettez à jour vos gateways : son moteur prend maintenant une quantité de mémoire bornée,
-    quel que soit le nombre de connexions. Rien ne change dans la configuration ni dans la base de données.
+    - Si vous utilisez le plugin `waf`, mettez à jour vos gateways : son moteur prend maintenant une quantité de mémoire bornée,
+      quel que soit le nombre de connexions.
+    - Attendez que toutes les gateways soient en 0.6.0 avant d'activer le mode [sous attaque](plugins/security.md#under-attack).
+    - Le journal d'accès s'écrit par blocs : une ligne arrive jusqu'à une seconde après sa requête.
+    - Un plugin de `/etc/soaig/plugins` qui porte le nom d'un plugin de l'image le remplace maintenant. Avant, la gateway ne démarrait
+      pas.
+    - Pour revenir à la 0.5.0, restaurez la base que vous avez sauvegardée avant la mise à jour.
 
 !!! warning "De la 0.4.0 à la 0.5.0"
     - Attendez que toutes les gateways soient en 0.5.0 avant d'ajouter un nouveau plugin, `fallbacks` ou un

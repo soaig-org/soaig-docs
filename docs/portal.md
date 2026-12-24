@@ -289,11 +289,11 @@ With single sign-on, the names and the address come from the identity provider, 
 ## Your account
 
 Your name, at the top of the page, opens your account. You change your password there, and you create tokens for
-`soaigctl` and your scripts.
+`soaigctl`, your scripts and your agents.
 
 <!-- screenshot: account | The account page, with two personal tokens and their end dates -->
 
-A token has your rights and an end date, one year away at most. Like an API key, it is shown only once.
+A token has all your rights, or [only watches](monitoring.md#create-a-token-that-only-watches). It has an end date, one year away at most. Like an API key, it is shown only once.
 
 ## Who changed what
 

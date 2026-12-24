@@ -299,11 +299,12 @@ connexion.
 ## Votre compte
 
 Votre nom, en haut de la page, ouvre votre compte. Vous y changez votre mot de passe, et vous y créez des jetons pour
-`soaigctl` et vos scripts.
+`soaigctl`, vos scripts et vos agents.
 
 <!-- screenshot: account | La page du compte, avec deux jetons personnels et leur date de fin -->
 
-Un jeton a vos droits et une date de fin, à un an au plus. Comme une clé d'API, il ne s'affiche qu'une fois.
+Un jeton a tous vos droits, ou [ne fait que surveiller](monitoring.md#creer-un-jeton-qui-ne-fait-que-surveiller). Il a une date de
+fin, à un an au plus. Comme une clé d'API, il ne s'affiche qu'une fois.
 
 ## Qui a changé quoi
 

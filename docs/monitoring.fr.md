@@ -29,7 +29,8 @@ réservés aux administrateurs.
 ## Créer un jeton qui ne fait que surveiller
 
 Prometheus et un agent n'ont pas besoin de lire votre configuration. Donnez-leur un jeton de portée `monitoring` : il ouvre les
-problèmes, les métriques et le serveur MCP, et rien d'autre. Créez-le avec l'[Admin API](admin-api.md) et le jeton d'un utilisateur :
+problèmes, les métriques et le serveur MCP, et rien d'autre. Dans le [portail](portal.md#votre-compte), ouvrez votre compte, créez un
+jeton et choisissez **Surveillance seulement**. L'[Admin API](admin-api.md) fait de même, avec le jeton d'un utilisateur :
 
 ```bash
 curl http://localhost:8001/v1/me/tokens -H "Authorization: Bearer $TOKEN_OF_THE_USER" \
@@ -50,8 +51,8 @@ Vous recevez un e-mail quand un problème commence, et un quand il se termine. D
 | `SOAIG_SMTP_USERNAME`, `SOAIG_SMTP_PASSWORD` | Compte sur ce serveur, s'il en demande un |
 | `SOAIG_SMTP_TLS` | `off` accepte un serveur sans TLS, et alors aucun mot de passe |
 
-Choisissez ensuite qui reçoit les problèmes d'un workspace, et à partir de quelle gravité. Le portail n'a pas encore de formulaire pour
-cela :
+Choisissez ensuite qui reçoit les problèmes, et à partir de quelle gravité. Dans le portail, la page **Alertes par email** vaut pour
+tous les workspaces et pour le control plane lui-même, et l'onglet du même nom pour un seul workspace. Avec l'Admin API :
 
 ```bash
 curl -X PUT http://localhost:8001/v1/workspaces/default/alerts \
@@ -59,11 +60,42 @@ curl -X PUT http://localhost:8001/v1/workspaces/default/alerts \
   -d '{"addresses": ["team@example.com"], "min_severity": "critical"}'
 ```
 
-`/v1/alerts` fait la même chose pour tous les workspaces et pour le control plane lui-même. Chaque nouvelle adresse reçoit un premier
+`/v1/alerts` vaut pour tous les workspaces. Chaque nouvelle adresse reçoit un premier
 email : il prouve que les e-mails partent. Une liste vide les arrête.
 
 Quand le serveur de messagerie refuse les e-mails, seuls les journaux du control plane le disent. Quand le control plane est arrêté,
 aucun e-mail ne part : surveillez-le depuis ailleurs, comme ci-dessous.
+
+## Publier une page de statut
+
+Montrez aux clients de vos API ce qui fonctionne, sur une page qui ne demande pas de compte. Chaque workspace a la sienne, fermée par
+défaut. Elle demande `SOAIG_MONITORING=on` et la version 0.6.0. Un administrateur choisit les services, et le nom que lit le
+public, dans l'onglet **Page de statut** du workspace dans le portail, ou avec l'Admin API :
+
+```bash
+curl -X PUT http://localhost:8001/v1/workspaces/default/status-page \
+  -H "Authorization: Bearer $SOAIG_ADMIN_TOKEN" \
+  -d '{"title": "My shop", "time_zone": "Europe/Paris",
+       "services": [{"service": "orders", "name": "Payment"}]}'
+```
+
+La réponse donne le `path` de la page, comme `/status/<token>`. Toute personne qui a ce lien lit la page. `DELETE` sur la même adresse
+la ferme, et ce lien ne fonctionne plus jamais.
+
+La page montre l'état de chaque service, sa disponibilité sur 30 jours, et les incidents des sept derniers jours. Elle ne montre jamais une
+adresse, le nom d'un service dans Soaig, le trafic, le détail des erreurs ou les attaques.
+
+La page est en français ou en anglais, selon le navigateur. Elle n'a aucun script et ne charge rien depuis un autre site.
+
+!!! warning "N'ouvrez que `/status/`"
+    La page est sur le port de l'Admin API, qui reste privé. Sur votre reverse proxy, ouvrez au public les chemins qui commencent par
+    `/status/`, et rien d'autre. `SOAIG_ADMIN_ALLOWED_IPS` ne s'y applique pas.
+
+- **Un service est en panne** quand tous ses contrôles de santé échouent, ou quand la moitié de ses requêtes échoue. Un service que
+  personne n'appelle et qui n'a pas de [contrôle de santé](operations.md#controles-de-sante) ne paraît jamais en panne.
+- **Une interruption de moins de 10 secondes environ** peut passer inaperçue.
+- **La page s'arrête avec le control plane**, même si les gateways servent encore. Quand aucune gateway ne donne de nouvelles au control
+  plane, l'état est inconnu.
 
 ## Alerter avec Prometheus
 

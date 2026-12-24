@@ -47,6 +47,9 @@ supprimée.
 `PUT /v1/workspaces/{workspace}/config` applique un fichier entier d'un coup. Avec `?dry_run=true`, il
 liste seulement les changements.
 
+`/v1/workspaces/{workspace}/alerts` dit qui [reçoit les problèmes par e-mail](monitoring.md#recevoir-un-e-mail), et
+`/v1/workspaces/{workspace}/status-page` ouvre une [page de statut publique](monitoring.md#publier-une-page-de-statut).
+
 ## Utilisateurs et rôles
 
 Chaque personne reçoit un compte, avec un rôle dans chaque workspace. Le rôle du workspace `*` vaut pour tous.

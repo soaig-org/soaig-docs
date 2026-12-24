@@ -74,7 +74,11 @@ A plugin is a folder with three files. Start from
 | `schema.json` | The JSON Schema of its settings, checked by the Admin API and the command line |
 | `plugin.yaml` | Name, version, `author` (optional, shown in the portal), phases, priority, where it can be bound, `protocols` (`http` alone by default, add `grpc` if it needs no body), supported Soaig versions |
 
-Put it in `/etc/soaig/plugins/<name>` and allow it on the gateway with `SOAIG_PLUGINS=bundled,<name>`.
+Put it in `/etc/soaig/plugins/<name>` and allow it on the gateway with `SOAIG_PLUGINS=bundled,<name>`. Give the
+control plane a folder with the same plugins in `SOAIG_PLUGINS_DIR`: it checks their settings.
+
+A plugin of this folder replaces the one of the image that has the same name, from version 0.6.0. It then keeps its version when you update
+the image: update it too.
 
 !!! warning "A plugin is trusted code"
     Plugins run in the process of the gateway. Only load plugins you have reviewed or whose author you

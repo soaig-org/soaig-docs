@@ -14,7 +14,7 @@ opposite: it opens a service with an account that your clients never see.
 <!-- plugin: jwt -->
 
 Use it when your users already have accounts at an identity provider. The gateway checks each token with the public keys of
-the issuer, which it reads again every ten minutes.
+the issuer, which it reads again every ten minutes. When the issuer does not answer, the known keys stay in use.
 
 ```yaml
 plugins:

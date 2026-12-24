@@ -230,8 +230,12 @@ and announces nothing. A development version or a pre-release does not look for 
    that contains them, and keeps the previous one.
 
 !!! warning "From 0.5.0 to 0.6.0"
-    If you use the plugin `waf`, update your gateways: its engine now takes a bounded amount of memory, whatever the number of
-    connections. Nothing changes in the configuration nor in the database.
+    - If you use the plugin `waf`, update your gateways: its engine now takes a bounded amount of memory, whatever the number of
+      connections.
+    - Wait until every gateway runs 0.6.0 before you turn on the mode [under attack](plugins/security.md#under-attack).
+    - The access log is written by blocks: a line comes up to a second after its request.
+    - A plugin of `/etc/soaig/plugins` with the name of a plugin of the image now replaces it. Before, the gateway did not start.
+    - To go back to 0.5.0, restore the database that you saved before the update.
 
 !!! warning "From 0.4.0 to 0.5.0"
     - Wait until every gateway runs 0.5.0 before you add a new plugin, `fallbacks`, or an `llm-proxy` with

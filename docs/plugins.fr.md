@@ -75,7 +75,11 @@ Un plugin est un dossier de trois fichiers. Partez de
 | `plugin.yaml` | Nom, version, `author` (facultatif, montré dans le portail), phases, priorité, rattachements possibles, `protocols` (`http` seul par défaut, ajoutez `grpc` s'il n'a pas besoin du corps), versions de Soaig compatibles |
 
 Placez-le dans `/etc/soaig/plugins/<nom>` et autorisez-le sur la gateway avec
-`SOAIG_PLUGINS=bundled,<nom>`.
+`SOAIG_PLUGINS=bundled,<nom>`. Donnez au control plane un dossier avec les mêmes plugins dans `SOAIG_PLUGINS_DIR` : il contrôle leurs
+réglages.
+
+Un plugin de ce dossier remplace celui de l'image qui porte le même nom, à partir de la version 0.6.0. Il garde alors sa version quand vous
+mettez l'image à jour : mettez-le à jour aussi.
 
 !!! warning "Un plugin est du code de confiance"
     Les plugins s'exécutent dans le processus de la gateway. Ne chargez que des plugins que vous avez relus
