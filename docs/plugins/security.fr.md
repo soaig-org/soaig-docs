@@ -243,3 +243,35 @@ Ce qui sort de votre gateway :
 
 Aucune requête n'attend AbuseIPDB. S'il ne répond pas, ou si le quota de votre compte est épuisé, personne n'est banni, et `waf`
 refuse toujours les attaques. Les essais ont été faits avec un faux serveur, pas avec le vrai service.
+
+## under-attack
+
+<!-- plugin: under-attack -->
+
+Le temps d'une attaque, les clients qui ont une clé passent comme d'habitude, et les autres sont ralentis. Activez-le depuis la
+page **Sécurité** du portail, avec le bouton **Mode sous attaque…**, ou dans la configuration :
+
+```yaml
+plugins:
+  - name: under-attack
+    plugin: under-attack
+    config:
+      ends_at: "2030-01-31T18:00:00Z"
+```
+
+<!-- settings: under-attack -->
+
+Un client est connu quand [`key-auth`](access.md#key-auth) ou [`jwt`](access.md#jwt) l'a accepté. Sur une route qui ne demande pas de
+clé, il l'est aussi quand il envoie une clé d'API valide du workspace : donnez des clés à vos clients avant d'en avoir besoin.
+
+| Les autres | Réponse |
+| --- | --- |
+| Envoient trop de requêtes depuis une adresse | 429 `under_attack` |
+| Envoient trop de requêtes, toutes adresses réunies | 503 `under_attack` |
+| Envoient une requête, avec `refuse: true` | 503 `under_attack` |
+
+Il s'arrête à `ends_at`, à l'horloge de chaque gateway, même quand le control plane est en panne. Sans `ends_at`, il s'arrête quand
+vous le désactivez. Chaque gateway compte seule.
+
+Derrière un répartiteur de charge, réglez d'abord
+[`SOAIG_TRUSTED_PROXIES`](../operations.md#derriere-un-repartiteur-de-charge). Sans lui, tous les clients ont la même adresse.

@@ -97,6 +97,7 @@ plugins:
             Discover: Découvrir
             Why Soaig: Pourquoi Soaig
             Features: Fonctionnalités
+            Web application firewall: Pare-feu applicatif (WAF)
             Roadmap: Feuille de route
             Changelog: Changelog
             Documentation: Documentation
@@ -199,6 +200,7 @@ nav:
   - Discover:
       - Why Soaig: why.md
       - Features: features.md
+      - Web application firewall: waf.md
       - Roadmap: roadmap.md
       - Changelog: changelog.md
   - Documentation:

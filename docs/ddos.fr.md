@@ -70,9 +70,15 @@ D'autres aident aussi :
 Certaines protections sont toujours actives : la gateway ferme une connexion qui met plus de 10 secondes à envoyer ses en-têtes, et
 refuse un corps au-dessus de la [limite du service](operations.md#taille-maximale-des-requetes).
 
+## Pendant une attaque
+
+Une attaque qui vient de milliers d'adresses, chacune sous ses limites, passe les limites ci-dessus. Activez le mode
+[**sous attaque**](plugins/security.md#under-attack), depuis la page **Sécurité** du [portail](portal.md). Les clients avec une clé
+passent comme d'habitude. Les autres ont des limites bien plus basses, une par adresse et une pour toutes les adresses réunies, ou
+sont tous refusés si vous le choisissez. Le mode s'arrête tout seul après une heure, sauf si vous choisissez une autre durée.
+
 ## À quoi s'attendre
 
-- Une attaque qui vient de milliers d'adresses, chacune sous ses limites, passe ces limites. Un
-  [quota](plugins/traffic.md#rate-limiting) `by: route` protège votre API, mais il refuse aussi des clients honnêtes.
+- Pendant une attaque, des clients honnêtes sans clé peuvent être refusés aussi : rien ne les distingue des autres.
 - Refuser une requête coûte encore un peu. S'il y en a assez, les gateways ne font plus que refuser : la page **Flotte** du
   [portail](portal.md) montre leur charge.

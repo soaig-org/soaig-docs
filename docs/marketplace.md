@@ -1,19 +1,59 @@
 ---
 title: "API gateway plugin marketplace"
-description: "The Soaig marketplace: a catalog of official and community plugins hosted on GitHub, and how to add yours. It opens with v1.0."
+description: "Install a plugin of Soaig on every gateway from the admin portal, without a restart: a signed catalog on GitHub. The community joins with v1.0."
 ---
 
 # Marketplace
 
-!!! note "Planned: opens to the community with v1.0"
-    The catalog waits for a stable plugin interface, so that an update of Soaig does not break the
-    plugins of the community. Nothing on this page is available yet.
+The marketplace is a catalog of plugins, in a [Git repository](https://github.com/soaig-org/soaig-marketplace). From version 0.6.0, an
+administrator installs a plugin from there on every gateway, without a restart and without building an image.
 
-The marketplace is a Git repository with one list, `plugins.yaml`: the official plugins and those of the
-community. The code of a plugin stays in the repository of its author, who keeps the ownership and the
-maintenance.
+The official plugins are also in the image of the gateway: you need the marketplace to change the version of one without waiting for the
+next version of Soaig.
+
+!!! note "Planned: open to the community with v1.0"
+    The catalog only has official plugins for now. It waits for a stable plugin interface, so that an update of Soaig does not break the
+    plugins of the community.
+
+## Install a plugin
+
+Update the control plane and **every gateway** to 0.6.0 first: an older gateway refuses a configuration that uses an installed plugin.
+Then open the page [**Marketplace**](portal.md#install-a-plugin) of the portal, or use the [Admin API](admin-api.md):
+
+```bash
+curl -X PUT http://localhost:8001/v1/installed-plugins/mock \
+  -H "Authorization: Bearer $SOAIG_ADMIN_TOKEN" -d '{}'
+```
+
+- **The newest version that works with your Soaig** is installed. Add `"version"` to choose another one, even older.
+- **Only the control plane needs the Internet.** It downloads the package, checks its signature and gives it to the gateways, which check
+  it again.
+- **The installed plugin replaces the one of the image** with the same name. It does nothing until a workspace, a service or a route uses
+  it.
+- **Nothing is updated without you.** After an update of Soaig, look at the versions of your plugins too.
+- **A change that would break a configuration is refused**, and nothing changes.
+
+`DELETE` on the same address uninstalls the plugin: the gateways use the one of their image again, if it has one. A plugin that would no
+longer exist is kept while a configuration or the list of a workspace names it.
+
+A gateway [without control plane](deployment.md#without-control-plane) uses `soaigctl plugin install`, in an image made from ours or in a
+volume.
+
+## Use another catalog
+
+| Setting | What it does |
+| --- | --- |
+| `SOAIG_MARKETPLACE` | On the control plane: the address of your own catalog, or a folder that holds it with its packages, for a network without the Internet. `off` installs nothing |
+| `SOAIG_MARKETPLACE_KEYS` | On the control plane and on every gateway: files with the public keys of the other marketplaces that you trust |
+
+!!! warning "Give the key to every gateway first"
+    A gateway that does not have the key refuses every new configuration once such a plugin is installed. Whoever holds the private key can
+    run code in your gateways.
 
 ## Add your plugin
+
+The marketplace opens to the community with v1.0. The code of a plugin stays in the repository of its author, who keeps the ownership and
+the maintenance. Here is how it will go:
 
 1. **Write it**: create a public repository from
    [soaig-plugin-template](https://github.com/soaig-org/soaig-plugin-template), with tests and a license.
@@ -36,13 +76,6 @@ plugins:
 The commit is exact. If you change your repository, nothing changes for the users until a new pull request.
 The [guide of the marketplace](https://github.com/soaig-org/soaig-marketplace/blob/main/CONTRIBUTING.md) has each
 step in detail, with what the review refuses.
-
-## Install a plugin
-
-- **Find**: the admin portal and the command line read the same catalog.
-- **Install**: the control plane downloads the package, checks it and hands it to the gateways, which never
-  contact GitHub. Each gateway checks the signature again.
-- **Your own catalog**: a company can keep a private marketplace in the same format.
 
 ## Official or community
 

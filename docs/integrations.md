@@ -104,7 +104,7 @@ A trace started by the client goes on through the gateway, to your API.
 
 ## Logs: any HTTP receiver
 
-The gateway writes its access log in JSON on the standard output. The [`http-log`](plugins/observability.md#http-log) plugin also sends
+The gateway writes its access log in JSON on the standard output, up to a second after the request. The [`http-log`](plugins/observability.md#http-log) plugin also sends
 it to an address of your choice, in batches:
 
 ```yaml

@@ -16,6 +16,7 @@ its own way. Soaig puts one door in front of all of them, with the same rules fo
 | Your question | Without a gateway | With Soaig |
 | --- | --- | --- |
 | Who can call our APIs? | Each project has its own keys and its own rules | One place for the [identities, the rights and the quotas](plugins/access.md) |
+| Who stops the attacks? | Each application defends itself | A [web application firewall](waf.md) in front of all of them, with the rules of OWASP |
 | Who changed this rule? | You search in the code of ten projects | An [audit log](admin-api.md#users-and-roles) tells who, when, and what was there before |
 | How much AI do we consume? | You find out on the invoice | An [amount of tokens](plugins/ai.md#token-budget) for each client, per day or per month, and a refusal beyond it |
 | Where are the keys of the AI providers? | In the code and on the laptops | In a [file of the gateway](ai-gateway.md#llm-gateway): the teams use a Soaig key |
@@ -77,7 +78,7 @@ the requests in progress. You prefer a screen or a script? The [portal](portal.m
 ## When you do not need it
 
 - You have one API, called by one application that you also write. A library in your code is enough.
-- You need a gateway in production today. Version 0.5 is there to try: the [roadmap](roadmap.md) says what is missing before 1.0.
+- You need a gateway in production today. Version 0.6 is there to try: the [roadmap](roadmap.md) says what is missing before 1.0.
 - You want someone else to run it for you. Soaig is not sold as a service.
 
 A gateway also adds one step to each request, and one more program to run. We

@@ -27,7 +27,8 @@ workspaces that they read. Wrong passwords, refused gateways and new administrat
 ## Create a token that only watches
 
 Prometheus and an agent do not need to read your configuration. Give them a token with the scope `monitoring`: it opens the
-problems, the metrics and the MCP server, and nothing else. Create it with the [Admin API](admin-api.md) and the token of a user:
+problems, the metrics and the MCP server, and nothing else. In the [portal](portal.md#your-account), open your account, create a token and
+choose **Monitoring only**. The [Admin API](admin-api.md) does the same, with the token of a user:
 
 ```bash
 curl http://localhost:8001/v1/me/tokens -H "Authorization: Bearer $TOKEN_OF_THE_USER" \
@@ -48,7 +49,8 @@ You receive one email when a problem begins, and one when it ends. Give the cont
 | `SOAIG_SMTP_USERNAME`, `SOAIG_SMTP_PASSWORD` | Account on this server, if it asks for one |
 | `SOAIG_SMTP_TLS` | `off` accepts a server without TLS, and then no password |
 
-Then choose who receives the problems of a workspace, and from which severity. There is no form for this in the portal yet:
+Then choose who receives the problems, and from which severity. In the portal, the page **Email alerts** is for every workspace and for
+the control plane itself, and the tab of the same name is for one workspace. With the Admin API:
 
 ```bash
 curl -X PUT http://localhost:8001/v1/workspaces/default/alerts \
@@ -56,11 +58,42 @@ curl -X PUT http://localhost:8001/v1/workspaces/default/alerts \
   -d '{"addresses": ["team@example.com"], "min_severity": "critical"}'
 ```
 
-`/v1/alerts` does the same for every workspace and for the control plane itself. Each new address receives a first email: it proves
+`/v1/alerts` is the one for every workspace. Each new address receives a first email: it proves
 that the emails leave. An empty list stops them.
 
 When the mail server refuses the emails, only the logs of the control plane say it. When the control plane is down, no email leaves:
 watch it from elsewhere, as below.
+
+## Publish a status page
+
+Show the customers of your APIs what works, on a page that needs no account. Each workspace has its own page, closed by default.
+It needs `SOAIG_MONITORING=on` and version 0.6.0. An administrator chooses the services, and the name that the public reads, in the tab
+**Status page** of the workspace in the portal, or with the Admin API:
+
+```bash
+curl -X PUT http://localhost:8001/v1/workspaces/default/status-page \
+  -H "Authorization: Bearer $SOAIG_ADMIN_TOKEN" \
+  -d '{"title": "My shop", "time_zone": "Europe/Paris",
+       "services": [{"service": "orders", "name": "Payment"}]}'
+```
+
+The answer gives the `path` of the page, such as `/status/<token>`. Whoever has this link reads the page. `DELETE` on the same address
+closes it within about 10 seconds, and this link never works again.
+
+The page shows the state of each service, its availability and its incidents over 30 days. It never shows an
+address, the name of a service in Soaig, the traffic, the detail of the errors or the attacks.
+
+The page is in English or in French, as the browser asks. It has no script and loads nothing from another site.
+
+!!! warning "Open `/status/` only"
+    The page is on the port of the Admin API, which stays private. On your reverse proxy, open the paths that begin with `/status/` to
+    the public, and nothing else. `SOAIG_ADMIN_ALLOWED_IPS` does not apply to them.
+
+- **A service is down** when its health checks all fail, or when half of its requests fail. A service that nobody calls and that has
+  no [health check](operations.md#health-checks) never looks down.
+- **An interruption of less than about 10 seconds** can go unseen.
+- **The page stops with the control plane**, even if the gateways still serve. When no gateway reports to the control plane, the state is
+  unknown.
 
 ## Alert with Prometheus
 

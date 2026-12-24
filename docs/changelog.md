@@ -8,6 +8,34 @@ description: "Every version of Soaig, the open source API and AI gateway, with i
 What each version of Soaig brings, the newest first. Before you update, read
 [what to check](operations.md#update). To know what comes next, see the [roadmap](roadmap.md).
 
+## 0.6.0
+
+*December 24, 2026.* You install plugins from the portal, hold during an attack, and show the state of your APIs to your customers.
+
+**New**
+
+- **[Marketplace](marketplace.md)**: an administrator installs a plugin, or changes its version, on every gateway without a restart.
+- **[Under attack](plugins/security.md#under-attack)**: the clients with a key pass as usual, the others are slowed down or refused. The mode
+  stops by itself.
+- **[Status page](monitoring.md#publish-a-status-page)**: a public page with the state of the services that you choose, over 30 days.
+- **Portal**: [who receives the problems by email](portal.md#receive-the-problems-by-email), and tokens that [only
+  watch](monitoring.md#create-a-token-that-only-watches), for an AI agent. It asks before unsaved changes are lost.
+
+**Faster**
+
+- On one CPU, answers of 64 KB go 2.3 times faster and those of 1 MB 2.7 times. With the access log, the gateway serves 30% more requests.
+- `jwt` checks the signature of a token once: 50 to 60% more requests when a client sends the same one again.
+- In exchange, small answers are 4 to 7% slower. [All the measurements](performance.md#what-version-060-changes).
+
+**Fixed**
+
+- The engine of the [WAF](waf.md) takes about 70 MB of memory at most in our measurements, whatever the number of connections.
+- An answer with more than 4 KB of headers, such as large cookies, no longer gives a 502.
+- An address that DNS does not know no longer slows down the requests while another one works.
+- `jwt` keeps serving while the issuer does not answer.
+
+[All the notes of 0.6.0](https://github.com/soaig-org/soaig-core/releases/tag/v0.6.0)
+
 ## 0.5.0
 
 *December 24, 2026.* One plugin makes Soaig the gateway of your AI models. It also stops floods and repeated attacks, and tells what each

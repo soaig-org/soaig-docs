@@ -169,7 +169,10 @@
 }
 
 .md-typeset .soaig-road strong {
-  font-size: 0.8rem;
+  font-size: 0.7rem;
+  line-height: 1.3;
+  overflow-wrap: normal;
+  word-break: normal;
 }
 
 .soaig-road li::before {
@@ -238,16 +241,29 @@
     gap: 0.7rem;
   }
 
-  .md-typeset .soaig-road li:nth-child(n) {
-    padding-inline: 0;
-    font-size: 0.6rem;
+  .md-typeset ol.soaig-road:not([hidden]) {
+    grid-auto-flow: row;
+    justify-content: center;
   }
 
-  .md-typeset .soaig-road strong {
-    font-size: 0.6rem;
-    line-height: 1.3;
-    overflow-wrap: normal;
-    word-break: normal;
+  .md-typeset .soaig-road li:nth-child(n) {
+    padding: 0 0 0.9rem 1.6rem;
+    text-align: left;
+  }
+
+  .soaig-road li::before {
+    left: 0;
+  }
+
+  .soaig-road li + li::after {
+    top: -100%;
+    right: auto;
+    left: calc(0.4rem - 1px);
+    width: 0;
+    height: 100%;
+    margin-top: 0.5rem;
+    border-top: 0;
+    border-left: 2px solid var(--soaig-line);
   }
 
   .md-typeset ol.soaig-steps:not([hidden]) {

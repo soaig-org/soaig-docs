@@ -44,6 +44,11 @@ description: "What is Soaig, what is an AI gateway, which LLM providers, MCP, WA
     Not to serve requests: the gateways have none. PostgreSQL is only needed by the control plane, and the
     standalone mode does without both.
 
+??? question "Which licenses does Soaig bring with it?"
+    Soaig is under the Apache 2.0 license. What its programs contain only has permissive licenses, listed in
+    [`THIRD_PARTY.md`](https://github.com/soaig-org/soaig-core/blob/main/THIRD_PARTY.md) with the packages of the images. The texts are in
+    the images, in `/usr/share/licenses/soaig`.
+
 ??? question "Do I need the AI part?"
     No. It is a set of plugins. If you do not enable them, Soaig is a plain API gateway.
 

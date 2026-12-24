@@ -10,7 +10,7 @@ configuration without writing a file.
 
 <!-- screenshot: fleet | The fleet page: requests per second, errors, and the state of three gateways -->
 
-The screenshots show version 0.5.0, with the APIs of an imaginary shop. Click one to see it in full size.
+The screenshots show version 0.6.0, with the APIs of an imaginary shop. Click one to see it in full size.
 
 ## Sign in
 
@@ -39,7 +39,8 @@ The menu on the left has three parts:
 - **Fleet**, **Infrastructure**, **Security**, **Quotas** and **Clusters**: the gateways, their traffic, the attacks that they
   find, the LLM tokens that they count, and what they serve.
 - **Workspace**: the APIs and their rules. The list at the top changes the workspace.
-- **Users** and **Audit log**: who can do what, and who did it. Only an administrator sees **Users**.
+- **Users**, **Email alerts**, **Marketplace** and **Audit log**: who can do what, who is told of a problem, the plugins to install,
+  and who changed what. Only an administrator sees the first three.
 
 At the bottom, a line tells which version of the configuration is active, and how many gateways run it. After each change,
 it turns green when all of them are synchronized, in a few seconds.
@@ -193,6 +194,16 @@ exception to the plugin. When only attacks are left, change the `mode` of the pl
 The gateways keep these findings in memory, and a gateway that restarts forgets its own. For a longer history, or to receive an
 alert, use the metric `soaig_waf_requests_total` in Prometheus, or send the logs with `http-log` or `fluent-bit`.
 
+### Hold during an attack
+
+When an attack comes from many addresses at once, open the page **Security** and choose **Under attack…**. The clients with a valid key
+pass as usual, and the others are slowed down, or all refused if you prefer.
+
+<!-- screenshot: under-attack | The window that turns the mode on: when it stops, and what happens to the clients without a key -->
+
+The mode stops by itself after an hour, unless you choose another duration. Until then, a notice on the same page counts the refused
+requests, and lets you stop the mode or keep it one hour more. See the plugin [`under-attack`](plugins/security.md#under-attack).
+
 ### Follow the token quotas
 
 When the plugin [`token-budget`](plugins/ai.md#token-budget) limits the calls to your models, the page **Quotas** shows what each
@@ -268,6 +279,34 @@ A plugin in use cannot leave the list: delete it from the workspace first.
 
 <!-- screenshot: workspace | The plugins that a workspace may use -->
 
+### Publish a status page
+
+The tab **Status page** opens a public page with the state of the services that you choose. Your customers need its link, and no account.
+
+<!-- screenshot: status-page | The status page of a workspace: its link, its title and the services that it shows -->
+
+It needs `SOAIG_MONITORING=on` on the control plane. Read [what it shows, and how to open it to the
+public](monitoring.md#publish-a-status-page).
+
+## Receive the problems by email
+
+The page **Email alerts** chooses who receives an email when a problem begins and when it ends, for every workspace and for the control
+plane. The tab of the same name, on the page of a workspace, does it for this workspace, and its editors can use it.
+
+<!-- screenshot: alerts | The email alerts: one address, and the problems that deserve an email -->
+
+The server that sends the emails is set [on the control plane](monitoring.md#receive-an-email).
+
+## Install a plugin
+
+The page **Marketplace** lists the plugins of the [marketplace](marketplace.md) and the ones that you installed. Choose **Install**, then a
+version: the gateways load it within seconds, without a restart. **Change version** also goes back to an older one.
+
+<!-- screenshot: marketplace | The marketplace: the plugins to install, with their version and their publisher -->
+
+!!! warning "Update every gateway first"
+    A gateway older than 0.6.0 does not know the installed plugins, and refuses a configuration that uses them.
+
 ## Users and roles
 
 An administrator creates an account for each person in **Users**: a username, a first and a last name, an email address
@@ -289,11 +328,11 @@ With single sign-on, the names and the address come from the identity provider, 
 ## Your account
 
 Your name, at the top of the page, opens your account. You change your password there, and you create tokens for
-`soaigctl` and your scripts.
+`soaigctl`, your scripts and your agents.
 
-<!-- screenshot: account | The account page, with two personal tokens and their end dates -->
+<!-- screenshot: account | The account page, with two personal tokens, what they open and their end dates -->
 
-A token has your rights and an end date, one year away at most. Like an API key, it is shown only once.
+A token has all your rights, or [only watches](monitoring.md#create-a-token-that-only-watches). It has an end date, one year away at most. Like an API key, it is shown only once.
 
 ## Who changed what
 

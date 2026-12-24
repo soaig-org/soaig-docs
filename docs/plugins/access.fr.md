@@ -14,7 +14,8 @@ Ils répondent à deux questions : qui appelle, et peut-il entrer ? `jwt` et `ke
 <!-- plugin: jwt -->
 
 À utiliser quand vos utilisateurs ont déjà un compte chez un fournisseur d'identité. La gateway vérifie chaque jeton avec les
-clés publiques de l'émetteur, qu'elle relit toutes les dix minutes.
+clés publiques de l'émetteur, qu'elle relit toutes les dix minutes. Quand l'émetteur ne répond pas, les clés connues restent
+utilisées.
 
 ```yaml
 plugins:

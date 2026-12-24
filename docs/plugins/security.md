@@ -236,3 +236,35 @@ What leaves your gateway:
 
 No request waits for AbuseIPDB. When it does not answer, or when the quota of your account is used up, nobody is banned, and `waf`
 still refuses the attacks. This was tried with a false server, not with the real service.
+
+## under-attack
+
+<!-- plugin: under-attack -->
+
+For the time of an attack, the clients that have a key pass as usual, and the others are slowed down. Turn it on from the page
+**Security** of the portal, with the button **Under attack…**, or in the configuration:
+
+```yaml
+plugins:
+  - name: under-attack
+    plugin: under-attack
+    config:
+      ends_at: "2030-01-31T18:00:00Z"
+```
+
+<!-- settings: under-attack -->
+
+A client is known when [`key-auth`](access.md#key-auth) or [`jwt`](access.md#jwt) accepted it. On a route that asks for no key, it is
+also known when it sends a valid API key of the workspace: give keys to your clients before you need them.
+
+| The others | Answer |
+| --- | --- |
+| Send too many requests from one address | 429 `under_attack` |
+| Send too many requests, all the addresses together | 503 `under_attack` |
+| Send any request, with `refuse: true` | 503 `under_attack` |
+
+It stops at `ends_at`, on the clock of each gateway, even when the control plane is down. Without `ends_at`, it stops when you turn
+it off. Each gateway counts alone.
+
+Behind a load balancer, set [`SOAIG_TRUSTED_PROXIES`](../operations.md#behind-a-load-balancer) first. Without it, every client has
+the same address.

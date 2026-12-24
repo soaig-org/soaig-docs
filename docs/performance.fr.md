@@ -39,6 +39,26 @@ Dans les mêmes tours, chaque version passant en premier à son tour :
 Ces écarts restent dans la variation d'un tour à l'autre : le test ne montre pas de différence. Sous cette charge, une gateway en 0.5.0
 prend quelques mégaoctets de plus : 37 à 43 Mo au lieu de 33 à 38 Mo avec un CPU, 80 à 87 Mo au lieu de 75 à 81 Mo avec quatre.
 
+### Ce que change la version 0.6.0
+
+La version 0.6.0 est comparée à la 0.5.0 dans les mêmes tours, sur la même machine. Les autres tableaux de cette page sont ceux de la 0.5.0.
+En requêtes par seconde :
+
+| Cas | 0.5.0, 1 CPU | 0.6.0, 1 CPU | 0.5.0, 4 CPU | 0.6.0, 4 CPU |
+| --- | --- | --- | --- | --- |
+| Journal d'accès actif | 41 078 | 53 550 (+30 %) | 96 036 | 118 916 (+24 %) |
+| Réponses de 64 Ko | 13 464 | 30 530 (×2,3) | 44 908 | 82 215 (×1,8) |
+| Réponses de 1 Mo | 880 | 2 337 (×2,7) | 3 587 | 10 224 (×2,9) |
+| `jwt`, toujours le même jeton | 27 184 | 41 587 (+53 %) | 83 565 | 110 656 (+32 %) |
+| `jwt`, un jeton différent à chaque fois | 26 718 | 24 265 (-9 %) | 81 364 | 77 351 (-5 %) |
+| Réponses de 1 Ko, en HTTP | 64 914 | 60 120 (-7 %) | 144 028 | 140 348 (-3 %) |
+
+La gateway lit maintenant les réponses par plus gros morceaux. Les grosses vont beaucoup plus vite, et les petites coûtent un peu plus. En
+HTTPS, le débit baisse de 0 à 3 %.
+
+Médiane de 3 tours de 10 secondes, le 24 décembre 2026, avec des images construites sur le Mac. Aucune erreur. Le journal d'accès est coupé,
+sauf sur sa ligne.
+
 ## Avec HTTPS
 
 Le même test avec 100 routes et sans plugin. Le chiffrement coûte peu. Ouvrir une connexion coûte cher :
@@ -117,21 +137,25 @@ Avec 64 connexions, c'est le processeur de la gateway qui limite. Sur un CPU :
 
 | Requête | Sans, req/s | Avec, req/s | Divisé par | Sans, p99 | Avec, p99 |
 | --- | --- | --- | --- | --- | --- |
-| `GET` | 73 001 | 11 759 | 6,2 | 1,28 ms | 10 ms |
-| `POST`, 1 objet | 71 397 | 8 072 | 8,8 | 1,29 ms | 14 ms |
-| `POST`, 10 objets | 66 250 | 3 057 | 21,7 | 1,41 ms | 47 ms |
+| `GET` | 64 580 | 13 669 | 4,7 | 1,46 ms | 6,7 ms |
+| `POST`, 1 objet | 63 816 | 9 153 | 7,0 | 1,52 ms | 10 ms |
+| `POST`, 10 objets | 57 541 | 3 291 | 17,5 | 1,66 ms | 25 ms |
 
-Sur quatre CPU :
+Sur quatre CPU, avec 64 connexions aussi :
 
-| Requête | Sans, req/s | Avec, req/s | Divisé par | Sans, p99 | Avec, p99 |
-| --- | --- | --- | --- | --- | --- |
-| `GET` | 247 454 | 54 262 | 4,6 | 0,47 ms | 2,3 ms |
-| `POST`, 1 objet | 246 970 | 34 916 | 7,1 | 0,47 ms | 5,3 ms |
-| `POST`, 10 objets | 237 595 | 11 914 | 19,9 | 0,50 ms | 15 ms |
+| Requête | Avec, req/s | Avec, p99 |
+| --- | --- | --- |
+| `GET` | 51 398 | 4,2 ms |
+| `POST`, 1 objet | 33 705 | 4,8 ms |
+| `POST`, 10 objets | 11 843 | 6,9 ms |
+
+Nous ne donnons pas de rapport sur quatre CPU : sans WAF, le résultat dépend trop du générateur de charge. Le même `GET` est passé de
+128 161 à 247 454 requêtes par seconde entre deux de nos tests.
 
 ### À faible charge
 
-Avec une requête à la fois, sur un CPU, voici ce que le WAF ajoute à chaque requête :
+Avec une requête à la fois, sur un CPU, voici ce que le WAF ajoute à chaque requête. Le p99 du dessus est surtout le temps où les
+requêtes attendent un processeur occupé :
 
 | Requête | Sans, médiane | Avec, médiane | Sans, p99 | Avec, p99 |
 | --- | --- | --- | --- | --- |
@@ -152,25 +176,30 @@ de requêtes, sur la même machine à quelques heures d'écart :
 | `POST`, 1 objet | 1 399 | 8 072 | 5,8 | 100 ms | 14 ms |
 | `POST`, 10 objets | 274 | 3 057 | 11,2 | 316 ms | 47 ms |
 
+La version 0.6.0 va un peu plus loin. Dans les mêmes tours que la 0.5.0, elle sert 7 à 16 % de requêtes en plus sur un CPU, et 3 à 8 % sur
+quatre. Sur un CPU, le p99 d'un `POST` de 10 objets passe de 48 à 26 ms. La mémoire de son moteur n'augmente plus avec le nombre de connexions.
+
 ### Ce qu'il faut en faire
 
 - Ce qui compte est le nombre de valeurs à inspecter : un long corps JSON coûte plus qu'un court.
 - Activez-le sur les routes qui en ont besoin. Une route sans le plugin ne passe pas par le moteur.
 - Donnez plus de CPU à la gateway.
 
-Médiane de 3 tours de 10 secondes, dans la nuit du 23 au 24 décembre 2026, sur la même machine que plus haut, avec le plugin en mode
-`block` et ses autres réglages par défaut. Quatre CPU veut dire quatre workers. Aucune requête n'a échoué. Les attaques, les gros
-corps et la mémoire ne sont pas mesurés ici : surveillez la mémoire avec votre propre trafic.
+Médiane de 3 tours de 10 secondes, le 24 décembre 2026, sur la même machine que plus haut, avec le plugin en mode
+`block` et ses autres réglages par défaut. Quatre CPU veut dire quatre workers. Aucune requête n'a échoué. La pleine charge est mesurée avec le moteur de
+la 0.6.0, sur une gateway construite juste avant cette version, et la faible charge avec la 0.5.0 : à une connexion, les deux prennent le même temps. Dix minutes avec le WAF
+à pleine charge n'ont donné aucune erreur. Les attaques et les gros corps ne sont pas mesurés.
 
-Pour refaire la mesure :
+Pour refaire la mesure. Ce script donne un fil au générateur de charge, contre deux et sept dans nos tests à pleine charge. Vos
+résultats seront donc différents :
 
 ```bash
-git clone --branch v0.5.0 https://github.com/soaig-org/soaig-core
+git clone --branch v0.6.0 https://github.com/soaig-org/soaig-core
 cd soaig-core
 docker build -f docker/gateway.Dockerfile -t soaig-gateway .
 docker build -f docker/bench.Dockerfile -t soaig-bench .
-bench/waf.sh 10 3
-GATEWAY_CPUS=0-3 UPSTREAM_CPUS=4-5 LOAD_CPUS=6-7 WORKERS=4 bench/waf.sh 10 3
+UPSTREAM_CPUS=1,2 LOAD_CPUS=3,4 bench/waf.sh 10 3
+GATEWAY_CPUS=0-3 UPSTREAM_CPUS=4-7 LOAD_CPUS=8-14 WORKERS=4 bench/waf.sh 10 3
 ```
 
 ## Le coût de deux autres plugins

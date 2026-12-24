@@ -32,17 +32,17 @@ La légèreté est la première règle de Soaig, et elle décide de ce qui entre
   qui en utilise un autre. Un administrateur peut aussi [choisir les plugins de chaque
   workspace](admin-api.md#choisir-les-plugins-dun-workspace).
 
-| Mesuré sur la version 0.5.0 | |
+| Mesuré sur la version 0.6.0 | |
 | --- | --- |
-| Image de la gateway, à télécharger | 43 Mo, environ la moitié de la version 0.4.0 |
-| Image du control plane avec le portail, à télécharger | 10 Mo |
+| Image de la gateway, à télécharger | 44 Mo, environ la moitié de la version 0.4.0 |
+| Image du control plane avec le portail, à télécharger | 11 Mo |
 | Mémoire d'une gateway au repos | Environ 27 Mo |
 
 Les images sont celles pour amd64, compressées. La mémoire est celle du conteneur avec un worker et une route, sans trafic : elle
 augmente avec les workers, la configuration et la charge.
 
-Aujourd'hui, les plugins officiels sont tous dans l'image. Une [marketplace](marketplace.md), pour n'installer que ceux que vous
-voulez, est prévue.
+Aujourd'hui, les plugins officiels sont tous dans l'image. Depuis la version 0.6.0, un administrateur peut installer un plugin, ou une
+autre version d'un plugin, depuis la [marketplace](marketplace.md), sans construire d'image.
 
 ## Le chemin d'une requête
 

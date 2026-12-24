@@ -1,6 +1,6 @@
 ---
 title: "Soaig : API Gateway open source et AI Gateway native"
-description: "Soaig est une AI Gateway open source et minimaliste : une seule porte pour vos API, avec authentification, quotas, métriques et outils MCP pour les agents IA."
+description: "Soaig est une AI Gateway open source et minimaliste : une seule porte pour vos API, avec WAF, authentification, quotas et outils MCP pour les agents IA."
 hide: [navigation, toc]
 ---
 
@@ -12,13 +12,13 @@ hide: [navigation, toc]
 
 # Toutes vos API.<br><span class="soaig-glow">Une seule porte.</span>
 
-Soaig est l'AI Gateway native et minimaliste. D'abord une API Gateway qui tient ses promesses, puis
-les mêmes règles pour vos agents IA.
+Soaig est l'AI Gateway native et minimaliste. D'abord une API Gateway qui tient ses promesses, avec un
+pare-feu applicatif à l'intérieur, puis les mêmes règles pour vos agents IA.
 
 [Essayer Soaig](getting-started.md){ .md-button .md-button--primary }
 [Voir le code](https://github.com/soaig-org/soaig-core){ .md-button }
 
-Open source. Version 0.5 à essayer, pas prête pour la production avant la 1.0.
+Open source. Version 0.6 à essayer, pas prête pour la production avant la 1.0.
 { .soaig-hero__status }
 
 </div>
@@ -31,6 +31,19 @@ Open source. Version 0.5 à essayer, pas prête pour la production avant la 1.0.
 <div markdown="span">**1 conteneur** et un fichier suffisent pour démarrer</div>
 <div markdown="span">**0 base de données** sur le chemin d'une requête</div>
 <div markdown="span">**100 % open source** sans édition payante</div>
+</div>
+
+<div class="soaig-section" markdown>
+
+## Un pare-feu applicatif, à l'intérieur
+
+Injections SQL, scripts, chemins détournés : avec les règles de l'OWASP et un moteur en Rust, la gateway arrête les attaques avant
+qu'elles n'atteignent vos API. Commencez par détecter, lisez ce qu'il trouve dans le portail, puis bloquez.
+
+<!-- screenshot: attacks | Les attaques sur une API : les règles les plus touchées, et les dernières requêtes suspectes -->
+
+[Découvrir le WAF](waf.md){ .soaig-more }
+
 </div>
 
 <div class="soaig-section" markdown>
