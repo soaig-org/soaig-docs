@@ -88,6 +88,9 @@ curl -X POST http://localhost:8001/v1/filters/preview \
   -d '{"filter": "{ reference: .id }", "input": "{\"id\": 42}"}'
 ```
 
+A filter gives one document: to make a list, put it between `[` and `]`. A filter with a mistake is refused, with its line and its
+column.
+
 A request without a body goes through, and an error of your API reaches the client as it is. When a filter cannot do its work, the
 original document is never sent instead:
 

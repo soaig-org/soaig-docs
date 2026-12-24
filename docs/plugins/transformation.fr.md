@@ -88,6 +88,9 @@ curl -X POST http://localhost:8001/v1/filters/preview \
   -d '{"filter": "{ reference: .id }", "input": "{\"id\": 42}"}'
 ```
 
+Un filtre donne un seul document : pour faire une liste, mettez-la entre `[` et `]`. Un filtre avec une erreur est refusé, avec sa
+ligne et sa colonne.
+
 Une requête sans corps passe telle quelle, et une erreur de votre API arrive au client sans changement. Quand un filtre ne peut pas
 faire son travail, le document d'origine n'est jamais envoyé à la place :
 

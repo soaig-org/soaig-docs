@@ -27,7 +27,7 @@ moment whether you bind it to the service, to the route or to the consumer.
 | 10 | `llm-proxy`, `agent-guard`, `llm-cache`, then `token-budget` | Prepare the call to a model, and check its budget |
 | 11 | `response-transformer` | Changes the headers of the response, on the way back |
 | 12 | `response-cache` | Gives again an answer already known, once every check has passed |
-| 13 | `data-mapper` | Changes the JSON of what goes to your API |
+| 13 | `data-mapper` | Changes the JSON, of the request and of the answer |
 | 14 | `upstream-auth` | Adds the account of the service, just before the call |
 | 15 | `mock` | Answers in place of your API |
 | 16 | `fluent-bit`, `http-log`, `prometheus`, then `pricing` | Record the request once it is over |

@@ -27,7 +27,7 @@ au même moment, que vous le rattachiez au service, à la route ou au consumer.
 | 10 | `llm-proxy`, `agent-guard`, `llm-cache`, puis `token-budget` | Préparent l'appel à un modèle, et vérifient son budget |
 | 11 | `response-transformer` | Modifie les en-têtes de la réponse, au retour |
 | 12 | `response-cache` | Redonne une réponse déjà connue, une fois tous les contrôles passés |
-| 13 | `data-mapper` | Change le JSON de ce qui part vers votre API |
+| 13 | `data-mapper` | Change le JSON, de la requête et de la réponse |
 | 14 | `upstream-auth` | Ajoute le compte du service, juste avant l'appel |
 | 15 | `mock` | Répond à la place de votre API |
 | 16 | `fluent-bit`, `http-log`, `prometheus`, puis `pricing` | Enregistrent la requête une fois finie |
