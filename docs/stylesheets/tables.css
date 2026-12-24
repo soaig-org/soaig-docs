@@ -70,6 +70,23 @@
   white-space: nowrap;
 }
 
+/* Six columns, in docs/comparison.md: the same width for each product */
+@media screen and (min-width: 45em) {
+  .md-typeset .soaig-table[data-columns="6"] {
+    table-layout: fixed;
+  }
+
+  .md-typeset .soaig-table[data-columns="6"] :is(th, td) {
+    padding-inline: 0.5rem;
+    white-space: normal;
+  }
+
+  .md-typeset .soaig-table[data-columns="6"] :is(th, td):first-child {
+    width: 25%;
+    padding-left: 0.8rem;
+  }
+}
+
 .md-typeset .soaig-badge {
   display: inline-block;
   padding: 0.05rem 0.55rem;
