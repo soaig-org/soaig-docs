@@ -117,9 +117,9 @@
 
   // Twice the highest peak measured, by steps of 256 MB
   const memory = (cpus) => {
-    const peaks = measures.filter((measure) => measure.memory_mb && measure.cpus <= cpus
-      && (number("waf") > 0 || !measure.plugins.includes("waf"))).map((measure) => measure.memory_mb);
-    return Math.ceil(2 * Math.max(...peaks) / 256) * 256;
+    if (number("waf") > 0) return "{{memory to measure with the WAF|mémoire à mesurer avec le WAF}}";
+    const peaks = measures.filter((measure) => measure.memory_mb && measure.cpus <= cpus).map((measure) => measure.memory_mb);
+    return `${format(Math.ceil(2 * Math.max(...peaks) / 256) * 256)} {{MB|Mo}}`;
   };
 
   const update = () => {
@@ -136,7 +136,7 @@
     const busy = rps * costOfRequest(cpus) / (number("speed") / 100);
     const gateways = Math.max(1, Math.ceil(busy / (cpus * number("use") / 100))) + number("spare");
     fields.gateways.value = format(gateways);
-    fields.each.value = `${cpus} CPU, ${format(memory(cpus))} {{MB|Mo}}`;
+    fields.each.value = `${cpus} CPU, ${memory(cpus)}`;
     fields.rps.value = format(rps, { maximumSignificantDigits: 3 });
     fields.busy.value = format(busy, { maximumSignificantDigits: 2 });
     fields.load.value = format(busy / (cpus * gateways), { style: "percent", maximumSignificantDigits: 2 });

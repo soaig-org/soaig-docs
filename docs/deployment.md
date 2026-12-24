@@ -171,6 +171,9 @@ or later, and a PostgreSQL database that already exists.
 
 ### Install the chart
 
+!!! note "The chart installs version 0.4.0"
+    The plugins and the settings that came with version 0.5.0 are not in the chart yet.
+
 Replace the address with the one of your database:
 
 ```bash

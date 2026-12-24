@@ -39,6 +39,7 @@ et <!-- abaques: tls-new-connection --> quand chaque requête en ouvrait une nou
 3. Ce temps, multiplié par les requêtes par seconde en pointe et divisé par la vitesse de vos CPU, donne les CPU occupés.
 4. Ils sont répartis entre des gateways qui restent sous l'utilisation maximale, puis celles de secours sont ajoutées.
 5. La mémoire est le double du plus haut pic mesuré avec 5 000 connexions et autant de CPU ou moins, arrondi aux 256 Mo supérieurs.
+   Avec le WAF, le calculateur ne donne pas de mémoire : mesurez-la avec votre trafic avant de fixer une limite.
 
 Pour une gateway de 2 CPU sans mesure propre, nous prenons celle de 4 CPU : chaque CPU y a fait moins de travail, l'estimation reste donc prudente.
 Les neuf plugins n'ont été mesurés qu'avec deux workers.
