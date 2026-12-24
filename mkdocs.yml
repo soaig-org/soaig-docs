@@ -104,9 +104,11 @@ plugins:
             Overview: Vue d'ensemble
             Quick start: Démarrage rapide
             Admin portal: Portail d'administration
+            Services and routes: Services et routes
             Admin API: Admin API
             Deployment: Déploiement
             Operating Soaig: Exploiter Soaig
+            Settings: Réglages
             DDoS attacks: Attaques DDoS
             Monitoring: Surveillance
             Sizing: Dimensionner
@@ -207,9 +209,11 @@ nav:
       - Overview: docs.md
       - Quick start: getting-started.md
       - Admin portal: portal.md
+      - Services and routes: configuration.md
       - Admin API: admin-api.md
       - Deployment: deployment.md
       - Operating Soaig: operations.md
+      - Settings: settings.md
       - DDoS attacks: ddos.md
       - Monitoring: monitoring.md
       - Sizing: sizing.md

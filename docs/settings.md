@@ -1,0 +1,106 @@
+---
+title: "Settings of the gateway and control plane"
+description: "Every environment variable of the Soaig gateway and of its control plane, with the default value and the page that explains it."
+---
+
+# Settings
+
+The containers read these environment variables when they start. Only a few are required: the others have a default that suits most
+installations. What concerns your APIs is not here, but in the [configuration](configuration.md).
+
+## Gateway
+
+### Where its configuration comes from
+
+| Variable | Default | Meaning |
+| --- | --- | --- |
+| `SOAIG_CONTROL_PLANE` | none | Address of the [control plane](deployment.md#central-control-plane), such as `control-plane:8005` |
+| `SOAIG_CONFIG` | none | A file, to run [without control plane](deployment.md#without-control-plane) |
+| `SOAIG_CLUSTER` | none | [Cluster](deployment.md#separate-the-projects) of this gateway. Its certificate or its service account must prove it |
+| `SOAIG_TLS_DIR` | `/etc/soaig/tls` | Folder of its certificates for the control plane |
+| `SOAIG_TOKEN_FILE` | none | Token of the Kubernetes pod, in place of a certificate. The Helm chart sets it |
+
+Give one of the first two.
+
+### HTTPS and network
+
+| Variable | Default | Meaning |
+| --- | --- | --- |
+| `SOAIG_HTTP_PORT` | `8000` | Port for HTTP |
+| `SOAIG_HTTPS_PORT` | `8443` | Port for HTTPS, open once there is a certificate |
+| `SOAIG_STATUS_PORT` | `8100` | Port of `/health`, `/ready`, `/status` and `/metrics`. Keep it private |
+| `SOAIG_TLS_CERTIFICATE`, `SOAIG_TLS_KEY` | none | Files of the [default certificate](operations.md#https) |
+| `SOAIG_CERTIFICATES_DIR` | none | Folder of the [certificates by host](operations.md#https) |
+| `SOAIG_TLS_MIN_VERSION` | `1.2` | [Oldest version of TLS](operations.md#versions-and-ciphers-of-tls) for the clients |
+| `SOAIG_TLS_CIPHERS` | the "intermediate" ones | [Ciphers](operations.md#versions-and-ciphers-of-tls) that the clients may use |
+| `SOAIG_TRUSTED_PROXIES` | none | [Load balancers](operations.md#behind-a-load-balancer) whose `X-Forwarded-For` and `X-Forwarded-Proto` are believed |
+
+### Plugins
+
+| Variable | Default | Meaning |
+| --- | --- | --- |
+| `SOAIG_PLUGINS` | `bundled,installed` | Plugins that may run: the ones of the image, the ones of the [marketplace](marketplace.md), or [names](architecture.md#small-on-purpose) |
+| `SOAIG_MARKETPLACE_KEYS` | none | Public keys of [other marketplaces](marketplace.md#use-another-catalog), separated by commas |
+| `SOAIG_SECRETS_DIR` | none | Folder of the [keys for other services](ai-gateway.md#your-first-model-behind-soaig): `<workspace>/<name>` |
+| `SOAIG_REDIS_URL` | none | Redis or Valkey, for what [several gateways share](operations.md#quotas-shared-between-gateways) |
+| `SOAIG_GEOIP_DATABASE` | the one of the image | Countries of the addresses, for [`geoip`](plugins/security.md#geoip), in the MaxMind DB format |
+| `SOAIG_CACHE_SIZE` | `64m` | Memory for the answers that [`response-cache`](plugins/traffic.md#response-cache) and [`llm-cache`](plugins/ai.md#llm-cache) keep |
+
+### Load and logs
+
+| Variable | Default | Meaning |
+| --- | --- | --- |
+| `SOAIG_WORKERS` | `auto` | [Worker processes](operations.md#watch-the-load), one for each CPU. Set it when the container has a CPU limit |
+| `SOAIG_UPSTREAM_KEEPALIVE` | `1024` | Idle connections to your APIs that each worker keeps |
+| `SOAIG_MAX_BODY_SIZE` | `10m` | [Largest request body](operations.md#largest-request-body) of a service that has no limit of its own |
+| `SOAIG_BODY_SIZE_CEILING` | `100m` | Largest limit that a service can have |
+| `SOAIG_ACCESS_LOG` | `on` | Access log in JSON on the standard output. `off` stops it |
+
+## Control plane
+
+### To start
+
+| Variable | Default | Meaning |
+| --- | --- | --- |
+| `SOAIG_DATABASE_URL` | **required** | Address of PostgreSQL |
+| `SOAIG_ADMIN_TOKEN` | **required** | First administrator token, 32 characters or more. Use it to [create the users](admin-api.md#users-and-roles) |
+| `SOAIG_TLS_DIR` | `/etc/soaig/tls` | Folder of its certificates for the gateways |
+| `SOAIG_ADMIN_LISTEN` | `:8001` | Address and port of the Admin API and of the portal |
+| `SOAIG_SYNC_LISTEN` | `:8005` | Address and port for the gateways |
+| `SOAIG_KUBERNETES_SERVICE_ACCOUNTS` | none | Accounts whose pods connect without a certificate, such as `soaig:soaig-gateway`. The Helm chart sets it |
+
+### Who can sign in
+
+| Variable | Default | Meaning |
+| --- | --- | --- |
+| `SOAIG_ADMIN_ALLOWED_IPS` | everyone | Addresses that may reach the Admin API and the portal, such as `10.0.0.0/8,192.0.2.7` |
+| `SOAIG_ADMIN_TRUSTED_PROXIES` | none | Proxies in front of the Admin API, whose `X-Forwarded-For` is believed |
+| `SOAIG_PUBLIC_URL` | none | Address of the control plane in the browsers, in HTTPS |
+| `SOAIG_OIDC_ISSUER` | none | Provider of the [single sign-on](admin-api.md#single-sign-on) |
+| `SOAIG_OIDC_CLIENT_ID`, `SOAIG_OIDC_CLIENT_SECRET` | none | What the provider gave you for Soaig |
+| `SOAIG_OIDC_NAME` | `SSO` | Name on the button of the portal |
+| `SOAIG_OIDC_GROUPS_CLAIM` | `groups` | Field of the identity token that lists the groups |
+
+### What it does
+
+| Variable | Default | Meaning |
+| --- | --- | --- |
+| `SOAIG_PORTAL` | `on` | The [admin portal](portal.md). `off` disables it |
+| `SOAIG_PLUGINS_DIR` | none | Schemas of [your own plugins](plugins.md#writing-a-plugin). Give it the same ones as the gateways |
+| `SOAIG_MARKETPLACE` | the one of Soaig | [Catalog of plugins](marketplace.md#use-another-catalog): an address or a folder. `off` installs nothing |
+| `SOAIG_MARKETPLACE_KEYS` | none | Public keys of other marketplaces, the same as on the gateways |
+| `SOAIG_UPDATE_CHECK` | `on` | Asks GitHub once a day for [the last release](operations.md#update). `off` never asks |
+
+### Monitoring and email
+
+| Variable | Default | Meaning |
+| --- | --- | --- |
+| `SOAIG_MONITORING` | `off` | [Looks for problems](monitoring.md) every 10 seconds |
+| `SOAIG_MCP` | `off` | Opens `/mcp` to [your AI agent](monitoring.md#ask-your-ai-agent), to read only. Also turns the monitoring on |
+| `SOAIG_SMTP_SERVER` | none | Server that [sends the emails](monitoring.md#receive-an-email), such as `smtp.example.com:587`. Also turns the monitoring on |
+| `SOAIG_SMTP_FROM` | none | Address that sends them. Required with a server |
+| `SOAIG_SMTP_USERNAME`, `SOAIG_SMTP_PASSWORD` | none | Account on this server, if it asks for one |
+| `SOAIG_SMTP_TLS` | `on` | `off` accepts a server without TLS, and no password |
+
+!!! warning "Two ports to keep private"
+    The Admin API and the portal (8001) and the status port of the gateway (8100) must not be reachable from the internet.
