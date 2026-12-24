@@ -49,6 +49,8 @@ Measure, trace and record the requests. [The settings of these plugins](plugins/
 
 <!-- plugins: observability -->
 
+Each plugin is under the Apache 2.0 license. Some use parts of other projects: see the [licenses of the plugins](plugins/licenses.md).
+
 ## Coming next
 
 | Plugin | Planned for |
