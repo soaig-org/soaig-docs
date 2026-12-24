@@ -23,7 +23,7 @@ description: "What is Soaig, what is an AI gateway, which LLM providers, MCP, WA
     a change in your API. See [Exposing an API in one click](ai-gateway.md#exposing-an-api-in-one-click).
 
 ??? question "Does Soaig have a web application firewall?"
-    Yes. The plugin [`waf`](plugins/security.md#waf) applies the rules of OWASP inside the gateway. It first detects the attacks, then
+    Yes. The plugin [`waf`](waf.md) applies the rules of OWASP inside the gateway. It first detects the attacks, then
     blocks them when you decide so.
 
 ??? question "Does Soaig run on Kubernetes?"

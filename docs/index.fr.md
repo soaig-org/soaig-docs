@@ -1,5 +1,5 @@
 ---
-title: "Soaig : API Gateway open source et AI Gateway native"
+title: "Soaig : API Gateway, AI Gateway et WAF open source"
 description: "Soaig est une AI Gateway open source et minimaliste : une seule porte pour vos API, avec WAF, authentification, quotas et outils MCP pour les agents IA."
 hide: [navigation, toc]
 ---

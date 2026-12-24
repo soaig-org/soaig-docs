@@ -24,7 +24,7 @@ description: "Qu'est-ce que Soaig, une AI Gateway, quels fournisseurs de LLM, MC
     sans modifier votre API. Voyez [Exposer une API en un clic](ai-gateway.md#exposer-une-api-en-un-clic).
 
 ??? question "Soaig a-t-il un pare-feu applicatif (WAF) ?"
-    Oui. Le plugin [`waf`](plugins/security.md#waf) applique les règles de l'OWASP dans la gateway. Il détecte d'abord les attaques, puis
+    Oui. Le plugin [`waf`](waf.md) applique les règles de l'OWASP dans la gateway. Il détecte d'abord les attaques, puis
     les bloque quand vous le décidez.
 
 ??? question "Soaig fonctionne-t-il sur Kubernetes ?"
