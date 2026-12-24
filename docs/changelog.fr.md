@@ -1,0 +1,142 @@
+---
+title: "Changelog : les nouveautés de chaque version"
+description: "Chaque version de Soaig, la gateway API et IA open source, avec sa date et ce qu'elle améliore : plugins, protection, portail et corrections."
+---
+
+# Changelog
+
+Ce qu'apporte chaque version de Soaig, la plus récente en premier. Avant de mettre à jour, lisez
+[ce qu'il faut vérifier](operations.md#mettre-a-jour). Pour connaître la suite, voyez la [feuille de route](roadmap.md).
+
+## 0.6.0
+
+*24 décembre 2026.* Vous installez des plugins depuis le portail, vous tenez pendant une attaque, et vous montrez l'état de vos API à vos
+clients.
+
+**Nouveau**
+
+- **[Marketplace](marketplace.md)** : un administrateur installe un plugin, ou change sa version, sur toutes les gateways sans redémarrage.
+- **[Mode sous attaque](plugins/security.md#under-attack)** : les clients avec une clé passent comme d'habitude, les autres sont ralentis ou
+  refusés. Le mode s'arrête seul.
+- **[Page de statut](monitoring.md#publier-une-page-de-statut)** : une page publique avec l'état des services que vous choisissez, sur
+  30 jours.
+- **Portail** : [qui reçoit les problèmes par e-mail](portal.md#recevoir-les-problemes-par-e-mail), et des jetons qui [ne font que
+  surveiller](monitoring.md#creer-un-jeton-qui-ne-fait-que-surveiller), pour un agent IA. Il prévient avant de perdre un changement non
+  enregistré.
+
+**Plus rapide**
+
+- Sur un CPU, les réponses de 64 Ko vont 2,3 fois plus vite et celles de 1 Mo 2,7 fois. Avec le journal d'accès, la gateway sert 30 % de
+  requêtes en plus.
+- `jwt` vérifie une seule fois la signature d'un jeton : 50 à 60 % de requêtes en plus quand un client renvoie le même.
+- En échange, les petites réponses sont 4 à 7 % plus lentes. [Toutes les mesures](performance.md#ce-que-change-la-version-060).
+
+**Corrigé**
+
+- Le moteur du [WAF](waf.md) prend environ 70 Mo de mémoire au plus dans nos mesures, quel que soit le nombre de connexions.
+- Une réponse avec plus de 4 Ko d'en-têtes, comme de gros cookies, ne donne plus de 502.
+- Une adresse que le DNS ne connaît pas ne ralentit plus les requêtes tant qu'une autre fonctionne.
+- `jwt` continue de servir quand l'émetteur ne répond pas.
+
+[Toutes les notes de la 0.6.0, en anglais](https://github.com/soaig-org/soaig-core/releases/tag/v0.6.0)
+
+## 0.5.0
+
+*24 décembre 2026.* Un seul plugin fait de Soaig la gateway de vos modèles d'IA. Elle arrête aussi les flots de requêtes et les attaques
+répétées, et dit ce que coûte chaque appel.
+
+**Nouveau**
+
+- **Modèles d'IA** : [`llm-proxy`](plugins/ai.md#llm-proxy) apporte ses propres chemins, et un autre fournisseur répond quand le premier
+  échoue. [`llm-cache`](plugins/ai.md#llm-cache) redonne une réponse sans la payer deux fois.
+- **Protection** : les [bannissements](plugins/security.md#ban), une [limite des requêtes en
+  cours](plugins/traffic.md#connection-limiting) et les [pays](plugins/security.md#geoip).
+- **Trafic** : [JSON transformé par des filtres jq](plugins/transformation.md#data-mapper), [réponses gardées en
+  mémoire](plugins/traffic.md#response-cache), [comptes d'un SaaS](plugins/access.md#upstream-auth) et [un prix par
+  appel](plugins/traffic.md#pricing).
+- **Administration** : un interrupteur pour chaque service et chaque route, l'[ordre des plugins](plugins/order.md), et les [plugins de
+  chaque workspace](admin-api.md#choisir-les-plugins-dun-workspace).
+- **Surveillance** : Soaig [trouve les problèmes](monitoring.md) et vous les signale par e-mail, dans Prometheus ou par votre agent IA.
+
+**Plus rapide**
+
+- Le [WAF](performance.md#limpact-du-waf) a un nouveau moteur, en Rust, qui ne démarre que si une route l'utilise.
+- L'image de la gateway est [environ deux fois plus petite](architecture.md#leger-par-choix).
+
+**Corrigé**
+
+- Les plugins qui envoient les journaux et les traces ne perdent plus d'entrées à fort trafic, ou quand leur destinataire s'absente quelques
+  secondes.
+
+[Toutes les notes de la 0.5.0, en anglais](https://github.com/soaig-org/soaig-core/releases/tag/v0.5.0)
+
+## 0.4.0
+
+*23 décembre 2026.* La gateway arrête les attaques avant qu'elles n'atteignent vos API, et relaie les services gRPC.
+
+**Nouveau**
+
+- **Pare-feu applicatif** : le plugin [`waf`](plugins/security.md#waf) détecte les attaques avec les règles de l'OWASP, puis les bloque
+  quand vous le décidez. Le portail montre [ce qu'il trouve](portal.md#lire-ce-que-trouve-le-waf).
+- **[Services gRPC](operations.md#services-grpc)**, flux compris.
+- **[Hôtes réservés à un workspace](admin-api.md#reserver-des-hotes-a-un-workspace)** : une autre équipe ne peut pas les prendre.
+- **Gateways à surveiller** : le portail et Prometheus montrent celles qui sont en retard d'une version, et [celles qui sont
+  pleines](operations.md#surveiller-la-charge).
+- **Portail** : un résumé des workspaces, et un éditeur de leur YAML qui montre les erreurs.
+
+**Corrigé**
+
+- `X-Forwarded-Port` contient le port que le client a appelé.
+- La gateway ne relaie l'en-tête `Upgrade` que pour WebSocket, ce qui la rend plus sûre.
+
+[Toutes les notes de la 0.4.0, en anglais](https://github.com/soaig-org/soaig-core/releases/tag/v0.4.0)
+
+## 0.3.0
+
+*22 décembre 2026.* Les premières fonctions d'IA arrivent, et un control plane peut servir plusieurs projets.
+
+**Nouveau**
+
+- **[LLM Gateway](ai-gateway.md#llm-gateway)** : des appels à OpenAI, Anthropic ou un service compatible avec une clé qui reste dans la
+  gateway, et une quantité de tokens pour chaque consumer.
+- **[Vos API comme outils pour les agents IA](ai-gateway.md#exposer-une-api-en-un-clic)**, par MCP, avec des réponses en tableau dans les
+  applications de chat compatibles avec les [MCP Apps](ai-gateway.md#mcp-apps).
+- **[Clusters](deployment.md#separer-les-projets)** : les gateways d'un projet ne reçoivent que ses workspaces.
+- **[Authentification unique](admin-api.md#authentification-unique)** au portail, avec les comptes de votre entreprise.
+- **[Délais et nouvelles tentatives](operations.md#delais-et-nouvelles-tentatives)** pour chaque route.
+- **Portail** : une carte de l'infrastructure, et une page pour offrir un service aux agents IA.
+
+[Toutes les notes de la 0.3.0, en anglais](https://github.com/soaig-org/soaig-core/releases/tag/v0.3.0)
+
+## 0.2.0
+
+*22 décembre 2026.* Vous gérez les gateways depuis un portail, et Soaig fonctionne dans Kubernetes.
+
+**Nouveau**
+
+- **[Portail d'administration](portal.md)**, dans l'image du control plane.
+- **[Utilisateurs](admin-api.md#utilisateurs-et-roles)**, avec un rôle dans chaque workspace, et un journal d'audit de chaque changement.
+- **Plugins** `mock`, pour répondre à la place d'une API, et `fluent-bit`, pour envoyer les journaux à Fluent Bit.
+- **[Taille maximale des requêtes](operations.md#taille-maximale-des-requetes)** pour chaque service.
+- **Kubernetes** identifie ses gateways, sans certificats à distribuer.
+
+**Corrigé**
+
+- Une requête qui nomme deux hôtes est refusée. Cela rend la gateway plus sûre.
+- Les quotas partagés par Redis ou Valkey restent exacts quand une requête est refusée, ou quand Redis tombe en panne.
+
+[Toutes les notes de la 0.2.0, en anglais](https://github.com/soaig-org/soaig-core/releases/tag/v0.2.0)
+
+## 0.1.0
+
+*21 décembre 2026.* La première version : une API Gateway sur OpenResty et Lua, avec un control plane en Go.
+
+**Nouveau**
+
+- **13 plugins** : clés d'API, JWT, groupes, quotas, CORS, transformations, journaux, métriques et traces.
+- **[Contrôles de santé](operations.md#controles-de-sante)**, [certificats par hôte](operations.md#https), et quotas partagés par Redis ou
+  Valkey.
+- **[Admin API](admin-api.md)**, workspaces et fichiers déclaratifs.
+- **Des gateways qui continuent de servir** sans control plane ni base de données.
+
+[Toutes les notes de la 0.1.0, en anglais](https://github.com/soaig-org/soaig-core/releases/tag/v0.1.0)

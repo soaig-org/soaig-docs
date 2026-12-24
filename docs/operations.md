@@ -229,6 +229,20 @@ and announces nothing. A development version or a pre-release does not look for 
 4. Use the new plugins and settings once every gateway runs the new version. An older gateway refuses a configuration
    that contains them, and keeps the previous one.
 
+!!! warning "From 0.5.0 to 0.6.0"
+    - If you use the plugin `waf`, update your gateways: its engine now takes a bounded amount of memory, whatever the number of
+      connections.
+    - Wait until every gateway runs 0.6.0 before you turn on the mode [under attack](plugins/security.md#under-attack).
+    - The access log is written by blocks: a line comes up to a second after its request.
+    - Wait too before you [install a plugin](marketplace.md): an older gateway refuses a configuration that uses it.
+    - If you set `SOAIG_PLUGINS` yourself, add `installed` to accept the plugins of the marketplace: the default is now
+      `bundled,installed`.
+    - A plugin of `/etc/soaig/plugins` with the name of a plugin of the image now replaces it. Before, the gateway did not start.
+    - Each answer in progress takes about 14 KB more in the gateway, which relays the large ones faster.
+    - A date in a declarative file, such as `anthropic-version: 2023-06-01`, now stays the text that you wrote. Correct by hand a value
+      that was already changed.
+    - To go back to 0.5.0, restore the database that you saved before the update.
+
 !!! warning "From 0.4.0 to 0.5.0"
     - Wait until every gateway runs 0.5.0 before you add a new plugin, `fallbacks`, or an `llm-proxy` with
       `paths`. Wait too before you turn a service or a

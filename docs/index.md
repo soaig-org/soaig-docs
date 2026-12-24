@@ -1,6 +1,6 @@
 ---
 title: "Soaig: open source API gateway and native AI gateway"
-description: "Soaig is a minimalist, open source AI gateway: one door for your APIs, with authentication, quotas and metrics. MCP tools for AI agents."
+description: "Soaig is a minimalist, open source AI gateway: one door for your APIs, with a WAF, authentication and quotas. MCP tools for AI agents."
 hide: [navigation, toc]
 ---
 
@@ -12,13 +12,13 @@ hide: [navigation, toc]
 
 # All your APIs.<br><span class="soaig-glow">One door.</span>
 
-Soaig is the minimalist, native AI gateway. First an API gateway that keeps its promises, then
-the same rules for your AI agents.
+Soaig is the minimalist, native AI gateway. First an API gateway that keeps its promises, with a web
+application firewall inside, then the same rules for your AI agents.
 
 [Try Soaig](getting-started.md){ .md-button .md-button--primary }
 [See the code](https://github.com/soaig-org/soaig-core){ .md-button }
 
-Open source. Version 0.5 to try, not ready for production before 1.0.
+Open source. Version 0.6 to try, not ready for production before 1.0.
 { .soaig-hero__status }
 
 </div>
@@ -31,6 +31,19 @@ Open source. Version 0.5 to try, not ready for production before 1.0.
 <div markdown="span">**1 container** and one file are enough to start</div>
 <div markdown="span">**0 database** on the path of a request</div>
 <div markdown="span">**100% open source** no paid edition</div>
+</div>
+
+<div class="soaig-section" markdown>
+
+## A web application firewall, inside
+
+SQL injections, scripts, path traversal: with the rules of OWASP and an engine in Rust, the gateway stops the attacks before they reach
+your APIs. Start by detecting, read what it finds in the portal, then block.
+
+<!-- screenshot: attacks | The attacks on an API: the rules that match the most, and the last suspicious requests -->
+
+[Discover the WAF](waf.md){ .soaig-more }
+
 </div>
 
 <div class="soaig-section" markdown>

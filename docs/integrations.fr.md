@@ -108,7 +108,7 @@ Une trace commencée par le client continue à travers la gateway, jusqu'à votr
 
 ## Journaux : tout récepteur HTTP
 
-La gateway écrit son journal d'accès en JSON sur la sortie standard. Le plugin [`http-log`](plugins/observability.md#http-log) l'envoie
+La gateway écrit son journal d'accès en JSON sur la sortie standard, jusqu'à une seconde après la requête. Le plugin [`http-log`](plugins/observability.md#http-log) l'envoie
 aussi à l'adresse de votre choix, par lots :
 
 ```yaml

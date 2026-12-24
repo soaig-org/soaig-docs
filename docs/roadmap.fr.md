@@ -1,12 +1,12 @@
 ---
 title: "Feuille de route : de l'API Gateway à l'IA"
-description: "La feuille de route de Soaig : l'API Gateway, le portail, l'AI Gateway et le WAF sont là. La marketplace de plugins vient ensuite."
+description: "La feuille de route de Soaig : l'API Gateway, le portail, l'AI Gateway, le WAF et la marketplace sont là. Ensuite : les certificats, puis la 1.0."
 ---
 
 # Feuille de route
 
 Soaig se construit étape par étape, dans cet ordre. Aucune date n'est annoncée : une étape sort quand elle marche.
-La page [Fonctionnalités](features.md) dit ce qui marche déjà.
+La page [Fonctionnalités](features.md) dit ce qui marche déjà, et le [changelog](changelog.md) ce que chaque version a apporté.
 
 <!-- diagram: roadmap -->
 
@@ -17,9 +17,18 @@ La page [Fonctionnalités](features.md) dit ce qui marche déjà.
 | 3. AI Gateway | v0.3 | [LLM Gateway](ai-gateway.md#llm-gateway), [REST vers MCP](ai-gateway.md#exposer-une-api-en-un-clic), première [MCP App](ai-gateway.md#mcp-apps). Aussi les clusters de gateways et l'authentification unique | Fait |
 | 4. WAF | v0.4 | [Les attaques détectées, puis bloquées](plugins/security.md#waf), avant d'atteindre vos API. Aussi les [services gRPC](operations.md#services-grpc) et les [hôtes réservés à un workspace](admin-api.md#reserver-des-hotes-a-un-workspace) | Fait |
 | 5. Protection et coûts | v0.5 | Un [WAF plus rapide](performance.md#limpact-du-waf), les [bannissements](plugins/security.md#ban), les [pays](plugins/security.md#geoip), les [caches](plugins/traffic.md#response-cache), [un prix par appel](plugins/traffic.md#pricing) et les [plugins de chaque workspace](admin-api.md#choisir-les-plugins-dun-workspace) | Fait |
-| 6. Marketplace | | Un [catalogue de plugins](marketplace.md) de la communauté | Prochaine étape |
+| 6. Marketplace | v0.6 | Des plugins [installés depuis le portail](marketplace.md) sur toutes les gateways. Aussi le mode [sous attaque](plugins/security.md#under-attack), la [page de statut](monitoring.md#publier-une-page-de-statut), et des [tests de chaos](https://github.com/soaig-org/soaig-core/tree/main/tests/chaos) avant chaque version | Fait |
+| 7. Certificats | | Des certificats pour chaque workspace, demandés à Let's Encrypt et renouvelés par Soaig | Prochaine étape |
+| 8. Version 1.0 | v1.0 | Soaig prêt pour la production. OpenID Connect, mTLS, validation des requêtes, partage du trafic, et la marketplace ouverte aux plugins de la communauté | Prévu |
 
-**Soaig ne sera pas prêt pour la production avant la version 1.0**, qui vient après ces étapes. D'ici là, les versions servent à l'essayer.
+**Soaig ne sera pas prêt pour la production avant la version 1.0**. D'ici là, les versions servent à l'essayer.
+
+## Aussi prévu
+
+- Des règles WAF écrites comme de simples conditions en YAML.
+- Des appels à des fonctions hébergées ailleurs, comme AWS Lambda, signés par la gateway. Ensuite, de petites fonctions en WebAssembly.
+- Les rôles d'un utilisateur dans chaque workspace, choisis sur sa page.
+- Un nouveau thème clair pour le portail.
 
 ## La suite de l'AI Gateway
 

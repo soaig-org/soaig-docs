@@ -6,7 +6,7 @@ description: "Ce que Soaig fait aujourd'hui et ce qui vient ensuite : gestion d'
 # Fonctionnalités
 
 **Disponible** veut dire que la fonction marche dans la
-[version 0.5.0](https://github.com/soaig-org/soaig-core/releases/tag/v0.5.0). Pour les autres,
+[version 0.6.0](https://github.com/soaig-org/soaig-core/releases/tag/v0.6.0). Pour les autres,
 la dernière colonne donne l'étape prévue, voir la [feuille de route](roadmap.md).
 Disponible ne veut pas dire prêt pour la production : Soaig ne le sera pas avant la version 1.0.
 
@@ -35,7 +35,7 @@ Disponible ne veut pas dire prêt pour la production : Soaig ne le sera pas avan
 | JWT | Jetons vérifiés avec les clés publiques de leur émetteur | Disponible |
 | Restriction d'IP | Adresses autorisées ou refusées | Disponible |
 | Pays | Clients [autorisés ou refusés selon leur pays](plugins/security.md#geoip), sans appeler un autre service | Disponible |
-| Pare-feu applicatif (WAF) | Attaques [détectées, puis bloquées](plugins/security.md#waf), avec les règles de l'OWASP | Disponible |
+| Pare-feu applicatif (WAF) | Attaques [détectées, puis bloquées](waf.md), avec les règles de l'OWASP | Disponible |
 | Bannissement | Adresses qui attaquent, ou dépassent leurs limites, encore et encore [refusées pour un temps](plugins/security.md#ban), sur l'avis d'AbuseIPDB si vous le voulez | Disponible |
 | Sous attaque | Le temps d'une attaque, les clients avec une clé passent et les autres sont [ralentis ou refusés](plugins/security.md#under-attack). Arrêt automatique | Disponible |
 | Comptes d'un SaaS | Vos clients utilisent [un service avec un compte](plugins/access.md#upstream-auth) qui reste dans la gateway : token d'API, mot de passe ou OAuth | Disponible |
@@ -63,6 +63,8 @@ Disponible ne veut pas dire prêt pour la production : Soaig ne le sera pas avan
 | Journal d'accès | JSON sur la sortie standard | Disponible |
 | État des gateways | Dans le portail et l'[Admin API](admin-api.md) | Disponible |
 | Surveillance | [Problèmes trouvés](monitoring.md) par le control plane, pour Prometheus, par e-mail ou pour votre agent IA en MCP. Désactivée par défaut | Disponible |
+| Installation de plugins | Un administrateur installe un plugin, ou change sa version, depuis la [marketplace](marketplace.md). Les gateways ne redémarrent pas | Disponible |
+| Page de statut | Une [page publique](monitoring.md#publier-une-page-de-statut) pour les clients de vos API : état, disponibilité et incidents. Fermée par défaut | Disponible |
 | Carte de l'infrastructure | [Gateways, services et consumers actifs](portal.md#voir-toute-la-plateforme) sur une page du portail | Disponible |
 | OpenTelemetry | Traces envoyées à votre collecteur | Disponible |
 | Envoi des journaux | Journal d'accès envoyé par lots à une adresse HTTP | Disponible |

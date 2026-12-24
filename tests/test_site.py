@@ -140,7 +140,7 @@ CALCULATOR = {
 
 def _measure(rps, plugins=(), tls="off", cpus=1):
     measure = {"rps": rps, "plugins": list(plugins), "request": "GET", "tls": tls, "cpus": cpus}
-    return measure | {"memory_mb": 200 * cpus, "rps_without_tls": 10_000}
+    return measure | {"memory_mb": 200 * cpus + 100 * ("waf" in plugins), "rps_without_tls": 10_000}
 
 
 def _estimate(measures, **values):
@@ -156,7 +156,7 @@ def _estimate(measures, **values):
         ({"requests": 86_400_000, "period": 86_400}, {"rps": "10,000", "busy": "1", "gateways": "3"}),
         ({"requests": 10_000, "speed": 50}, {"busy": "2", "gateways": "5"}),
         # The WAF costs 10 times a request, for half of them
-        ({"waf": 50}, {"busy": "0.6", "gateways": "3", "each": "1 CPU, memory to measure with the WAF"}),
+        ({"waf": 50}, {"busy": "0.6", "gateways": "3", "each": "1 CPU, 768 MB"}),
         # TLS doubles the cost, and one request in ten pays the handshake, 8 times a request
         ({"tls": "yes"}, {"busy": "0.28"}),
         # A gateway of 2 CPUs takes the measure with 4, where each one serves half

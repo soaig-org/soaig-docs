@@ -6,7 +6,7 @@ description: "What Soaig does today and what comes next: API management, securit
 # Features
 
 **Available** means that the feature works in
-[version 0.5.0](https://github.com/soaig-org/soaig-core/releases/tag/v0.5.0). For the others, the last
+[version 0.6.0](https://github.com/soaig-org/soaig-core/releases/tag/v0.6.0). For the others, the last
 column gives the planned step, see the [roadmap](roadmap.md).
 Available does not mean ready for production: Soaig will not be before version 1.0.
 
@@ -35,7 +35,7 @@ Available does not mean ready for production: Soaig will not be before version 1
 | JWT | Tokens checked with the public keys of their issuer | Available |
 | IP restriction | Addresses allowed or denied | Available |
 | Countries | Clients [allowed or denied by country](plugins/security.md#geoip), without calling another service | Available |
-| Web application firewall | Attacks [detected, then blocked](plugins/security.md#waf), with the rules of OWASP | Available |
+| Web application firewall | Attacks [detected, then blocked](waf.md), with the rules of OWASP | Available |
 | Bans | Addresses that attack, or pass their limits, again and again [refused for a while](plugins/security.md#ban), on the advice of AbuseIPDB if you want | Available |
 | Under attack | For the time of an attack, the clients with a key pass and the others are [slowed down or refused](plugins/security.md#under-attack). It stops by itself | Available |
 | Accounts of a SaaS | Your clients use [a service with an account](plugins/access.md#upstream-auth) that stays in the gateway: API token, password or OAuth | Available |
@@ -63,6 +63,8 @@ Available does not mean ready for production: Soaig will not be before version 1
 | Access log | JSON on the standard output | Available |
 | State of the gateways | In the portal and the [Admin API](admin-api.md) | Available |
 | Monitoring | [Problems found](monitoring.md) by the control plane, for Prometheus, by email or for your AI agent over MCP. Off by default | Available |
+| Installation of plugins | An administrator installs a plugin, or changes its version, from the [marketplace](marketplace.md). The gateways do not restart | Available |
+| Status page | A [public page](monitoring.md#publish-a-status-page) for the customers of your APIs: state, availability and incidents. Closed by default | Available |
 | Infrastructure map | [Gateways, services and active consumers](portal.md#see-the-whole-platform) on one page of the portal | Available |
 | OpenTelemetry | Traces sent to your collector | Available |
 | Log shipping | Access log sent in batches to an HTTP address | Available |
