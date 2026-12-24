@@ -117,21 +117,25 @@ With 64 connections, the processor of the gateway is the limit. On one CPU:
 
 | Request | Without, req/s | With, req/s | Divided by | Without, p99 | With, p99 |
 | --- | --- | --- | --- | --- | --- |
-| `GET` | 73,001 | 11,759 | 6.2 | 1.28 ms | 10 ms |
-| `POST`, 1 object | 71,397 | 8,072 | 8.8 | 1.29 ms | 14 ms |
-| `POST`, 10 objects | 66,250 | 3,057 | 21.7 | 1.41 ms | 47 ms |
+| `GET` | 64,580 | 13,669 | 4.7 | 1.46 ms | 6.7 ms |
+| `POST`, 1 object | 63,816 | 9,153 | 7.0 | 1.52 ms | 10 ms |
+| `POST`, 10 objects | 57,541 | 3,291 | 17.5 | 1.66 ms | 25 ms |
 
-On four CPUs:
+On four CPUs, with 64 connections too:
 
-| Request | Without, req/s | With, req/s | Divided by | Without, p99 | With, p99 |
-| --- | --- | --- | --- | --- | --- |
-| `GET` | 247,454 | 54,262 | 4.6 | 0.47 ms | 2.3 ms |
-| `POST`, 1 object | 246,970 | 34,916 | 7.1 | 0.47 ms | 5.3 ms |
-| `POST`, 10 objects | 237,595 | 11,914 | 19.9 | 0.50 ms | 15 ms |
+| Request | With, req/s | With, p99 |
+| --- | --- | --- |
+| `GET` | 51,398 | 4.2 ms |
+| `POST`, 1 object | 33,705 | 4.8 ms |
+| `POST`, 10 objects | 11,843 | 6.9 ms |
+
+We give no ratio on four CPUs: without the WAF, the result depends too much on the load generator. The same `GET` went from
+128,161 to 247,454 requests per second between two of our tests.
 
 ### At low load
 
-With one request at a time, on one CPU, this is what the WAF adds to each request:
+With one request at a time, on one CPU, this is what the WAF adds to each request. The p99 above is mostly the time that the
+requests wait for a busy processor:
 
 | Request | Without, median | With, median | Without, p99 | With, p99 |
 | --- | --- | --- | --- | --- |
@@ -152,25 +156,30 @@ more requests, on the same machine a few hours apart:
 | `POST`, 1 object | 1,399 | 8,072 | 5.8 | 100 ms | 14 ms |
 | `POST`, 10 objects | 274 | 3,057 | 11.2 | 316 ms | 47 ms |
 
+Version 0.6.0 goes a little further. In the same rounds as 0.5.0, it serves 7 to 16% more requests on one CPU, and 3 to 8% on four.
+On one CPU, the p99 of a `POST` with 10 objects goes from 48 to 26 ms. The memory of its engine no longer grows with the number of connections.
+
 ### What to do with it
 
 - What counts is how many values there are to inspect: a long JSON body costs more than a short one.
 - Turn it on for the routes that need it. A route without the plugin does not go through the engine.
 - Give the gateway more CPUs.
 
-Median of 3 rounds of 10 seconds, in the night of December 23 to 24, 2026, on the same machine as above, with the plugin in the mode
-`block` and its other settings by default. Four CPUs means four workers. No request failed. Attacks,
-large bodies and the memory are not measured here: watch the memory with your own traffic.
+Median of 3 rounds of 10 seconds, on December 24, 2026, on the same machine as above, with the plugin in the mode
+`block` and its other settings by default. Four CPUs means four workers. No request failed. The full load is measured with the code of 0.6.0, built on the
+Mac, and the low load with 0.5.0: at one connection, both take the same time. Ten minutes with the WAF at full load gave no error.
+Attacks and large bodies are not measured.
 
-To run it yourself:
+To run it yourself. This script gives one thread to the load generator, where we used two and seven at full load, so your results
+will differ:
 
 ```bash
-git clone --branch v0.5.0 https://github.com/soaig-org/soaig-core
+git clone --branch v0.6.0 https://github.com/soaig-org/soaig-core
 cd soaig-core
 docker build -f docker/gateway.Dockerfile -t soaig-gateway .
 docker build -f docker/bench.Dockerfile -t soaig-bench .
-bench/waf.sh 10 3
-GATEWAY_CPUS=0-3 UPSTREAM_CPUS=4-5 LOAD_CPUS=6-7 WORKERS=4 bench/waf.sh 10 3
+UPSTREAM_CPUS=1,2 LOAD_CPUS=3,4 bench/waf.sh 10 3
+GATEWAY_CPUS=0-3 UPSTREAM_CPUS=4-7 LOAD_CPUS=8-14 WORKERS=4 bench/waf.sh 10 3
 ```
 
 ## The cost of two other plugins

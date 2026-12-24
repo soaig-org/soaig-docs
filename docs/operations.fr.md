@@ -237,6 +237,10 @@ de version plus récente.
 4. N'utilisez les nouveaux plugins et réglages qu'une fois toutes les gateways à jour. Une gateway plus ancienne refuse
    une configuration qui en contient, et garde la précédente.
 
+!!! warning "De la 0.5.0 à la 0.6.0"
+    Si vous utilisez le plugin `waf`, mettez à jour vos gateways : son moteur prend maintenant une quantité de mémoire bornée,
+    quel que soit le nombre de connexions. Rien ne change dans la configuration ni dans la base de données.
+
 !!! warning "De la 0.4.0 à la 0.5.0"
     - Attendez que toutes les gateways soient en 0.5.0 avant d'ajouter un nouveau plugin, `fallbacks` ou un
       `llm-proxy` avec `paths`. Attendez aussi avant

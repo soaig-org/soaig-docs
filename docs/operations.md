@@ -229,6 +229,10 @@ and announces nothing. A development version or a pre-release does not look for 
 4. Use the new plugins and settings once every gateway runs the new version. An older gateway refuses a configuration
    that contains them, and keeps the previous one.
 
+!!! warning "From 0.5.0 to 0.6.0"
+    If you use the plugin `waf`, update your gateways: its engine now takes a bounded amount of memory, whatever the number of
+    connections. Nothing changes in the configuration nor in the database.
+
 !!! warning "From 0.4.0 to 0.5.0"
     - Wait until every gateway runs 0.5.0 before you add a new plugin, `fallbacks`, or an `llm-proxy` with
       `paths`. Wait too before you turn a service or a
