@@ -39,6 +39,25 @@ In the same rounds, with the two versions in turn first:
 These gaps are within the variation between two rounds: the test shows no difference. Under this load, a gateway in 0.5.0 takes a few
 megabytes more: 37 to 43 MB instead of 33 to 38 MB with one CPU, 80 to 87 MB instead of 75 to 81 MB with four.
 
+### What version 0.6.0 changes
+
+Version 0.6.0 is measured against 0.5.0 in the same rounds, on the same machine. The other tables of this page are the ones of 0.5.0.
+Requests per second:
+
+| Case | 0.5.0, 1 CPU | 0.6.0, 1 CPU | 0.5.0, 4 CPUs | 0.6.0, 4 CPUs |
+| --- | --- | --- | --- | --- |
+| Access log on | 41,078 | 53,550 (+30%) | 96,036 | 118,916 (+24%) |
+| Answers of 64 KB | 13,464 | 30,530 (×2.3) | 44,908 | 82,215 (×1.8) |
+| Answers of 1 MB | 880 | 2,337 (×2.7) | 3,587 | 10,224 (×2.9) |
+| `jwt`, the same token each time | 27,184 | 41,587 (+53%) | 83,565 | 110,656 (+32%) |
+| `jwt`, a different token each time | 26,718 | 24,265 (-9%) | 81,364 | 77,351 (-5%) |
+| Answers of 1 KB, over HTTP | 64,914 | 60,120 (-7%) | 144,028 | 140,348 (-3%) |
+
+The gateway now reads the answers in larger pieces. This makes the large ones much faster, and costs a little on the small ones. Over HTTPS,
+the throughput is 0 to 3% lower.
+
+Median of 3 rounds of 10 seconds, on December 24, 2026, with images built on the Mac. No error. The access log is off, except on its line.
+
 ## With HTTPS
 
 The same test with 100 routes and no plugin. The encryption costs little. Opening a connection costs a lot:
@@ -166,8 +185,8 @@ On one CPU, the p99 of a `POST` with 10 objects goes from 48 to 26 ms. The memor
 - Give the gateway more CPUs.
 
 Median of 3 rounds of 10 seconds, on December 24, 2026, on the same machine as above, with the plugin in the mode
-`block` and its other settings by default. Four CPUs means four workers. No request failed. The full load is measured with the code of 0.6.0, built on the
-Mac, and the low load with 0.5.0: at one connection, both take the same time. Ten minutes with the WAF at full load gave no error.
+`block` and its other settings by default. Four CPUs means four workers. No request failed. The full load is measured with the engine of 0.6.0, on
+a gateway built just before this version, and the low load with 0.5.0: at one connection, both take the same time. Ten minutes with the WAF at full load gave no error.
 Attacks and large bodies are not measured.
 
 To run it yourself. This script gives one thread to the load generator, where we used two and seven at full load, so your results

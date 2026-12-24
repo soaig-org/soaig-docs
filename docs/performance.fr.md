@@ -39,6 +39,26 @@ Dans les mêmes tours, chaque version passant en premier à son tour :
 Ces écarts restent dans la variation d'un tour à l'autre : le test ne montre pas de différence. Sous cette charge, une gateway en 0.5.0
 prend quelques mégaoctets de plus : 37 à 43 Mo au lieu de 33 à 38 Mo avec un CPU, 80 à 87 Mo au lieu de 75 à 81 Mo avec quatre.
 
+### Ce que change la version 0.6.0
+
+La version 0.6.0 est comparée à la 0.5.0 dans les mêmes tours, sur la même machine. Les autres tableaux de cette page sont ceux de la 0.5.0.
+En requêtes par seconde :
+
+| Cas | 0.5.0, 1 CPU | 0.6.0, 1 CPU | 0.5.0, 4 CPU | 0.6.0, 4 CPU |
+| --- | --- | --- | --- | --- |
+| Journal d'accès actif | 41 078 | 53 550 (+30 %) | 96 036 | 118 916 (+24 %) |
+| Réponses de 64 Ko | 13 464 | 30 530 (×2,3) | 44 908 | 82 215 (×1,8) |
+| Réponses de 1 Mo | 880 | 2 337 (×2,7) | 3 587 | 10 224 (×2,9) |
+| `jwt`, toujours le même jeton | 27 184 | 41 587 (+53 %) | 83 565 | 110 656 (+32 %) |
+| `jwt`, un jeton différent à chaque fois | 26 718 | 24 265 (-9 %) | 81 364 | 77 351 (-5 %) |
+| Réponses de 1 Ko, en HTTP | 64 914 | 60 120 (-7 %) | 144 028 | 140 348 (-3 %) |
+
+La gateway lit maintenant les réponses par plus gros morceaux. Les grosses vont beaucoup plus vite, et les petites coûtent un peu plus. En
+HTTPS, le débit baisse de 0 à 3 %.
+
+Médiane de 3 tours de 10 secondes, le 24 décembre 2026, avec des images construites sur le Mac. Aucune erreur. Le journal d'accès est coupé,
+sauf sur sa ligne.
+
 ## Avec HTTPS
 
 Le même test avec 100 routes et sans plugin. Le chiffrement coûte peu. Ouvrir une connexion coûte cher :
@@ -166,8 +186,8 @@ quatre. Sur un CPU, le p99 d'un `POST` de 10 objets passe de 48 à 26 ms. La mé
 - Donnez plus de CPU à la gateway.
 
 Médiane de 3 tours de 10 secondes, le 24 décembre 2026, sur la même machine que plus haut, avec le plugin en mode
-`block` et ses autres réglages par défaut. Quatre CPU veut dire quatre workers. Aucune requête n'a échoué. La pleine charge est mesurée avec le code de
-la 0.6.0, construit sur le Mac, et la faible charge avec la 0.5.0 : à une connexion, les deux prennent le même temps. Dix minutes avec le WAF
+`block` et ses autres réglages par défaut. Quatre CPU veut dire quatre workers. Aucune requête n'a échoué. La pleine charge est mesurée avec le moteur de
+la 0.6.0, sur une gateway construite juste avant cette version, et la faible charge avec la 0.5.0 : à une connexion, les deux prennent le même temps. Dix minutes avec le WAF
 à pleine charge n'ont donné aucune erreur. Les attaques et les gros corps ne sont pas mesurés.
 
 Pour refaire la mesure. Ce script donne un fil au générateur de charge, contre deux et sept dans nos tests à pleine charge. Vos

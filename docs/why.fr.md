@@ -16,6 +16,7 @@ Chaque projet les protège à sa façon. Soaig met une seule porte devant toutes
 | Votre question | Sans gateway | Avec Soaig |
 | --- | --- | --- |
 | Qui peut appeler nos API ? | Chaque projet a ses clés et ses règles | Un seul endroit pour les [identités, les droits et les quotas](plugins/access.md) |
+| Qui arrête les attaques ? | Chaque application se défend seule | Un [pare-feu applicatif](waf.md) devant toutes, avec les règles de l'OWASP |
 | Qui a changé cette règle ? | Vous cherchez dans le code de dix projets | Un [journal d'audit](admin-api.md#utilisateurs-et-roles) dit qui, quand, et ce qu'il y avait avant |
 | Combien d'IA consommons-nous ? | Vous le découvrez sur la facture | Un [montant de tokens](plugins/ai.md#token-budget) pour chaque client, par jour ou par mois, et un refus au-delà |
 | Où sont les clés des fournisseurs d'IA ? | Dans le code et sur les ordinateurs portables | Dans un [fichier de la gateway](ai-gateway.md#llm-gateway) : les équipes utilisent une clé Soaig |
