@@ -37,6 +37,7 @@ Disponible ne veut pas dire prêt pour la production : Soaig ne le sera pas avan
 | Pays | Clients [autorisés ou refusés selon leur pays](plugins/security.md#geoip), sans appeler un autre service | Disponible |
 | Pare-feu applicatif (WAF) | Attaques [détectées, puis bloquées](plugins/security.md#waf), avec les règles de l'OWASP | Disponible |
 | Bannissement | Adresses qui attaquent, ou dépassent leurs limites, encore et encore [refusées pour un temps](plugins/security.md#ban), sur l'avis d'AbuseIPDB si vous le voulez | Disponible |
+| Sous attaque | Le temps d'une attaque, les clients avec une clé passent et les autres sont [ralentis ou refusés](plugins/security.md#under-attack). Arrêt automatique | Disponible |
 | Comptes d'un SaaS | Vos clients utilisent [un service avec un compte](plugins/access.md#upstream-auth) qui reste dans la gateway : token d'API, mot de passe ou OAuth | Disponible |
 | Groupes | Routes autorisées ou refusées selon le groupe du consumer | Disponible |
 | Rate limiting | Quotas par consumer, adresse, en-tête ou route, sur chaque gateway ou partagés entre elles | Disponible |

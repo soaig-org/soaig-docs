@@ -752,6 +752,117 @@
         }
       ]
     },
+    "under-attack": {
+      "category": "security",
+      "priority": 945,
+      "scopes": [
+        "global",
+        "service",
+        "route"
+      ],
+      "protocols": [
+        "http",
+        "grpc"
+      ],
+      "summary": {
+        "en": "Slows down or refuses the clients without a key, for the time of an attack.",
+        "fr": "Ralentit ou refuse les clients sans clé, le temps d'une attaque."
+      },
+      "logo": {
+        "tint": "M12 3l7.5 3v5.5c0 4.6-3 7.9-7.5 9.5-4.5-1.6-7.5-4.9-7.5-9.5V6z",
+        "line": "M13 7.5L9.5 12.5h5L11 17"
+      },
+      "settings": [
+        {
+          "name": "ends_at",
+          "required": false,
+          "type": "string",
+          "description": {
+            "en": "When the plugin stops by itself, such as `2030-01-31T18:00:00Z`. The gateways stop at this time even when the control plane is down. Without it, the plugin acts until you turn it off.",
+            "fr": "Quand le plugin s'arrête tout seul, comme `2030-01-31T18:00:00Z`. Les gateways s'arrêtent à cette heure même si le control plane est en panne. Sans elle, le plugin agit jusqu'à ce que vous le désactiviez."
+          }
+        },
+        {
+          "name": "refuse",
+          "required": false,
+          "type": "boolean",
+          "default": false,
+          "description": {
+            "en": "Refuse every request without a key, rather than slow them down. The limits below are then not used.",
+            "fr": "Refuse chaque requête sans clé, au lieu de les ralentir. Les limites ci-dessous ne servent alors pas."
+          }
+        },
+        {
+          "name": "requests",
+          "required": false,
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 100000,
+          "default": 10,
+          "description": {
+            "en": "Requests that one address without a key may send in 10 seconds, on each gateway.",
+            "fr": "Requêtes qu'une adresse sans clé peut envoyer en 10 secondes, sur chaque gateway."
+          }
+        },
+        {
+          "name": "connections",
+          "required": false,
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 100000,
+          "default": 5,
+          "description": {
+            "en": "Requests that one address without a key may have in progress at the same time, on each gateway.",
+            "fr": "Requêtes qu'une adresse sans clé peut avoir en cours au même moment, sur chaque gateway."
+          }
+        },
+        {
+          "name": "total",
+          "required": false,
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 1000000,
+          "default": 100,
+          "description": {
+            "en": "Requests without a key that each gateway lets through in one second, from all the addresses together. It protects your API from an attack that comes from many addresses.",
+            "fr": "Requêtes sans clé que chaque gateway laisse passer en une seconde, toutes adresses réunies. Protège votre API d'une attaque qui vient de nombreuses adresses."
+          }
+        },
+        {
+          "name": "header_names",
+          "required": false,
+          "type": "array",
+          "maxItems": 10,
+          "default": [
+            "X-API-Key"
+          ],
+          "description": {
+            "en": "Headers that may carry the key, on the routes that do not ask for one.",
+            "fr": "En-têtes qui peuvent porter la clé, sur les routes qui n'en demandent pas."
+          }
+        },
+        {
+          "name": "never",
+          "required": false,
+          "type": "array",
+          "maxItems": 200,
+          "description": {
+            "en": "Addresses that pass as if they had a key, such as 192.0.2.7 or 198.51.100.0/24: your offices, your partners, your monitoring.",
+            "fr": "Adresses qui passent comme si elles avaient une clé, comme 192.0.2.7 ou 198.51.100.0/24 : vos bureaux, vos partenaires, votre supervision."
+          }
+        },
+        {
+          "name": "private_addresses",
+          "required": false,
+          "type": "boolean",
+          "default": false,
+          "description": {
+            "en": "Also limit each private address, such as 10.0.0.7. One of them may be your load balancer, which speaks for everybody: set `SOAIG_TRUSTED_PROXIES` first. Without this option, they only share the `total`.",
+            "fr": "Limite aussi chaque adresse privée, comme 10.0.0.7. L'une d'elles peut être votre répartiteur de charge, qui parle pour tout le monde : réglez d'abord `SOAIG_TRUSTED_PROXIES`. Sans cette option, elles partagent seulement le `total`."
+          }
+        }
+      ]
+    },
     "request-size-limiting": {
       "category": "traffic",
       "priority": 940,
