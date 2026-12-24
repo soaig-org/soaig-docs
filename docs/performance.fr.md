@@ -159,9 +159,8 @@ de requêtes, sur la même machine à quelques heures d'écart :
 - Donnez plus de CPU à la gateway.
 
 Médiane de 3 tours de 10 secondes, dans la nuit du 23 au 24 décembre 2026, sur la même machine que plus haut, avec le plugin en mode
-`block` et ses autres réglages par défaut. Quatre CPU veut dire quatre workers. Aucune requête n'a échoué. Dans un autre test de la même
-nuit, à quelques changements près, le moteur a utilisé jusqu'à 170 Mo de mémoire avec un worker, et 195 Mo avec quatre. Les attaques et
-les gros corps ne sont pas mesurés.
+`block` et ses autres réglages par défaut. Quatre CPU veut dire quatre workers. Aucune requête n'a échoué. Les attaques, les gros
+corps et la mémoire ne sont pas mesurés ici : surveillez la mémoire avec votre propre trafic.
 
 Pour refaire la mesure :
 

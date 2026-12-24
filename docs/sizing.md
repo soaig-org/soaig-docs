@@ -39,6 +39,7 @@ and <!-- abaques: tls-new-connection --> when each request opened a new one.
 3. This time, multiplied by the requests per second at peak and divided by the speed of your CPUs, gives the CPUs that are busy.
 4. They are shared between gateways that stay under the highest use, then the spare ones are added.
 5. The memory is twice the highest peak that we measured with 5,000 connections and as many CPUs or fewer, rounded up to 256 MB.
+   With the WAF, the calculator gives no memory: measure it with your own traffic before you set a limit.
 
 For a gateway with 2 CPUs and no measurement for it, we take the one with 4 CPUs: each CPU did less work there, so the estimate is on the safe side.
 The nine plugins were only measured with two workers.

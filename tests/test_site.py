@@ -156,7 +156,7 @@ def _estimate(measures, **values):
         ({"requests": 86_400_000, "period": 86_400}, {"rps": "10,000", "busy": "1", "gateways": "3"}),
         ({"requests": 10_000, "speed": 50}, {"busy": "2", "gateways": "5"}),
         # The WAF costs 10 times a request, for half of them
-        ({"waf": 50}, {"busy": "0.6", "gateways": "3"}),
+        ({"waf": 50}, {"busy": "0.6", "gateways": "3", "each": "1 CPU, memory to measure with the WAF"}),
         # TLS doubles the cost, and one request in ten pays the handshake, 8 times a request
         ({"tls": "yes"}, {"busy": "0.28"}),
         # A gateway of 2 CPUs takes the measure with 4, where each one serves half

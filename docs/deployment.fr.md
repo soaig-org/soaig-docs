@@ -172,6 +172,9 @@ Le [chart Helm](https://github.com/soaig-org/soaig-charts/tree/main/charts/soaig
 
 ### Installer le chart
 
+!!! note "Le chart installe la version 0.4.0"
+    Les plugins et les réglages arrivés avec la version 0.5.0 ne sont pas encore dans le chart.
+
 Remplacez l'adresse par celle de votre base :
 
 ```bash
