@@ -1,9 +1,35 @@
 ---
-title: "FAQ : licence, base de données, MCP"
-description: "Questions fréquentes sur Soaig : état du projet, licence, base de données, MCP, langages des plugins."
+title: "FAQ : AI Gateway, MCP, WAF, licence"
+description: "Qu'est-ce que Soaig, une AI Gateway, quels fournisseurs de LLM, MCP, WAF, Kubernetes, licence et production : les questions fréquentes."
 ---
 
 # FAQ
+
+??? question "Qu'est-ce que Soaig ?"
+    Une gateway open source que vous hébergez vous-même. Elle se place devant vos API, et leur apporte authentification, quotas,
+    métriques et pare-feu. La même gateway ouvre vos API aux agents IA en MCP, et appelle vos fournisseurs de LLM. Voyez les
+    [fonctionnalités](features.md).
+
+??? question "Qu'est-ce qu'une AI Gateway ?"
+    Une gateway entre vos applications, vos agents et les modèles d'IA. Elle garde les clés des fournisseurs, compte les tokens et
+    refuse au-delà d'un budget. Elle décide aussi quelles API un agent peut appeler. Dans Soaig, c'est [une famille de
+    plugins](ai-gateway.md) de l'API Gateway, avec les mêmes clés et les mêmes quotas.
+
+??? question "Quels fournisseurs de LLM Soaig prend-il en charge ?"
+    Il connaît OpenAI, Anthropic, Mistral, Gemini et Ollama. Vous pouvez aussi [désigner un autre serveur](ai-gateway.md#ce-que-soaig-cree-pour-vous).
+    Vos applications gardent le SDK du fournisseur : seules l'adresse et la clé changent.
+
+??? question "Comment transformer une API REST en serveur MCP ?"
+    Donnez son document OpenAPI 3 à Soaig, dans le portail ou avec `soaigctl`. Chaque opération que vous choisissez devient un outil MCP,
+    sans modifier votre API. Voyez [Exposer une API en un clic](ai-gateway.md#exposer-une-api-en-un-clic).
+
+??? question "Soaig a-t-il un pare-feu applicatif (WAF) ?"
+    Oui. Le plugin [`waf`](plugins/security.md#waf) applique les règles de l'OWASP dans la gateway. Il détecte d'abord les attaques, puis
+    les bloque quand vous le décidez.
+
+??? question "Soaig fonctionne-t-il sur Kubernetes ?"
+    Oui, avec un [chart Helm](deployment.md#installer-le-chart). Il fonctionne aussi avec Docker, à partir d'[un conteneur et d'un
+    fichier](getting-started.md#sans-control-plane).
 
 ??? question "Puis-je utiliser Soaig en production ?"
     Pas avant la version 1.0. D'ici là, les versions servent à l'essayer et à nous dire ce qui manque. La [feuille de route](roadmap.md) montre ce qui arrive en
