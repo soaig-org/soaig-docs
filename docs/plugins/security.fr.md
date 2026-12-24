@@ -261,10 +261,10 @@ plugins:
 
 <!-- settings: under-attack -->
 
-Un client est connu quand [`key-auth`](access.md#key-auth) ou [`jwt`](access.md#jwt) l'a accepté. Un jeton valide suffit, même
-s'il ne correspond à aucun consumer : si votre fournisseur d'identité laisse tout le monde s'inscrire, un attaquant peut aussi en
-obtenir un. Sur une route qui ne demande pas de clé, un client est aussi connu quand il envoie une clé d'API valide du workspace :
-donnez des clés à vos clients avant d'en avoir besoin.
+Un client est connu quand [`key-auth`](access.md#key-auth) ou [`jwt`](access.md#jwt) l'a accepté. Avec
+`consumer_required: false`, un jeton valide suffit, même s'il ne correspond à aucun consumer : si votre fournisseur d'identité
+laisse tout le monde s'inscrire, un attaquant peut aussi en obtenir un. Sur une route qui ne demande pas de clé, un client est aussi
+connu quand il envoie une clé d'API valide du workspace : donnez des clés à vos clients avant d'en avoir besoin.
 
 | Les autres | Réponse |
 | --- | --- |

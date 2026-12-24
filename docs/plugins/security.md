@@ -254,9 +254,10 @@ plugins:
 
 <!-- settings: under-attack -->
 
-A client is known when [`key-auth`](access.md#key-auth) or [`jwt`](access.md#jwt) accepted it. A valid token is enough, even
-when it matches no consumer: if your identity provider lets anybody sign up, an attacker can get one too. On a route that asks for
-no key, a client is also known when it sends a valid API key of the workspace: give keys to your clients before you need them.
+A client is known when [`key-auth`](access.md#key-auth) or [`jwt`](access.md#jwt) accepted it. With
+`consumer_required: false`, a valid token is enough, even when it matches no consumer: if your identity provider lets anybody sign
+up, an attacker can get one too. On a route that asks for no key, a client is also known when it sends a valid API key of the
+workspace: give keys to your clients before you need them.
 
 | The others | Answer |
 | --- | --- |
