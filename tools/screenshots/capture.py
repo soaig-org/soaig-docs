@@ -32,7 +32,7 @@ from pathlib import Path
 from PIL import Image
 from playwright.sync_api import expect, sync_playwright
 
-VERSION = "0.6.0"
+VERSION = "0.7.0"
 HERE = Path(__file__).parent
 IMAGES = HERE.parents[1] / "docs/assets/portal"
 ADMIN_API = "http://localhost:18001"
@@ -222,6 +222,12 @@ def route(page):
     open_path(page, f"w/{WORKSPACE}/routes/orders")
 
 
+def code(page):
+    route(page)
+    page.get_by_role("button", name="Code", exact=True).click()
+    page.get_by_role("dialog").locator("pre").wait_for()
+
+
 def order(page):
     open_path(page, f"w/{WORKSPACE}/routes/orders?tab=plugins")
     page.locator("main li, main tbody tr").first.wait_for()
@@ -358,6 +364,7 @@ SCREENS = {
     "palette": palette,
     "service": new_service,
     "route": route,
+    "code": code,
     "order": order,
     "plugins": plugins,
     "quota": quota,
@@ -417,7 +424,7 @@ def capture_screens(pages, names):
         for (language, scheme), page in pages.items():
             SCREENS[name](page)
             if name != "sign-in":
-                page.locator(".configuration-state[data-complete=true]").wait_for()
+                page.locator(".sidebar .version").wait_for()
             save(page, name, language, scheme)
 
 

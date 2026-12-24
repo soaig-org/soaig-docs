@@ -10,7 +10,7 @@ Le portail est l'interface web de Soaig. Vous y suivez le trafic de vos gateways
 
 <!-- screenshot: fleet | La page Flotte : requêtes par seconde, erreurs et état de trois gateways -->
 
-Les copies d'écran montrent la version 0.6.0, avec les API d'une boutique imaginaire. Cliquez sur l'une d'elles pour la
+Les copies d'écran montrent la version 0.7.0, avec les API d'une boutique imaginaire. Cliquez sur l'une d'elles pour la
 voir en grand.
 
 ## Se connecter
@@ -117,7 +117,9 @@ ont une valeur par défaut.
 <!-- screenshot: service | Le formulaire d'un nouveau service -->
 
 Le bouton **Code**, en haut de la page, montre la même chose en YAML et en `curl`. Copiez-la pour recommencer depuis Git ou depuis un
-script.
+script. Les autres formulaires ont le même bouton.
+
+<!-- screenshot: code | La fenêtre du bouton Code : une route en YAML, à copier -->
 
 ### 2. Créer la route
 
@@ -232,7 +234,7 @@ qu'il coûtera au même rythme, et ce qu'a coûté le mois précédent. Le menu 
 Les [budgets](plugins/traffic.md#cost-budget) du mois en cours viennent d'abord, le plus proche de sa fin en haut. Chacun montre ce qui est
 dépensé, et si les appels sont refusés. Choisissez son nom pour le modifier.
 
-<!-- screenshot: costs | Les coûts du mois par consumer -->
+<!-- screenshot: costs | Les coûts du mois : le budget d'une API, puis chaque consumer -->
 
 Regroupez les coûts par consumer, service, route ou workspace, et choisissez un nom pour voir chacune de ses routes et chacun de ses
 prix. **Exporter en CSV** donne le mois dans un fichier pour tableur. Les mois passés restent disponibles.
@@ -293,6 +295,8 @@ Un plugin utilisé ne peut pas quitter la liste : supprimez-le d'abord du worksp
 
 Dans l'onglet **Responsable**, un administrateur choisit un des utilisateurs. Toutes les personnes qui lisent le workspace voient alors son
 nom, avec un bouton qui ouvre un e-mail pour lui écrire. Soaig n'envoie rien de lui-même.
+
+<!-- screenshot: manager | Le responsable d'un workspace, avec le bouton pour lui écrire sous le titre -->
 
 C'est un contact, pas un droit : pour que cette personne puisse modifier le workspace, [donnez-lui un rôle](#utilisateurs-et-roles).
 

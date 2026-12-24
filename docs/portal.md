@@ -10,7 +10,7 @@ configuration without writing a file.
 
 <!-- screenshot: fleet | The fleet page: requests per second, errors, and the state of three gateways -->
 
-The screenshots show version 0.6.0, with the APIs of an imaginary shop. Click one to see it in full size.
+The screenshots show version 0.7.0, with the APIs of an imaginary shop. Click one to see it in full size.
 
 ## Sign in
 
@@ -113,7 +113,9 @@ default value.
 <!-- screenshot: service | The form of a new service -->
 
 The button **Code**, at the top of the page, shows the same thing in YAML and in `curl`. Copy it to do it again from Git or from a
-script.
+script. The other forms have the same button.
+
+<!-- screenshot: code | The window of the button Code: a route in YAML, to copy -->
 
 ### 2. Create the route
 
@@ -224,7 +226,7 @@ will cost at this pace, and what the month before cost. The menu shows this page
 The [budgets](plugins/traffic.md#cost-budget) of the current month come first, the closest to their end at the top. Each one shows what is
 spent, and whether the calls are refused. Choose its name to change it.
 
-<!-- screenshot: costs | The costs of the month by consumer -->
+<!-- screenshot: costs | The costs of the month: the budget of an API, then each consumer -->
 
 Group the costs by consumer, service, route or workspace, and choose a name to see each of its routes and prices. **Export as CSV** gives
 the month as a file for a spreadsheet. The past months stay available.
@@ -285,6 +287,8 @@ A plugin in use cannot leave the list: delete it from the workspace first.
 
 In the tab **Manager**, an administrator chooses one of the users. Everyone who reads the workspace then sees their name, with a button
 that opens an email to them. Soaig sends nothing by itself.
+
+<!-- screenshot: manager | The manager of a workspace, with the button to write to them under the title -->
 
 It is a contact, not a right: to let this person change the workspace, [give them a role](#users-and-roles).
 
