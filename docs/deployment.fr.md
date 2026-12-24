@@ -8,6 +8,9 @@ description: "Deux façons de déployer Soaig : un control plane pour l'entrepri
 Les gateways tournent toujours près de vos API. Le control plane peut être partagé par l'entreprise, ou vivre avec un
 projet. Dans les deux cas, votre trafic ne passe jamais par lui.
 
+!!! warning "Pas prêt pour la production avant la version 1.0"
+    Les versions avant la 1.0 servent à essayer Soaig. Voir la [feuille de route](roadmap.md).
+
 ## Choisir
 
 | | Control plane centralisé | Dans le cluster du projet |
@@ -171,6 +174,9 @@ Le [chart Helm](https://github.com/soaig-org/soaig-charts/tree/main/charts/soaig
 - **L'Admin API reste à l'intérieur** : c'est un service privé du cluster.
 
 ### Installer le chart
+
+!!! note "Le chart installe la version 0.4.0"
+    Les plugins et les réglages arrivés avec la version 0.5.0 ne sont pas encore dans le chart.
 
 Remplacez l'adresse par celle de votre base :
 

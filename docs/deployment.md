@@ -8,6 +8,9 @@ description: "Two ways to deploy Soaig: one control plane for the company, or on
 Gateways always run close to your APIs. The control plane can be shared by the company, or live with one project. In
 both cases, your traffic never goes through it.
 
+!!! warning "Not ready for production before version 1.0"
+    Versions before 1.0 are there to try Soaig. See the [roadmap](roadmap.md).
+
 ## Choose
 
 | | Central control plane | In the cluster of the project |
@@ -170,6 +173,9 @@ or later, and a PostgreSQL database that already exists.
 - **The Admin API stays inside**: it is a private service of the cluster.
 
 ### Install the chart
+
+!!! note "The chart installs version 0.4.0"
+    The plugins and the settings that came with version 0.5.0 are not in the chart yet.
 
 Replace the address with the one of your database:
 

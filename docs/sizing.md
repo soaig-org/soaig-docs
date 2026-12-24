@@ -6,7 +6,7 @@ description: "How many Soaig gateways, CPUs and how much memory for your traffic
 # Size your infrastructure
 
 Give your traffic, and the calculator estimates the gateways that you need. It uses our own measurements, listed
-[below](#the-measurements). **It is an estimate, not a promise**: test with your own traffic before you go to production.
+[below](#the-measurements). **It is an estimate, not a promise**: test with your own traffic.
 
 <!-- diagram: sizing -->
 
@@ -39,6 +39,7 @@ and <!-- abaques: tls-new-connection --> when each request opened a new one.
 3. This time, multiplied by the requests per second at peak and divided by the speed of your CPUs, gives the CPUs that are busy.
 4. They are shared between gateways that stay under the highest use, then the spare ones are added.
 5. The memory is twice the highest peak that we measured with 5,000 connections and as many CPUs or fewer, rounded up to 256 MB.
+   With the WAF, the calculator gives no memory: measure it with your own traffic before you set a limit.
 
 For a gateway with 2 CPUs and no measurement for it, we take the one with 4 CPUs: each CPU did less work there, so the estimate is on the safe side.
 The nine plugins were only measured with two workers.
@@ -61,7 +62,7 @@ We have not measured how much CPU and memory they need, so the calculator says n
 - **The other plugins**, the AI ones included. The test with nine plugins was not made to find the limit of the gateway: it may do better.
 - **The WAF on attacks and large bodies.** Its cost depends on the number of values to inspect.
 
-Once in production, [watch the load of the workers](operations.md#watch-the-load): it tells you when to add a gateway.
+Then [watch the load of the workers](operations.md#watch-the-load): it tells you when to add a gateway.
 
 ## The measurements
 

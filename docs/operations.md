@@ -1,9 +1,12 @@
 ---
-title: "Run the gateway in production: TLS, health"
+title: "Operate the gateway: TLS, health, quotas"
 description: "Operate Soaig: health checks, HTTPS certificates by host, quotas shared between gateways, load balancers and settings."
 ---
 
 # Operating Soaig
+
+!!! warning "Not ready for production before version 1.0"
+    Versions before 1.0 are there to try Soaig. See the [roadmap](roadmap.md).
 
 ## Health checks
 

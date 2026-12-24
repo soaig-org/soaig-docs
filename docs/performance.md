@@ -159,8 +159,8 @@ more requests, on the same machine a few hours apart:
 - Give the gateway more CPUs.
 
 Median of 3 rounds of 10 seconds, in the night of December 23 to 24, 2026, on the same machine as above, with the plugin in the mode
-`block` and its other settings by default. Four CPUs means four workers. No request failed. In another test of the same night, a few
-changes earlier, the engine used up to 170 MB of memory with one worker, and 195 MB with four. Attacks and large bodies are not measured.
+`block` and its other settings by default. Four CPUs means four workers. No request failed. Attacks,
+large bodies and the memory are not measured here: watch the memory with your own traffic.
 
 To run it yourself:
 
