@@ -1,0 +1,108 @@
+---
+title: "Changelog: what each version brings"
+description: "Every version of Soaig, the open source API and AI gateway, with its date and what it improves: new plugins, protection, portal and fixes."
+---
+
+# Changelog
+
+What each version of Soaig brings, the newest first. Before you update, read
+[what to check](operations.md#update). To know what comes next, see the [roadmap](roadmap.md).
+
+## 0.5.0
+
+*December 24, 2026.* One plugin makes Soaig the gateway of your AI models. It also stops floods and repeated attacks, and tells what each
+call costs.
+
+**New**
+
+- **AI models**: [`llm-proxy`](plugins/ai.md#llm-proxy) brings its own paths, and another provider answers when the first one fails.
+  [`llm-cache`](plugins/ai.md#llm-cache) gives an answer again without paying for it twice.
+- **Protection**: [bans](plugins/security.md#ban), a [limit of the requests in progress](plugins/traffic.md#connection-limiting) and
+  [countries](plugins/security.md#geoip).
+- **Traffic**: [JSON changed by filters of jq](plugins/transformation.md#data-mapper), [answers kept in
+  memory](plugins/traffic.md#response-cache), [accounts of a SaaS](plugins/access.md#upstream-auth) and [a price for each
+  call](plugins/traffic.md#pricing).
+- **Administration**: a switch for each service and route, the [order of the plugins](plugins/order.md), and the [plugins of each
+  workspace](admin-api.md#choose-the-plugins-of-a-workspace).
+- **Monitoring**: Soaig [finds the problems](monitoring.md) and tells you by email, in Prometheus or through your AI agent.
+
+**Faster**
+
+- The [WAF](performance.md#the-impact-of-the-waf) has a new engine, in Rust, that only starts when a route uses it.
+- The image of the gateway is [about half the size](architecture.md#small-on-purpose).
+
+**Fixed**
+
+- The plugins that send logs and traces no longer lose entries under heavy traffic, or when their receiver is away for a few seconds.
+
+[All the notes of 0.5.0](https://github.com/soaig-org/soaig-core/releases/tag/v0.5.0)
+
+## 0.4.0
+
+*December 23, 2026.* The gateway stops attacks before they reach your APIs, and relays gRPC services.
+
+**New**
+
+- **Web application firewall**: the plugin [`waf`](plugins/security.md#waf) detects attacks with the rules of OWASP, then blocks them when
+  you decide. The portal shows [what it finds](portal.md#read-what-the-waf-finds).
+- **[gRPC services](operations.md#grpc-services)**, streams included.
+- **[Hosts reserved for a workspace](admin-api.md#reserve-hosts-for-a-workspace)**: another team cannot take them.
+- **Gateways that need care**: the portal and Prometheus show the ones that are out of date, and [the ones that are
+  full](operations.md#watch-the-load).
+- **Portal**: a summary of the workspaces, and an editor for their YAML that shows the errors.
+
+**Fixed**
+
+- `X-Forwarded-Port` holds the port that the client called.
+- The gateway only relays the header `Upgrade` for WebSocket, which makes it safer.
+
+[All the notes of 0.4.0](https://github.com/soaig-org/soaig-core/releases/tag/v0.4.0)
+
+## 0.3.0
+
+*December 22, 2026.* The first AI features arrive, and one control plane can serve several projects.
+
+**New**
+
+- **[LLM gateway](ai-gateway.md#llm-gateway)**: calls to OpenAI, Anthropic or a compatible service with a key that stays in the gateway, and
+  an amount of tokens for each consumer.
+- **[Your APIs as tools for AI agents](ai-gateway.md#exposing-an-api-in-one-click)**, over MCP, with answers shown as a table in the chat
+  applications that support [MCP Apps](ai-gateway.md#mcp-apps).
+- **[Clusters](deployment.md#separate-the-projects)**: the gateways of a project only receive its workspaces.
+- **[Single sign-on](admin-api.md#single-sign-on)** to the portal, with the accounts of your company.
+- **[Timeouts and retries](operations.md#timeouts-and-retries)** for each route.
+- **Portal**: a map of the infrastructure, and a page to offer a service to AI agents.
+
+[All the notes of 0.3.0](https://github.com/soaig-org/soaig-core/releases/tag/v0.3.0)
+
+## 0.2.0
+
+*December 22, 2026.* You manage the gateways from a portal, and Soaig runs in Kubernetes.
+
+**New**
+
+- **[Admin portal](portal.md)**, in the image of the control plane.
+- **[Users](admin-api.md#users-and-roles)**, with a role in each workspace, and an audit log of every change.
+- **Plugins** `mock`, to answer in place of an API, and `fluent-bit`, to send the logs to Fluent Bit.
+- **[Largest body](operations.md#largest-request-body)** for each service.
+- **Kubernetes** identifies its gateways, without certificates to distribute.
+
+**Fixed**
+
+- A request that names two hosts is refused. This makes the gateway safer.
+- The quotas shared through Redis or Valkey stay exact when a request is refused, or when Redis fails.
+
+[All the notes of 0.2.0](https://github.com/soaig-org/soaig-core/releases/tag/v0.2.0)
+
+## 0.1.0
+
+*December 21, 2026.* The first version: an API gateway on OpenResty and Lua, with a control plane in Go.
+
+**New**
+
+- **13 plugins**: API keys, JWT, groups, quotas, CORS, transformations, logs, metrics and traces.
+- **[Health checks](operations.md#health-checks)**, [certificates by host](operations.md#https), and quotas shared through Redis or Valkey.
+- **[Admin API](admin-api.md)**, workspaces and declarative files.
+- **Gateways that keep serving** without control plane or database.
+
+[All the notes of 0.1.0](https://github.com/soaig-org/soaig-core/releases/tag/v0.1.0)
