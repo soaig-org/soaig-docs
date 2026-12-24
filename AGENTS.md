@@ -56,7 +56,7 @@ Both checks must pass before a pull request. CI runs the same ones. Never skip a
 
 ## When a version of soaig-core is released
 
-Update, in both languages: the tag in `getting-started`, the version in `features`, the state in `roadmap` and in
+Update, in both languages: the `changelog`, the tag in `getting-started`, the version in `features`, the state in `roadmap` and in
 `diagrams/roadmap.html`, then the pages of the features that changed. For the plugins, set `VERSION` in
 `tools/plugins.py`, run it, and give a new plugin its part in the page of its chapter, in `docs/plugins/`. For the portal, set `VERSION` in
 `tools/screenshots/capture.py`, run it, and read `docs/portal.md` again next to the new images.

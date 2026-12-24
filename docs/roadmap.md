@@ -6,7 +6,7 @@ description: "The Soaig roadmap: API gateway, admin portal, AI gateway and WAF a
 # Roadmap
 
 Soaig is built step by step, in this order. No date is announced: a step is released when it works.
-The [features](features.md) page says what already works.
+The [features](features.md) page says what already works, and the [changelog](changelog.md) what each version brought.
 
 <!-- diagram: roadmap -->
 

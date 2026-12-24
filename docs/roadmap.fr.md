@@ -6,7 +6,7 @@ description: "La feuille de route de Soaig : l'API Gateway, le portail, l'AI Gat
 # Feuille de route
 
 Soaig se construit étape par étape, dans cet ordre. Aucune date n'est annoncée : une étape sort quand elle marche.
-La page [Fonctionnalités](features.md) dit ce qui marche déjà.
+La page [Fonctionnalités](features.md) dit ce qui marche déjà, et le [changelog](changelog.md) ce que chaque version a apporté.
 
 <!-- diagram: roadmap -->
 
