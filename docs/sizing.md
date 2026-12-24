@@ -30,6 +30,8 @@ and <!-- abaques: tls-new-connection --> when each request opened a new one.
 - **Let the clients keep their connections.** Browsers do. Look at your scripts and at your load balancer.
 - **Prefer an ECDSA certificate.** We measured with P-256, in TLS 1.3 and without resuming a session. With an RSA certificate of 2048 bits, the
   gateway opened about three times fewer connections: count three times more CPUs for the new connections.
+- **A post-quantum key exchange costs a little more.** With X25519MLKEM768 instead of X25519, the gateway opened 9% fewer connections on one CPU
+  and 13% fewer on four. Many recent clients ask for it.
 
 ## How it is computed
 
@@ -39,7 +41,7 @@ and <!-- abaques: tls-new-connection --> when each request opened a new one.
 3. This time, multiplied by the requests per second at peak and divided by the speed of your CPUs, gives the CPUs that are busy.
 4. They are shared between gateways that stay under the highest use, then the spare ones are added.
 5. The memory is twice the highest peak that we measured with 5,000 connections and as many CPUs or fewer, rounded up to 256 MB.
-   With the WAF, the calculator gives no memory: measure it with your own traffic before you set a limit.
+   With the WAF, this needs version 0.6.0 or later: the engine of 0.5.0 takes much more memory.
 
 For a gateway with 2 CPUs and no measurement for it, we take the one with 4 CPUs: each CPU did less work there, so the estimate is on the safe side.
 The nine plugins were only measured with two workers.
@@ -59,7 +61,10 @@ We have not measured how much CPU and memory they need, so the calculator says n
 - **Large bodies and slow APIs.** Our test API sends a tiny answer at once. The size of the answers only gives the network that you
   need: it does not change the number of CPUs.
 - **Connections that stay open**, such as WebSocket or the answers of an LLM. Watch the memory and the connections.
-- **The other plugins**, the AI ones included. The test with nine plugins was not made to find the limit of the gateway: it may do better.
+- **The small loss of 0.6.0 on small answers.** Over HTTP, this version serves 4 to 7% fewer small answers than 0.5.0 on one CPU, and about 3% fewer
+  on four. The throughput without the WAF and without HTTPS comes from 0.5.0.
+- **The other plugins**, the AI ones included. `geoip` and `data-mapper` are measured below, but not in the calculation: the cost of
+  `data-mapper` depends on your filters. The test with nine plugins was not made to find the limit of the gateway: it may do better.
 - **The WAF on attacks and large bodies.** Its cost depends on the number of values to inspect.
 
 Then [watch the load of the workers](operations.md#watch-the-load): it tells you when to add a gateway.

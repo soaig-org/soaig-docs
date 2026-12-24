@@ -30,6 +30,8 @@ et <!-- abaques: tls-new-connection --> quand chaque requête en ouvrait une nou
 - **Laissez les clients garder leurs connexions.** Les navigateurs le font. Regardez vos scripts et votre répartiteur de charge.
 - **Préférez un certificat ECDSA.** Nous avons mesuré avec P-256, en TLS 1.3 et sans reprise de session. Avec un certificat RSA de 2048 bits, la
   gateway a ouvert environ trois fois moins de connexions : comptez trois fois plus de CPU pour les nouvelles connexions.
+- **Un échange de clés post-quantique coûte un peu plus.** Avec X25519MLKEM768 au lieu de X25519, la gateway a ouvert 9 % de connexions en
+  moins sur un CPU et 13 % sur quatre. Beaucoup de clients récents le demandent.
 
 ## Le calcul
 
@@ -39,7 +41,7 @@ et <!-- abaques: tls-new-connection --> quand chaque requête en ouvrait une nou
 3. Ce temps, multiplié par les requêtes par seconde en pointe et divisé par la vitesse de vos CPU, donne les CPU occupés.
 4. Ils sont répartis entre des gateways qui restent sous l'utilisation maximale, puis celles de secours sont ajoutées.
 5. La mémoire est le double du plus haut pic mesuré avec 5 000 connexions et autant de CPU ou moins, arrondi aux 256 Mo supérieurs.
-   Avec le WAF, le calculateur ne donne pas de mémoire : mesurez-la avec votre trafic avant de fixer une limite.
+   Avec le WAF, il faut la version 0.6.0 ou une plus récente : le moteur de la 0.5.0 prend beaucoup plus de mémoire.
 
 Pour une gateway de 2 CPU sans mesure propre, nous prenons celle de 4 CPU : chaque CPU y a fait moins de travail, l'estimation reste donc prudente.
 Les neuf plugins n'ont été mesurés qu'avec deux workers.
@@ -59,7 +61,10 @@ Nous n'avons pas mesuré le CPU et la mémoire qu'il leur faut : le calculateur 
 - **Les gros corps et les API lentes.** Notre API de test envoie aussitôt une réponse minuscule. La taille des réponses ne donne que le
   réseau nécessaire : elle ne change pas le nombre de CPU.
 - **Les connexions qui restent ouvertes**, comme WebSocket ou les réponses d'un LLM. Surveillez la mémoire et les connexions.
-- **Les autres plugins**, y compris ceux de l'IA. Le test à neuf plugins ne cherchait pas la limite de la gateway : elle peut faire mieux.
+- **La petite perte de la 0.6.0 sur les petites réponses.** En HTTP, cette version sert 4 à 7 % de petites réponses en moins que la 0.5.0 sur un CPU,
+  et environ 3 % de moins sur quatre. Le débit sans WAF et sans HTTPS vient de la 0.5.0.
+- **Les autres plugins**, y compris ceux de l'IA. `geoip` et `data-mapper` sont mesurés plus bas, mais pas dans le calcul : le coût de
+  `data-mapper` dépend de vos filtres. Le test à neuf plugins ne cherchait pas la limite de la gateway : elle peut faire mieux.
 - **Le WAF face aux attaques et aux gros corps.** Son coût dépend du nombre de valeurs à inspecter.
 
 Ensuite, [surveillez la charge des workers](operations.md#surveiller-la-charge) : elle vous dit quand ajouter une gateway.
