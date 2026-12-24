@@ -250,6 +250,8 @@ de version plus récente.
     - Une gateway dont le certificat expire perd aussitôt son control plane. Son trafic continue.
     - Mettez à jour tous les control planes ensemble. Un control plane en 0.4.0 refuse tout changement d'un workspace qui réserve
       des hôtes et contient une route sans hôte, ce que la 0.5.0 accepte.
+    - Dans votre propre règle Prometheus, comparez les connexions à 40 % de leur limite : un seuil plus haut n'avertit jamais.
+    - Pour revenir à la 0.4.0, restaurez la base que vous avez sauvegardée avant la mise à jour.
 
 !!! warning "De la 0.3.0 à la 0.4.0"
     - Attendez que toutes les gateways soient en 0.4.0 avant d'ajouter le plugin `waf` ou un service gRPC.

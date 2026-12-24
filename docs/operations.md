@@ -242,6 +242,8 @@ and announces nothing. A development version or a pre-release does not look for 
     - A gateway whose certificate expires loses its control plane at once. Its traffic goes on.
     - Update all the control planes together. A control plane in 0.4.0 refuses every change of a workspace that reserves
       hosts and has a route without a host, which 0.5.0 accepts.
+    - Compare the connections with 40% of their limit in your own Prometheus rule: a higher threshold never warns.
+    - To go back to 0.4.0, restore the database that you saved before the update.
 
 !!! warning "From 0.3.0 to 0.4.0"
     - Wait until every gateway runs 0.4.0 before you add the plugin `waf` or a gRPC service.
