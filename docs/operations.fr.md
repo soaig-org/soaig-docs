@@ -237,6 +237,21 @@ de version plus récente.
 4. N'utilisez les nouveaux plugins et réglages qu'une fois toutes les gateways à jour. Une gateway plus ancienne refuse
    une configuration qui en contient, et garde la précédente.
 
+!!! warning "De la 0.5.0 à la 0.6.0"
+    - Si vous utilisez le plugin `waf`, mettez à jour vos gateways : son moteur prend maintenant une quantité de mémoire bornée,
+      quel que soit le nombre de connexions.
+    - Attendez que toutes les gateways soient en 0.6.0 avant d'activer le mode [sous attaque](plugins/security.md#under-attack).
+    - Le journal d'accès s'écrit par blocs : une ligne arrive jusqu'à une seconde après sa requête.
+    - Attendez aussi avant d'[installer un plugin](marketplace.md) : une gateway plus ancienne refuse une configuration qui l'utilise.
+    - Si vous réglez `SOAIG_PLUGINS` vous-même, ajoutez `installed` pour accepter les plugins de la marketplace : la valeur par défaut est
+      maintenant `bundled,installed`.
+    - Un plugin de `/etc/soaig/plugins` qui porte le nom d'un plugin de l'image le remplace maintenant. Avant, la gateway ne démarrait
+      pas.
+    - Chaque réponse en cours prend environ 14 Ko de plus dans la gateway, qui transmet les grosses plus vite.
+    - Une date dans un fichier déclaratif, comme `anthropic-version: 2023-06-01`, reste maintenant le texte que vous avez écrit. Corrigez à
+      la main une valeur déjà changée.
+    - Pour revenir à la 0.5.0, restaurez la base que vous avez sauvegardée avant la mise à jour.
+
 !!! warning "De la 0.4.0 à la 0.5.0"
     - Attendez que toutes les gateways soient en 0.5.0 avant d'ajouter un nouveau plugin, `fallbacks` ou un
       `llm-proxy` avec `paths`. Attendez aussi avant

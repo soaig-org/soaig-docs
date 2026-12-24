@@ -19,7 +19,7 @@ au même moment, que vous le rattachiez au service, à la route ou au consumer.
 | 2 | `cors` | Répond aux navigateurs, qui demandent sans clé |
 | 3 | `ban`, `connection-limiting`, `ip-restriction`, puis `geoip` | Refusent une adresse ou un pays avant tout autre travail |
 | 4 | `jwt`, puis `key-auth` | Trouvent qui appelle : le consumer est connu à partir d'ici |
-| 5 | `acl` | Vérifie les droits du consumer |
+| 5 | `acl`, puis `under-attack` | Vérifient les droits du consumer, puis limitent les clients inconnus |
 | 6 | `request-size-limiting`, puis `rate-limiting` | Refusent ce qui est trop gros, puis ce qui vient trop souvent |
 | 7 | `waf` | Inspecte ce qui reste, car c'est lui qui coûte le plus |
 | 8 | `mcp` | Transforme l'appel d'un outil en requête |

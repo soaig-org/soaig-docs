@@ -1,19 +1,61 @@
 ---
 title: "Marketplace de plugins pour API Gateway"
-description: "La marketplace de Soaig : un catalogue de plugins officiels et de la communauté sur GitHub, et comment ajouter le vôtre. Ouverture avec la v1.0."
+description: "Installez un plugin de Soaig sur toutes les gateways depuis le portail, sans redémarrage : un catalogue signé, sur GitHub. La communauté arrive avec la v1.0."
 ---
 
 # Marketplace
 
-!!! note "Prévu : ouverture à la communauté avec la v1.0"
-    Le catalogue attend que l'interface des plugins soit stable, pour qu'une mise à jour de Soaig ne
-    casse pas les plugins de la communauté. Rien de cette page n'est encore disponible.
+La marketplace est un catalogue de plugins, dans un [dépôt Git](https://github.com/soaig-org/soaig-marketplace). Depuis la version 0.6.0, un
+administrateur installe un plugin depuis ce catalogue sur toutes les gateways, sans redémarrage et sans construire d'image.
 
-La marketplace est un dépôt Git qui contient une seule liste, `plugins.yaml` : les plugins officiels et ceux de la
-communauté. Le code d'un plugin reste dans le dépôt de son auteur, qui en garde la propriété et la
-maintenance.
+Les plugins officiels sont aussi dans l'image de la gateway : la marketplace sert à changer la version de l'un d'eux sans attendre la
+prochaine version de Soaig.
+
+!!! note "Prévu : ouverture à la communauté avec la v1.0"
+    Le catalogue n'a que des plugins officiels pour l'instant. Il attend que l'interface des plugins soit stable, pour qu'une mise à jour de
+    Soaig ne casse pas les plugins de la communauté.
+
+## Installer un plugin
+
+Mettez d'abord le control plane et **toutes les gateways** en 0.6.0 : une gateway plus ancienne refuse une configuration qui utilise un
+plugin installé. Ouvrez ensuite la page [**Marketplace**](portal.md#installer-un-plugin) du portail, ou utilisez
+l'[Admin API](admin-api.md) :
+
+```bash
+curl -X PUT http://localhost:8001/v1/installed-plugins/mock \
+  -H "Authorization: Bearer $SOAIG_ADMIN_TOKEN" -d '{}'
+```
+
+- **La version la plus récente qui fonctionne avec votre Soaig** est installée. Ajoutez `"version"` pour en choisir une autre, même plus
+  ancienne.
+- **Seul le control plane a besoin d'Internet.** Il télécharge le paquet, vérifie sa signature et le donne aux gateways, qui la vérifient
+  de nouveau.
+- **Le plugin installé remplace celui de l'image** qui porte le même nom. Il ne fait rien tant qu'un workspace, un service ou une route ne
+  l'utilise pas.
+- **Rien ne se met à jour sans vous.** Après une mise à jour de Soaig, regardez aussi les versions de vos plugins.
+- **Un changement qui casserait une configuration est refusé**, et rien ne change.
+
+`DELETE` sur la même adresse désinstalle le plugin : les gateways reprennent celui de leur image, si elle en a un. Un plugin qui
+n'existerait plus est gardé tant qu'une configuration ou la liste d'un workspace le nomme.
+
+Une gateway [sans control plane](deployment.md#sans-control-plane) utilise `soaigctl plugin install`, dans une image faite à partir de la
+nôtre ou dans un volume.
+
+## Utiliser un autre catalogue
+
+| Réglage | Ce qu'il fait |
+| --- | --- |
+| `SOAIG_MARKETPLACE` | Sur le control plane : l'adresse de votre propre catalogue, ou un dossier qui le contient avec ses paquets, pour un réseau sans Internet. `off` n'installe rien |
+| `SOAIG_MARKETPLACE_KEYS` | Sur le control plane et sur toutes les gateways : des fichiers avec les clés publiques des autres marketplaces auxquelles vous faites confiance |
+
+!!! warning "Donnez d'abord la clé à toutes les gateways"
+    Une gateway qui n'a pas la clé refuse toute nouvelle configuration dès qu'un tel plugin est installé. Toute personne qui a la clé privée
+    peut exécuter du code dans vos gateways.
 
 ## Ajouter votre plugin
+
+La marketplace s'ouvre à la communauté avec la v1.0. Le code d'un plugin reste dans le dépôt de son auteur, qui en garde la propriété et la
+maintenance. Voici comment cela se passera :
 
 1. **Écrivez-le** : créez un dépôt public depuis
    [soaig-plugin-template](https://github.com/soaig-org/soaig-plugin-template), avec des tests et une licence.
@@ -36,13 +78,6 @@ plugins:
 Le commit est exact. Si vous modifiez votre dépôt, rien ne change pour les utilisateurs sans une nouvelle pull
 request. Le [guide de la marketplace](https://github.com/soaig-org/soaig-marketplace/blob/main/CONTRIBUTING.md), en
 anglais, détaille chaque étape et ce que la relecture refuse.
-
-## Installer un plugin
-
-- **Trouver** : le portail d'admin et la ligne de commande lisent le même catalogue.
-- **Installer** : le control plane télécharge le paquet, le vérifie et le transmet aux gateways, qui ne
-  contactent jamais GitHub. Chaque gateway vérifie de nouveau la signature.
-- **Votre propre catalogue** : une entreprise peut tenir une marketplace privée au même format.
 
 ## Officiel ou communauté
 

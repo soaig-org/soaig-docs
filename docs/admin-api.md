@@ -46,6 +46,9 @@ They live under `/v1/workspaces/{workspace}/`. Each one can be listed, created, 
 `PUT /v1/workspaces/{workspace}/config` applies a whole file at once. With `?dry_run=true`, it only lists
 the changes.
 
+`/v1/workspaces/{workspace}/alerts` says who [receives the problems by email](monitoring.md#receive-an-email), and
+`/v1/workspaces/{workspace}/status-page` opens a [public status page](monitoring.md#publish-a-status-page).
+
 ## Users and roles
 
 Each person gets an account, with a role in each workspace. The role of the workspace `*` applies to all of them.

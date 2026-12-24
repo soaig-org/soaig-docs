@@ -10,7 +10,7 @@ Le portail est l'interface web de Soaig. Vous y suivez le trafic de vos gateways
 
 <!-- screenshot: fleet | La page Flotte : requêtes par seconde, erreurs et état de trois gateways -->
 
-Les copies d'écran montrent la version 0.5.0, avec les API d'une boutique imaginaire. Cliquez sur l'une d'elles pour la
+Les copies d'écran montrent la version 0.6.0, avec les API d'une boutique imaginaire. Cliquez sur l'une d'elles pour la
 voir en grand.
 
 ## Se connecter
@@ -40,8 +40,8 @@ Le menu de gauche a trois parties :
 - **Flotte**, **Infrastructure**, **Sécurité**, **Quotas** et **Clusters** : les gateways, leur trafic, les attaques qu'elles
   trouvent, les tokens de LLM qu'elles comptent, et ce qu'elles servent.
 - **Workspace** : les API et leurs règles. La liste, en haut, change de workspace.
-- **Utilisateurs** et **Journal d'audit** : qui peut faire quoi, et qui l'a fait. Seul un administrateur voit
-  **Utilisateurs**.
+- **Utilisateurs**, **Alertes par email**, **Marketplace** et **Journal d'audit** : qui peut faire quoi, qui est prévenu d'un problème,
+  les plugins à installer, et qui a changé quoi. Seul un administrateur voit les trois premiers.
 
 En bas, une ligne indique la version active de la configuration et le nombre de gateways qui l'utilisent. Après chaque
 changement, elle passe au vert quand toutes sont synchronisées, en quelques secondes.
@@ -200,6 +200,17 @@ Les gateways gardent ces résultats en mémoire, et une gateway qui redémarre o
 pour recevoir une alerte, utilisez la métrique `soaig_waf_requests_total` dans Prometheus, ou envoyez les journaux avec
 `http-log` ou `fluent-bit`.
 
+### Tenir pendant une attaque
+
+Quand une attaque vient de nombreuses adresses à la fois, ouvrez la page **Sécurité** et choisissez **Mode sous attaque…**. Les clients
+avec une clé valide passent comme d'habitude, et les autres sont ralentis, ou tous refusés si vous préférez.
+
+<!-- screenshot: under-attack | La fenêtre qui active le mode : quand il s'arrête, et ce qui arrive aux clients sans clé -->
+
+Le mode s'arrête seul après une heure, sauf si vous choisissez une autre durée. D'ici là, un avis sur la même page compte les requêtes
+refusées, et permet d'arrêter le mode ou de le prolonger d'une heure. Voyez le plugin
+[`under-attack`](plugins/security.md#under-attack).
+
 ### Suivre les quotas de tokens
 
 Quand le plugin [`token-budget`](plugins/ai.md#token-budget) limite les appels à vos modèles, la page **Quotas** montre ce que chaque
@@ -276,6 +287,36 @@ Un plugin utilisé ne peut pas quitter la liste : supprimez-le d'abord du worksp
 
 <!-- screenshot: workspace | Les plugins qu'un workspace peut utiliser -->
 
+### Publier une page de statut
+
+L'onglet **Page de statut** ouvre une page publique avec l'état des services que vous choisissez. Vos clients ont besoin de son lien, et
+d'aucun compte.
+
+<!-- screenshot: status-page | La page de statut d'un workspace : son lien, son titre et les services qu'elle montre -->
+
+Elle demande `SOAIG_MONITORING=on` sur le control plane. Lisez [ce qu'elle montre, et comment l'ouvrir au
+public](monitoring.md#publier-une-page-de-statut).
+
+## Recevoir les problèmes par e-mail
+
+La page **Alertes par email** choisit qui reçoit un e-mail quand un problème commence et quand il se termine, pour tous les workspaces et
+pour le control plane. L'onglet du même nom, sur la page d'un workspace, le fait pour ce workspace, et ses éditeurs peuvent s'en servir.
+
+<!-- screenshot: alerts | Les alertes par e-mail : une adresse, et les problèmes qui méritent un e-mail -->
+
+Le serveur qui envoie les e-mails se règle [sur le control plane](monitoring.md#recevoir-un-e-mail).
+
+## Installer un plugin
+
+La page **Marketplace** liste les plugins de la [marketplace](marketplace.md) et ceux que vous avez installés. Choisissez **Installer**,
+puis une version : les gateways la chargent en quelques secondes, sans redémarrer. **Changer de version** permet aussi de revenir à une
+version plus ancienne.
+
+<!-- screenshot: marketplace | La marketplace : les plugins à installer, avec leur version et leur éditeur -->
+
+!!! warning "Mettez d'abord toutes les gateways à jour"
+    Une gateway plus ancienne que la 0.6.0 ne connaît pas les plugins installés, et refuse une configuration qui en utilise.
+
 ## Utilisateurs et rôles
 
 Un administrateur crée un compte pour chaque personne dans **Utilisateurs** : un identifiant, un prénom, un nom, une
@@ -299,11 +340,12 @@ connexion.
 ## Votre compte
 
 Votre nom, en haut de la page, ouvre votre compte. Vous y changez votre mot de passe, et vous y créez des jetons pour
-`soaigctl` et vos scripts.
+`soaigctl`, vos scripts et vos agents.
 
-<!-- screenshot: account | La page du compte, avec deux jetons personnels et leur date de fin -->
+<!-- screenshot: account | La page du compte, avec deux jetons personnels, ce qu'ils ouvrent et leur date de fin -->
 
-Un jeton a vos droits et une date de fin, à un an au plus. Comme une clé d'API, il ne s'affiche qu'une fois.
+Un jeton a tous vos droits, ou [ne fait que surveiller](monitoring.md#creer-un-jeton-qui-ne-fait-que-surveiller). Il a une date de
+fin, à un an au plus. Comme une clé d'API, il ne s'affiche qu'une fois.
 
 ## Qui a changé quoi
 
