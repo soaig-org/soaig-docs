@@ -10,7 +10,7 @@ Le portail est l'interface web de Soaig. Vous y suivez le trafic de vos gateways
 
 <!-- screenshot: fleet | La page Flotte : requêtes par seconde, erreurs et état de trois gateways -->
 
-Les copies d'écran montrent la version 0.4.0, avec les API d'une boutique imaginaire. Cliquez sur l'une d'elles pour la
+Les copies d'écran montrent la version 0.5.0, avec les API d'une boutique imaginaire. Cliquez sur l'une d'elles pour la
 voir en grand.
 
 ## Se connecter
@@ -37,15 +37,17 @@ dire qui s'en est servi. Une session se termine au bout de 12 heures, ou quand v
 
 Le menu de gauche a trois parties :
 
-- **Flotte**, **Infrastructure**, **Clusters** et **Sécurité** : les gateways, leur trafic, ce qu'elles servent, et les
-  attaques qu'elles trouvent.
+- **Flotte**, **Infrastructure**, **Sécurité**, **Quotas** et **Clusters** : les gateways, leur trafic, les attaques qu'elles
+  trouvent, les tokens de LLM qu'elles comptent, et ce qu'elles servent.
 - **Workspace** : les API et leurs règles. La liste, en haut, change de workspace.
 - **Utilisateurs** et **Journal d'audit** : qui peut faire quoi, et qui l'a fait. Seul un administrateur voit
   **Utilisateurs**.
 
 En bas, une ligne indique la version active de la configuration et le nombre de gateways qui l'utilisent. Après chaque
-changement, elle passe au vert quand toutes sont synchronisées, en quelques secondes. La langue et le thème, clair ou sombre, se
-règlent juste en dessous.
+changement, elle passe au vert quand toutes sont synchronisées, en quelques secondes.
+
+La barre du haut montre la version du control plane. Vous y choisissez la langue et le thème, clair ou sombre, et vous y ouvrez
+votre compte.
 
 <!-- screenshot: palette | La fenêtre de recherche, avec les objets dont le nom contient « orders » -->
 
@@ -59,6 +61,12 @@ réunies. La page se met à jour toute seule. Passez le pointeur sur la courbe p
 
 La courbe commence quand vous ouvrez le portail : il ne garde pas d'historique. Pour en avoir un, branchez
 [Prometheus et Grafana](integrations.md).
+
+Quand une route a le plugin [geoip](plugins/security.md#geoip), une carte montre combien de requêtes sont venues de chaque pays depuis
+une heure. Passez le pointeur sur un disque, ou sur une ligne du tableau, pour le lire. Les routes sans ce plugin ne sont pas
+comptées.
+
+<!-- screenshot: countries | La carte des requêtes par pays, depuis une heure -->
 
 En dessous, un résumé des workspaces montre d'abord ceux qui demandent une action. Vient ensuite la liste des gateways :
 
@@ -74,6 +82,10 @@ que le control plane : elles refusent une configuration qui utilise des fonction
 pour chaque cluster. Pour recevoir une alerte, voyez
 [Savoir quelles gateways sont en retard](integrations.md#savoir-quelles-gateways-sont-en-retard).
 
+Quand une version plus récente de Soaig est publiée, un bandeau en haut de chaque page donne le lien vers ses notes de version.
+Une fois fermé, il ne revient plus dans ce navigateur pour cette version. [Mettre à jour](operations.md#mettre-a-jour) explique
+comment le désactiver pour tout le monde.
+
 Choisissez une gateway pour voir son détail.
 
 <!-- screenshot: gateway | La page d'une gateway : son trafic, sa version, sa mémoire et la santé de ses cibles -->
@@ -86,7 +98,7 @@ trafic à `catalog-1`.
 **Infrastructure** dessine la plateforme sur une page : le control plane, les gateways, les services de chaque workspace et
 les consumers qui les utilisent.
 
-<!-- screenshot: infrastructure | La carte de l'infrastructure : trois gateways, les services de la boutique et un consumer actif -->
+<!-- screenshot: infrastructure | La carte de l'infrastructure : trois gateways, les services de la boutique et les consumers actifs -->
 
 Un service montre la dernière réponse 5xx des deux dernières minutes, ou les cibles en panne. Un consumer apparaît pendant
 cinq minutes après une requête faite avec sa clé ou son jeton. La liste, en haut, garde un seul workspace.
@@ -124,18 +136,28 @@ Choisissez **Créer**. Les gateways servent votre API quelques secondes plus tar
 Créez un **upstream** avec les adresses de votre API, puis choisissez-le dans le service. Activez son contrôle de santé :
 une adresse qui ne répond plus ne reçoit plus de trafic jusqu'à son retour.
 
+### Arrêter un service ou une route
+
+Les listes des services et des routes ont un interrupteur. Coupez-le, et les requêtes reçoivent un 503 quelques secondes plus
+tard. Un service arrêté arrête toutes ses routes. Rien n'est perdu : rallumez-le, et le trafic revient.
+
 ## Protéger une API
 
-Chaque règle est un [plugin](plugins.md). Sur la page d'une route, choisissez **Nouveau plugin**, puis le plugin voulu.
+Chaque règle est un [plugin](plugins.md). Sur la page d'une route, ouvrez l'onglet **Plugins**, choisissez **Ajouter un plugin**,
+puis le plugin voulu.
 
 <!-- screenshot: plugins | Le catalogue des plugins, par catégorie -->
 
-Un plugin s'applique à un service, à une route ou à un consumer. Sans aucun des trois, il s'applique à tout le trafic du
-workspace.
+Un service, un consumer et un workspace ont le même onglet. Un plugin du workspace s'applique à tout son trafic.
+
+L'onglet montre tout ce qui s'applique à cet endroit, du premier au dernier à s'exécuter, avec ce qui vient du service ou du
+workspace. Pour changer l'ordre, glissez un plugin ou utilisez ses flèches : voyez [Ordre des plugins](plugins/order.md).
+
+<!-- screenshot: order | Les plugins de la route « orders », du premier au dernier exécuté -->
 
 ### Demander une clé d'API
 
-1. Sur la page de la route, ajoutez le plugin `key-auth`. Les appels sans clé reçoivent alors une réponse `401`.
+1. Dans l'onglet **Plugins** de la route, ajoutez `key-auth`. Les appels sans clé reçoivent alors une réponse `401`.
 2. Dans **Consumers**, créez l'application qui appelle votre API.
 3. Sur sa page, choisissez **Nouvelle clé d'API**. Vous pouvez lui donner une date de fin.
 
@@ -168,12 +190,46 @@ ne quitte jamais la gateway.
 
 <!-- screenshot: attacks | Les attaques sur le catalogue : les règles les plus touchées et les dernières requêtes suspectes -->
 
+Quand une route a le plugin [geoip](plugins/security.md#geoip), une carte montre les pays d'où viennent ces requêtes, avec les
+adresses bannies. Choisissez un pays pour ne voir que ses requêtes.
+
 Quand vous savez qu'une requête est sans danger, choisissez **Ignorer…** à côté de sa règle. Le portail propose le champ, puis
 ajoute l'exception au plugin. Quand il ne reste que des attaques, passez le `mode` du plugin à `block`.
 
 Les gateways gardent ces résultats en mémoire, et une gateway qui redémarre oublie les siens. Pour un historique plus long, ou
 pour recevoir une alerte, utilisez la métrique `soaig_waf_requests_total` dans Prometheus, ou envoyez les journaux avec
 `http-log` ou `fluent-bit`.
+
+### Suivre les quotas de tokens
+
+Quand le plugin [`token-budget`](plugins/ai.md#token-budget) limite les appels à vos modèles, la page **Quotas** montre ce que chaque
+consumer a consommé aujourd'hui ou ce mois-ci, ce qui lui reste, et quand le compte revient à zéro. Les plus proches de leur limite
+viennent en premier.
+
+<!-- screenshot: quotas | Les quotas de tokens des consumers : un est épuisé, un autre presque -->
+
+**Bientôt épuisé** apparaît à partir de 80 % du quota, et **Épuisé** quand la gateway refuse les appels suivants. Pour donner plus de
+tokens à un consumer, choisissez le quota dans la dernière colonne. **Définir un quota** en crée un, pour tous ou pour un seul
+consumer.
+
+Un consumer apparaît après son premier appel du jour ou du mois. Les jours et les mois passés ne sont pas gardés.
+
+### Lire les coûts
+
+Quand le plugin [`pricing`](plugins/traffic.md#pricing) donne un prix à vos appels, la page **Coûts** montre ce que coûte le mois jusqu'ici, ce
+qu'il coûtera au même rythme, et ce qu'a coûté le mois précédent. Le menu affiche cette page dès qu'un premier appel a un prix.
+
+<!-- screenshot: costs | Les coûts du mois par consumer -->
+
+Regroupez les coûts par consumer, service, route ou workspace, et choisissez un nom pour voir chacune de ses routes et chacun de ses
+prix. **Exporter en CSV** donne le mois dans un fichier pour tableur. Les mois passés restent disponibles.
+
+### Changer le JSON d'une API
+
+Le formulaire du plugin [`data-mapper`](plugins/transformation.md#data-mapper) essaie votre filtre pendant que vous l'écrivez. Collez un
+exemple du JSON qui arrive : le résultat s'affiche à côté, ou la place de l'erreur. L'exemple n'est pas enregistré.
+
+<!-- screenshot: mapper | Un filtre qui raccourcit une commande, avec un exemple et son résultat -->
 
 ## Offrir une API aux agents IA
 
@@ -204,17 +260,30 @@ Un objet retiré d'une section est supprimé. Une section retirée en entier res
 ## Workspaces
 
 Un workspace a ses propres services, routes, consumers et plugins, pour une équipe ou un environnement. Choisissez
-**Gérer** à côté de la liste des workspaces pour en créer un. Seul un workspace vide peut être supprimé.
+la roue dentée à côté de la liste des workspaces pour en créer un. Seul un workspace vide peut être supprimé.
 
 La route d'un workspace peut prendre le trafic d'un autre, si les deux utilisent le même hôte et le même chemin. Pour
-l'éviter, un administrateur choisit **Hôtes** sur la ligne d'un workspace, puis **Limiter à certains hôtes**. Les autres
-workspaces ne peuvent plus utiliser ces hôtes, et le formulaire d'une route montre ceux qui sont autorisés. Voyez
+l'éviter, un administrateur ouvre le workspace, puis son onglet **Domaines**, et choisit ce qu'il sert :
+
+- **Tout le trafic** : une route sans hôte répond sur tous les domaines, sauf ceux des autres workspaces.
+- **Domaines précis** : une route sans hôte répond sur tous ceux-ci. Les autres workspaces ne peuvent plus les utiliser.
+
+Le formulaire d'une route montre les domaines de son workspace. Voyez
 [réserver des hôtes à un workspace](admin-api.md#reserver-des-hotes-a-un-workspace).
+
+L'onglet **Plugins autorisés** limite ce qu'une équipe peut utiliser. Sans choix, tous les plugins sont autorisés.
+Un plugin utilisé ne peut pas quitter la liste : supprimez-le d'abord du workspace.
+
+<!-- screenshot: workspace | Les plugins qu'un workspace peut utiliser -->
 
 ## Utilisateurs et rôles
 
-Un administrateur crée un compte pour chaque personne dans **Utilisateurs**, puis lui transmet son mot de passe. Elle peut
-le changer depuis son compte.
+Un administrateur crée un compte pour chaque personne dans **Utilisateurs** : un identifiant, un prénom, un nom, une
+adresse e-mail et un mot de passe. La personne se connecte avec l'identifiant ou l'adresse, et peut changer le mot de
+passe depuis son compte.
+
+Avec l'authentification unique, le prénom, le nom et l'adresse viennent du fournisseur d'identité, et sont relus à chaque
+connexion.
 
 <!-- screenshot: user | Les droits d'un utilisateur : lecteur partout, éditeur dans deux workspaces -->
 
@@ -229,7 +298,7 @@ le changer depuis son compte.
 
 ## Votre compte
 
-Votre nom, en bas du menu, ouvre votre compte. Vous y changez votre mot de passe, et vous y créez des jetons pour
+Votre nom, en haut de la page, ouvre votre compte. Vous y changez votre mot de passe, et vous y créez des jetons pour
 `soaigctl` et vos scripts.
 
 <!-- screenshot: account | La page du compte, avec deux jetons personnels et leur date de fin -->

@@ -5,7 +5,7 @@ description: "Open your APIs to AI agents over MCP, call LLM providers with a ke
 
 # AI plugins
 
-`mcp` opens your APIs to AI agents. The three others work together, on a service that calls a model: [AI
+`mcp` opens your APIs to AI agents. The others work together, in front of a model: [AI
 gateway](../ai-gateway.md#llm-gateway) shows a complete example. None of them applies to a whole workspace.
 
 ## mcp
@@ -57,6 +57,10 @@ plugins:
 ```
 
 <!-- settings: llm-proxy -->
+
+With `paths`, the plugin needs no service and no route, and only takes `providers`: the [list of the
+providers](../ai-gateway.md#what-soaig-creates-for-you), in the order to try them. On a service, it takes the other settings, and `fallbacks` names the [other
+providers](../ai-gateway.md#when-a-provider-fails), 4 at most.
 
 Only the calls whose tokens can be counted pass. The key would also open the files and the batches of your account: those are
 refused.
@@ -136,3 +140,30 @@ plugins:
 | Answer | Reason |
 | --- | --- |
 | 429 `token_budget_exceeded` | Nothing is left. `Retry-After` gives the seconds before the next window |
+
+## llm-cache
+
+<!-- plugin: llm-cache -->
+
+The provider is not called, and the answer costs no token. It needs `llm-proxy`.
+
+```yaml
+plugins:
+  - name: openai-cache
+    plugin: llm-cache
+    service: openai
+    config:
+      ttl: 3600
+```
+
+<!-- settings: llm-cache -->
+
+It helps when the same request comes back: tests of an agent, embeddings of documents that did not change. It does not help a
+conversation, where each message makes a new request. One more space also makes a new request: Soaig never compares the meaning
+of two prompts, so a client never receives the answer to another question.
+
+Streams are kept too, and come back as streams. An answer that was cut is never kept, nor a call where the provider runs its own
+tools, such as a web search. A client that wants a new answer sends the header `Cache-Control: no-cache`.
+
+With `shared`, the answers are in clear in Redis: protect it with a password and TLS. If Redis stops, the calls go on to the
+provider.

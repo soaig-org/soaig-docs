@@ -9,7 +9,7 @@ It starts the published images with compose.yaml, fills them with an online shop
 traffic, then writes docs/assets/portal/<language>/<name>-<scheme>.webp. It needs Docker.
 
 Usage: tools/screenshots/capture.py [name...]
-Without a name, it takes all of them, in about six minutes: the chart of the fleet covers five.
+Without a name, it takes all of them, in about seven minutes: the chart of the fleet covers five.
 PLAYWRIGHT_CHROMIUM is the path of a browser, to use instead of the one of Playwright.
 """
 
@@ -32,12 +32,14 @@ from pathlib import Path
 from PIL import Image
 from playwright.sync_api import expect, sync_playwright
 
-VERSION = "0.4.0"
+VERSION = "0.5.0"
 HERE = Path(__file__).parent
 IMAGES = HERE.parents[1] / "docs/assets/portal"
 ADMIN_API = "http://localhost:18001"
 PORTAL = f"{ADMIN_API}/portal/"
 GATEWAY_PORTS = (18101, 18102, 18103)
+# One for each gateway: who calls the APIs through it.
+CALLERS = ("mobile-app", "web-shop", "acme")
 VARIANTS = list(itertools.product(("en", "fr"), ("light", "dark")))
 SCREEN = {"width": 1280, "height": 800}
 CHART_SECONDS = 310
@@ -49,6 +51,29 @@ ATTACKS = (
     "/catalog?search=%3Cscript%3Ealert(1)%3C/script%3E",
     "/catalog?image=../../../../etc/passwd",
 )
+
+# First addresses of large networks, which nobody uses, for their country.
+CLIENTS = (
+    *("90.0.0.0", "53.0.0.0", "90.0.0.0", "73.0.0.0", "90.0.0.0", "24.48.0.0", "82.64.0.0", "53.0.0.0"),
+    *("90.0.0.0", "73.0.0.0", "80.24.0.0", "90.0.0.0", "177.0.0.0", "133.0.0.0", "73.0.0.0", "49.32.0.0"),
+)
+# Kept for the documentation: the attacks come from nobody.
+ATTACKERS = ("192.0.2.14", "198.51.100.7", "203.0.113.66")
+FILTER = """{
+  id: .order.number,
+  total: ([.order.items[] | .price * .quantity] | add)
+}"""
+ORDER = """{
+ "order": {
+  "number": 42,
+  "items": [
+   {"price": 49.9, "quantity": 2},
+   {"price": 12.5, "quantity": 1}
+  ]
+ }}"""
+
+# How many times each person calls the model: 2,242 tokens a call, 100,000 a day for a person.
+MODEL_CALLS = {"emma": 50, "noah": 38, "lina": 17, "support-bot": 260}
 
 ADMIN_TOKEN = secrets.token_hex(24)
 PASSWORDS = {name: secrets.token_urlsafe(18) for name in ("camille", "lucas", "sarah")}
@@ -85,24 +110,26 @@ def sign_in(name):
 def fill():
     """Creates the shop as its team would do it, so that the audit log has a history.
 
-    Returns the session of the administrator and the API key of a consumer.
+    Returns the session of the administrator and the API key of each consumer that calls the gateways.
     """
     for workspace in (WORKSPACE, "staging"):
         call("POST", "/v1/workspaces", {"name": workspace})
-    rights = {
-        "camille": {"administrator": True},
-        "lucas": {"roles": {"*": "viewer", WORKSPACE: "editor", "staging": "editor"}},
-        "sarah": {"roles": {WORKSPACE: "viewer"}},
+    people = {
+        "camille": {"last_name": "Moreau", "administrator": True},
+        "lucas": {"last_name": "Bernard", "roles": {"*": "viewer", WORKSPACE: "editor", "staging": "editor"}},
+        "sarah": {"last_name": "Petit", "roles": {WORKSPACE: "viewer"}},
     }
-    for name, right in rights.items():
-        call("POST", "/v1/users", {"name": name, "password": PASSWORDS[name], **right})
+    for name, person in people.items():
+        profile = {"first_name": name.capitalize(), "email": f"{name}@example.com"}
+        call("POST", "/v1/users", {"name": name, "password": PASSWORDS[name], **profile, **person})
 
     camille, lucas = sign_in("camille"), sign_in("lucas")
     shop = f"/v1/workspaces/{WORKSPACE}"
     call("PUT", f"{shop}/config", (HERE / "shop.yaml").read_text(), camille)
-    for consumer in ("web-shop", "acme"):
-        call("POST", f"{shop}/keys", {"name": f"{consumer}-2026", "consumer": consumer}, lucas)
-    key = call("POST", f"{shop}/keys", {"name": "mobile-app-2026", "consumer": "mobile-app"}, lucas)["key"]
+    keys = {
+        consumer: call("POST", f"{shop}/keys", {"name": f"{consumer}-2026", "consumer": consumer}, lucas)["key"]
+        for consumer in (*CALLERS, *MODEL_CALLS)
+    }
     quota = {
         "name": "orders-quota",
         "plugin": "rate-limiting",
@@ -113,25 +140,48 @@ def fill():
     for name, days in (("ci-deployment", 90), ("laptop", 30)):
         expiry = time.strftime("%Y-%m-%dT00:00:00Z", time.gmtime(time.time() + days * 86_400))
         call("POST", "/v1/me/tokens", {"name": name, "expires_at": expiry}, camille)
-    return camille, key
+    return camille, keys
 
 
 def send_traffic(port, key):
     """Calls the APIs through a gateway, with a rate that goes up and down. Never returns."""
     usual = ["/orders/42", "/catalog/shoes", "/orders", "/catalog", "/payments/7"] * 12 + ["/payments/refunds"]
     paths = [path for attack in ATTACKS for path in (attack, *usual * 4)]
-    headers = {"Host": "api.example.com", "X-API-Key": key, "User-Agent": "mobile-app/3.2", "Accept": "*/*"}
+    headers = {"Host": "api.example.com", "X-API-Key": key, "User-Agent": "shop/3.2", "Accept": "*/*"}
+    clients, attackers = itertools.cycle(CLIENTS), itertools.cycle(ATTACKERS)
     connection = http.client.HTTPConnection("localhost", port)
     for path in itertools.cycle(paths):
         started = time.monotonic()
+        address = next(attackers if path in ATTACKS else clients)
         try:
-            connection.request("GET", path, headers=headers)
+            connection.request("GET", path, headers=headers | {"X-Forwarded-For": address})
             connection.getresponse().read()
         except OSError:
             connection.close()
             time.sleep(1)
         rate = 45 + 18 * math.sin(started / 40 + port) + 7 * math.sin(started / 13)
         time.sleep(max(0, 1 / rate - (time.monotonic() - started)))
+
+
+def is_known(connection, headers):
+    """Tells if the gateway has received the key of the consumer."""
+    connection.request("GET", "/assistant/token-budget", headers=headers)
+    response = connection.getresponse()
+    response.read()
+    return response.status == http.HTTPStatus.OK
+
+
+def call_model(keys):
+    """Uses the tokens of the consumers through one gateway: without Redis, each gateway counts alone."""
+    question = json.dumps({"model": "demo", "messages": [{"role": "user", "content": "Where is my order?"}]})
+    connection = http.client.HTTPConnection("localhost", GATEWAY_PORTS[0])
+    for consumer, calls in MODEL_CALLS.items():
+        headers = {"Host": "api.example.com", "X-API-Key": keys[consumer], "Content-Type": "application/json"}
+        while not is_known(connection, headers):
+            time.sleep(1)
+        for _ in range(calls):
+            connection.request("POST", "/assistant/chat/completions", question, headers)
+            connection.getresponse().read()
 
 
 # ===== Screens: each function brings a page to the state to show =====
@@ -157,7 +207,7 @@ def palette(page):
 
 def new_service(page):
     open_path(page, f"w/{WORKSPACE}/services/+new")
-    fields = page.locator("form input")
+    fields = page.locator("form input:not([type=checkbox])")
     fields.nth(0).fill("invoices")
     fields.nth(1).fill("invoices.internal")
     fields.nth(2).fill("8080")
@@ -165,6 +215,11 @@ def new_service(page):
 
 def route(page):
     open_path(page, f"w/{WORKSPACE}/routes/orders")
+
+
+def order(page):
+    open_path(page, f"w/{WORKSPACE}/routes/orders?tab=plugins")
+    page.locator("main li, main tbody tr").first.wait_for()
 
 
 def plugins(page):
@@ -208,6 +263,39 @@ def attacks(page):
     page.locator("main table").last.wait_for()
 
 
+def quotas(page):
+    open_path(page, f"quotas?workspace={WORKSPACE}")
+    expect(page.locator("tbody tr")).to_have_count(len(MODEL_CALLS), timeout=30_000)  # reported every 10 seconds
+
+
+def costs(page):
+    open_path(page, f"costs?workspace={WORKSPACE}")
+    page.locator("main table").first.wait_for()
+
+
+def countries(page):
+    open_path(page, "")
+    page.locator(".countries").wait_for()
+    page.locator(".countries").evaluate("section => scrollTo(0, section.offsetTop - 90)")
+
+
+def workspace(page):
+    open_path(page, f"workspaces/{WORKSPACE}?tab=allowed-plugins")
+    page.get_by_role("radio").last.check()
+
+
+def mapper(page):
+    open_path(page, f"w/{WORKSPACE}/plugins/+new?plugin=data-mapper")
+    page.get_by_role("checkbox", name=re.compile("^(Request|Requête)")).check()
+    trial = page.locator(".filter").first
+    trial.locator("textarea").nth(0).fill(FILTER)
+    trial.locator("textarea").nth(1).fill(ORDER)
+    expect(trial.locator("textarea").nth(2)).not_to_have_value("")
+    trial.locator("textarea").nth(2).focus()
+    trial.locator("textarea").nth(1).evaluate("example => example.scrollTo(0, 0)")
+    trial.evaluate("filter => scrollTo(0, filter.getBoundingClientRect().top + scrollY - 260)")
+
+
 def agents(page):
     open_path(page, f"w/{WORKSPACE}/services/catalog/+mcp")
     page.locator("textarea").fill((HERE / "catalog.openapi.yaml").read_text())
@@ -239,12 +327,18 @@ SCREENS = {
     "palette": palette,
     "service": new_service,
     "route": route,
+    "order": order,
     "plugins": plugins,
     "quota": quota,
     "configuration": configuration,
     "infrastructure": infrastructure,
     "agents": agents,
+    "mapper": mapper,
     "attacks": attacks,
+    "quotas": quotas,
+    "costs": costs,
+    "countries": countries,
+    "workspace": workspace,
     "user": user,
     "account": account,
     "key": key,
@@ -314,9 +408,10 @@ def main(names):
     fleet_screens = [name for name in FLEET_SCREENS if not names or name in names]
     try:
         compose("up", "--detach", "--wait", "postgres", "control-plane", "paris-1", "paris-2", "frankfurt-1", "apis")
-        token, key = fill()
-        for port in GATEWAY_PORTS:
-            threading.Thread(target=send_traffic, args=(port, key), daemon=True).start()
+        token, keys = fill()
+        for port, consumer in zip(GATEWAY_PORTS, CALLERS, strict=True):
+            threading.Thread(target=send_traffic, args=(port, keys[consumer]), daemon=True).start()
+        call_model(keys)
         with sync_playwright() as playwright:
             browser = playwright.chromium.launch(executable_path=os.environ.get("PLAYWRIGHT_CHROMIUM"))
             started = time.monotonic()

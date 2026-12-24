@@ -42,10 +42,7 @@
       "measures": [
         {"cpus": 1, "connections": 5000, "routes": 100, "plugins": ["correlation-id", "prometheus", "key-auth", "rate-limiting", "request-transformer", "response-transformer", "http-log", "fluent-bit", "opentelemetry"], "request": "GET", "tls": "off", "memory_mb": 208},
         {"cpus": 2, "connections": 5000, "routes": 100, "plugins": ["correlation-id", "prometheus", "key-auth", "rate-limiting", "request-transformer", "response-transformer", "http-log", "fluent-bit", "opentelemetry"], "request": "GET", "tls": "off", "memory_mb": 253},
-        {"cpus": 4, "connections": 5000, "routes": 100, "plugins": ["correlation-id", "prometheus", "key-auth", "rate-limiting", "request-transformer", "response-transformer", "http-log", "fluent-bit", "opentelemetry"], "request": "GET", "tls": "off", "memory_mb": 359},
-        {"cpus": 1, "connections": 5000, "routes": 100, "plugins": ["correlation-id", "prometheus", "key-auth", "rate-limiting", "request-transformer", "response-transformer", "http-log", "fluent-bit", "opentelemetry", "waf"], "request": "GET", "tls": "off", "memory_mb": 433},
-        {"cpus": 2, "connections": 5000, "routes": 100, "plugins": ["correlation-id", "prometheus", "key-auth", "rate-limiting", "request-transformer", "response-transformer", "http-log", "fluent-bit", "opentelemetry", "waf"], "request": "GET", "tls": "off", "memory_mb": 592},
-        {"cpus": 4, "connections": 5000, "routes": 100, "plugins": ["correlation-id", "prometheus", "key-auth", "rate-limiting", "request-transformer", "response-transformer", "http-log", "fluent-bit", "opentelemetry", "waf"], "request": "GET", "tls": "off", "memory_mb": 633}
+        {"cpus": 4, "connections": 5000, "routes": 100, "plugins": ["correlation-id", "prometheus", "key-auth", "rate-limiting", "request-transformer", "response-transformer", "http-log", "fluent-bit", "opentelemetry"], "request": "GET", "tls": "off", "memory_mb": 359}
       ]
     },
     {

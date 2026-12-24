@@ -16,15 +16,15 @@ La page [Fonctionnalités](features.md) dit ce qui marche déjà.
 | 2. Portail | v0.2 | Portail d'admin, vue de la flotte, utilisateurs et rôles, journal d'audit, chart Helm | Fait |
 | 3. AI Gateway | v0.3 | [LLM Gateway](ai-gateway.md#llm-gateway), [REST vers MCP](ai-gateway.md#exposer-une-api-en-un-clic), première [MCP App](ai-gateway.md#mcp-apps). Aussi les clusters de gateways et l'authentification unique | Fait |
 | 4. WAF | v0.4 | [Les attaques détectées, puis bloquées](plugins/security.md#waf), avant d'atteindre vos API. Aussi les [services gRPC](operations.md#services-grpc) et les [hôtes réservés à un workspace](admin-api.md#reserver-des-hotes-a-un-workspace) | Fait |
-| 5. Marketplace | | Un [catalogue de plugins](marketplace.md) de la communauté | Prochaine étape |
+| 5. Protection et coûts | v0.5 | Un [WAF plus rapide](performance.md#limpact-du-waf), les [bannissements](plugins/security.md#ban), les [pays](plugins/security.md#geoip), les [caches](plugins/traffic.md#response-cache), [un prix par appel](plugins/traffic.md#pricing) et les [plugins de chaque workspace](admin-api.md#choisir-les-plugins-dun-workspace) | Fait |
+| 6. Marketplace | | Un [catalogue de plugins](marketplace.md) de la communauté | Prochaine étape |
 
-La version 1.0 vient après ces étapes, quand la gateway sera prête pour la production.
+**Soaig ne sera pas prêt pour la production avant la version 1.0**, qui vient après ces étapes. D'ici là, les versions servent à l'essayer.
 
 ## La suite de l'AI Gateway
 
 - Proxy MCP, devant les serveurs MCP que vous avez déjà.
 - Vos propres interfaces dans les MCP Apps.
-- Repli vers un autre fournisseur de LLM après une erreur ou une limite.
 - Un assistant dans le portail.
 
 ## Après la v1.0

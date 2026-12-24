@@ -6,7 +6,7 @@ description: "Start Soaig with Docker in a few minutes, call a protected API, th
 # Getting started
 
 !!! warning "Early version"
-    Version 0.4 is there to try Soaig. Do not use it in production yet.
+    Version 0.5 is there to try Soaig. It is not ready for production before version 1.0.
 
 You need Git, Docker with Compose v2, and the ports 8000, 8001 and 8100 free on your machine.
 
@@ -102,7 +102,7 @@ routes:
   - { name: httpbin, service: httpbin, paths: [/httpbin] }
 EOF
 docker run --rm -p 8000:8000 -e SOAIG_CONFIG=/soaig.yaml \
-  -v "$PWD/soaig.yaml:/soaig.yaml:ro" ltoinel/soaig-gateway:0.4.0
+  -v "$PWD/soaig.yaml:/soaig.yaml:ro" ltoinel/soaig-gateway:0.5.0
 ```
 
 It uses the same port as `start.sh`: run `./start.sh stop` first. Then, in another terminal:

@@ -62,9 +62,13 @@ and after:
 ```bash
 curl -X POST http://localhost:8001/v1/users \
   -H "Authorization: Bearer $SOAIG_ADMIN_TOKEN" \
-  -d '{"name": "ada", "password": "change me at once", "roles": {"default": "editor"}}'
+  -d '{"name": "ada", "first_name": "Ada", "last_name": "Lovelace", "email": "ada@example.com",
+       "password": "change me at once", "roles": {"default": "editor"}}'
 curl "http://localhost:8001/v1/audit?workspace=default" -H "Authorization: Bearer $SOAIG_ADMIN_TOKEN"
 ```
+
+The names and the email address are optional. A person signs in with their username or with their address, which
+belongs to one account only. The audit log tells that these details changed, without showing them.
 
 A script uses a token with a name and an end date, which has the rights of its user.
 
@@ -107,14 +111,36 @@ curl -X PUT http://localhost:8001/v1/workspaces/default \
   -d '{"hosts": ["shop.example.com", "*.shop.example.com"]}'
 ```
 
-- Each route of this workspace must name its hosts, among these ones. `*.shop.example.com` covers every host under it.
+- A route without host serves all of these hosts, and follows the list when it changes. Until version 0.4.0, it was
+  refused.
+- A route can still name its hosts, among these ones. `*.shop.example.com` covers every host under it.
 - The other workspaces cannot use these hosts, unless an administrator gives them the same ones.
 - A list that an existing route breaks is refused, with the name of the route.
-- `null` removes the limit. An empty list allows no route.
+- `null` removes the limit: a route without host then answers on every host. An empty list allows no route.
+
+!!! warning "Before you go back to version 0.4.0"
+    It refuses every change while a workspace with a list has a route without host. Name the hosts in these routes first.
 
 !!! warning "Give a list to every workspace"
     A workspace without list can have a route without host. It then receives the requests to your reserved hosts that no
     other route matches. When every workspace has its list, this cannot happen.
+
+## Choose the plugins of a workspace
+
+Every workspace may use all the plugins. From version 0.5.0, an administrator can choose them:
+
+```bash
+curl -X PUT http://localhost:8001/v1/workspaces/default \
+  -H "Authorization: Bearer $SOAIG_ADMIN_TOKEN" \
+  -d '{"plugins": ["key-auth", "rate-limiting"]}'
+```
+
+- The list turns nothing on. It says what the workspace may use, and holds for everyone, administrators included.
+- A list that leaves out a plugin in use is refused, with the names of what uses it. A plugin that is off counts too.
+- `null` allows every plugin again, the future ones included. An empty list allows none.
+- This request does not change the hosts, and the one for the hosts does not change the plugins.
+
+To choose what a gateway loads, whatever the workspace, use [`SOAIG_PLUGINS`](architecture.md#small-on-purpose).
 
 ## Checked before it is saved
 
@@ -125,9 +151,12 @@ its problems. An accepted one publishes a new version, which the gateways apply 
 
 | Address | What it tells |
 | --- | --- |
-| `GET /v1/data-planes` | The gateways, their state, and which ones are to upgrade |
+| `GET /v1/data-planes` | The gateways, their state, and which ones are to upgrade. Also the last release of Soaig, when it is newer |
 | `GET /v1/clusters` | The [clusters of gateways](deployment.md#separate-the-projects) and their workspaces |
 | `GET /v1/activity` | Which services answer, and which consumers use them |
+| `GET /v1/token-budgets` | What each consumer used of its [budget of LLM tokens](ai-gateway.md#follow-the-budget-of-each-consumer) |
+| `GET /v1/costs` | What the [calls that have a price](plugins/traffic.md#pricing) cost each month, in JSON or in CSV |
+| `GET /v1/traffic/countries` | How many requests came from each country in the last hour, with the plugin [geoip](plugins/security.md#geoip) |
 | `GET /v1/snapshot` | The version of the active configuration |
 | `GET /v1/plugins` | The available plugins and the schema of their configuration |
 | `GET /metrics` | The [metrics of the control plane](integrations.md#know-which-gateways-are-late), for Prometheus |

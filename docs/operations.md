@@ -1,9 +1,12 @@
 ---
-title: "Run the gateway in production: TLS, health"
+title: "Operate the gateway: TLS, health, quotas"
 description: "Operate Soaig: health checks, HTTPS certificates by host, quotas shared between gateways, load balancers and settings."
 ---
 
 # Operating Soaig
+
+!!! warning "Not ready for production before version 1.0"
+    Versions before 1.0 are there to try Soaig. See the [roadmap](roadmap.md).
 
 ## Health checks
 
@@ -47,6 +50,27 @@ Each gateway runs its own checks. When every target fails, they all get traffic 
 Replace a file to renew a certificate: the gateway applies it within 10 seconds, without restart. Obtaining
 certificates automatically (ACME) is not available yet.
 
+### Versions and ciphers of TLS
+
+From version 0.5.0, the gateway accepts TLS 1.2 and 1.3 from the clients, with the ciphers of the
+["intermediate" configuration](https://docs.tlsref.org/server-side-tls.html) that Mozilla started. TLS 1.0 and 1.1 are always
+refused. Two variables make it stricter, or let an old client in:
+
+| Variable | Default | Meaning |
+| --- | --- | --- |
+| `SOAIG_TLS_MIN_VERSION` | `1.2` | Oldest version accepted: `1.2` or `1.3` |
+| `SOAIG_TLS_CIPHERS` | the "intermediate" ones | The only ciphers accepted, with their OpenSSL names |
+
+For example, to accept nothing but AES with 256 bits:
+
+```bash
+SOAIG_TLS_CIPHERS=TLS_AES_256_GCM_SHA384,ECDHE-ECDSA-AES256-GCM-SHA384,ECDHE-RSA-AES256-GCM-SHA384
+```
+
+Give at least one cipher for each version that you accept. For TLS 1.2, take the one that fits your certificate: `ECDSA` or
+`RSA`. The gateway does not start with a cipher that is unknown, or that has no forward secrecy, and its logs name it. These
+settings are read when it starts, and apply to all its hosts.
+
 ## Quotas shared between gateways
 
 By default, each gateway counts on its own. To count together:
@@ -62,6 +86,16 @@ second. If Redis stops, the traffic goes on and each gateway counts alone.
 
 Set `SOAIG_TRUSTED_PROXIES` to the addresses of your load balancers, such as `10.0.0.0/8`. The gateway then
 reads the address of the client in `X-Forwarded-For`. It ignores this header from anyone else.
+
+From version 0.5.0, it also reads `X-Forwarded-Proto` from these addresses. When the load balancer ends HTTPS, your APIs then
+receive `https` and the port 443, as the client called them. The load balancer must replace the `X-Forwarded-Proto` that a
+client sends, not add to it.
+
+## Stop a service for a while
+
+From version 0.5.0, set `enabled: false` on a service or on a route, or use its switch in the
+[portal](portal.md#stop-a-service-or-a-route). Its requests get a 503, and no other route takes them. The settings stay, and
+`enabled: true` starts it again. The health checks go on: you see whether the API is ready before you start it.
 
 ## Timeouts and retries
 
@@ -174,11 +208,17 @@ gateway:
 | `soaig_node_connections_active`, `soaig_node_connections_limit` | Connections of the clients, and what the workers can hold |
 
 When a gateway is saturated, set more workers with `SOAIG_WORKERS` if CPUs are free, or add a gateway. A gateway is also
-saturated when clients hold half of the connections, because each request to a service takes a second one.
+saturated when clients hold 40% of the connections: each request to a service takes a second one, so clients are refused before
+they hold half of them.
 
 If you limit the container to a part of a CPU, such as 0.8 for one worker, look at the figures: the warning may not come.
 
 ## Update
+
+The [portal](portal.md) announces a new version of Soaig, with a link to its release notes. For this, the control plane asks
+GitHub for the last release when it starts, then once a day. The request says nothing of your installation, not even its
+version. `SOAIG_UPDATE_CHECK=off` on the control plane turns this off. Without access to the Internet, Soaig works the same
+and announces nothing. A development version or a pre-release does not look for a newer one.
 
 1. Save the database, for example with `pg_dump`: going back to an older version is not supported once its schema has
    changed.
@@ -188,6 +228,25 @@ If you limit the container to a part of a CPU, such as 0.8 for one worker, look 
    [portal](portal.md#follow-the-traffic) shows the ones that remain.
 4. Use the new plugins and settings once every gateway runs the new version. An older gateway refuses a configuration
    that contains them, and keeps the previous one.
+
+!!! warning "From 0.4.0 to 0.5.0"
+    - Wait until every gateway runs 0.5.0 before you add a new plugin, `fallbacks`, or an `llm-proxy` with
+      `paths`. Wait too before you turn a service or a
+      route off, or change the order of the plugins: an older gateway ignores these two settings. It also ignores
+      `include` of `fluent-bit`, and sends everything.
+    - The gateway refuses the old ciphers of TLS 1.2 by default (CBC, or without forward secrecy). If an old client needs one
+      with forward secrecy, [list the ciphers](#versions-and-ciphers-of-tls).
+    - Behind a load balancer of `SOAIG_TRUSTED_PROXIES` that ends HTTPS, your APIs now receive `https` and the port 443.
+    - The WAF has a new engine. Its logs name the first field that a rule of OWASP matched, and not the next ones. A multipart body
+      whose lines end without a carriage return is now refused.
+    - A rule of yours on `REQUEST_BODY` now also sees the text of a JSON or XML body.
+    - A rule of yours whose pattern would take too much memory, such as `\pL{0,100}`, is refused at the next change of its
+      workspace: shorten it before.
+    - A gateway whose certificate expires loses its control plane at once. Its traffic goes on.
+    - Update all the control planes together. A control plane in 0.4.0 refuses every change of a workspace that reserves
+      hosts and has a route without a host, which 0.5.0 accepts.
+    - Compare the connections with 40% of their limit in your own Prometheus rule: a higher threshold never warns.
+    - To go back to 0.4.0, restore the database that you saved before the update.
 
 !!! warning "From 0.3.0 to 0.4.0"
     - Wait until every gateway runs 0.4.0 before you add the plugin `waf` or a gRPC service.

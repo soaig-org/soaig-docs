@@ -14,6 +14,8 @@ description: "Security of Soaig: separated planes, mTLS, hashed tokens, signed i
 - **Separated planes**: the gateways exposed to the internet never serve the Admin API.
 - **Gateways call, they are not called**: each one opens its connection to the control plane, over mTLS
   with its own certificate. No administration port is opened on it.
+- **Stolen gateways refused**: once its certificate is [revoked](deployment.md#refuse-a-stolen-gateway), a gateway receives
+  nothing more.
 - **Signed configuration**: a gateway refuses a snapshot whose signature is not valid.
 - **Tokens shown once**: only the hash of an API token is stored. Its `soaig_` prefix lets secret
   scanners spot it in a repository.
@@ -21,7 +23,7 @@ description: "Security of Soaig: separated planes, mTLS, hashed tokens, signed i
   and a certificate or a Kubernetes account proves their name.
 - **Reserved hosts**: an administrator [chooses the hosts of a workspace](admin-api.md#reserve-hosts-for-a-workspace), and
   the routes of the others cannot use them.
-- **Keys of LLM providers in files**: they stay in the gateway, never in the configuration.
+- **Keys of LLM providers and of SaaS accounts in files**: they stay in the gateway, never in the configuration.
 - **Audit log**: each change of configuration is recorded with its author.
 
 ## Delivery

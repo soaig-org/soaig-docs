@@ -9,6 +9,9 @@ description: "Reliez Soaig à vos outils : Prometheus, Grafana, OpenTelemetry, F
 vous n'avez pas branché. Quand vous en avez besoin, il suffit de quelques lignes de configuration, le plus souvent un
 [plugin](plugins.md).
 
+Le control plane demande seulement à GitHub, une fois par jour, s'il existe un Soaig plus récent.
+[Un réglage](operations.md#mettre-a-jour) arrête cette question.
+
 <!-- diagram: integrations -->
 
 ## Ce qu'il faut vraiment à Soaig
@@ -18,7 +21,8 @@ vous n'avez pas branché. Quand vous en avez besoin, il suffit de quelques ligne
 | Une gateway seule | Son conteneur et un fichier de configuration | De base de données, de control plane, de Redis |
 | Des gateways avec un control plane et le portail | Les deux conteneurs, PostgreSQL, et des certificats que `soaigctl` crée | De Redis, de Kubernetes, d'outil de supervision, de fournisseur d'identité |
 
-Redis ou Valkey ne sert qu'aux quotas que plusieurs gateways comptent ensemble. Kubernetes est une façon de lancer Soaig, pas une
+Redis ou Valkey ne sert qu'à ce que plusieurs gateways partagent : les quotas, les [bannissements](plugins/security.md#ban) et les
+réponses de [`llm-cache`](plugins/ai.md#llm-cache). Kubernetes est une façon de lancer Soaig, pas une
 condition. C'est une partie de ce qui rend Soaig [léger par choix](architecture.md#leger-par-choix).
 
 ## Métriques : Prometheus et Grafana
@@ -46,6 +50,7 @@ scrape_configs:
 | `soaig_http_requests_total` | Les requêtes, par route et par statut |
 | `soaig_http_request_duration_seconds` | Le temps total pour servir une requête |
 | `soaig_http_upstream_duration_seconds` | Le temps passé à attendre votre API |
+| `soaig_http_fallbacks_total` | Les pannes d'un fournisseur [remplacé par un autre](ai-gateway.md#quand-un-fournisseur-est-en-panne), par statut |
 
 Pour Grafana, importez le [tableau de bord de soaig-core](https://github.com/soaig-org/soaig-core/blob/main/deploy/observability/soaig.json). Il lit la
 source de données dont l'identifiant est `prometheus`. Pour voir les deux à l'œuvre, lancez `./start.sh --obs` dans
@@ -81,7 +86,9 @@ groups:
 ```
 
 La métrique compte les gateways sans cluster, et celles des clusters dont l'utilisateur du jeton lit un workspace. Le rôle
-`viewer` dans un workspace de chaque cluster suffit. Il lit aussi les réglages des plugins : gardez ce jeton secret.
+`viewer` dans un workspace de chaque cluster suffit, avec un jeton
+qui [ne fait que surveiller](monitoring.md#creer-un-jeton-qui-ne-fait-que-surveiller). Le control plane peut aussi
+[chercher les problèmes](monitoring.md) et les compter dans `soaig_problems`.
 
 ## Traces : OpenTelemetry
 
@@ -115,8 +122,8 @@ plugins:
 
 ## Échanges complets : Fluent Bit
 
-Gardez les requêtes et les réponses, puis envoyez-les partout où Fluent Bit sait écrire. Cet exemple laisse de côté les
-corps, qui peuvent contenir des données personnelles :
+Gardez les requêtes et les réponses, puis envoyez-les partout où Fluent Bit sait écrire. Vous choisissez ce que contient
+chaque entrée. Cet exemple envoie les en-têtes, et laisse de côté les corps, qui peuvent contenir des données personnelles :
 
 ```yaml
 plugins:
@@ -125,7 +132,7 @@ plugins:
     route: orders
     config:
       url: http://fluent-bit:9880/soaig
-      max_body_bytes: 0
+      include: [request_headers, response_headers]
 ```
 
 Du côté de Fluent Bit, ouvrez son entrée HTTP. Le chemin de l'adresse devient le tag :
@@ -177,6 +184,19 @@ plugins:
 ```
 
 Plus de détails dans [Exploiter Soaig](operations.md#quotas-partages-entre-gateways).
+
+## Attaquants : AbuseIPDB
+
+Avant de bannir une adresse qui attaque, la gateway peut demander à [AbuseIPDB](https://www.abuseipdb.com) ce que d'autres ont vu.
+L'option est éteinte par défaut : lisez [ce qui est envoyé](plugins/security.md#interroger-abuseipdb-dabord) avant de l'activer.
+
+```yaml
+plugins:
+  - name: ban
+    plugin: ban
+    config:
+      abuseipdb: { secret: abuseipdb }
+```
 
 ## Marques
 

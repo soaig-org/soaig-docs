@@ -6,8 +6,9 @@ description: "What Soaig does today and what comes next: API management, securit
 # Features
 
 **Available** means that the feature works in
-[version 0.4.0](https://github.com/soaig-org/soaig-core/releases/tag/v0.4.0). For the others, the last
+[version 0.5.0](https://github.com/soaig-org/soaig-core/releases/tag/v0.5.0). For the others, the last
 column gives the planned step, see the [roadmap](roadmap.md).
+Available does not mean ready for production: Soaig will not be before version 1.0.
 
 ## API management
 
@@ -18,7 +19,7 @@ column gives the planned step, see the [roadmap](roadmap.md).
 | gRPC | [Services and methods](operations.md#grpc-services), streams in both directions, errors of gRPC | Available |
 | Live configuration | A new configuration is applied within seconds, without dropping requests | Available |
 | Declarative files | YAML kept in Git, with a dry run | Available |
-| Workspaces | A separate configuration for each team | Available |
+| Workspaces | A separate configuration for each team, with [the plugins that you allow](admin-api.md#choose-the-plugins-of-a-workspace) | Available |
 | Clusters | Gateways that only receive the [workspaces of their project](deployment.md#separate-the-projects) | Available |
 | Helm chart | [Installation on Kubernetes](deployment.md#install-the-chart), 1.30 or later | Available |
 | Standalone mode | A gateway and a file, without control plane or database | Available |
@@ -33,12 +34,18 @@ column gives the planned step, see the [roadmap](roadmap.md).
 | API keys | Several keys per consumer, with an expiry date. Only their hash is stored | Available |
 | JWT | Tokens checked with the public keys of their issuer | Available |
 | IP restriction | Addresses allowed or denied | Available |
+| Countries | Clients [allowed or denied by country](plugins/security.md#geoip), without calling another service | Available |
 | Web application firewall | Attacks [detected, then blocked](plugins/security.md#waf), with the rules of OWASP | Available |
+| Bans | Addresses that attack, or pass their limits, again and again [refused for a while](plugins/security.md#ban), on the advice of AbuseIPDB if you want | Available |
+| Accounts of a SaaS | Your clients use [a service with an account](plugins/access.md#upstream-auth) that stays in the gateway: API token, password or OAuth | Available |
 | Groups | Routes allowed or denied by consumer group | Available |
 | Rate limiting | Quotas per consumer, address, header or route, on each gateway or shared between them | Available |
+| Requests in progress | A [limit by address](plugins/traffic.md#connection-limiting), against the clients that keep many requests open | Available |
+| Costs | A [price for each call](plugins/traffic.md#pricing), and what each month costs by consumer, service and route, with an export as CSV | Available |
+| Response cache | Answers of a service [given again from memory](plugins/traffic.md#response-cache), without mixing the clients | Available |
 | CORS | Calls from browsers on another origin | Available |
 | Request size | A [largest body](operations.md#largest-request-body) for each API | Available |
-| Transformations | Headers and URL parameters added, replaced or removed | Available |
+| Transformations | Headers and URL parameters added, replaced or removed, and [JSON changed by filters of jq](plugins/transformation.md#data-mapper) | Available |
 | Mock responses | A fixed answer in place of an API that does not exist yet | Available |
 | HTTPS | Certificates by host, renewed without restart | Available |
 | Automatic certificates (ACME) | Obtained and renewed by Soaig | Planned |
@@ -54,6 +61,7 @@ column gives the planned step, see the [roadmap](roadmap.md).
 | Prometheus | Metrics by route and service, with a ready-made Grafana dashboard | Available |
 | Access log | JSON on the standard output | Available |
 | State of the gateways | In the portal and the [Admin API](admin-api.md) | Available |
+| Monitoring | [Problems found](monitoring.md) by the control plane, for Prometheus, by email or for your AI agent over MCP. Off by default | Available |
 | Infrastructure map | [Gateways, services and active consumers](portal.md#see-the-whole-platform) on one page of the portal | Available |
 | OpenTelemetry | Traces sent to your collector | Available |
 | Log shipping | Access log sent in batches to an HTTP address | Available |
@@ -68,8 +76,9 @@ column gives the planned step, see the [roadmap](roadmap.md).
 | MCP Apps | The answer of a tool opens [as a table or as fields](ai-gateway.md#a-table-instead-of-json) in the conversation | Available |
 | Your own MCP Apps | The interfaces that you wrote open in the conversation, with the same checks | Planned |
 | LLM gateway | [Model providers](ai-gateway.md#llm-gateway) called with a key that stays in the gateway | Available |
-| Token budgets | An amount of LLM tokens for each consumer, per day or per month | Available |
+| Token budgets | An amount of LLM tokens for each consumer, per day or per month, with [its consumption](ai-gateway.md#follow-the-budget-of-each-consumer) | Available |
 | Agent guard | Agents that loop, or whose session is too long, are stopped | Available |
-| LLM fallback | Another provider after an error or a limit | Planned |
+| LLM cache | The answer to [the same request](plugins/ai.md#llm-cache) given again, without calling the provider | Available |
+| LLM fallback | [Another provider](ai-gateway.md#when-a-provider-fails) when one is down, slow or overloaded | Available |
 
 More in [AI gateway and MCP](ai-gateway.md).

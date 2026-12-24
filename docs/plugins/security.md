@@ -1,11 +1,11 @@
 ---
-title: "Security plugins: addresses and WAF"
-description: "Protect your APIs with Soaig: allow or refuse addresses, then detect and block the attacks with the rules of OWASP."
+title: "Security plugins: countries, WAF and bans"
+description: "Protect your APIs with Soaig: allow or refuse addresses and countries, block the attacks with the rules of OWASP, ban those who insist."
 ---
 
 # Security plugins
 
-They stop what should never reach your API: an unwanted address, or an attack. To recognize your clients, see the
+They stop what should never reach your API: an unwanted address or country, an attack, or someone who attacks again and again. To recognize your clients, see the
 [access plugins](access.md).
 
 ## ip-restriction
@@ -33,12 +33,49 @@ balancer.
 | --- | --- |
 | 403 `forbidden` | The address is in `deny`, or is not in `allow` |
 
+## geoip
+
+<!-- plugin: geoip -->
+
+The database is in the image of the gateway: there is nothing to download, and nobody else learns the addresses of your
+clients.
+
+```yaml
+plugins:
+  - name: countries
+    plugin: geoip
+    route: orders
+    config:
+      allow: [FR, BE, CH]
+      header_name: X-Country-Code
+```
+
+<!-- settings: geoip -->
+
+A refused client gets a 403. Without any setting, the plugin refuses nobody: it only adds the field `country` to what
+`http-log` and `fluent-bit` send.
+The [portal](../portal.md#follow-the-traffic) shows the countries on a map.
+
+`XX` stands for the addresses without a known country, such as the private ones. An `allow` list refuses them: add `XX` to it
+if your own services call the route from a private network.
+
+Behind a load balancer, set `SOAIG_TRUSTED_PROXIES` first, see [Operating Soaig](../operations.md#behind-a-load-balancer).
+Otherwise every client has the address of the load balancer.
+
+The database, [user-country](https://github.com/sapics/ip-location-db), dates from the day when the image was built. To use a
+newer one, or the one of MaxMind, DB-IP or IPinfo, give its file to the gateway in `SOAIG_GEOIP_DATABASE`. The gateway
+applies a new file within a minute, without restart. The
+[page of the plugin](https://github.com/soaig-org/soaig-core/blob/main/plugins/geoip/README.md) has the commands.
+
+!!! note "What to expect"
+    The country of an address is a guess, and a VPN changes it. Do not rely on it alone to protect something.
+
 ## waf
 
 <!-- plugin: waf -->
 
 It recognizes attacks such as SQL injections and scripts. The rules are the [OWASP Core Rule Set](https://coreruleset.org), run
-by [Coraza](https://coraza.io) inside the image of the gateway. There is nothing else to install.
+by [zentinel-modsec](https://crates.io/crates/zentinel-modsec), an engine in Rust, inside the image of the gateway. There is nothing else to install.
 
 ```yaml
 plugins:
@@ -103,6 +140,8 @@ is in the `field`:
 | `REQUEST_HEADERS`, `REQUEST_COOKIES` | Every header or cookie, or one of them with `:name` |
 | `XML` | The texts and the attributes of an XML body |
 
+A pattern that would take too much memory, such as `\pL{0,100}`, is refused when you save it.
+
 ### What to expect
 
 - An inspection [takes time](../performance.md#the-impact-of-the-waf), more with a large body. Turn the plugin on where it is
@@ -111,8 +150,89 @@ is in the `field`:
 - The routes with this plugin share one engine. Add [`rate-limiting`](traffic.md#rate-limiting) to them, and lower
   `max_body_size` to what they need: many large bodies at once can keep the engine busy.
 - If you raise `max_body_size`, raise `timeout` too.
-- The rules read less of some places: the attributes of an XML document and the content of an uploaded file.
+- The gateway keeps the compiled rules of 32 different lists of `exceptions`. With more of them in use, inspections become
+  slow: give the same list to several routes.
+- A rule of OWASP names the first field where it matches. After an exception for this field, it may name another one.
+- The rules read less of some places: the attributes of an XML document, the content of an uploaded file, and a JSON body
+  announced as a form.
 - The answers of your APIs are not inspected. For a WebSocket, only the request that opens the connection is.
 - Prompts often speak of code and commands, which look like attacks. Leave the routes of your models out.
 - [`http-log`](observability.md#http-log) and [`fluent-bit`](observability.md#fluent-bit) send what was found with the request.
   The metrics `soaig_waf_requests_total` and `soaig_waf_duration_seconds` count the requests and their inspection time.
+
+## ban
+
+<!-- plugin: ban -->
+
+The plugin [`waf`](#waf) refuses the attacks one by one, this one closes the door to the addresses that insist.
+
+```yaml
+plugins:
+  - name: firewall
+    plugin: waf
+    route: orders
+    config: { mode: block }
+  - name: ban
+    plugin: ban
+    config:
+      attacks: 10
+      period: 600
+      duration: 3600
+      never: [198.51.100.0/24]
+      abuseipdb: { secret: abuseipdb }
+```
+
+<!-- settings: ban -->
+
+For the attacks, both plugins must run on the route that is attacked, with `waf` in the mode `block`. The ban applies to every
+route of the workspace where `ban` runs, with a 403 and the code `address_banned`. The page **Security** of the portal lists the banned
+addresses, and lifts a ban.
+
+!!! warning "Before you turn it on"
+    - Behind a load balancer, set [`SOAIG_TRUSTED_PROXIES`](../operations.md#behind-a-load-balancer). Without it, every client has
+      the same address.
+    - Many people may share one address, such as those of a company: put the ones you cannot refuse in `never`.
+    - An IPv6 address is banned with its whole /64.
+    - Without [Redis or Valkey](../operations.md#quotas-shared-between-gateways), each gateway counts and bans alone, and forgets
+      its bans when it restarts.
+
+### Ban the addresses that pass their limits
+
+With `refusals`, the plugin also bans an address that goes on after many answers 429:
+
+```yaml
+plugins:
+  - name: speed
+    plugin: rate-limiting
+    config:
+      by: ip
+      limits: [{ window: minute, limit: 600 }]
+  - name: ban
+    plugin: ban
+    config:
+      refusals: 1000
+```
+
+- Only the limits by address count: `by: ip`, the requests without consumer, and
+  [`connection-limiting`](traffic.md#connection-limiting). A consumer over its quota is never banned for it.
+- There is no default number. A program with a mistake may repeat its requests: start high.
+- AbuseIPDB must confirm this ban too, if you ask it, but such an address is never reported.
+
+See also how to [protect your APIs from DDoS attacks](../ddos.md).
+
+### Ask AbuseIPDB first
+
+This option is off by default. [AbuseIPDB](https://www.abuseipdb.com) is a public list of the addresses that attack. Create an
+API key there, put it in a file of `SOAIG_SECRETS_DIR/<workspace>`, and give the name of the file in `secret`.
+
+What leaves your gateway:
+
+- To ask: the address, and nothing else.
+- To report, only if you set `report: true`: the address, the number of attacks and their period, and the kinds and numbers of the OWASP rules. Never a path, a
+  value, a header, a token, nor the name of your own rules.
+- The report leaves as soon as the address made enough attacks, even if its score does not confirm the ban.
+  Everybody can read it.
+- A private address is never sent.
+
+No request waits for AbuseIPDB. When it does not answer, or when the quota of your account is used up, nobody is banned, and `waf`
+still refuses the attacks. This was tried with a false server, not with the real service.

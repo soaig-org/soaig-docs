@@ -10,7 +10,7 @@ besoin, et les autres ne s'exécutent pas : c'est ainsi que Soaig [reste léger]
 
 <!-- diagram: request -->
 
-Vingt sont livrés avec la version 0.4.0. Ils sont tous dans l'image de la gateway : choisissez-en un pour lire ce qu'il fait,
+Vingt-huit sont livrés avec la version 0.5.0. Ils sont tous dans l'image de la gateway : choisissez-en un pour lire ce qu'il fait,
 un exemple et tous ses réglages.
 
 ## Accès
@@ -21,19 +21,19 @@ Reconnaître vos clients, puis décider de ce qu'ils peuvent utiliser. [Les rég
 
 ## Sécurité
 
-Arrêter les adresses indésirables et les attaques. [Les réglages de ces plugins](plugins/security.md).
+Arrêter les adresses et les pays indésirables, les attaques, et ceux qui insistent. [Les réglages de ces plugins](plugins/security.md).
 
 <!-- plugins: security -->
 
 ## Trafic
 
-Poser des quotas et des limites, et répondre aux navigateurs. [Les réglages de ces plugins](plugins/traffic.md).
+Poser des quotas et des limites, répondre aux navigateurs, garder des réponses en mémoire et donner un prix à chaque appel. [Les réglages de ces plugins](plugins/traffic.md).
 
 <!-- plugins: traffic -->
 
 ## Transformation
 
-Changer les en-têtes et les paramètres, sans modifier votre API. [Les réglages de ces plugins](plugins/transformation.md).
+Changer les en-têtes, les paramètres et le JSON, sans modifier votre API. [Les réglages de ces plugins](plugins/transformation.md).
 
 <!-- plugins: transformation -->
 
@@ -53,7 +53,7 @@ Mesurer, tracer et enregistrer les requêtes. [Les réglages de ces plugins](plu
 
 | Plugin | Prévu pour |
 | --- | --- |
-| OpenID Connect, mTLS, validation des requêtes, cache, bascule de trafic | v1.0 |
+| OpenID Connect, mTLS, validation des requêtes, bascule de trafic | v1.0 |
 | [Proxy MCP, vos propres MCP Apps](ai-gateway.md) | Prévu |
 
 ## Où s'applique un plugin
@@ -72,7 +72,7 @@ Un plugin est un dossier de trois fichiers. Partez de
 | --- | --- |
 | `handler.lua` | Le code, qui n'utilise que le module `soaig` |
 | `schema.json` | Le JSON Schema de ses réglages, vérifié par l'Admin API et la ligne de commande |
-| `plugin.yaml` | Nom, version, phases, priorité, rattachements possibles, `protocols` (`http` seul par défaut, ajoutez `grpc` s'il n'a pas besoin du corps), versions de Soaig compatibles |
+| `plugin.yaml` | Nom, version, `author` (facultatif, montré dans le portail), phases, priorité, rattachements possibles, `protocols` (`http` seul par défaut, ajoutez `grpc` s'il n'a pas besoin du corps), versions de Soaig compatibles |
 
 Placez-le dans `/etc/soaig/plugins/<nom>` et autorisez-le sur la gateway avec
 `SOAIG_PLUGINS=bundled,<nom>`.

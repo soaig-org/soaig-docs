@@ -66,11 +66,31 @@ plugins:
 
 !!! warning "Les corps partent tels quels"
     Les secrets courants des en-têtes et des paramètres sont masqués, comme `Authorization`, `Cookie` ou `X-API-Key`.
-    Les corps ne sont pas modifiés : ils peuvent contenir des mots de passe et des données personnelles. Réglez
-    `max_body_bytes: 0` là où cela compte.
+    Les corps ne sont pas modifiés : ils peuvent contenir des mots de passe et des données personnelles. Retirez
+    `request_body` et `response_body` de `include` là où cela compte.
 
-Les entrées partent après la réponse. Quand Fluent Bit est lent ou en panne, la gateway en garde une partie, puis abandonne
-les nouvelles et les compte dans `soaig_queue_dropped_total` : votre trafic n'attend jamais.
+Les entrées partent après la réponse. Quand Fluent Bit est lent ou en panne, chaque worker de la gateway garde jusqu'à
+10 000 entrées ou 32 Mo, pendant cinq minutes, et les envoie à son retour. Les autres sont abandonnées et comptées dans
+`soaig_queue_dropped_total` : votre trafic n'attend jamais.
+
+### Garder les entrées quand Fluent Bit plante
+
+Une fois l'entrée reçue, c'est à Fluent Bit de ne pas la perdre. Par défaut, il garde les entrées en mémoire. Un arrêt normal ne perd rien,
+mais un plantage peut en perdre : dans notre test, un `kill` a perdu 61 entrées sur 7 200. Activez son stockage sur disque, et donnez un
+volume à ce dossier :
+
+```yaml
+service:
+  storage.path: /var/lib/fluent-bit
+pipeline:
+  inputs:
+    - name: http
+      port: 9880
+      storage.type: filesystem
+```
+
+Avec ce stockage, deux `kill` n'ont perdu aucune des 3 600 entrées. Laissez son option `storage.checksum` éteinte, comme elle l'est par
+défaut : avec elle, un test du même genre a perdu 81 entrées sur 3 600.
 
 ## http-log
 
@@ -108,5 +128,6 @@ plugins:
 | `soaig_http_requests_total` | Requêtes, par route et par statut |
 | `soaig_http_request_duration_seconds` | Temps total pour servir une requête |
 | `soaig_http_upstream_duration_seconds` | Temps passé à attendre votre API |
+| `soaig_http_fallbacks_total` | Pannes d'un fournisseur qu'[un autre a remplacé](../ai-gateway.md#quand-un-fournisseur-est-en-panne), par statut |
 | `soaig_llm_tokens_total` | Tokens, par route, par modèle et par type |
 | `soaig_llm_first_chunk_seconds` | Temps avant la première partie du flux d'un modèle |

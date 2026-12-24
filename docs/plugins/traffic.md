@@ -1,11 +1,12 @@
 ---
-title: "Traffic plugins: quotas, CORS, size, mock"
-description: "Control the traffic of your APIs with Soaig: requests per second or per day, size of the bodies, browsers and fixed answers."
+title: "Traffic plugins: quotas, cache, CORS, costs"
+description: "Control the traffic of your APIs with Soaig: requests per second or per day, a cache of the answers, browsers, size of the bodies and price of the calls."
 ---
 
 # Traffic plugins
 
 They keep your API available: not too many requests, not too large, and from the websites that you choose.
+Two more save its work and count its cost: `response-cache` and `pricing`.
 
 ## cors
 
@@ -82,6 +83,70 @@ plugins:
 | --- | --- |
 | 429 `rate_limited` | A limit is reached. `Retry-After` gives the seconds to wait. The refused request is not counted |
 
+## connection-limiting
+
+<!-- plugin: connection-limiting -->
+
+`rate-limiting` counts the requests that arrive, this plugin counts the ones that stay: a client that keeps many slow requests or
+streams open uses up your API without ever passing a quota.
+
+```yaml
+plugins:
+  - name: connections
+    plugin: connection-limiting
+    config:
+      connections: 100
+```
+
+<!-- settings: connection-limiting -->
+
+A stream or a WebSocket connection counts as long as it is open, for one to two hours at most. With HTTP/2, one connection carries
+several requests: each of them counts. An IPv6 address is counted with its whole /64.
+
+Behind a load balancer, set [`SOAIG_TRUSTED_PROXIES`](../operations.md#behind-a-load-balancer) first. Without it, every client has
+the same address.
+
+| Answer | Reason |
+| --- | --- |
+| 429 `too_many_connections` | The address has too many requests in progress |
+
+See also how to [protect your APIs from DDoS attacks](../ddos.md).
+
+## response-cache
+
+<!-- plugin: response-cache -->
+
+Your API works less, and your clients wait less.
+
+```yaml
+plugins:
+  - name: catalog-cache
+    plugin: response-cache
+    service: catalog
+    config:
+      ttl: 60
+```
+
+<!-- settings: response-cache -->
+
+The answers 200, 301 and 308 to a GET are kept. Your API has the last word: `Cache-Control`, `Expires` and `Vary` are respected,
+and an answer with a cookie is never kept. The response header `Cache-Status` tells what happened: `Soaig; hit` when the answer
+comes from the cache.
+
+By default, an answer only goes back to the client that asked for it: the same consumer, with the same headers `Authorization`
+and `Cookie`. When your API gives everyone the same answers, `per_client: false` shares them. The clients still need their key,
+and their quotas still count.
+
+A POST, PUT, PATCH or DELETE that your API accepts forgets the answers of the same address, when it uses the same route.
+
+!!! warning "When your API checks a key by itself"
+    If your API reads a key in another header, such as `X-API-Key`, add this header to `vary_headers`. Without it, a client could
+    receive the answer of another.
+
+Each gateway has its own cache, which a restart empties. A change that goes through one gateway leaves the others with the old
+answer until it expires. `SOAIG_CACHE_SIZE` limits the memory for all the answers of a gateway, `64m` by default: once it is
+full, the ones that were not used for the longest time leave first.
+
 ## mock
 
 <!-- plugin: mock -->
@@ -102,3 +167,46 @@ plugins:
 
 It runs last: authentication, quotas and CORS still apply. Each route gives a single answer. The statuses 204, 205 and 304
 accept no `body`.
+
+## pricing
+
+<!-- plugin: pricing -->
+
+Use it to share the cost of an API between teams, or to know what a partner owes you.
+
+```yaml
+plugins:
+  - name: price-of-payments
+    plugin: pricing
+    service: payments
+    config: { price: 0.012, currency: EUR }
+  - name: price-for-acme
+    plugin: pricing
+    service: payments
+    consumer: acme
+    config: { price: 0.010, currency: EUR }
+```
+
+<!-- settings: pricing -->
+
+Here, `acme` pays 0.010 for each call, and the others 0.012.
+
+A call counts when your service received it and did not fail: a 4xx answer counts, a 5xx does not. The calls that the gateway
+refuses do not count, nor those that a plugin such as `mock` or a cache answers. A call that is retried counts once.
+
+Read the costs on the [page Costs of the portal](../portal.md#read-the-costs), or ask the [Admin API](../admin-api.md#state-of-the-platform) for
+JSON or for a CSV file:
+
+```bash
+curl -H "Authorization: Bearer $SOAIG_ADMIN_TOKEN" \
+  "http://localhost:8001/v1/costs?month=2026-12&workspace=default&format=csv"
+```
+
+It is an estimate, not an invoice:
+
+- A gateway reports every 10 seconds, and once more when it stops. One that is killed loses the calls that it had not reported.
+- A new price applies to the next calls. The month then has one line for each price.
+- Months are in UTC, and nothing is rounded.
+- The costs stay when you delete a consumer, a route or a service. They go away with their workspace.
+
+The plugin needs the control plane, and has no effect in standalone mode.

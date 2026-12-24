@@ -8,6 +8,9 @@ description: "Two ways to deploy Soaig: one control plane for the company, or on
 Gateways always run close to your APIs. The control plane can be shared by the company, or live with one project. In
 both cases, your traffic never goes through it.
 
+!!! warning "Not ready for production before version 1.0"
+    Versions before 1.0 are there to try Soaig. See the [roadmap](roadmap.md).
+
 ## Choose
 
 | | Central control plane | In the cluster of the project |
@@ -62,7 +65,7 @@ docker run -d --name soaig-control-plane --restart unless-stopped \
   -p 8005:8005 -p 127.0.0.1:8001:8001 \
   -e SOAIG_DATABASE_URL -e SOAIG_ADMIN_TOKEN \
   -v "$PWD/certs/control-plane:/etc/soaig/tls:ro" \
-  ltoinel/soaig-control-plane:0.4.0
+  ltoinel/soaig-control-plane:0.5.0
 ```
 
 !!! warning "Keep the Admin API private"
@@ -79,7 +82,7 @@ sudo chown -R 65532:65532 orders-1
 docker run -d --name soaig-gateway --restart unless-stopped -p 8000:8000 \
   -e SOAIG_CONTROL_PLANE=soaig.example.com:8005 \
   -v "$PWD/orders-1:/etc/soaig/tls:ro" -v soaig-state:/var/lib/soaig \
-  ltoinel/soaig-gateway:0.4.0
+  ltoinel/soaig-gateway:0.5.0
 ```
 
 The volume keeps the last configuration: the gateway can restart even when the control plane is down.
@@ -114,12 +117,34 @@ sudo chown -R 65532:65532 payments
 docker run -d --name soaig-gateway --restart unless-stopped -p 8000:8000 \
   -e SOAIG_CONTROL_PLANE=soaig.example.com:8005 -e SOAIG_CLUSTER=payments \
   -v "$PWD/payments:/etc/soaig/tls:ro" -v soaig-state:/var/lib/soaig \
-  ltoinel/soaig-gateway:0.4.0
+  ltoinel/soaig-gateway:0.5.0
 ```
 
 The gateway receives the content of its workspaces and nothing else. The certificate proves the name, so a project cannot
 join the cluster of another. A cluster that nobody declared appears in the portal when it connects, and receives an empty
 configuration.
+
+### Refuse a stolen gateway
+
+From version 0.5.0, you can revoke the certificate of a gateway. On the machine of the administrator, give its name, or the one of
+its cluster, beside the authority of the control plane:
+
+```bash
+soaigctl certs --dir certs --revoke orders-1
+```
+
+Copy `certs/control-plane/crl.pem` to the folder `SOAIG_TLS_DIR` of every instance of the control plane. No restart is needed: the
+gateway is cut off within 20 seconds, and receives nothing more.
+
+!!! warning "It keeps what it already has"
+    A stolen gateway still holds its last configuration, and can serve it. Change the keys of the consumers that it served, and
+    the secrets that it had in files.
+
+- The gateways of a cluster share their certificate: they are revoked together.
+- To replace the gateway under the same name, issue a new certificate: `soaigctl certs --dir certs --data-plane orders-1`.
+- With your own authority, put its list of revoked certificates (CRL, in PEM) in this file.
+- In Kubernetes, a gateway that proves its cluster with a service account has no certificate: delete its pod, or remove the
+  account from the cluster.
 
 ### With Helm
 
@@ -148,6 +173,9 @@ or later, and a PostgreSQL database that already exists.
 - **The Admin API stays inside**: it is a private service of the cluster.
 
 ### Install the chart
+
+!!! note "The chart installs version 0.4.0"
+    The plugins and the settings that came with version 0.5.0 are not in the chart yet.
 
 Replace the address with the one of your database:
 
@@ -189,9 +217,9 @@ controlPlane:
     SOAIG_PUBLIC_URL: https://soaig.example.com
 ```
 
-### Give the gateway the keys of the LLM providers
+### Give the gateway the keys of other services
 
-The [`llm-proxy`](plugins/ai.md#llm-proxy) plugin reads them in one Kubernetes secret per workspace. Here, the key `openai` of
+The [`llm-proxy`](plugins/ai.md#llm-proxy) and [`upstream-auth`](plugins/access.md#upstream-auth) plugins read them in one Kubernetes secret per workspace. Here, the key `openai` of
 the secret `llm-keys` gives `secret: openai` to the plugins of the workspace `default`:
 
 ```yaml

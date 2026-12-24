@@ -18,7 +18,7 @@ the same rules for your AI agents.
 [Try Soaig](getting-started.md){ .md-button .md-button--primary }
 [See the code](https://github.com/soaig-org/soaig-core){ .md-button }
 
-Open source. Version 0.4 to try, not ready for production yet.
+Open source. Version 0.5 to try, not ready for production before 1.0.
 { .soaig-hero__status }
 
 </div>
@@ -89,6 +89,24 @@ Your code only receives the requests that passed.
 <!-- diagram: request -->
 
 [See the plugins](plugins.md){ .soaig-more }
+
+</div>
+
+<div class="soaig-section soaig-section--split" markdown>
+<div markdown>
+
+## A firewall 4 to 11 times faster
+
+The WAF finds the attacks of the OWASP rules and refuses them. On one CPU, its new engine, in Rust, serves 4 to 11
+times more requests than the previous one. It still costs a large part of the throughput: turn it on where you need it.
+
+An address that insists can be banned, on the advice of AbuseIPDB if you choose so.
+
+[See the measurements](performance.md#the-impact-of-the-waf){ .soaig-more } · [See the bans](plugins/security.md#ban){ .soaig-more }
+
+</div>
+
+<!-- diagram: waf-engine -->
 
 </div>
 

@@ -18,6 +18,8 @@ quand une fonction est seulement prévue.
 - L'utiliser dans un chat : [Connecter ChatGPT, Claude et Gemini](connect-ai-apps.md)
 - Choisir où placer le control plane : [Déploiement](deployment.md)
 - Régler les contrôles de santé, HTTPS et les quotas partagés : [Exploiter Soaig](operations.md)
+- Résister à un flot de requêtes : [Attaques DDoS](ddos.md)
+- Savoir ce qui ne va pas, par une alerte ou par votre agent IA : [Surveillance](monitoring.md)
 - Estimer les serveurs pour votre trafic : [Dimensionner votre infrastructure](sizing.md)
 - Régler ou écrire un plugin : [Plugins](plugins.md)
 - Participer : [Contribuer](contributing.md)
@@ -31,5 +33,5 @@ quand une fonction est seulement prévue.
 | Service | Une de vos API, avec son adresse |
 | Route | La règle qui envoie une requête vers un service : hôte, chemin, méthode |
 | Consumer | Un client de vos API : une application, un partenaire, un agent |
-| Plugin | Une règle appliquée aux requêtes, rattachée à un service, une route ou un consumer |
+| Plugin | Une règle appliquée aux requêtes, rattachée à un workspace, un service, une route ou un consumer |
 | Snapshot | Une configuration complète et versionnée, envoyée aux gateways |

@@ -23,7 +23,7 @@ from pathlib import Path
 
 import yaml
 
-VERSION = "0.4.0"
+VERSION = "0.5.0"
 OUTPUT = Path(__file__).parents[1] / "data/plugins.json"
 LIMITS = ("minimum", "exclusiveMinimum", "maximum", "maxItems")
 # Written as code in the descriptions: addresses, fields such as ARGS:comment, names with a _

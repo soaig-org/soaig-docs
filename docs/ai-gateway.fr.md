@@ -148,18 +148,73 @@ Une application qui ne prend pas en charge MCP Apps reçoit toujours la réponse
 <!-- diagram: llm -->
 
 Une seule adresse devant vos fournisseurs de modèles. Vos applications utilisent une clé Soaig, et les clés des
-fournisseurs ne quittent jamais la gateway. Trois [plugins](plugins/ai.md), disponibles aujourd'hui, font le travail :
+fournisseurs ne quittent jamais la gateway. Quatre [plugins](plugins/ai.md), disponibles aujourd'hui, font le travail :
 
 - **[`llm-proxy`](plugins/ai.md#llm-proxy)** appelle le fournisseur avec sa clé et compte les tokens, flux compris.
 - **[`token-budget`](plugins/ai.md#token-budget)** donne à chaque consumer un montant de tokens par jour ou par mois.
+- **[`llm-cache`](plugins/ai.md#llm-cache)** redonne la réponse à une requête identique, sans la payer deux fois.
 - **[`agent-guard`](plugins/ai.md#agent-guard)** arrête un agent qui tourne en boucle, ou dont la session est trop longue.
 
 ### Un premier modèle derrière Soaig
 
-1. Écrivez la clé du fournisseur dans un fichier de la gateway, `/etc/soaig/secrets/default/openai`, et réglez
+1. Écrivez la clé de chaque fournisseur dans un fichier de la gateway, comme `/etc/soaig/secrets/default/openai`, et réglez
    `SOAIG_SECRETS_DIR=/etc/soaig/secrets`. `default` est le nom du workspace. La clé ne fait jamais partie de la
    configuration, et vous la changez sans redémarrer.
-2. Décrivez le fournisseur comme un service, avec ses plugins :
+2. Nommez vos fournisseurs, dans l'ordre où les essayer, et un chemin. Le budget est facultatif :
+
+```yaml
+format: soaig/v1
+
+plugins:
+  - name: llm
+    plugin: llm-proxy
+    paths: [/llm]
+    config:
+      providers:
+        - provider: openai
+          models: { fast: a-model-of-openai }
+        - provider: mistral
+          models: { fast: a-model-of-mistral }
+  - name: budget
+    plugin: token-budget
+    route: llm
+    config:
+      budgets:
+        - { window: month, tokens: 5000000 }
+```
+
+3. Ajoutez un consumer avec une clé d'API, comme dans [Démarrer](getting-started.md).
+4. Gardez le SDK du fournisseur, et changez deux réglages :
+
+```python
+client = OpenAI(base_url="https://gateway.example.com/llm", api_key=SOAIG_KEY)
+```
+
+Quand le budget est épuisé, l'appel suivant reçoit un 429, et les SDK d'OpenAI et d'Anthropic cessent d'essayer. Un
+appel commencé n'est jamais coupé : le dernier peut donc dépasser le budget.
+
+### Ce que Soaig crée pour vous
+
+Jusqu'à la version 0.4.0, un fournisseur demandait un service, une route et son authentification. Depuis la version 0.5.0, le
+plugin les apporte, et ils le suivent : désactivé, ses chemins répondent 503, et supprimé, il ne reste rien.
+
+- **Les adresses.** Soaig connaît `openai`, `anthropic`, `mistral`, `gemini` et `ollama`. Pour un autre serveur ou une autre
+  adresse, créez un service et donnez son nom comme `provider`. Un service nommé `openai` remplace celui que Soaig connaît.
+- **L'ordre.** Le premier fournisseur de la liste qui a le modèle répond, et le suivant prend le relais
+  [quand il est en panne](#quand-un-fournisseur-est-en-panne). Avec plusieurs fournisseurs, `models` dit lequel a quel modèle.
+- **La clé des clients.** Personne n'appelle sans clé Soaig. Pour choisir ses options, écrivez votre propre
+  [`key-auth`](plugins/access.md#key-auth) avec `route: llm`. Avec `enabled: false`, les chemins sont ouverts à tous. Un
+  [`jwt`](plugins/access.md#jwt) sur cette route ou sur tout le trafic remplace les clés.
+- **Les autres plugins.** La route porte le nom du plugin : donnez `route: llm` à un quota ou à un budget.
+- **Les deux formats.** Le SDK d'Anthropic utilise la même adresse, et atteint `anthropic` ou `ollama`.
+
+Dans le portail, choisissez `llm-proxy` dans les plugins, un chemin et vos fournisseurs. La page montre ensuite ce qui a été
+créé, et nomme les fichiers de clés qu'une gateway ne trouve pas.
+
+### Sur votre propre service
+
+Le plugin marche aussi sur un service que vous écrivez. Utilisez-le pour votre propre serveur, ou pour des réglages différents
+d'un consumer à l'autre :
 
 ```yaml
 format: soaig/v1
@@ -188,23 +243,7 @@ plugins:
     config:
       format: openai
       secret: openai
-  - name: budget
-    plugin: token-budget
-    service: openai
-    config:
-      budgets:
-        - { window: month, tokens: 5000000 }
 ```
-
-3. Ajoutez un consumer avec une clé d'API, comme dans [Démarrer](getting-started.md).
-4. Gardez le SDK du fournisseur, et changez deux réglages :
-
-```python
-client = OpenAI(base_url="https://gateway.example.com/openai", api_key=SOAIG_KEY)
-```
-
-Quand le budget est épuisé, l'appel suivant reçoit un 429, et les SDK d'OpenAI et d'Anthropic cessent d'essayer. Un
-appel commencé n'est jamais coupé : le dernier peut donc dépasser le budget.
 
 ### Fournisseurs
 
@@ -228,6 +267,75 @@ fournisseur. Parmi les vrais, seul Ollama a été essayé, à la main.
     `127.0.0.1`, il répond 403 aux noms qu'il ne connaît pas : utilisez une adresse IP, `localhost`, ou
     `host.docker.internal` depuis Docker Desktop.
 
+### Quand un fournisseur est en panne
+
+Avec une liste `providers`, le suivant qui a le modèle répond. Sur votre propre service, `fallbacks` cite les autres, essayés
+dans l'ordre. Chacun est un fournisseur que Soaig connaît, ou un service, qui n'a pas besoin de route :
+
+```yaml
+services:
+  - { name: openai, protocol: https, host: api.openai.com, path: /v1, read_timeout: 60000 }
+  - { name: mistral, protocol: https, host: api.mistral.ai, path: /v1, read_timeout: 600000 }
+
+plugins:
+  - name: openai
+    plugin: llm-proxy
+    service: openai
+    config:
+      format: openai
+      secret: openai
+      aliases: { fast: a-model-of-openai }
+      fallbacks:
+        - service: mistral
+          secret: mistral
+          stream_usage: false
+          models: { fast: a-model-of-mistral }
+```
+
+Soaig appelle le fournisseur suivant quand le précédent est injoignable, trop lent, refuse la clé de la gateway, ou répond qu'il
+est surchargé. Votre application ne change rien.
+
+- **Un seul format.** Un fournisseur qui parle le format d'OpenAI est remplacé par un autre qui le parle, et de même pour
+  Anthropic.
+- **Modèles.** `models` donne le modèle à utiliser à la place de celui que le client a demandé. Un modèle absent de cette liste
+  n'y est pas essayé.
+- **Avant la réponse seulement.** Quand une réponse a commencé, une panne la coupe.
+- **Attente.** Un fournisseur qui reste muet fait attendre chaque requête pendant son `read_timeout` : baissez-le si vos modèles
+  répondent vite.
+- **Vos données.** Les prompts partent vers chaque fournisseur essayé. Ne citez que ceux qui ont le droit de les recevoir.
+
+La [page du plugin](https://github.com/soaig-org/soaig-core/blob/main/plugins/llm-proxy/README.md#when-a-provider-fails) donne les
+appels qui restent chez le premier fournisseur, comme les embeddings. Seuls de faux fournisseurs ont servi aux essais.
+
+### Suivre le budget de chaque consumer
+
+Depuis la version 0.5.0, la page [**Quotas**](portal.md#suivre-les-quotas-de-tokens) du portail montre ce que chaque consumer a
+consommé et ce qui lui reste. L'Admin API donne la même chose, pour toutes les gateways réunies :
+
+```bash
+curl -H "Authorization: Bearer $SOAIG_ADMIN_TOKEN" \
+  "http://localhost:8001/v1/token-budgets?workspace=default&consumer=ann"
+```
+
+```json
+{"items": [{"workspace": "default", "consumer": "ann", "plugin_id": "…", "window": "month", "limit": 5000000, "used": 1250000,
+  "remaining": 3750000, "resets_at": "2027-02-01T00:00:00Z", "shared": true, "last_used_at": "2027-01-14T09:12:40Z"}]}
+```
+
+Un consumer lit ses propres budgets avec sa clé, à l'adresse `/token-budget` sous le chemin de la route. Cet appel ne consomme aucun
+token, et marche même quand il ne reste rien :
+
+```bash
+curl -H "Authorization: Bearer $SOAIG_KEY" https://gateway.example.com/llm/token-budget
+```
+
+- Donnez à chaque utilisateur un consumer et une clé : chacun a alors son budget et sa consommation.
+- La liste a jusqu'à 10 secondes de retard, et ne montre que le jour et le mois en cours.
+- Un consumer apparaît après son premier appel du jour ou du mois.
+- Avec plusieurs gateways, réglez `shared: true` dans le plugin : elles
+  [comptent ensemble](operations.md#quotas-partages-entre-gateways). Sinon, chacune compte de son côté, et un consumer peut
+  dépasser sa limite.
+
 ### Suivre les tokens
 
 [Prometheus](plugins/observability.md#prometheus) compte les tokens par route et par modèle, et mesure le temps avant la première
@@ -236,4 +344,4 @@ gardent pour chaque appel. Ces trois plugins ne gardent ni les prompts ni les r�
 
 ### À venir
 
-Le repli vers un autre fournisseur après une erreur ou une limite, et des règles sur les outils qu'un agent peut appeler.
+Des règles sur les outils qu'un agent peut appeler.
