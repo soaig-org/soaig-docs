@@ -247,7 +247,7 @@ Un objet retiré d'une section est supprimé. Une section retirée en entier res
 ## Workspaces
 
 Un workspace a ses propres services, routes, consumers et plugins, pour une équipe ou un environnement. Choisissez
-**Gérer** à côté de la liste des workspaces pour en créer un. Seul un workspace vide peut être supprimé.
+la roue dentée à côté de la liste des workspaces pour en créer un. Seul un workspace vide peut être supprimé.
 
 La route d'un workspace peut prendre le trafic d'un autre, si les deux utilisent le même hôte et le même chemin. Pour
 l'éviter, un administrateur ouvre le workspace, puis son onglet **Domaines**, et choisit ce qu'il sert :

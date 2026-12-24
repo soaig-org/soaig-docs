@@ -238,7 +238,7 @@ An object that you remove from a section is deleted. A section that you remove w
 
 ## Workspaces
 
-A workspace holds its own services, routes, consumers and plugins, for a team or an environment. Choose **Manage** next to
+A workspace holds its own services, routes, consumers and plugins, for a team or an environment. Choose the gear next to
 the list of workspaces to create one. Only an empty workspace can be deleted.
 
 A route of one workspace can take the traffic of another, if both use the same host and path. To prevent it, an
