@@ -209,6 +209,12 @@ def test_a_chart_does_not_rely_on_its_colors(name):
         assert all(f'<span class="soaig-read-out">{text}</span>' in bar for bar in bars)
 
 
+def test_what_moves_alone_stops():
+    for stylesheet in (ROOT / "docs/stylesheets").glob("*.css"):
+        endless = re.findall(r"animation:[^;]*infinite", stylesheet.read_text(encoding="utf-8"))
+        assert not endless, stylesheet.name
+
+
 @pytest.mark.parametrize("home", ["index.html", "fr/index.html"])
 def test_every_tab_has_its_icon(home):
     html = (SITE / home).read_text(encoding="utf-8")

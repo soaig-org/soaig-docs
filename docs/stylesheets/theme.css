@@ -54,6 +54,13 @@
 
 /* ===== Typography ===== */
 
+/* In a text, the color alone does not tell a link, above all on a dark background */
+.md-typeset :is(p, li, dd, td) a:not([class], :has(> strong)) {
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.2em;
+}
+
 .md-typeset h1,
 .md-typeset h2,
 .md-typeset h3 {
