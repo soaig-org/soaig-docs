@@ -21,10 +21,10 @@ create an account for each person. `SOAIG_PORTAL=off` disables it. Its [manual](
 
 ## First call
 
-In development, `start.sh` creates the token:
+With the [quick start](getting-started.md), the token is in `.env`:
 
 ```bash
-export SOAIG_ADMIN_TOKEN=$(sed -n 's/^SOAIG_ADMIN_TOKEN=//p' deploy/dev/.env)
+export SOAIG_ADMIN_TOKEN=$(sed -n 's/^SOAIG_ADMIN_TOKEN=//p' .env)
 curl -X POST http://localhost:8001/v1/workspaces/default/services \
   -H "Authorization: Bearer $SOAIG_ADMIN_TOKEN" \
   -d '{"name": "httpbin", "protocol": "https", "host": "httpbin.org"}'

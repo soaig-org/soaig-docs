@@ -128,8 +128,8 @@ An address that insists can be banned, on the advice of AbuseIPDB if you choose 
 
 ## A protected API in a few commands
 
-One script starts Soaig with Docker, next to a test API that already has its key, its quota and its
-metrics. Then it is your turn: a YAML file in Git, or the Admin API.
+One file starts Soaig with Docker, next to a test API. Then a few lines of YAML publish this API, with its key and
+its quota.
 
 [Follow the guide](getting-started.md){ .soaig-more }
 
@@ -137,10 +137,9 @@ metrics. Then it is your turn: a YAML file in Git, or the Admin API.
 <div markdown>
 
 ```bash
-git clone https://github.com/soaig-org/soaig-core
-cd soaig-core && ./start.sh
-curl -H 'X-API-Key: demo-key-do-not-use-in-production' \
-  http://localhost:8000/orders/42
+curl -fsSLO https://soaig.org/assets/quick-start/compose.yaml
+echo "SOAIG_ADMIN_TOKEN=$(openssl rand -hex 32)" > .env
+docker compose up --detach --wait
 ```
 
 </div>

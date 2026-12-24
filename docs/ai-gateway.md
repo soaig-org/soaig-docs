@@ -180,7 +180,7 @@ plugins:
         - { window: month, tokens: 5000000 }
 ```
 
-3. Add a consumer with an API key, as in [Getting started](getting-started.md).
+3. Add a consumer with an API key, as in [Quick start](getting-started.md).
 4. Keep the SDK of the provider, and change two settings:
 
 ```python

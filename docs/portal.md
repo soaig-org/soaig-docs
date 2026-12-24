@@ -14,15 +14,15 @@ The screenshots show version 0.6.0, with the APIs of an imaginary shop. Click on
 
 ## Sign in
 
-The control plane serves the portal at `/portal/`. With `./start.sh`, it is at <http://localhost:8001/portal/>. To start
-Soaig, see [Getting started](getting-started.md).
+The control plane serves the portal at `/portal/`. On your computer, it is at <http://localhost:8001/portal/>. To start
+Soaig, see [Quick start](getting-started.md).
 
 <!-- screenshot: sign-in | The sign in page, with the field for the administrator token -->
 
 The first time, nobody has an account yet:
 
 1. Choose **Sign in with the administrator token**.
-2. Paste the value of `SOAIG_ADMIN_TOKEN`. With `./start.sh`, it is in `deploy/dev/.env`.
+2. Paste the value of `SOAIG_ADMIN_TOKEN`. With the [quick start](getting-started.md), it is in `.env`.
 3. Open **Users** and [create your own account](#users-and-roles), as an administrator.
 4. Sign out, then sign in with your name and your password.
 
