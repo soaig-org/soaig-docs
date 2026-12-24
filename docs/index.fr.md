@@ -1,5 +1,5 @@
 ---
-title: "Soaig : API Gateway open source et AI Gateway native"
+title: "Soaig : API Gateway, AI Gateway et WAF open source"
 description: "Soaig est une AI Gateway open source et minimaliste : une seule porte pour vos API, avec WAF, authentification, quotas et outils MCP pour les agents IA."
 hide: [navigation, toc]
 ---
@@ -12,7 +12,7 @@ hide: [navigation, toc]
 
 # Toutes vos API.<br><span class="soaig-glow">Une seule porte.</span>
 
-Soaig est l'AI Gateway native et minimaliste. D'abord une API Gateway qui tient ses promesses, avec un
+Soaig est la 3A Gateway minimaliste : **API / AI / APP**. D'abord une API Gateway qui tient ses promesses, avec un
 pare-feu applicatif à l'intérieur, puis les mêmes règles pour vos agents IA.
 
 [Essayer Soaig](getting-started.md){ .md-button .md-button--primary }

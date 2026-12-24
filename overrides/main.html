@@ -12,6 +12,10 @@
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <meta name="description" content="{{ page.meta.description if page and page.meta and page.meta.description else config.site_description }}">
   <meta name="author" content="{{ config.site_author }}">
+  {#- Search engines may show a whole answer and the large image, not only an extract -#}
+  {% block robots %}
+  <meta name="robots" content="max-snippet:-1, max-image-preview:large">
+  {% endblock %}
   {% if page and page.canonical_url %}
     <link rel="canonical" href="{{ page.canonical_url }}">
   {% endif %}
@@ -96,17 +100,29 @@
         "inLanguage": ["en", "fr"],
         "publisher": {"@id": config.site_url ~ "#organization"}
       }, {
-        "@type": "SoftwareSourceCode",
+        "@type": ["SoftwareApplication", "SoftwareSourceCode"],
+        "@id": config.site_url ~ "#software",
         "name": config.site_name,
+        "alternateName": "So AI Gateway",
         "description": share_description,
         "url": config.site_url,
         "image": share_image,
+        "applicationCategory": "DeveloperApplication",
+        "applicationSubCategory": "API gateway, AI gateway, web application firewall",
+        "operatingSystem": "Linux, Docker, Kubernetes",
+        "isAccessibleForFree": true,
+        "offers": {"@type": "Offer", "price": "0", "priceCurrency": "EUR"},
+        "softwareHelp": home_url ~ "docs/",
+        "publisher": {"@id": config.site_url ~ "#organization"},
         "codeRepository": config.repo_url,
-        "programmingLanguage": ["Lua", "Go", "TypeScript"],
+        "programmingLanguage": ["Lua", "Go", "Rust", "TypeScript"],
         "license": "https://www.apache.org/licenses/LICENSE-2.0",
         "inLanguage": config.theme.language,
         "author": author
       }] %}
+      {% if stats.release %}
+        {% set _ = graph[2].update(softwareVersion=stats.release.removeprefix("v")) %}
+      {% endif %}
     {% else %}
       {% set article = {
         "@type": "TechArticle",
@@ -116,18 +132,17 @@
         "image": share_image,
         "inLanguage": config.theme.language,
         "author": author,
+        "about": {"@id": config.site_url ~ "#software"},
         "publisher": {"@id": config.site_url ~ "#organization"}
       } %}
       {% if page.meta.date_modified %}
         {% set article = dict(article, datePublished=page.meta.date_published, dateModified=page.meta.date_modified) %}
       {% endif %}
-      {% set graph = [article, organization, {
-        "@type": "BreadcrumbList",
-        "itemListElement": [
-          {"@type": "ListItem", "position": 1, "name": config.site_name, "item": home_url},
-          {"@type": "ListItem", "position": 2, "name": page.title | striptags, "item": share_url}
-        ]
-      }] %}
+      {% set steps = [] %}
+      {% for name, url in [(config.site_name, home_url)] + breadcrumb %}
+        {% set _ = steps.append({"@type": "ListItem", "position": loop.index, "name": name | striptags, "item": url}) %}
+      {% endfor %}
+      {% set graph = [article, organization, {"@type": "BreadcrumbList", "itemListElement": steps}] %}
     {% endif %}
     {% if page.meta.faq %}
       {% set questions = [] %}

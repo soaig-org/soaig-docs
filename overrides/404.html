@@ -1,7 +1,6 @@
 {#- Page not found (one page for the whole site, at its root): in English then in French -#}
 {% extends "main.html" %}
-{% block site_meta %}
-  {{ super() }}
+{% block robots %}
   <meta name="robots" content="noindex">
 {% endblock %}
 {% block htmltitle %}
