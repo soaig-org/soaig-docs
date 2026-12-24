@@ -273,8 +273,4 @@ and announces nothing. A development version or a pre-release does not look for 
 
 ## All the settings
 
-The variables of the gateway and of the control plane are listed in the
-[README of soaig-core](https://github.com/soaig-org/soaig-core#settings).
-
-!!! warning "Two ports to keep private"
-    The Admin API and the portal (8001) and the status port of the gateway (8100) must not be reachable from the internet.
+The page [Settings](settings.md) lists every variable of the gateway and of the control plane.

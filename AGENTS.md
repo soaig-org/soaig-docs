@@ -63,6 +63,9 @@ in `docs/assets/quick-start/compose.yaml`, the version in `features`, the state 
 `tools/screenshots/capture.py`, run it, and read `docs/portal.md` again next to the new images.
 After the performance test, add its output to `data/abaques.json` with `tools/abaques.py`.
 
+A new variable of the containers goes in `settings`, a new field of a service or of a route in `configuration`, a new metric in
+`integrations`.
+
 ## Rules of every Soaig repository
 
 - **Commits** follow [Conventional Commits](https://www.conventionalcommits.org/): `type: subject` or `type(scope): subject`, 72 characters at most. Types: feat, fix, docs, test, refactor, perf, build, ci, chore. One subject for each commit.

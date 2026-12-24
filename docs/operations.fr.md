@@ -283,8 +283,4 @@ de version plus récente.
 
 ## Tous les réglages
 
-Les variables de la gateway et du control plane sont listées dans le
-[README de soaig-core](https://github.com/soaig-org/soaig-core#settings).
-
-!!! warning "Deux ports à garder privés"
-    L'Admin API et le portail (8001) et le port d'état de la gateway (8100) ne doivent pas être joignables depuis internet.
+La page [Réglages](settings.md) liste toutes les variables de la gateway et du control plane.
