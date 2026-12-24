@@ -167,6 +167,24 @@ def test_questions_of_the_faq_are_read_as_text():
     assert page.meta["faq"] == [{"question": "Is it free ?", "answer": "Yes & open."}]
 
 
+def test_breadcrumb_goes_through_the_page_above():
+    def page(url, title, parent="Extend"):
+        return SimpleNamespace(url=url, title=title, parent=parent, canonical_url=f"https://example.org/{url}")
+
+    home, catalog, access = (
+        page("fr/", "Accueil", None),
+        page("fr/plugins/", "Plugins"),
+        page("fr/plugins/access/", "Accès"),
+    )
+    nav = SimpleNamespace(pages=[home, catalog, access])
+
+    def titles(current):
+        return [title for title, _ in seo.on_page_context({}, current, None, nav)["breadcrumb"]]
+
+    assert titles(access) == ["Plugins", "Accès"]
+    assert titles(catalog) == ["Plugins"]
+
+
 def test_stylesheet_address_changes_with_its_content(tmp_path):
     stylesheet = tmp_path / "theme.css"
 
