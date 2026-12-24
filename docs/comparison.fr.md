@@ -90,7 +90,67 @@ ils connaissent bien plus de fournisseurs que Soaig, qui parle le format d'[Open
 [Higress](https://higress.ai/en/), né chez Alibaba et devenu un projet de la CNCF, a la même ambition que Soaig : une seule gateway pour les API et
 pour l'IA. Il est construit sur Envoy et Istio, avec des plugins en Wasm.
 
-@@BENCH@@
+## Benchmark
+
+Nous donnons le même travail à cinq gateways : 100 routes vers la même petite API, puis un quota, puis un quota et une clé d'API. Voici le
+cas le plus simple :
+
+<!-- diagram: comparison -->
+
+Sur un CPU, avec 64 connexions :
+
+| | Soaig | Kong | Apache APISIX | Traefik Proxy | Tyk Gateway |
+| --- | --- | --- | --- | --- | --- |
+| Sans plugin, requêtes/s | 62 641 | 52 582 | 52 233 | 33 886 | 17 468 |
+| Sans plugin, p99 | 1,5 ms | 2,6 ms | 2,2 ms | 6,1 ms | 10,7 ms |
+| Quota, requêtes/s | 56 527 | 20 979 | 33 877 | 33 079 | 15 474 |
+| Quota, p99 | 1,7 ms | 11,1 ms | 3,7 ms | 6,1 ms | 11,9 ms |
+| Quota et clé d'API, requêtes/s | 55 123 | 18 289 | 31 345 | Payant | 7 912 |
+| Quota et clé d'API, p99 | 1,8 ms | 12,1 ms | 4,1 ms | Payant | 20,8 ms |
+
+Sur quatre CPU, avec 256 connexions :
+
+| | Soaig | Kong | Apache APISIX | Traefik Proxy | Tyk Gateway |
+| --- | --- | --- | --- | --- | --- |
+| Sans plugin, requêtes/s | 137 730 | 117 213 | 116 894 | 84 868 | 52 251 |
+| Sans plugin, p99 | 2,9 ms | 3,9 ms | 4,3 ms | 8,2 ms | 14,1 ms |
+| Quota, requêtes/s | 128 224 | 59 510 | 88 906 | 82 974 | 47 480 |
+| Quota, p99 | 3,7 ms | 14,4 ms | 6,2 ms | 8,4 ms | 15,6 ms |
+| Quota et clé d'API, requêtes/s | 121 779 | 55 084 | 83 622 | Payant | 26 142 |
+| Quota et clé d'API, p99 | 3,1 ms | 14,9 ms | 7,0 ms | Payant | 26,2 ms |
+
+Le p99 est le temps sous lequel 99 % des requêtes reçoivent leur réponse, avec une gateway à pleine charge : c'est surtout de l'attente.
+Traefik n'a pas de clés d'API dans sa version libre, il n'a donc pas de résultat dans le dernier cas.
+
+### Lisez ces chiffres avec prudence
+
+- **Nous avons écrit Soaig et ce benchmark**, et nous connaissons mieux Soaig que les autres. Ils gardent leurs réglages par défaut, sauf le
+  nombre de workers, le journal d'accès et les connexions de Tyk vers l'API. Un expert de chacun ferait peut-être mieux.
+- **Une gateway est rarement la limite.** Les réponses du test sont minuscules et immédiates. Avec une vraie API qui répond en 50 ms, vous ne
+  verriez pas de différence entre les cinq.
+- **C'est une seule sorte de requête.** HTTPS, les grosses réponses, HTTP/2, le WAF et l'IA ne sont pas comparés. Les gateways IA et Higress
+  ne sont pas mesurés.
+- **Les tours de Kong avec un quota varient**, de 29 % sur un CPU sans la clé et de 18 % avec elle. Les autres varient de moins de 9 %.
+- Les chiffres de la page [Performance](performance.md) viennent d'autres versions et d'autres jours : ne mélangez pas les deux pages.
+
+Médiane de 3 tours de 10 secondes le 24 décembre 2026 : les lignes montrent le tour au débit médian. Aucune erreur, et chaque gateway a
+utilisé au moins 98 % de ses CPU. Mac mini avec un Apple M5 Pro, Docker Desktop 4.102.0 avec 15 CPU et 8,3 Go, Linux arm64. La gateway, l'API
+et le générateur de charge ont des CPU séparés sur la même machine. Images publiées des versions ci-dessus, en HTTP, journaux d'accès
+coupés, quotas comptés sur le nœud.
+
+### Refaites-le
+
+Docker suffit. Les [scripts](https://github.com/soaig-org/soaig-core/tree/main/bench) écrivent la configuration de chaque gateway. Si un
+réglage est injuste pour l'une d'elles, [ouvrez une issue](https://github.com/soaig-org/soaig-core/issues).
+
+```bash
+git clone https://github.com/soaig-org/soaig-core
+cd soaig-core
+docker build -f docker/bench.Dockerfile -t soaig-bench .
+export SOAIG_GATEWAY_IMAGE=ltoinel/soaig-gateway:0.6.0
+bench/compare.sh 10 3
+GATEWAY_CPUS=0-3 UPSTREAM_CPUS=4-7 LOAD_CPUS=8-14 CONNECTIONS=256 bench/compare.sh 10 3
+```
 
 ## Laquelle choisir
 
