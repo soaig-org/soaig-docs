@@ -20,6 +20,7 @@ quand une fonction est seulement prévue.
 - Régler les contrôles de santé, HTTPS et les quotas partagés : [Exploiter Soaig](operations.md)
 - Résister à un flot de requêtes : [Attaques DDoS](ddos.md)
 - Savoir ce qui ne va pas, par une alerte ou par votre agent IA : [Surveillance](monitoring.md)
+- Estimer les serveurs pour votre trafic : [Dimensionner votre infrastructure](sizing.md)
 - Régler ou écrire un plugin : [Plugins](plugins.md)
 - Participer : [Contribuer](contributing.md)
 

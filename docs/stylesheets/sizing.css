@@ -1,0 +1,111 @@
+/* ===== Calculator (diagrams/sizing.html) ===== */
+
+.md-typeset .soaig-sizing:not([hidden]) {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 1rem;
+  margin: 1.4rem 0;
+  font-size: 0.7rem;
+}
+
+.soaig-sizing fieldset {
+  display: flex;
+  flex-direction: column;
+  gap: 0.8rem;
+  min-width: 0;
+  margin: 0;
+  padding: 0.6rem 0.9rem 0.9rem;
+  border: 1px solid var(--md-default-fg-color--lightest);
+  border-radius: 0.6rem;
+}
+
+.soaig-sizing legend {
+  padding: 0 0.3rem;
+  font-weight: 600;
+}
+
+.soaig-sizing label:not([hidden]) {
+  display: block;
+}
+
+.soaig-sizing :is(input, select) {
+  box-sizing: border-box;
+  width: 100%;
+  margin-top: 0.25rem;
+  padding: 0.4rem 0.5rem;
+  border: 1px solid var(--soaig-line);
+  border-radius: 0.4rem;
+  background-color: var(--md-default-bg-color);
+  color: var(--md-default-fg-color);
+  font: inherit;
+}
+
+.soaig-sizing :is(input, select):focus-visible {
+  outline: 2px solid var(--md-accent-fg-color);
+  outline-offset: 1px;
+}
+
+.soaig-sizing input:invalid {
+  border-color: #D9694A;
+}
+
+.soaig-sizing__pair {
+  display: grid;
+  gap: 0.25rem;
+}
+
+.soaig-sizing__result,
+.md-typeset .soaig-sizing__invalid {
+  grid-column: 1 / -1;
+}
+
+.soaig-sizing__result {
+  padding: 1rem 1.2rem;
+  border-radius: 0.8rem;
+  background-color: var(--soaig-ink);
+  color: #FFFFFF;
+}
+
+[data-md-color-scheme="slate"] .soaig-sizing__result {
+  border: 1px solid var(--soaig-line);
+}
+
+.md-typeset .soaig-sizing__result > p {
+  margin: 0;
+  font-size: 0.95rem;
+}
+
+.md-typeset .soaig-sizing__result strong {
+  color: var(--soaig-orange);
+  font-size: 1.6rem;
+}
+
+.md-typeset .soaig-sizing__result dl {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 1rem;
+  margin: 0.8rem 0 0;
+}
+
+.soaig-sizing__result dl > div {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+
+.md-typeset .soaig-sizing__result dd {
+  margin: 0.2rem 0 0;
+  font-size: 0.9rem;
+  font-variant-numeric: tabular-nums;
+  font-weight: 600;
+}
+
+@media screen and (max-width: 44.984375em) {
+  .md-typeset .soaig-sizing:not([hidden]) {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .md-typeset .soaig-sizing__result dl {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}

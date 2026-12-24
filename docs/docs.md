@@ -20,6 +20,7 @@ feature is only planned.
 - Set up health checks, HTTPS and shared quotas: [Operating Soaig](operations.md)
 - Resist a flood of requests: [DDoS attacks](ddos.md)
 - Learn what is wrong, by an alert or from your AI agent: [Monitoring](monitoring.md)
+- Estimate the servers for your traffic: [Size your infrastructure](sizing.md)
 - Set up or write a plugin: [Plugins](plugins.md)
 - Take part: [Contributing](contributing.md)
 

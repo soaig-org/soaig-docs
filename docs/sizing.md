@@ -1,0 +1,84 @@
+---
+title: "Size your gateways: a calculator"
+description: "How many Soaig gateways, CPUs and how much memory for your traffic: a calculator based on our measurements, with its formula and limits."
+---
+
+# Size your infrastructure
+
+Give your traffic, and the calculator estimates the gateways that you need. It uses our own measurements, listed
+[below](#the-measurements). **It is an estimate, not a promise**: test with your own traffic before you go to production.
+
+<!-- diagram: sizing -->
+
+Set `SOAIG_WORKERS` to the number of CPUs of the gateway when its container has a limit.
+
+## Three values to choose with care
+
+- **Speed of a CPU.** We measured on an Apple M5 Pro, and never on a common server or a cloud CPU. The 50% is a cautious guess, not a
+  measurement. To replace it, [run the same test](performance.md#run-it-yourself) on your server, take its result for Soaig with 100 routes
+  and no plugin, and divide it by <!-- abaques: reference -->.
+- **Highest use of the CPUs.** At 90%, a worker is [saturated](operations.md#watch-the-load) and requests wait. 60% leaves room for a
+  peak that you did not expect.
+- **Peak.** The traffic of a day is not flat. Look at your own graphs: ten times the average is only a starting point.
+
+## With HTTPS
+
+The encryption itself costs little. What costs is to open a connection: the handshake takes many times the work of a request. On one
+CPU, our gateway served <!-- abaques: tls-keep-alive --> requests per second when the clients kept their connections,
+and <!-- abaques: tls-new-connection --> when each request opened a new one.
+
+- **Let the clients keep their connections.** Browsers do. Look at your scripts and at your load balancer.
+- **Prefer an ECDSA certificate.** We measured with P-256, in TLS 1.3 and without resuming a session. With an RSA certificate of 2048 bits, the
+  gateway opened about three times fewer connections: count three times more CPUs for the new connections.
+
+## How it is computed
+
+1. The CPU time of one request is the number of CPUs of the test, divided by the requests per second that it reached.
+2. The WAF adds its own time, for the share of the requests that it inspects.
+   When the gateway does HTTPS, the encryption and the new connections add theirs.
+3. This time, multiplied by the requests per second at peak and divided by the speed of your CPUs, gives the CPUs that are busy.
+4. They are shared between gateways that stay under the highest use, then the spare ones are added.
+5. The memory is twice the highest peak that we measured with 5,000 connections and as many CPUs or fewer, rounded up to 256 MB.
+
+For a gateway with 2 CPUs and no measurement for it, we take the one with 4 CPUs: each CPU did less work there, so the estimate is on the safe side.
+The nine plugins were only measured with two workers.
+
+## The other parts
+
+| Part | What makes it grow |
+| --- | --- |
+| Control plane | The gateways and the changes of configuration. Your requests never go through it |
+| PostgreSQL | The configuration, the users and the audit log. The gateways never read it |
+| Redis or Valkey, for [shared quotas](operations.md#quotas-shared-between-gateways) | The counters and the gateways. They exchange totals in the background, not each request |
+
+We have not measured how much CPU and memory they need, so the calculator says nothing about them.
+
+## What it does not know
+
+- **Large bodies and slow APIs.** Our test API sends a tiny answer at once. The size of the answers only gives the network that you
+  need: it does not change the number of CPUs.
+- **Connections that stay open**, such as WebSocket or the answers of an LLM. Watch the memory and the connections.
+- **The other plugins**, the AI ones included. The test with nine plugins was not made to find the limit of the gateway: it may do better.
+- **The WAF on attacks and large bodies.** Its cost depends on the number of values to inspect.
+
+Once in production, [watch the load of the workers](operations.md#watch-the-load): it tells you when to add a gateway.
+
+## The measurements
+
+The calculator reads them in [one file](https://github.com/soaig-org/soaig-docs/blob/main/data/abaques.json), which
+each performance test completes. For each case, the last test counts. The throughput comes from the [Mac of our tests](performance.md#conditions).
+The nine plugins are `correlation-id`, `prometheus`, `key-auth`, `rate-limiting`, `request-transformer`, `response-transformer`, `http-log`, `fluent-bit` and `opentelemetry`.
+
+### Throughput
+
+<!-- abaques: throughput -->
+
+With one connection per request, the p99 starts when the request is sent. The client also waits for the connection and the handshake,
+which are not in this number.
+
+### Memory
+
+Measured on a virtual machine in the cloud with 4 CPUs, with 100 routes and 5,000 connections: the peak of the container during 40 seconds at full load.
+Some requests failed there, because the load was above what this machine can serve.
+
+<!-- abaques: memory -->
