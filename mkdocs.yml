@@ -98,6 +98,7 @@ plugins:
             Why Soaig: Pourquoi Soaig
             Features: Fonctionnalités
             Roadmap: Feuille de route
+            Changelog: Changelog
             Documentation: Documentation
             Overview: Vue d'ensemble
             Getting started: Démarrer
@@ -198,6 +199,7 @@ nav:
       - Why Soaig: why.md
       - Features: features.md
       - Roadmap: roadmap.md
+      - Changelog: changelog.md
   - Documentation:
       - Overview: docs.md
       - Getting started: getting-started.md
