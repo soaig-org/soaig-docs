@@ -6,6 +6,18 @@ pages have the same addresses under /fr/.
 
 from pathlib import Path
 
+_SUMMARY = (
+    "Soaig (So AI Gateway) is a minimalist, open source gateway that you host yourself: an API gateway,"
+    " an AI gateway for LLM providers and MCP, and a web application firewall (WAF)."
+)
+_FACTS = [
+    "- Status: the versions before 1.0 are there to try it, not for production.",
+    "- It runs on OpenResty (NGINX and Lua), from one container and one YAML file. The control plane, in Go with"
+    " PostgreSQL, is optional, and the gateways keep serving when it stops.",
+    "- Everything beyond the core is a plugin, off until you turn it on: authentication, quotas, cache, WAF with the"
+    " OWASP rules, token budgets, MCP tools made from a REST API.",
+]
+
 _english = {}
 
 
@@ -20,10 +32,11 @@ def on_post_build(config, **kwargs):
     lines = [
         f"# {config.site_name}",
         "",
-        "> Soaig (So AI Gateway) is a minimalist, open source gateway for APIs. It is in development:"
-        " the API gateway comes first, then MCP and LLM providers.",
+        f"> {_SUMMARY}",
         "",
-        f"Source code: {config.repo_url} (Apache 2.0). Every page also exists in French under {config.site_url}fr/.",
+        *_FACTS,
+        f"- Source code: {config.repo_url}, under the Apache 2.0 license, with no paid edition.",
+        f"- Every page also exists in French under {config.site_url}fr/.",
     ]
     section = None
     for page in _english["pages"]:

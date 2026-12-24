@@ -15,7 +15,7 @@ published on GitHub Pages at each push to `main`.
 | `hooks/` | MkDocs hooks in Python: diagrams, plugins, screenshots, tables, counters, metadata for the search engines |
 | `overrides/` | Templates that extend the theme |
 | `tests/` | Tests of the hooks and of the built site |
-| `tools/` | Checks run by the Git hooks and by CI. `screenshots/` takes the images of the portal manual |
+| `tools/` | Checks run by the Git hooks and by CI. `indexnow.py` tells Bing which pages changed. `screenshots/` takes the images of the portal manual |
 | `mkdocs.yml` | Navigation, languages, hooks |
 
 ## Commands
