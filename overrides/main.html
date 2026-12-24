@@ -143,3 +143,32 @@
     <script type="application/ld+json">{{ {"@context": "https://schema.org", "@graph": graph} | tojson }}</script>
   {% endif %}
 {% endblock %}
+
+{#-
+  The buttons of the menu and of the search are labels, on a small screen or with a large zoom: they
+  need the Space key and a state. Material already opens them with Enter.
+-#}
+{% block scripts %}
+  {{ super() }}
+  <script>
+    for (const toggle of document.querySelectorAll("#__drawer, #__search")) {
+      const button = document.querySelector(`.md-header__button[for="${toggle.id}"]`);
+      button.addEventListener("keydown", (event) => {
+        if (event.key !== " ") return;
+        event.preventDefault();
+        button.click();
+      });
+      toggle.addEventListener("change", () => {
+        button.ariaExpanded = toggle.checked;
+        if (toggle.id !== "__drawer" || !button.matches(":focus-visible")) return;
+        if (toggle.checked) document.querySelector(".md-sidebar--primary a").focus();
+      });
+    }
+    document.addEventListener("keydown", (event) => {
+      const drawer = document.getElementById("__drawer");
+      if (event.key !== "Escape" || !drawer.checked) return;
+      drawer.click();
+      document.querySelector('.md-header__button[for="__drawer"]').focus();
+    });
+  </script>
+{% endblock %}

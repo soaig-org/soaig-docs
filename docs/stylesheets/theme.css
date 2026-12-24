@@ -19,6 +19,8 @@
 [data-md-color-scheme="default"] {
   --md-accent-fg-color: #8F4207;
   --md-typeset-a-color: #B45309;
+  /* Soft texts and comments of the code: 4.5:1 on the background of the code too */
+  --md-default-fg-color--light: rgb(0 0 0 / 60%);
   --soaig-tint: #F8F7FF;
   --soaig-ready-bg: #E2F5EA;
   --soaig-ready-fg: #14653A;
@@ -75,4 +77,45 @@
 
 .md-typeset :is(h2, h3) {
   font-weight: 600;
+}
+
+/* ===== Keyboard and screen readers ===== */
+
+/* On the ink, in both color schemes */
+:is(.md-header, .md-tabs, .md-footer, .md-typeset .soaig-hero, .md-typeset .soaig-final) :focus-visible,
+.md-header .md-option:focus-visible + label {
+  outline-color: var(--soaig-orange);
+}
+
+.md-header .md-select__link:focus-visible {
+  outline: 2px solid var(--md-accent-fg-color);
+  outline-offset: -2px;
+}
+
+/* Out of the screen, the menu and the search must not take the focus */
+@media screen and (max-width: 76.234375em) {
+  [data-md-toggle="drawer"]:not(:checked) ~ .md-container .md-sidebar--primary {
+    visibility: hidden;
+    transition: transform 0.25s cubic-bezier(0.4, 0, 0.2, 1), box-shadow 0.25s, visibility 0s 0.25s;
+  }
+
+  .md-nav--primary .md-nav__toggle:not(:checked) ~ .md-nav {
+    visibility: hidden;
+  }
+}
+
+@media screen and (max-width: 59.984375em) {
+  [data-md-toggle="search"]:not(:checked) ~ .md-header .md-search__inner {
+    visibility: hidden;
+  }
+}
+
+/* Read out, not shown */
+.soaig-read-out {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
 }
