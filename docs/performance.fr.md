@@ -89,41 +89,23 @@ coûteux que nous avons mesuré : voici la même gateway sans lui, puis avec lui
 
 <!-- diagram: performance-waf -->
 
-### Un moteur plus rapide depuis la 0.5.0
-
-La version 0.5.0 remplace le moteur du WAF, Coraza, par un moteur en Rust. Sur un CPU avec 64 connexions, il sert 4 à 11 fois plus
-de requêtes :
-
-<!-- diagram: waf-engine -->
-
-| Requête | Avant, req/s | Après, req/s | Fois | Avant, p99 | Après, p99 |
-| --- | --- | --- | --- | --- | --- |
-| `GET` | 3 157 | 12 081 | 3,8 | 56 ms | 11 ms |
-| `POST`, 1 objet | 1 399 | 8 310 | 5,9 | 100 ms | 14 ms |
-| `POST`, 10 objets | 274 | 3 128 | 11,4 | 316 ms | 46 ms |
-
-Le coût reste élevé : sans le WAF, la même gateway sert environ 68 000 requêtes par seconde. Mesuré le 23 décembre 2026 avec un
-prototype du nouveau moteur, sur la machine décrite plus haut.
-
-Les mesures ci-dessous sont celles de la version 0.4.0, avec l'ancien moteur.
-
 ### À pleine charge
 
 Avec 64 connexions, c'est le processeur de la gateway qui limite. Sur un CPU :
 
 | Requête | Sans, req/s | Avec, req/s | Divisé par | Sans, p99 | Avec, p99 |
 | --- | --- | --- | --- | --- | --- |
-| `GET` | 70 724 | 3 098 | 23 | 1,34 ms | 56 ms |
-| `POST`, 1 objet | 69 310 | 1 408 | 49 | 1,38 ms | 99 ms |
-| `POST`, 10 objets | 65 964 | 246 | 268 | 1,45 ms | 352 ms |
+| `GET` | 69 220 | 12 061 | 5,7 | 1,35 ms | 10 ms |
+| `POST`, 1 objet | 64 687 | 8 326 | 7,8 | 1,45 ms | 14 ms |
+| `POST`, 10 objets | 63 062 | 3 133 | 20,1 | 1,46 ms | 48 ms |
 
 Sur quatre CPU :
 
 | Requête | Sans, req/s | Avec, req/s | Divisé par | Sans, p99 | Avec, p99 |
 | --- | --- | --- | --- | --- | --- |
-| `GET` | 247 995 | 10 479 | 24 | 0,44 ms | 15 ms |
-| `POST`, 1 objet | 247 691 | 4 653 | 53 | 0,44 ms | 24 ms |
-| `POST`, 10 objets | 241 015 | 950 | 254 | 0,48 ms | 81 ms |
+| `GET` | 246 944 | 54 540 | 4,5 | 0,46 ms | 2,4 ms |
+| `POST`, 1 objet | 246 171 | 34 792 | 7,1 | 0,48 ms | 5,0 ms |
+| `POST`, 10 objets | 240 474 | 11 968 | 20,1 | 0,54 ms | 15 ms |
 
 ### À faible charge
 
@@ -131,9 +113,22 @@ Avec une requête à la fois, sur un CPU, voici ce que le WAF ajoute à chaque r
 
 | Requête | Sans, médiane | Avec, médiane | Sans, p99 | Avec, p99 |
 | --- | --- | --- | --- | --- |
-| `GET` | 0,07 ms | 0,34 ms | 0,10 ms | 2,49 ms |
-| `POST`, 1 objet | 0,07 ms | 0,64 ms | 0,11 ms | 3,14 ms |
-| `POST`, 10 objets | 0,07 ms | 3,43 ms | 0,11 ms | 9,19 ms |
+| `GET` | 0,07 ms | 0,12 ms | 0,10 ms | 0,20 ms |
+| `POST`, 1 objet | 0,07 ms | 0,16 ms | 0,11 ms | 0,26 ms |
+| `POST`, 10 objets | 0,07 ms | 0,36 ms | 0,11 ms | 0,57 ms |
+
+### Un moteur plus rapide depuis la 0.5.0
+
+La version 0.5.0 remplace le moteur du WAF, Coraza, par un moteur en Rust. Sur un CPU avec 64 connexions, il sert 4 à 11 fois plus
+de requêtes, sur la même machine à quelques heures d'écart :
+
+<!-- diagram: waf-engine -->
+
+| Requête | Avant, req/s | Après, req/s | Fois | Avant, p99 | Après, p99 |
+| --- | --- | --- | --- | --- | --- |
+| `GET` | 3 157 | 12 061 | 3,8 | 56 ms | 10 ms |
+| `POST`, 1 objet | 1 399 | 8 326 | 6,0 | 100 ms | 14 ms |
+| `POST`, 10 objets | 274 | 3 133 | 11,4 | 316 ms | 48 ms |
 
 ### Ce qu'il faut en faire
 
@@ -141,15 +136,15 @@ Avec une requête à la fois, sur un CPU, voici ce que le WAF ajoute à chaque r
 - Activez-le sur les routes qui en ont besoin. Une route sans le plugin ne passe pas par le moteur.
 - Donnez plus de CPU à la gateway.
 
-Médiane de 3 tours de 15 secondes, dans la nuit du 22 au 23 décembre 2026, sur la même machine que plus haut, avec le plugin en mode
-`block` et ses autres réglages par défaut. La gateway a été construite sur le
-Mac, depuis le code de la version 0.4.0. Quatre CPU veut dire quatre workers. Une requête a échoué, sans le plugin, dans un des 72 tours : nous ne savons pas pourquoi,
-et cela ne s'est pas reproduit quand nous avons relancé ce cas. Les attaques et les gros corps ne sont pas mesurés.
+Médiane de 3 tours de 15 secondes, dans la nuit du 23 au 24 décembre 2026, sur la même machine que plus haut, avec le plugin en mode
+`block` et ses autres réglages par défaut. La gateway a été construite sur le Mac, depuis le commit `315b58a`, qui a le moteur de la 0.5.0.
+Quatre CPU veut dire quatre workers. Aucune requête n'a échoué. Sous cette charge, le moteur a utilisé jusqu'à 170 Mo de mémoire avec
+un worker, et 195 Mo avec quatre. Les attaques et les gros corps ne sont pas mesurés.
 
 Pour refaire la mesure :
 
 ```bash
-git clone --branch v0.4.0 https://github.com/soaig-org/soaig-core
+git clone --branch v0.5.0 https://github.com/soaig-org/soaig-core
 cd soaig-core
 docker build -f docker/gateway.Dockerfile -t soaig-gateway .
 docker build -f docker/bench.Dockerfile -t soaig-bench .

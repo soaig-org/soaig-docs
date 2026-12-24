@@ -89,41 +89,23 @@ plugin that we measured: here is the same gateway without it, then with it.
 
 <!-- diagram: performance-waf -->
 
-### A faster engine since 0.5.0
-
-Version 0.5.0 replaces the engine of the WAF, Coraza, by an engine in Rust. On one CPU with 64 connections, it serves 4 to 11 times
-more requests:
-
-<!-- diagram: waf-engine -->
-
-| Request | Before, req/s | After, req/s | Times | Before, p99 | After, p99 |
-| --- | --- | --- | --- | --- | --- |
-| `GET` | 3,157 | 12,081 | 3.8 | 56 ms | 11 ms |
-| `POST`, 1 object | 1,399 | 8,310 | 5.9 | 100 ms | 14 ms |
-| `POST`, 10 objects | 274 | 3,128 | 11.4 | 316 ms | 46 ms |
-
-The cost stays high: without the WAF, the same gateway serves about 68,000 requests per second. Measured on December 23, 2026 with a
-prototype of the new engine, on the machine described above.
-
-The measurements below are the ones of version 0.4.0, with the previous engine.
-
 ### At full load
 
 With 64 connections, the processor of the gateway is the limit. On one CPU:
 
 | Request | Without, req/s | With, req/s | Divided by | Without, p99 | With, p99 |
 | --- | --- | --- | --- | --- | --- |
-| `GET` | 70,724 | 3,098 | 23 | 1.34 ms | 56 ms |
-| `POST`, 1 object | 69,310 | 1,408 | 49 | 1.38 ms | 99 ms |
-| `POST`, 10 objects | 65,964 | 246 | 268 | 1.45 ms | 352 ms |
+| `GET` | 69,220 | 12,061 | 5.7 | 1.35 ms | 10 ms |
+| `POST`, 1 object | 64,687 | 8,326 | 7.8 | 1.45 ms | 14 ms |
+| `POST`, 10 objects | 63,062 | 3,133 | 20.1 | 1.46 ms | 48 ms |
 
 On four CPUs:
 
 | Request | Without, req/s | With, req/s | Divided by | Without, p99 | With, p99 |
 | --- | --- | --- | --- | --- | --- |
-| `GET` | 247,995 | 10,479 | 24 | 0.44 ms | 15 ms |
-| `POST`, 1 object | 247,691 | 4,653 | 53 | 0.44 ms | 24 ms |
-| `POST`, 10 objects | 241,015 | 950 | 254 | 0.48 ms | 81 ms |
+| `GET` | 246,944 | 54,540 | 4.5 | 0.46 ms | 2.4 ms |
+| `POST`, 1 object | 246,171 | 34,792 | 7.1 | 0.48 ms | 5.0 ms |
+| `POST`, 10 objects | 240,474 | 11,968 | 20.1 | 0.54 ms | 15 ms |
 
 ### At low load
 
@@ -131,9 +113,22 @@ With one request at a time, on one CPU, this is what the WAF adds to each reques
 
 | Request | Without, median | With, median | Without, p99 | With, p99 |
 | --- | --- | --- | --- | --- |
-| `GET` | 0.07 ms | 0.34 ms | 0.10 ms | 2.49 ms |
-| `POST`, 1 object | 0.07 ms | 0.64 ms | 0.11 ms | 3.14 ms |
-| `POST`, 10 objects | 0.07 ms | 3.43 ms | 0.11 ms | 9.19 ms |
+| `GET` | 0.07 ms | 0.12 ms | 0.10 ms | 0.20 ms |
+| `POST`, 1 object | 0.07 ms | 0.16 ms | 0.11 ms | 0.26 ms |
+| `POST`, 10 objects | 0.07 ms | 0.36 ms | 0.11 ms | 0.57 ms |
+
+### A faster engine since 0.5.0
+
+Version 0.5.0 replaces the engine of the WAF, Coraza, by an engine in Rust. On one CPU with 64 connections, it serves 4 to 11 times
+more requests, on the same machine a few hours apart:
+
+<!-- diagram: waf-engine -->
+
+| Request | Before, req/s | After, req/s | Times | Before, p99 | After, p99 |
+| --- | --- | --- | --- | --- | --- |
+| `GET` | 3,157 | 12,061 | 3.8 | 56 ms | 10 ms |
+| `POST`, 1 object | 1,399 | 8,326 | 6.0 | 100 ms | 14 ms |
+| `POST`, 10 objects | 274 | 3,133 | 11.4 | 316 ms | 48 ms |
 
 ### What to do with it
 
@@ -141,15 +136,15 @@ With one request at a time, on one CPU, this is what the WAF adds to each reques
 - Turn it on for the routes that need it. A route without the plugin does not go through the engine.
 - Give the gateway more CPUs.
 
-Median of 3 rounds of 15 seconds, in the night of December 22 to 23, 2026, on the same machine as above, with the plugin in the mode
-`block` and its other settings by default. The gateway was built on the
-Mac from the code of version 0.4.0. Four CPUs means four workers. One request failed, without the plugin, in one of the 72
-rounds: we do not know why, and it did not come back when we ran this case again. Attacks and large bodies are not measured.
+Median of 3 rounds of 15 seconds, in the night of December 23 to 24, 2026, on the same machine as above, with the plugin in the mode
+`block` and its other settings by default. The gateway was built on the Mac from the commit `315b58a`, which has the engine of 0.5.0. Four CPUs means
+four workers. No request failed. Under this load, the engine used up to 170 MB of memory with one worker, and 195 MB with four. Attacks
+and large bodies are not measured.
 
 To run it yourself:
 
 ```bash
-git clone --branch v0.4.0 https://github.com/soaig-org/soaig-core
+git clone --branch v0.5.0 https://github.com/soaig-org/soaig-core
 cd soaig-core
 docker build -f docker/gateway.Dockerfile -t soaig-gateway .
 docker build -f docker/bench.Dockerfile -t soaig-bench .
