@@ -231,4 +231,4 @@ gateway:
 ### Without control plane
 
 Without PostgreSQL nor control plane, a gateway can also run alone on a file: see
-[Getting started](getting-started.md).
+[Quick start](getting-started.md).

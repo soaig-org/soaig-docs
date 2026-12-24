@@ -10,7 +10,7 @@ feature is only planned.
 
 ## Where to start
 
-- Start Soaig in a few minutes: [Getting started](getting-started.md)
+- Start Soaig in a few minutes: [Quick start](getting-started.md)
 - Use the web interface: [Admin portal](portal.md)
 - Change the configuration from a script: [Admin API](admin-api.md)
 - Understand how it works: [Architecture](architecture.md)

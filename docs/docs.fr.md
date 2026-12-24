@@ -10,7 +10,7 @@ quand une fonction est seulement prévue.
 
 ## Par où commencer
 
-- Lancer Soaig en quelques minutes : [Démarrer](getting-started.md)
+- Lancer Soaig en quelques minutes : [Démarrage rapide](getting-started.md)
 - Utiliser l'interface web : [Portail d'administration](portal.md)
 - Changer la configuration depuis un script : [Admin API](admin-api.md)
 - Comprendre son fonctionnement : [Architecture](architecture.md)

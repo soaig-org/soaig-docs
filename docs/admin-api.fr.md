@@ -21,10 +21,10 @@ d'administrateur, puis créez un compte pour chaque personne. `SOAIG_PORTAL=off`
 
 ## Premier appel
 
-En développement, `start.sh` crée le jeton :
+Avec le [démarrage rapide](getting-started.md), le jeton est dans `.env` :
 
 ```bash
-export SOAIG_ADMIN_TOKEN=$(sed -n 's/^SOAIG_ADMIN_TOKEN=//p' deploy/dev/.env)
+export SOAIG_ADMIN_TOKEN=$(sed -n 's/^SOAIG_ADMIN_TOKEN=//p' .env)
 curl -X POST http://localhost:8001/v1/workspaces/default/services \
   -H "Authorization: Bearer $SOAIG_ADMIN_TOKEN" \
   -d '{"name": "httpbin", "protocol": "https", "host": "httpbin.org"}'

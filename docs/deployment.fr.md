@@ -232,4 +232,4 @@ gateway:
 ### Sans control plane
 
 Sans PostgreSQL ni control plane, une gateway peut aussi tourner seule sur un fichier : voir
-[Démarrer](getting-started.md).
+[Démarrage rapide](getting-started.md).

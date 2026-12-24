@@ -102,7 +102,7 @@ plugins:
             Changelog: Changelog
             Documentation: Documentation
             Overview: Vue d'ensemble
-            Getting started: Démarrer
+            Quick start: Démarrage rapide
             Admin portal: Portail d'administration
             Admin API: Admin API
             Deployment: Déploiement
@@ -205,7 +205,7 @@ nav:
       - Changelog: changelog.md
   - Documentation:
       - Overview: docs.md
-      - Getting started: getting-started.md
+      - Quick start: getting-started.md
       - Admin portal: portal.md
       - Admin API: admin-api.md
       - Deployment: deployment.md
