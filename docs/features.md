@@ -8,6 +8,7 @@ description: "What Soaig does today and what comes next: API management, securit
 **Available** means that the feature works in
 [version 0.5.0](https://github.com/soaig-org/soaig-core/releases/tag/v0.5.0). For the others, the last
 column gives the planned step, see the [roadmap](roadmap.md).
+Available does not mean ready for production: Soaig will not be before version 1.0.
 
 ## API management
 

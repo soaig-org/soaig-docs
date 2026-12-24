@@ -19,7 +19,7 @@ The [features](features.md) page says what already works.
 | 5. Protection and costs | v0.5 | A [faster WAF](performance.md#the-impact-of-the-waf), [bans](plugins/security.md#ban), [countries](plugins/security.md#geoip), [caches](plugins/traffic.md#response-cache), [a price for each call](plugins/traffic.md#pricing), and the [plugins of each workspace](admin-api.md#choose-the-plugins-of-a-workspace) | Done |
 | 6. Marketplace | | A [catalog of plugins](marketplace.md) from the community | Next |
 
-Version 1.0 comes after these steps, once the gateway is ready for production.
+**Soaig is not ready for production before version 1.0**, which comes after these steps. The versions until then are there to try it.
 
 ## The AI gateway goes on
 

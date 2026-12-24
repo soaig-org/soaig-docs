@@ -8,6 +8,9 @@ description: "Two ways to deploy Soaig: one control plane for the company, or on
 Gateways always run close to your APIs. The control plane can be shared by the company, or live with one project. In
 both cases, your traffic never goes through it.
 
+!!! warning "Not ready for production before version 1.0"
+    Versions before 1.0 are there to try Soaig. See the [roadmap](roadmap.md).
+
 ## Choose
 
 | | Central control plane | In the cluster of the project |

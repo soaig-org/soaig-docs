@@ -6,7 +6,7 @@ description: "Questions fréquentes sur Soaig : état du projet, licence, base d
 # FAQ
 
 ??? question "Puis-je utiliser Soaig en production ?"
-    Pas encore. Les premières versions servent à l'essayer et à nous dire ce qui manque. La [feuille de route](roadmap.md) montre ce qui arrive en
+    Pas avant la version 1.0. D'ici là, les versions servent à l'essayer et à nous dire ce qui manque. La [feuille de route](roadmap.md) montre ce qui arrive en
     premier.
 
 ??? question "Tout est vraiment open source ?"

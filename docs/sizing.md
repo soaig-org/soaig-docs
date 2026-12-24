@@ -6,7 +6,7 @@ description: "How many Soaig gateways, CPUs and how much memory for your traffic
 # Size your infrastructure
 
 Give your traffic, and the calculator estimates the gateways that you need. It uses our own measurements, listed
-[below](#the-measurements). **It is an estimate, not a promise**: test with your own traffic before you go to production.
+[below](#the-measurements). **It is an estimate, not a promise**: test with your own traffic.
 
 <!-- diagram: sizing -->
 
@@ -62,7 +62,7 @@ We have not measured how much CPU and memory they need, so the calculator says n
 - **The other plugins**, the AI ones included. The test with nine plugins was not made to find the limit of the gateway: it may do better.
 - **The WAF on attacks and large bodies.** Its cost depends on the number of values to inspect.
 
-Once in production, [watch the load of the workers](operations.md#watch-the-load): it tells you when to add a gateway.
+Then [watch the load of the workers](operations.md#watch-the-load): it tells you when to add a gateway.
 
 ## The measurements
 
