@@ -72,6 +72,25 @@ The entries leave after the response. When Fluent Bit is slow or down, each work
 five minutes, and sends them when it is back. The others are dropped and counted in `soaig_queue_dropped_total`: your traffic never
 waits.
 
+### Keep the entries when Fluent Bit crashes
+
+Once Fluent Bit has received an entry, it must not lose it. By default, it keeps the entries in memory. A normal stop loses
+nothing, but a crash can: in our test, a `kill` lost 61 entries out of 7,200. Turn on its storage on disk, and give this
+folder a volume:
+
+```yaml
+service:
+  storage.path: /var/lib/fluent-bit
+pipeline:
+  inputs:
+    - name: http
+      port: 9880
+      storage.type: filesystem
+```
+
+With this storage, two `kill` lost none of 3,600 entries. Leave its option `storage.checksum` off, as it is by default: with it, the same
+kind of test lost 81 entries out of 3,600.
+
 ## http-log
 
 <!-- plugin: http-log -->

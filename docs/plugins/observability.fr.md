@@ -73,6 +73,25 @@ Les entrées partent après la réponse. Quand Fluent Bit est lent ou en panne, 
 10 000 entrées ou 32 Mo, pendant cinq minutes, et les envoie à son retour. Les autres sont abandonnées et comptées dans
 `soaig_queue_dropped_total` : votre trafic n'attend jamais.
 
+### Garder les entrées quand Fluent Bit plante
+
+Une fois l'entrée reçue, c'est à Fluent Bit de ne pas la perdre. Par défaut, il garde les entrées en mémoire. Un arrêt normal ne perd rien,
+mais un plantage peut en perdre : dans notre test, un `kill` a perdu 61 entrées sur 7 200. Activez son stockage sur disque, et donnez un
+volume à ce dossier :
+
+```yaml
+service:
+  storage.path: /var/lib/fluent-bit
+pipeline:
+  inputs:
+    - name: http
+      port: 9880
+      storage.type: filesystem
+```
+
+Avec ce stockage, deux `kill` n'ont perdu aucune des 3 600 entrées. Laissez son option `storage.checksum` éteinte, comme elle l'est par
+défaut : avec elle, un test du même genre a perdu 81 entrées sur 3 600.
+
 ## http-log
 
 <!-- plugin: http-log -->
