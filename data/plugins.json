@@ -1,5 +1,5 @@
 {
-  "version": "0.4.0",
+  "version": "0.5.0",
   "plugins": {
     "correlation-id": {
       "category": "observability",
@@ -28,8 +28,8 @@
           "type": "string",
           "default": "X-Request-ID",
           "description": {
-            "en": "Header that carries the identifier.",
-            "fr": "En-tête qui porte l'identifiant."
+            "en": "Header that carries the identifier, in the request and in the response.",
+            "fr": "En-tête qui porte l'identifiant, dans la requête et dans la réponse."
           }
         },
         {
@@ -183,8 +183,8 @@
             "DELETE"
           ],
           "description": {
-            "en": "Allowed methods.",
-            "fr": "Méthodes autorisées."
+            "en": "Methods that scripts may use.",
+            "fr": "Méthodes que les scripts peuvent utiliser."
           }
         },
         {
@@ -228,6 +228,203 @@
         }
       ]
     },
+    "ban": {
+      "category": "security",
+      "priority": 1950,
+      "scopes": [
+        "global",
+        "service",
+        "route"
+      ],
+      "protocols": [
+        "http",
+        "grpc"
+      ],
+      "summary": {
+        "en": "Refuses for a while the addresses that attack, or pass their limits, again and again.",
+        "fr": "Refuse pendant un temps les adresses qui attaquent, ou dépassent leurs limites, plusieurs fois."
+      },
+      "logo": {
+        "tint": "M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18z",
+        "line": "M5.7 5.7l12.6 12.6"
+      },
+      "settings": [
+        {
+          "name": "attacks",
+          "required": false,
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 10000,
+          "default": 10,
+          "description": {
+            "en": "Number of attacks after which an address is banned. Only the ones that the plugin waf refuses count, in its mode `block`.",
+            "fr": "Nombre d'attaques après lequel une adresse est bannie. Seules comptent celles que le plugin waf refuse, dans son mode `block`."
+          }
+        },
+        {
+          "name": "refusals",
+          "required": false,
+          "type": "integer",
+          "minimum": 10,
+          "maximum": 1000000,
+          "description": {
+            "en": "Also ban an address after this number of requests over a limit of the plugins rate-limiting or connection-limiting. Only the limits by address count, not the ones of a consumer, a header or a route. Without a number, nobody is banned for it. Many people may share one address: start high, such as 1000.",
+            "fr": "Bannit aussi une adresse après ce nombre de requêtes au-dessus d'une limite des plugins rate-limiting ou connection-limiting. Seules comptent les limites par adresse, pas celles d'un consumer, d'un en-tête ou d'une route. Sans nombre, personne n'est banni pour cela. Beaucoup de personnes peuvent partager une adresse : commencez haut, par exemple à 1000."
+          }
+        },
+        {
+          "name": "period",
+          "required": false,
+          "type": "integer",
+          "minimum": 10,
+          "maximum": 86400,
+          "default": 600,
+          "description": {
+            "en": "Seconds during which the attacks and the requests over a limit are counted.",
+            "fr": "Secondes pendant lesquelles les attaques et les requêtes au-dessus d'une limite sont comptées."
+          }
+        },
+        {
+          "name": "duration",
+          "required": false,
+          "type": "integer",
+          "minimum": 60,
+          "maximum": 2592000,
+          "default": 3600,
+          "description": {
+            "en": "Seconds of the first ban. The next ones of the same address last twice as long each time.",
+            "fr": "Secondes du premier bannissement. Les suivants de la même adresse durent deux fois plus longtemps à chaque fois."
+          }
+        },
+        {
+          "name": "max_duration",
+          "required": false,
+          "type": "integer",
+          "minimum": 60,
+          "maximum": 2592000,
+          "default": 86400,
+          "description": {
+            "en": "Longest ban, in seconds. An address that stays calm that long after a ban starts again from the first duration. A value under `duration` has no effect.",
+            "fr": "Bannissement le plus long, en secondes. Une adresse qui reste calme aussi longtemps après un bannissement repart de la première durée. Une valeur inférieure à `duration` n'a pas d'effet."
+          }
+        },
+        {
+          "name": "never",
+          "required": false,
+          "type": "array",
+          "maxItems": 200,
+          "description": {
+            "en": "Addresses that are never banned, such as 192.0.2.7 or 198.51.100.0/24: your offices, your partners, your monitoring.",
+            "fr": "Adresses qui ne sont jamais bannies, comme 192.0.2.7 ou 198.51.100.0/24 : vos bureaux, vos partenaires, votre supervision."
+          }
+        },
+        {
+          "name": "private_addresses",
+          "required": false,
+          "type": "boolean",
+          "default": false,
+          "description": {
+            "en": "Also ban private addresses, such as 10.0.0.7. One of them may be your load balancer, which would ban everybody: set `SOAIG_TRUSTED_PROXIES` first.",
+            "fr": "Bannit aussi les adresses privées, comme 10.0.0.7. L'une d'elles peut être votre répartiteur de charge, ce qui bannirait tout le monde : réglez d'abord `SOAIG_TRUSTED_PROXIES`."
+          }
+        },
+        {
+          "name": "abuseipdb",
+          "required": false,
+          "type": "object",
+          "description": {
+            "en": "Ask AbuseIPDB, a public list of the addresses that attack, before a ban. When it does not answer, nobody is banned. The requests are still refused one by one.",
+            "fr": "Interroge AbuseIPDB, une liste publique des adresses qui attaquent, avant de bannir. Sans réponse, personne n'est banni. Les requêtes restent refusées une par une."
+          }
+        },
+        {
+          "name": "abuseipdb.secret",
+          "required": true,
+          "type": "string",
+          "description": {
+            "en": "Name of the file with your API key, in the folder of the workspace in `SOAIG_SECRETS_DIR`.",
+            "fr": "Nom du fichier qui contient votre clé d'API, dans le dossier du workspace sous `SOAIG_SECRETS_DIR`."
+          }
+        },
+        {
+          "name": "abuseipdb.score",
+          "required": false,
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 100,
+          "default": 80,
+          "description": {
+            "en": "The ban is confirmed when the score of the address on AbuseIPDB, from 0 to 100, reaches this one. With 0, it needs no confirmation.",
+            "fr": "Le bannissement est confirmé quand le score de l'adresse sur AbuseIPDB, de 0 à 100, atteint celui-ci. Avec 0, il n'a pas besoin de confirmation."
+          }
+        },
+        {
+          "name": "abuseipdb.report",
+          "required": false,
+          "type": "boolean",
+          "default": false,
+          "description": {
+            "en": "Report the address to AbuseIPDB, where everybody can read it, with the number of attacks and their kinds. An address that only passes its limits is never reported. Nothing of the request nor of your service is sent.",
+            "fr": "Signale l'adresse à AbuseIPDB, où tout le monde peut le lire, avec le nombre d'attaques et leurs types. Une adresse qui ne fait que dépasser ses limites n'est jamais signalée. Rien de la requête ni de votre service n'est envoyé."
+          }
+        }
+      ]
+    },
+    "connection-limiting": {
+      "category": "traffic",
+      "priority": 1940,
+      "scopes": [
+        "global",
+        "service",
+        "route"
+      ],
+      "protocols": [
+        "http",
+        "grpc"
+      ],
+      "summary": {
+        "en": "Limits the requests that one address has in progress at the same time.",
+        "fr": "Limite les requêtes qu'une même adresse a en cours au même moment."
+      },
+      "logo": {
+        "tint": "M9 6h6v12H9z",
+        "line": "M2.5 8h3M2.5 12h3M2.5 16h3M15 12h6.5M18.5 9l3 3-3 3"
+      },
+      "settings": [
+        {
+          "name": "connections",
+          "required": false,
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 100000,
+          "default": 100,
+          "description": {
+            "en": "Requests that one address may have in progress at the same time, on each gateway. Streams and WebSocket connections count until they end. Many people may share one address, such as those of a company.",
+            "fr": "Requêtes qu'une adresse peut avoir en cours au même moment, sur chaque gateway. Les flux et les connexions WebSocket comptent jusqu'à leur fin. Beaucoup de personnes peuvent partager une adresse, comme celles d'une entreprise."
+          }
+        },
+        {
+          "name": "never",
+          "required": false,
+          "type": "array",
+          "maxItems": 200,
+          "description": {
+            "en": "Addresses without limit, such as 192.0.2.7 or 198.51.100.0/24: your offices, your partners, your monitoring.",
+            "fr": "Adresses sans limite, comme 192.0.2.7 ou 198.51.100.0/24 : vos bureaux, vos partenaires, votre supervision."
+          }
+        },
+        {
+          "name": "private_addresses",
+          "required": false,
+          "type": "boolean",
+          "default": false,
+          "description": {
+            "en": "Also limit private addresses, such as 10.0.0.7. One of them may be your load balancer, which speaks for everybody: set `SOAIG_TRUSTED_PROXIES` first.",
+            "fr": "Limite aussi les adresses privées, comme 10.0.0.7. L'une d'elles peut être votre répartiteur de charge, qui parle pour tout le monde : réglez d'abord `SOAIG_TRUSTED_PROXIES`."
+          }
+        }
+      ]
+    },
     "ip-restriction": {
       "category": "security",
       "priority": 1900,
@@ -265,6 +462,56 @@
           "description": {
             "en": "These addresses are refused, even if they are allowed above.",
             "fr": "Ces adresses sont refusées, même si elles sont autorisées au-dessus."
+          }
+        }
+      ]
+    },
+    "geoip": {
+      "category": "security",
+      "priority": 1890,
+      "scopes": [
+        "global",
+        "service",
+        "route"
+      ],
+      "protocols": [
+        "http",
+        "grpc"
+      ],
+      "summary": {
+        "en": "Finds the country of the clients, to allow it, deny it, log it or send it to the service.",
+        "fr": "Trouve le pays des clients, pour l'autoriser, le refuser, le journaliser ou l'envoyer au service."
+      },
+      "logo": {
+        "tint": "M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18z",
+        "line": "M3 12h18M12 3c-5 5-5 13 0 18M12 3c5 5 5 13 0 18"
+      },
+      "settings": [
+        {
+          "name": "allow",
+          "required": false,
+          "type": "array",
+          "description": {
+            "en": "Only clients from these countries may pass, such as FR or BE. XX stands for the addresses without a known country, such as the private ones.",
+            "fr": "Seuls les clients de ces pays peuvent passer, comme FR ou BE. XX désigne les adresses sans pays connu, comme les adresses privées."
+          }
+        },
+        {
+          "name": "deny",
+          "required": false,
+          "type": "array",
+          "description": {
+            "en": "Clients from these countries are refused, even if they are allowed above.",
+            "fr": "Les clients de ces pays sont refusés, même s'ils sont autorisés au-dessus."
+          }
+        },
+        {
+          "name": "header_name",
+          "required": false,
+          "type": "string",
+          "description": {
+            "en": "Header that tells the country to the service, such as X-Country-Code. It replaces the one that the client sent. By default, the country is not sent.",
+            "fr": "En-tête qui indique le pays au service, comme X-Country-Code. Il remplace celui envoyé par le client. Par défaut, le pays n'est pas envoyé."
           }
         }
       ]
@@ -581,8 +828,8 @@
             "day"
           ],
           "description": {
-            "en": "Length of the sliding window.",
-            "fr": "Durée de la fenêtre glissante."
+            "en": "Length of the window, which slides.",
+            "fr": "Durée de la fenêtre, qui est glissante."
           }
         },
         {
@@ -954,8 +1201,8 @@
           ],
           "default": "GET",
           "description": {
-            "en": "Method of the operation.",
-            "fr": "Méthode de l'opération."
+            "en": "HTTP method of the operation.",
+            "fr": "Méthode HTTP de l'opération."
           }
         },
         {
@@ -1099,6 +1346,7 @@
       "category": "AI",
       "priority": 780,
       "scopes": [
+        "paths",
         "service",
         "route",
         "consumer"
@@ -1115,6 +1363,43 @@
         "line": "M12 6.5c.4 1.9 1.1 2.6 3 3-1.9.4-2.6 1.1-3 3-.4-1.9-1.1-2.6-3-3 1.9-.4 2.6-1.1 3-3z"
       },
       "settings": [
+        {
+          "name": "providers",
+          "required": true,
+          "type": "array",
+          "maxItems": 5,
+          "description": {
+            "en": "Providers to call, in order. While one is down, slow or overloaded, or refuses the key of the gateway, the next one that has the model answers.",
+            "fr": "Fournisseurs à appeler, dans l'ordre. Si l'un est en panne, lent ou surchargé, ou refuse la clé de la gateway, le suivant qui a le modèle répond."
+          }
+        },
+        {
+          "name": "providers[].provider",
+          "required": true,
+          "type": "string",
+          "description": {
+            "en": "`openai`, `anthropic`, `mistral`, `gemini` or `ollama`, whose address Soaig knows, or a service of the workspace for a server of your own.",
+            "fr": "`openai`, `anthropic`, `mistral`, `gemini` ou `ollama`, dont Soaig connaît l'adresse, ou un service du workspace pour votre propre serveur."
+          }
+        },
+        {
+          "name": "providers[].secret",
+          "required": false,
+          "type": "string",
+          "description": {
+            "en": "Name of the file that holds the key of the provider, in the folder of the workspace in `SOAIG_SECRETS_DIR`. Without it, the name of the provider. Ollama and your own services then have no key.",
+            "fr": "Nom du fichier qui contient la clé du fournisseur, dans le dossier du workspace sous `SOAIG_SECRETS_DIR`. Par défaut, le nom du fournisseur. Ollama et vos propres services n'ont alors pas de clé."
+          }
+        },
+        {
+          "name": "providers[].models",
+          "required": false,
+          "type": "map",
+          "description": {
+            "en": "Models that clients may ask this provider for: the name that they give, then the one that the provider knows. Every model without it. Required with several providers, to know which one has which model.",
+            "fr": "Modèles que les clients peuvent demander à ce fournisseur : le nom qu'ils donnent, puis celui que le fournisseur connaît. Tous les modèles si la liste est vide. Obligatoire avec plusieurs fournisseurs, pour savoir lequel a quel modèle."
+          }
+        },
         {
           "name": "format",
           "required": true,
@@ -1163,6 +1448,53 @@
           "description": {
             "en": "Ask for the consumption of the Chat Completions streams with `stream_options`. Turn it off for a service that refuses this field.",
             "fr": "Demande la consommation des flux Chat Completions avec `stream_options`. À désactiver pour un service qui refuse ce champ."
+          }
+        },
+        {
+          "name": "fallbacks",
+          "required": false,
+          "type": "array",
+          "maxItems": 4,
+          "description": {
+            "en": "Other providers of the same format, tried in order while the one before is down, slow or overloaded, or refuses the key of the gateway.",
+            "fr": "Autres fournisseurs du même format, essayés dans l'ordre quand le précédent est en panne, lent ou surchargé, ou refuse la clé de la gateway."
+          }
+        },
+        {
+          "name": "fallbacks[].service",
+          "required": true,
+          "type": "string",
+          "description": {
+            "en": "Name of the service that calls this provider, in the same workspace. It needs no route.",
+            "fr": "Nom du service qui appelle ce fournisseur, dans le même workspace. Il n'a pas besoin de route."
+          }
+        },
+        {
+          "name": "fallbacks[].secret",
+          "required": false,
+          "type": "string",
+          "description": {
+            "en": "Name of the file that holds the key of this provider. Leave it out for a service without key.",
+            "fr": "Nom du fichier qui contient la clé de ce fournisseur. À laisser vide pour un service sans clé."
+          }
+        },
+        {
+          "name": "fallbacks[].models",
+          "required": false,
+          "type": "map",
+          "description": {
+            "en": "Model to use here in place of each model, by the name that the client gives or that the first provider knows. A model that is not in the list is not tried here. Leave it empty when the names are the same.",
+            "fr": "Modèle à utiliser ici à la place de chaque modèle, sous le nom que donne le client ou que connaît le premier fournisseur. Un modèle absent de la liste n'est pas essayé ici. À laisser vide quand les noms sont les mêmes."
+          }
+        },
+        {
+          "name": "fallbacks[].stream_usage",
+          "required": false,
+          "type": "boolean",
+          "default": true,
+          "description": {
+            "en": "Same as the option of the first provider, for this one.",
+            "fr": "Même réglage que pour le premier fournisseur, pour celui-ci."
           }
         }
       ]
@@ -1249,6 +1581,82 @@
           "description": {
             "en": "Count the sessions of all gateways together, through the Redis of `SOAIG_REDIS_URL`.",
             "fr": "Compte ensemble les sessions de toutes les gateways, avec le Redis de `SOAIG_REDIS_URL`."
+          }
+        }
+      ]
+    },
+    "llm-cache": {
+      "category": "AI",
+      "priority": 765,
+      "scopes": [
+        "service",
+        "route",
+        "consumer"
+      ],
+      "protocols": [
+        "http"
+      ],
+      "summary": {
+        "en": "Gives again the answer of a model to a request that is exactly the same, without paying for it twice.",
+        "fr": "Redonne la réponse d'un modèle à une requête exactement identique, sans la payer deux fois."
+      },
+      "logo": {
+        "tint": "M3 5h18v11h-8l-4 4v-4H3z",
+        "line": "M8.5 10.5a3.5 3.5 0 0 1 6.3-2.1M15.5 6.5v2.4h-2.4M15.5 10.5a3.5 3.5 0 0 1-6.3 2.1"
+      },
+      "settings": [
+        {
+          "name": "ttl",
+          "required": true,
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 604800,
+          "description": {
+            "en": "Seconds to keep an answer, up to a week.",
+            "fr": "Secondes pendant lesquelles garder une réponse, une semaine au plus."
+          }
+        },
+        {
+          "name": "per_client",
+          "required": false,
+          "type": "boolean",
+          "default": true,
+          "description": {
+            "en": "Keep the answers of each client apart: by consumer, or by IP address without one. Turn it off to share them between everyone who sends the same request.",
+            "fr": "Sépare les réponses de chaque client : par consumer, ou par adresse IP sans consumer. À désactiver pour les partager entre tous ceux qui envoient la même requête."
+          }
+        },
+        {
+          "name": "shared",
+          "required": false,
+          "type": "boolean",
+          "default": false,
+          "description": {
+            "en": "Share the answers between the gateways, through the Redis of `SOAIG_REDIS_URL`. Without it, or while it is down, each gateway keeps its own.",
+            "fr": "Partage les réponses entre les gateways, par le Redis de `SOAIG_REDIS_URL`. Sans lui, ou pendant une panne, chaque gateway garde les siennes."
+          }
+        },
+        {
+          "name": "max_bytes",
+          "required": false,
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 10485760,
+          "default": 1048576,
+          "description": {
+            "en": "Largest answer to keep, in bytes. The memory for all of them is set by `SOAIG_CACHE_SIZE`.",
+            "fr": "Taille maximale d'une réponse à garder, en octets. `SOAIG_CACHE_SIZE` règle la mémoire pour toutes les réponses."
+          }
+        },
+        {
+          "name": "generation",
+          "required": false,
+          "type": "integer",
+          "minimum": 1,
+          "default": 1,
+          "description": {
+            "en": "Raise this number to forget everything kept until now, on every gateway.",
+            "fr": "Augmentez ce nombre pour oublier tout ce qui a été gardé jusqu'ici, sur toutes les gateways."
           }
         }
       ]
@@ -1449,6 +1857,302 @@
         }
       ]
     },
+    "response-cache": {
+      "category": "traffic",
+      "priority": 745,
+      "scopes": [
+        "service",
+        "route",
+        "consumer"
+      ],
+      "protocols": [
+        "http"
+      ],
+      "summary": {
+        "en": "Keeps the answers of a service in memory and gives them again, without mixing the clients.",
+        "fr": "Garde en mémoire les réponses d'un service et les redonne, sans mélanger les clients."
+      },
+      "logo": {
+        "tint": "M4 6c0-1.7 3.6-3 8-3s8 1.3 8 3-3.6 3-8 3-8-1.3-8-3z",
+        "line": "M4 6v12c0 1.7 3.1 3 7 3M20 6v4M4 12c0 1.6 2.8 2.8 6.5 3M18 12l-4 5h5l-4 5"
+      },
+      "settings": [
+        {
+          "name": "ttl",
+          "required": true,
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 86400,
+          "description": {
+            "en": "Seconds to keep an answer when the service does not say how long, up to a day. With 0, only the answers that the service allows to keep are kept.",
+            "fr": "Secondes pendant lesquelles garder une réponse quand le service n'indique pas de durée, un jour au plus. Avec 0, seules les réponses que le service permet de garder le sont."
+          }
+        },
+        {
+          "name": "per_client",
+          "required": false,
+          "type": "boolean",
+          "default": true,
+          "description": {
+            "en": "Keep the answers of each client apart: by consumer, and by headers Authorization and Cookie. Turn it off only when the service gives everyone the same answers.",
+            "fr": "Sépare les réponses de chaque client : par consumer, et par en-têtes Authorization et Cookie. À désactiver seulement quand le service donne les mêmes réponses à tout le monde."
+          }
+        },
+        {
+          "name": "vary_headers",
+          "required": false,
+          "type": "array",
+          "description": {
+            "en": "Other request headers that change the answer, such as `X-Tenant`. The ones that the service lists in its header Vary already count.",
+            "fr": "Autres en-têtes de la requête qui changent la réponse, comme `X-Tenant`. Ceux que le service cite dans son en-tête Vary comptent déjà."
+          }
+        },
+        {
+          "name": "max_bytes",
+          "required": false,
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 10485760,
+          "default": 1048576,
+          "description": {
+            "en": "Largest answer to keep, in bytes. The memory for all of them is set by `SOAIG_CACHE_SIZE`.",
+            "fr": "Taille maximale d'une réponse à garder, en octets. `SOAIG_CACHE_SIZE` règle la mémoire pour toutes les réponses."
+          }
+        },
+        {
+          "name": "generation",
+          "required": false,
+          "type": "integer",
+          "minimum": 1,
+          "default": 1,
+          "description": {
+            "en": "Raise this number to forget everything kept until now, on every gateway.",
+            "fr": "Augmentez ce nombre pour oublier tout ce qui a été gardé jusqu'ici, sur toutes les gateways."
+          }
+        }
+      ]
+    },
+    "data-mapper": {
+      "category": "transformation",
+      "priority": 744,
+      "scopes": [
+        "global",
+        "service",
+        "route",
+        "consumer"
+      ],
+      "protocols": [
+        "http"
+      ],
+      "summary": {
+        "en": "Changes the JSON of the requests and of the answers, with filters in the language of jq.",
+        "fr": "Change le JSON des requêtes et des réponses, avec des filtres dans le langage de jq."
+      },
+      "logo": {
+        "tint": "M3 4h7v6H3zM14 14h7v6h-7z",
+        "line": "M14 7h4a2 2 0 0 1 2 2v2M10 17H6a2 2 0 0 1-2-2v-2M18 9.5l2 2 2-2M2 14.5l2-2 2 2"
+      },
+      "settings": [
+        {
+          "name": "request",
+          "required": false,
+          "type": "object",
+          "description": {
+            "en": "Change of the body that the service receives.",
+            "fr": "Changement du corps que reçoit le service."
+          }
+        },
+        {
+          "name": "request.filter",
+          "required": true,
+          "type": "string",
+          "description": {
+            "en": "Filter of jq that turns the body of the client into the one of the service.",
+            "fr": "Filtre jq qui transforme le corps du client en celui du service."
+          }
+        },
+        {
+          "name": "response",
+          "required": false,
+          "type": "object",
+          "description": {
+            "en": "Change of the body that the client receives, when the service succeeds (2xx). The client then waits for the whole answer: no streams and no WebSocket.",
+            "fr": "Changement du corps que reçoit le client, quand le service réussit (2xx). Le client attend alors la réponse entière : ni flux, ni WebSocket."
+          }
+        },
+        {
+          "name": "response.filter",
+          "required": true,
+          "type": "string",
+          "description": {
+            "en": "Filter of jq that turns the answer of the service into the one of the client.",
+            "fr": "Filtre jq qui transforme la réponse du service en celle du client."
+          }
+        },
+        {
+          "name": "max_body_size",
+          "required": false,
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 1048576,
+          "default": 1048576,
+          "description": {
+            "en": "Largest body to change, in bytes. A larger one is refused.",
+            "fr": "Corps le plus grand à changer, en octets. Un corps plus grand est refusé."
+          }
+        },
+        {
+          "name": "timeout",
+          "required": false,
+          "type": "integer",
+          "minimum": 10,
+          "maximum": 1000,
+          "default": 1000,
+          "description": {
+            "en": "Longest time for one filter, in milliseconds.",
+            "fr": "Durée maximale d'un filtre, en millisecondes."
+          }
+        }
+      ]
+    },
+    "upstream-auth": {
+      "category": "authentication",
+      "priority": 740,
+      "scopes": [
+        "service",
+        "route",
+        "consumer"
+      ],
+      "protocols": [
+        "http",
+        "grpc"
+      ],
+      "summary": {
+        "en": "Calls a service with an account that stays in the gateway, by API token, password or OAuth 2.0.",
+        "fr": "Appelle un service avec un compte qui reste dans la gateway, par token d'API, mot de passe ou OAuth 2.0."
+      },
+      "logo": {
+        "tint": "M7.5 12.5a4 4 0 0 1-.3-8A5.5 5.5 0 0 1 17.6 6a3.3 3.3 0 0 1-.4 6.5z",
+        "line": "M8 21a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5zM10.5 18.5H18M15 18.5V21M18 18.5v2"
+      },
+      "settings": [
+        {
+          "name": "secret",
+          "required": true,
+          "type": "string",
+          "description": {
+            "en": "Name of the file that holds the API token, the password of `username` or the client secret of `oauth2`, in the folder of the workspace in `SOAIG_SECRETS_DIR`.",
+            "fr": "Nom du fichier qui contient le token d'API, le mot de passe de `username` ou le secret client de `oauth2`, dans le dossier du workspace sous `SOAIG_SECRETS_DIR`."
+          }
+        },
+        {
+          "name": "header_name",
+          "required": false,
+          "type": "string",
+          "default": "Authorization",
+          "description": {
+            "en": "Header that carries the credentials.",
+            "fr": "En-tête qui porte les identifiants."
+          }
+        },
+        {
+          "name": "scheme",
+          "required": false,
+          "type": "string",
+          "description": {
+            "en": "Word before the token in the header, such as `Token`. By default `Bearer` in the header Authorization, and nothing in another one. `none` for the token alone.",
+            "fr": "Mot placé avant le token dans l'en-tête, comme `Token`. Par défaut `Bearer` dans l'en-tête Authorization, et rien dans un autre. `none` pour le token seul."
+          }
+        },
+        {
+          "name": "query_name",
+          "required": false,
+          "type": "string",
+          "description": {
+            "en": "Query parameter that carries the token, in place of the header. Prefer the header: addresses end up in logs.",
+            "fr": "Paramètre d'URL qui porte le token, à la place de l'en-tête. Préférez l'en-tête : les adresses finissent dans les journaux."
+          }
+        },
+        {
+          "name": "username",
+          "required": false,
+          "type": "string",
+          "description": {
+            "en": "Name of the account, for a service that asks for a name and a password (HTTP Basic).",
+            "fr": "Nom du compte, pour un service qui demande un nom et un mot de passe (HTTP Basic)."
+          }
+        },
+        {
+          "name": "oauth2",
+          "required": false,
+          "type": "object",
+          "description": {
+            "en": "Obtain an access token with the grant `client_credentials`, and renew it before it expires.",
+            "fr": "Obtient un jeton d'accès avec le grant `client_credentials`, et le renouvelle avant son expiration."
+          }
+        },
+        {
+          "name": "oauth2.token_url",
+          "required": true,
+          "type": "string",
+          "description": {
+            "en": "Address that gives the tokens.",
+            "fr": "Adresse qui délivre les jetons."
+          }
+        },
+        {
+          "name": "oauth2.client_id",
+          "required": true,
+          "type": "string",
+          "description": {
+            "en": "Identifier of the application, given by the service.",
+            "fr": "Identifiant de l'application, donné par le service."
+          }
+        },
+        {
+          "name": "oauth2.client_authentication",
+          "required": false,
+          "type": "string",
+          "values": [
+            "header",
+            "body"
+          ],
+          "default": "header",
+          "description": {
+            "en": "Where the token address expects the identifier and the secret: `header` for HTTP Basic, `body` for the fields of the form.",
+            "fr": "Où l'adresse des jetons attend l'identifiant et le secret : `header` pour HTTP Basic, `body` pour les champs du formulaire."
+          }
+        },
+        {
+          "name": "oauth2.scopes",
+          "required": false,
+          "type": "array",
+          "description": {
+            "en": "Rights to ask for.",
+            "fr": "Droits à demander."
+          }
+        },
+        {
+          "name": "oauth2.parameters",
+          "required": false,
+          "type": "map",
+          "description": {
+            "en": "Other fields that the token address needs, such as `audience`.",
+            "fr": "Autres champs que demande l'adresse des jetons, comme `audience`."
+          }
+        },
+        {
+          "name": "hide_client",
+          "required": false,
+          "type": "boolean",
+          "default": true,
+          "description": {
+            "en": "Do not tell the service the address of the client nor the name of the consumer. Turn it off for a service of your own.",
+            "fr": "Ne donne au service ni l'adresse du client ni le nom du consumer. À désactiver pour un service à vous."
+          }
+        }
+      ]
+    },
     "mock": {
       "category": "traffic",
       "priority": 700,
@@ -1551,6 +2255,29 @@
           "description": {
             "en": "Headers to send, such as Authorization.",
             "fr": "En-têtes à envoyer, comme Authorization."
+          }
+        },
+        {
+          "name": "include",
+          "required": false,
+          "type": "array",
+          "values": [
+            "request_headers",
+            "query_parameters",
+            "request_body",
+            "response_headers",
+            "response_body"
+          ],
+          "default": [
+            "request_headers",
+            "query_parameters",
+            "request_body",
+            "response_headers",
+            "response_body"
+          ],
+          "description": {
+            "en": "What each entry holds, in addition to the summary of the request: its time, address, path, status, duration, route and consumer.",
+            "fr": "Ce que contient chaque entrée, en plus du résumé de la requête : date, adresse, chemin, statut, durée, route et consumer."
           }
         },
         {
@@ -1694,6 +2421,51 @@
           "description": {
             "en": "Add a consumer label. Each consumer creates new series: avoid it with thousands of consumers.",
             "fr": "Ajoute un label consumer. Chaque consumer crée de nouvelles séries : à éviter avec des milliers de consumers."
+          }
+        }
+      ]
+    },
+    "pricing": {
+      "category": "traffic",
+      "priority": 5,
+      "scopes": [
+        "global",
+        "service",
+        "route",
+        "consumer"
+      ],
+      "protocols": [
+        "http",
+        "grpc"
+      ],
+      "summary": {
+        "en": "Gives a price to each call, for a cost by month, consumer and service.",
+        "fr": "Donne un prix à chaque appel, pour un coût par mois, par consumer et par service."
+      },
+      "logo": {
+        "tint": "M12.5 3H20v7.5L11 20l-8-8z",
+        "line": "M16 7h.01M8.5 12l3.5 3.5"
+      },
+      "settings": [
+        {
+          "name": "price",
+          "required": true,
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1000000,
+          "description": {
+            "en": "Price of one call, such as 0.002. A change applies to the next calls. With 0, calls are counted and cost nothing.",
+            "fr": "Prix d'un appel, comme 0,002. Un changement s'applique aux appels suivants. Avec 0, les appels sont comptés et ne coûtent rien."
+          }
+        },
+        {
+          "name": "currency",
+          "required": false,
+          "type": "string",
+          "default": "EUR",
+          "description": {
+            "en": "Code of the currency, such as EUR or USD. Each currency has its own total.",
+            "fr": "Code de la devise, comme EUR ou USD. Chaque devise a son propre total."
           }
         }
       ]

@@ -17,23 +17,48 @@ au même moment, que vous le rattachiez au service, à la route ou au consumer.
 | --- | --- | --- |
 | 1 | `correlation-id`, puis `opentelemetry` | Suivent chaque requête, même refusée |
 | 2 | `cors` | Répond aux navigateurs, qui demandent sans clé |
-| 3 | `ip-restriction` | Refuse une adresse avant tout autre travail |
+| 3 | `ban`, `connection-limiting`, `ip-restriction`, puis `geoip` | Refusent une adresse ou un pays avant tout autre travail |
 | 4 | `jwt`, puis `key-auth` | Trouvent qui appelle : le consumer est connu à partir d'ici |
 | 5 | `acl` | Vérifie les droits du consumer |
 | 6 | `request-size-limiting`, puis `rate-limiting` | Refusent ce qui est trop gros, puis ce qui vient trop souvent |
 | 7 | `waf` | Inspecte ce qui reste, car c'est lui qui coûte le plus |
 | 8 | `mcp` | Transforme l'appel d'un outil en requête |
 | 9 | `request-transformer` | Modifie la requête |
-| 10 | `llm-proxy`, `agent-guard`, puis `token-budget` | Préparent l'appel à un modèle, et vérifient son budget |
+| 10 | `llm-proxy`, `agent-guard`, `llm-cache`, puis `token-budget` | Préparent l'appel à un modèle, et vérifient son budget |
 | 11 | `response-transformer` | Modifie les en-têtes de la réponse, au retour |
-| 12 | `mock` | Répond à la place de votre API |
-| 13 | `fluent-bit`, `http-log`, puis `prometheus` | Enregistrent la requête une fois finie |
+| 12 | `response-cache` | Redonne une réponse déjà connue, une fois tous les contrôles passés |
+| 13 | `data-mapper` | Change le JSON, de la requête et de la réponse |
+| 14 | `upstream-auth` | Ajoute le compte du service, juste avant l'appel |
+| 15 | `mock` | Répond à la place de votre API |
+| 16 | `fluent-bit`, `http-log`, `prometheus`, puis `pricing` | Enregistrent la requête une fois finie |
 
 Un plugin qui refuse une requête arrête la file : les suivants ne la contrôlent pas, mais ceux qui enregistrent la voient quand même.
 C'est aussi pourquoi un réglage de consumer ne peut changer que ce qui vient après l'authentification : avant elle, la gateway ne sait
 pas qui appelle.
 
-Le nombre derrière cet ordre est la `priority` du fichier `plugin.yaml` de chaque plugin : la plus haute passe en premier.
+## Changer l'ordre
+
+Cet ordre convient à la plupart des API. Depuis la version 0.5.0, vous pouvez donner une autre place à un plugin, avec une `priority` de 1 à
+10000 : la plus haute passe en premier. `GET /v1/plugins` donne le nombre habituel de chacun, comme 1000 pour `key-auth` et 900
+pour `rate-limiting`. Dans le portail, glissez le plugin dans l'onglet **Plugins** d'une route, d'un service ou d'un workspace.
+
+Ce quota passe avant l'authentification. Il ralentit aussi ceux qui essaient des clés au hasard :
+
+```yaml
+plugins:
+  - name: attempts
+    plugin: rate-limiting
+    route: orders
+    priority: 1100
+    config: { by: ip, limits: [{ window: minute, limit: 60 }] }
+```
+
+!!! warning "Ce qui passe avant l'authentification ne connaît pas le consumer"
+    Un quota par consumer compte alors par adresse, et les réglages d'un consumer ne s'appliquent pas. Le portail vous prévient. Pour
+    la même raison, un plugin réglé sur un consumer n'a pas de `priority`.
+
+La `priority` appartient au réglage qui s'applique : quand une route règle de nouveau le plugin sans en donner, il reprend sa place
+habituelle.
 
 ## Quand plusieurs niveaux règlent le même plugin
 

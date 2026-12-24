@@ -5,7 +5,7 @@ description: "Ouvrir vos API aux agents IA par MCP, appeler les fournisseurs de 
 
 # Plugins d'IA
 
-`mcp` ouvre vos API aux agents IA. Les trois autres vont ensemble, sur un service qui appelle un modèle :
+`mcp` ouvre vos API aux agents IA. Les autres vont ensemble, devant un modèle :
 [AI Gateway](../ai-gateway.md#llm-gateway) montre un exemple complet. Aucun ne s'applique à tout un workspace.
 
 ## mcp
@@ -58,6 +58,10 @@ plugins:
 ```
 
 <!-- settings: llm-proxy -->
+
+Avec `paths`, le plugin n'a besoin ni de service ni de route, et ne prend que `providers` : la [liste des
+fournisseurs](../ai-gateway.md#ce-que-soaig-cree-pour-vous), dans l'ordre où les essayer. Sur un service, il prend les autres réglages, et `fallbacks` nomme les
+[autres fournisseurs](../ai-gateway.md#quand-un-fournisseur-est-en-panne), 4 au plus.
 
 Seuls passent les appels dont les tokens peuvent être comptés. La clé ouvrirait aussi les fichiers et les lots de votre
 compte : ceux-là sont refusés.
@@ -139,3 +143,31 @@ plugins:
 | Réponse | Raison |
 | --- | --- |
 | 429 `token_budget_exceeded` | Il ne reste rien. `Retry-After` donne les secondes avant la fenêtre suivante |
+
+## llm-cache
+
+<!-- plugin: llm-cache -->
+
+Le fournisseur n'est pas appelé, et la réponse ne coûte aucun token. Il demande `llm-proxy`.
+
+```yaml
+plugins:
+  - name: openai-cache
+    plugin: llm-cache
+    service: openai
+    config:
+      ttl: 3600
+```
+
+<!-- settings: llm-cache -->
+
+Il aide quand la même requête revient : tests d'un agent, embeddings de documents qui n'ont pas changé. Il n'aide pas une
+conversation, où chaque message fait une nouvelle requête. Une espace de plus fait aussi une nouvelle requête : Soaig ne compare
+jamais le sens de deux prompts, donc un client ne reçoit jamais la réponse à une autre question.
+
+Les flux sont gardés aussi, et reviennent en flux. Une réponse coupée n'est jamais gardée, ni un appel où le fournisseur lance
+ses propres outils, comme une recherche sur le web. Un client qui veut une nouvelle réponse envoie l'en-tête
+`Cache-Control: no-cache`.
+
+Avec `shared`, les réponses sont en clair dans Redis : protégez-le par un mot de passe et TLS. Si Redis s'arrête, les appels
+continuent vers le fournisseur.

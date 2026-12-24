@@ -65,10 +65,31 @@ plugins:
 
 !!! warning "Bodies are sent as they are"
     The usual secrets in the headers and the parameters are hidden, such as `Authorization`, `Cookie` or `X-API-Key`.
-    The bodies are not changed: they may hold passwords and personal data. Set `max_body_bytes: 0` where it matters.
+    The bodies are not changed: they may hold passwords and personal data. Leave `request_body` and
+    `response_body` out of `include` where it matters.
 
-The entries leave after the response. When Fluent Bit is slow or down, the gateway keeps some of them, then drops the new ones
-and counts them in `soaig_queue_dropped_total`: your traffic never waits.
+The entries leave after the response. When Fluent Bit is slow or down, each worker of the gateway keeps up to 10,000 entries or 32 MB, for
+five minutes, and sends them when it is back. The others are dropped and counted in `soaig_queue_dropped_total`: your traffic never
+waits.
+
+### Keep the entries when Fluent Bit crashes
+
+Once Fluent Bit has received an entry, it must not lose it. By default, it keeps the entries in memory. A normal stop loses
+nothing, but a crash can: in our test, a `kill` lost 61 entries out of 7,200. Turn on its storage on disk, and give this
+folder a volume:
+
+```yaml
+service:
+  storage.path: /var/lib/fluent-bit
+pipeline:
+  inputs:
+    - name: http
+      port: 9880
+      storage.type: filesystem
+```
+
+With this storage, two `kill` lost none of 3,600 entries. Leave its option `storage.checksum` off, as it is by default: with it, the same
+kind of test lost 81 entries out of 3,600.
 
 ## http-log
 
@@ -106,5 +127,6 @@ plugins:
 | `soaig_http_requests_total` | Requests, by route and status |
 | `soaig_http_request_duration_seconds` | Total time to serve a request |
 | `soaig_http_upstream_duration_seconds` | Time spent waiting for your API |
+| `soaig_http_fallbacks_total` | Failures of a provider that [another one replaced](../ai-gateway.md#when-a-provider-fails), by status |
 | `soaig_llm_tokens_total` | Tokens, by route, model and type |
 | `soaig_llm_first_chunk_seconds` | Time before the first part of the stream of a model |

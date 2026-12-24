@@ -2,6 +2,9 @@
 # published ones: the manual shows what a reader gets. Nothing here is meant for production.
 name: soaig-screenshots
 
+# The networks of Docker: capture.py plays clients from several countries.
+x-networks: &networks "172.16.0.0/12,192.168.0.0/16"
+
 x-gateway: &gateway
   image: ltoinel/soaig-gateway:${SOAIG_VERSION:?set by capture.py}
   volumes: [tls:/tls:ro]
@@ -46,17 +49,17 @@ services:
   paris-1:
     <<: *gateway
     ports: ["127.0.0.1:18101:8000"]
-    environment: { SOAIG_CONTROL_PLANE: "control-plane:8005", SOAIG_TLS_DIR: /tls/paris-1, SOAIG_WORKERS: "2" }
+    environment: { SOAIG_CONTROL_PLANE: "control-plane:8005", SOAIG_TLS_DIR: /tls/paris-1, SOAIG_WORKERS: "2", SOAIG_TRUSTED_PROXIES: *networks }
 
   paris-2:
     <<: *gateway
     ports: ["127.0.0.1:18102:8000"]
-    environment: { SOAIG_CONTROL_PLANE: "control-plane:8005", SOAIG_TLS_DIR: /tls/paris-2, SOAIG_WORKERS: "2" }
+    environment: { SOAIG_CONTROL_PLANE: "control-plane:8005", SOAIG_TLS_DIR: /tls/paris-2, SOAIG_WORKERS: "2", SOAIG_TRUSTED_PROXIES: *networks }
 
   frankfurt-1:
     <<: *gateway
     ports: ["127.0.0.1:18103:8000"]
-    environment: { SOAIG_CONTROL_PLANE: "control-plane:8005", SOAIG_TLS_DIR: /tls/frankfurt-1, SOAIG_WORKERS: "2" }
+    environment: { SOAIG_CONTROL_PLANE: "control-plane:8005", SOAIG_TLS_DIR: /tls/frankfurt-1, SOAIG_WORKERS: "2", SOAIG_TRUSTED_PROXIES: *networks }
 
   # Plays every API of shop.yaml. catalog-2 is missing on purpose: the manual shows a target that is down.
   apis:
@@ -65,7 +68,7 @@ services:
     volumes: ["./apis.yaml:/apis.yaml:ro"]
     networks:
       default:
-        aliases: [orders-1.internal, orders-2.internal, catalog-1.internal, payments.internal]
+        aliases: [orders-1.internal, orders-2.internal, catalog-1.internal, payments.internal, llm.internal]
 
 volumes:
   tls:

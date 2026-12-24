@@ -48,6 +48,27 @@ de nouveau.
 Remplacez un fichier pour renouveler un certificat : la gateway l'applique en moins de 10 secondes, sans
 redémarrage. L'obtention automatique des certificats (ACME) n'est pas encore disponible.
 
+### Versions et chiffrements TLS
+
+À partir de la version 0.5.0, la gateway accepte TLS 1.2 et 1.3 de la part des clients, avec les chiffrements de la
+[configuration « intermediate »](https://docs.tlsref.org/server-side-tls.html) lancée par Mozilla. TLS 1.0 et 1.1 sont toujours
+refusés. Deux variables la rendent plus stricte, ou laissent entrer un ancien client :
+
+| Variable | Défaut | Signification |
+| --- | --- | --- |
+| `SOAIG_TLS_MIN_VERSION` | `1.2` | Plus ancienne version acceptée : `1.2` ou `1.3` |
+| `SOAIG_TLS_CIPHERS` | ceux d'« intermediate » | Seuls chiffrements acceptés, avec leurs noms OpenSSL |
+
+Par exemple, pour n'accepter que l'AES avec 256 bits :
+
+```bash
+SOAIG_TLS_CIPHERS=TLS_AES_256_GCM_SHA384,ECDHE-ECDSA-AES256-GCM-SHA384,ECDHE-RSA-AES256-GCM-SHA384
+```
+
+Donnez au moins un chiffrement pour chaque version acceptée. Pour TLS 1.2, prenez celui qui convient à votre certificat :
+`ECDSA` ou `RSA`. La gateway ne démarre pas avec un chiffrement inconnu ou sans confidentialité persistante, et ses journaux
+le nomment. Ces réglages sont lus au démarrage et valent pour tous ses hôtes.
+
 ## Quotas partagés entre gateways
 
 Par défaut, chaque gateway compte de son côté. Pour compter ensemble :
@@ -63,6 +84,17 @@ seconde. Si Redis s'arrête, le trafic continue et chaque gateway compte seule.
 
 Donnez à `SOAIG_TRUSTED_PROXIES` les adresses de vos répartiteurs, comme `10.0.0.0/8`. La gateway lit alors
 l'adresse du client dans `X-Forwarded-For`. Elle ignore cet en-tête s'il vient de quelqu'un d'autre.
+
+Depuis la version 0.5.0, elle lit aussi `X-Forwarded-Proto` quand il vient de ces adresses. Quand le répartiteur termine le HTTPS,
+vos API reçoivent alors `https` et le port 443, comme le client les a appelées. Le répartiteur doit remplacer le
+`X-Forwarded-Proto` envoyé par un client, et non le compléter.
+
+## Arrêter un service un moment
+
+Depuis la version 0.5.0, mettez `enabled: false` sur un service ou sur une route, ou utilisez son interrupteur dans le
+[portail](portal.md#arreter-un-service-ou-une-route). Ses requêtes reçoivent un 503, et aucune autre route ne les prend. Les
+réglages restent, et `enabled: true` le relance. Les contrôles de santé continuent : vous voyez si l'API est prête avant de la
+relancer.
 
 ## Délais et nouvelles tentatives
 
@@ -179,13 +211,19 @@ gateway :
 | `soaig_node_connections_active`, `soaig_node_connections_limit` | Connexions des clients, et ce que les workers peuvent tenir |
 
 Quand une gateway est saturée, augmentez le nombre de workers avec `SOAIG_WORKERS` si des processeurs sont libres, ou
-ajoutez une gateway. Une gateway est aussi saturée quand les clients occupent la moitié des connexions, car chaque requête
-vers un service en prend une deuxième.
+ajoutez une gateway. Une gateway est aussi saturée quand les clients occupent 40 % des connexions : chaque requête vers
+un service en prend une deuxième, et des clients sont refusés avant qu'ils en occupent la moitié.
 
 Si vous limitez le conteneur à une partie d'un processeur, comme 0,8 pour un worker, regardez les chiffres :
 l'avertissement peut ne pas venir.
 
 ## Mettre à jour
+
+Le [portail](portal.md) annonce une nouvelle version de Soaig, avec un lien vers ses notes de version. Pour cela, le control
+plane demande à GitHub la dernière version publiée quand il démarre, puis une fois par jour. La requête ne dit rien de votre
+installation, pas même sa version. `SOAIG_UPDATE_CHECK=off` sur le control plane désactive cette vérification. Sans accès à
+Internet, Soaig fonctionne de la même façon et n'annonce rien. Une version de développement ou une préversion ne cherche pas
+de version plus récente.
 
 1. Sauvegardez la base, par exemple avec `pg_dump` : revenir à une version plus ancienne n'est pas pris en charge une fois
    son schéma modifié.
@@ -195,6 +233,25 @@ l'avertissement peut ne pas venir.
    [portail](portal.md#suivre-le-trafic) montre celles qui restent.
 4. N'utilisez les nouveaux plugins et réglages qu'une fois toutes les gateways à jour. Une gateway plus ancienne refuse
    une configuration qui en contient, et garde la précédente.
+
+!!! warning "De la 0.4.0 à la 0.5.0"
+    - Attendez que toutes les gateways soient en 0.5.0 avant d'ajouter un nouveau plugin, `fallbacks` ou un
+      `llm-proxy` avec `paths`. Attendez aussi avant
+      d'arrêter un service ou une route, ou de changer l'ordre des plugins : une gateway plus ancienne ignore ces deux réglages. Elle
+      ignore aussi `include` de `fluent-bit`, et envoie tout.
+    - La gateway refuse par défaut les anciens chiffrements de TLS 1.2 (CBC, ou sans confidentialité persistante). Si un ancien
+      client a besoin d'un chiffrement avec confidentialité persistante, [listez les chiffrements](#versions-et-chiffrements-tls).
+    - Derrière un répartiteur de `SOAIG_TRUSTED_PROXIES` qui termine le HTTPS, vos API reçoivent maintenant `https` et le port 443.
+    - Le WAF a un nouveau moteur. Ses journaux nomment le premier champ où une règle de l'OWASP s'applique, et pas les suivants. Un
+      corps multipart dont les lignes finissent sans retour chariot est maintenant refusé.
+    - Une règle à vous sur `REQUEST_BODY` voit maintenant aussi le texte d'un corps JSON ou XML.
+    - Une règle à vous dont le motif prendrait trop de mémoire, comme `\pL{0,100}`, est refusée au prochain changement de son
+      workspace : raccourcissez-la avant.
+    - Une gateway dont le certificat expire perd aussitôt son control plane. Son trafic continue.
+    - Mettez à jour tous les control planes ensemble. Un control plane en 0.4.0 refuse tout changement d'un workspace qui réserve
+      des hôtes et contient une route sans hôte, ce que la 0.5.0 accepte.
+    - Dans votre propre règle Prometheus, comparez les connexions à 40 % de leur limite : un seuil plus haut n'avertit jamais.
+    - Pour revenir à la 0.4.0, restaurez la base que vous avez sauvegardée avant la mise à jour.
 
 !!! warning "De la 0.3.0 à la 0.4.0"
     - Attendez que toutes les gateways soient en 0.4.0 avant d'ajouter le plugin `waf` ou un service gRPC.

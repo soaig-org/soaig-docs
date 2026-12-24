@@ -1,13 +1,13 @@
 ---
 title: "API gateway performance: throughput and latency"
-description: "How many requests Soaig 0.4.0 serves on one and four CPUs, its latency, the cost of its WAF, the conditions and the commands to run the test again."
+description: "How many requests Soaig 0.5.0 serves on one and four CPUs, with and without HTTPS, its latency, the cost of its WAF, and the commands to run the test again."
 ---
 
 # Performance and stability
 
-On one CPU, Soaig 0.4.0 serves about 73,000 requests per second without a plugin, and 58,000 with a quota and an API key. The
+On one CPU, Soaig 0.5.0 serves about 73,000 requests per second without a plugin, and 59,000 with a quota and an API key. The
 conditions and the limits of this test are below: read them with the numbers.
-The WAF has a high cost, [measured apart](#the-impact-of-the-waf).
+[HTTPS](#with-https) and the [WAF](#the-impact-of-the-waf) are measured apart.
 
 The calculator of [Size your infrastructure](sizing.md) turns these numbers into gateways, CPUs and memory for your traffic.
 
@@ -17,29 +17,49 @@ The calculator of [Size your infrastructure](sizing.md) turns these numbers into
 
 | Scenario | 1 CPU, req/s | 1 CPU, p99 | 4 CPUs, req/s | 4 CPUs, p99 |
 | --- | --- | --- | --- | --- |
-| 1 route | 72,894 | 1.3 ms | 147,261 | 2.5 ms |
-| 100 routes | 71,415 | 1.3 ms | 143,620 | 2.5 ms |
-| 100 routes, rate limiting | 64,392 | 1.5 ms | 131,815 | 2.7 ms |
-| 100 routes, rate limiting, API key | 57,957 | 1.7 ms | 126,080 | 3.0 ms |
+| 1 route | 74,111 | 1.3 ms | 145,802 | 2.6 ms |
+| 100 routes | 72,738 | 1.3 ms | 142,104 | 2.5 ms |
+| 100 routes, rate limiting | 64,405 | 1.5 ms | 131,598 | 2.9 ms |
+| 100 routes, rate limiting, API key | 58,733 | 1.7 ms | 125,205 | 3.1 ms |
 
-Median of 3 rounds on December 23, 2026: 20 seconds each with one CPU, 15 seconds with four. No error. On one CPU, the slowest and
-the fastest round differ by 4 to 6%: small gaps mean nothing.
+Median of 3 rounds of 15 seconds, in the night of December 23 to 24, 2026. No error. On one CPU, the slowest and the fastest round
+differ by 2 to 6%: small gaps mean nothing.
 
-### Compared with Soaig 0.3.0
+### Compared with Soaig 0.4.0
 
-On one CPU, in 4 rounds of 20 seconds, with the two versions in turn first:
+In the same rounds, with the two versions in turn first:
 
-| Scenario | 0.3.0, req/s | 0.4.0, req/s | Gap |
-| --- | --- | --- | --- |
-| 1 route | 73,547 | 73,952 | +1% |
-| 100 routes | 72,961 | 73,378 | +1% |
-| 100 routes, rate limiting | 65,380 | 63,593 | -3% |
-| 100 routes, rate limiting, API key | 58,974 | 57,927 | -2% |
+| Scenario | 0.4.0, 1 CPU | 0.5.0, 1 CPU | 0.4.0, 4 CPUs | 0.5.0, 4 CPUs |
+| --- | --- | --- | --- | --- |
+| 1 route | 75,529 | 74,111 (-2%) | 146,913 | 145,802 (-1%) |
+| 100 routes | 71,823 | 72,738 (+1%) | 142,401 | 142,104 (0%) |
+| 100 routes, rate limiting | 63,613 | 64,405 (+1%) | 132,149 | 131,598 (0%) |
+| 100 routes, rate limiting, API key | 56,481 | 58,733 (+4%) | 127,085 | 125,205 (-1%) |
 
-These gaps are within the variation between two rounds: the test shows no difference. The [load of each worker](operations.md#watch-the-load),
-which 0.4.0 measures all the time, has no visible cost.
+These gaps are within the variation between two rounds: the test shows no difference. Under this load, a gateway in 0.5.0 takes a few
+megabytes more: 37 to 43 MB instead of 33 to 38 MB with one CPU, 80 to 87 MB instead of 75 to 81 MB with four.
 
-With the same test, 0.3.0 was 1 to 7% slower than 0.2.0. We did not measure the cause.
+## With HTTPS
+
+The same test with 100 routes and no plugin. The encryption costs little. Opening a connection costs a lot:
+
+| Clients | 1 CPU, req/s | 1 CPU, p99 | 4 CPUs, req/s | 4 CPUs, p99 |
+| --- | --- | --- | --- | --- |
+| Connections kept, HTTP | 66,610 | 1.4 ms | 149,568 | 2.5 ms |
+| Connections kept, HTTPS | 59,452 | 1.5 ms | 133,755 | 2.7 ms |
+| A new connection per request, HTTP | 40,483 | 2.2 ms | 119,304 | 6.9 ms |
+| A new connection per request, HTTPS | 5,269 | 12 ms | 17,176 | 27 ms |
+
+- **On connections that stay open**, HTTPS takes 6 to 11% of the throughput, with or without a quota and an API key.
+- **With a new connection for each request**, the handshake divides the throughput by 6 to 8. Let your clients keep their connections.
+- The p99 starts when the request is sent. On a new connection, the client also waits for the handshake, which is not in this number.
+- With HTTPS on connections that stay open, 0.5.0 serves 97% of the throughput of 0.4.0 on one CPU, and 99% on four.
+
+Median of 3 rounds of 12 seconds, in TLS 1.3 with an ECDSA P-256 certificate. No error. The load generator had more CPUs than in the test
+above, so do not compare the two tables. An RSA certificate of 2048 bits costs more: on 0.4.0, the gateway opened about three times
+fewer connections with it.
+
+## Conditions and limits
 
 ### Conditions
 
@@ -47,7 +67,7 @@ With the same test, 0.3.0 was 1 to 7% slower than 0.2.0. We did not measure the 
 | --- | --- |
 | Machine | Mac mini, Apple M5 Pro with 15 cores, 24 GB of memory, macOS 27.2.1 |
 | Docker | Docker Desktop 4.102.0, virtual machine with 15 CPUs and 8.3 GB, Linux arm64 |
-| Gateway | Soaig 0.4.0, from its image on Docker Hub |
+| Gateway | Soaig 0.5.0, built on the Mac from its source code. The image of 0.4.0 comes from Docker Hub |
 | One CPU | One CPU and one worker for the gateway, one CPU for the test API, two for the load generator, 64 connections |
 | Four CPUs | Four CPUs and four workers for the gateway, four CPUs for the test API, seven for the load generator, 256 connections |
 | Load | wrk 4.1.0, `GET` requests over HTTP with a tiny JSON answer |
@@ -60,8 +80,7 @@ Between the steps of the test, the processor of the Mac was idle at 95% or more.
 - **Do not take these numbers as the ones of your server.** Docker runs in a virtual machine on this Mac, and the load generator
   shares the computer with the gateway.
 - The answers are tiny and come at once. Your APIs are slower, and they will most often be the limit.
-- [HTTPS](sizing.md#with-https) has its own numbers. Large bodies, slow APIs, amd64, long runs, gRPC, and the LLM and MCP plugins are not measured. The WAF has
-  [its own test](#the-impact-of-the-waf).
+- Large bodies, HTTP/2, slow APIs, amd64, long runs, gRPC, and the LLM and MCP plugins are not measured.
 - We wrote Soaig and this benchmark. Run it yourself, and
   [tell us](https://github.com/soaig-org/soaig-core/issues) what you find.
 
@@ -71,17 +90,18 @@ Docker is the only requirement. The [scripts](https://github.com/soaig-org/soaig
 configuration. `run.sh` also measures another gateway, as a reference:
 
 ```bash
-git clone --branch v0.4.0 https://github.com/soaig-org/soaig-core
+git clone --branch v0.5.0 https://github.com/soaig-org/soaig-core
 cd soaig-core
 docker build -f docker/bench.Dockerfile -t soaig-bench .
-SOAIG_GATEWAY_IMAGE=ltoinel/soaig-gateway:0.4.0 bench/run.sh 20 3
+SOAIG_GATEWAY_IMAGE=ltoinel/soaig-gateway:0.5.0 bench/run.sh 15 3
 ```
 
-For four CPUs, on a machine that has 15:
+For four CPUs, on a machine that has 15, then for HTTPS:
 
 ```bash
 GATEWAY_CPUS=0-3 UPSTREAM_CPUS=4-7 LOAD_CPUS=8-14 CONNECTIONS=256 \
-  SOAIG_GATEWAY_IMAGE=ltoinel/soaig-gateway:0.4.0 bench/run.sh 15 3
+  SOAIG_GATEWAY_IMAGE=ltoinel/soaig-gateway:0.5.0 bench/run.sh 15 3
+UPSTREAM_CPUS=1,2 LOAD_CPUS=3-8 SOAIG_GATEWAY_IMAGE=ltoinel/soaig-gateway:0.5.0 bench/tls.sh 12 3
 ```
 
 ## The impact of the WAF
@@ -97,17 +117,17 @@ With 64 connections, the processor of the gateway is the limit. On one CPU:
 
 | Request | Without, req/s | With, req/s | Divided by | Without, p99 | With, p99 |
 | --- | --- | --- | --- | --- | --- |
-| `GET` | 70,724 | 3,098 | 23 | 1.34 ms | 56 ms |
-| `POST`, 1 object | 69,310 | 1,408 | 49 | 1.38 ms | 99 ms |
-| `POST`, 10 objects | 65,964 | 246 | 268 | 1.45 ms | 352 ms |
+| `GET` | 73,001 | 11,759 | 6.2 | 1.28 ms | 10 ms |
+| `POST`, 1 object | 71,397 | 8,072 | 8.8 | 1.29 ms | 14 ms |
+| `POST`, 10 objects | 66,250 | 3,057 | 21.7 | 1.41 ms | 47 ms |
 
 On four CPUs:
 
 | Request | Without, req/s | With, req/s | Divided by | Without, p99 | With, p99 |
 | --- | --- | --- | --- | --- | --- |
-| `GET` | 247,995 | 10,479 | 24 | 0.44 ms | 15 ms |
-| `POST`, 1 object | 247,691 | 4,653 | 53 | 0.44 ms | 24 ms |
-| `POST`, 10 objects | 241,015 | 950 | 254 | 0.48 ms | 81 ms |
+| `GET` | 247,454 | 54,262 | 4.6 | 0.47 ms | 2.3 ms |
+| `POST`, 1 object | 246,970 | 34,916 | 7.1 | 0.47 ms | 5.3 ms |
+| `POST`, 10 objects | 237,595 | 11,914 | 19.9 | 0.50 ms | 15 ms |
 
 ### At low load
 
@@ -115,9 +135,22 @@ With one request at a time, on one CPU, this is what the WAF adds to each reques
 
 | Request | Without, median | With, median | Without, p99 | With, p99 |
 | --- | --- | --- | --- | --- |
-| `GET` | 0.07 ms | 0.34 ms | 0.10 ms | 2.49 ms |
-| `POST`, 1 object | 0.07 ms | 0.64 ms | 0.11 ms | 3.14 ms |
-| `POST`, 10 objects | 0.07 ms | 3.43 ms | 0.11 ms | 9.19 ms |
+| `GET` | 0.08 ms | 0.13 ms | 0.10 ms | 0.19 ms |
+| `POST`, 1 object | 0.07 ms | 0.17 ms | 0.11 ms | 0.25 ms |
+| `POST`, 10 objects | 0.07 ms | 0.37 ms | 0.11 ms | 0.52 ms |
+
+### A faster engine since 0.5.0
+
+Version 0.5.0 replaces the engine of the WAF, Coraza, by an engine in Rust. On one CPU with 64 connections, it serves 4 to 11 times
+more requests, on the same machine a few hours apart:
+
+<!-- diagram: waf-engine -->
+
+| Request | Before, req/s | After, req/s | Times | Before, p99 | After, p99 |
+| --- | --- | --- | --- | --- | --- |
+| `GET` | 3,157 | 11,759 | 3.7 | 56 ms | 10 ms |
+| `POST`, 1 object | 1,399 | 8,072 | 5.8 | 100 ms | 14 ms |
+| `POST`, 10 objects | 274 | 3,057 | 11.2 | 316 ms | 47 ms |
 
 ### What to do with it
 
@@ -125,50 +158,49 @@ With one request at a time, on one CPU, this is what the WAF adds to each reques
 - Turn it on for the routes that need it. A route without the plugin does not go through the engine.
 - Give the gateway more CPUs.
 
-Median of 3 rounds of 15 seconds, in the night of December 22 to 23, 2026, on the same machine as above, with the plugin in the mode
-`block` and its other settings by default. The gateway was built on the
-Mac from the code of version 0.4.0. Four CPUs means four workers. One request failed, without the plugin, in one of the 72
-rounds: we do not know why, and it did not come back when we ran this case again. Attacks and large bodies are not measured.
+Median of 3 rounds of 10 seconds, in the night of December 23 to 24, 2026, on the same machine as above, with the plugin in the mode
+`block` and its other settings by default. Four CPUs means four workers. No request failed. In another test of the same night, a few
+changes earlier, the engine used up to 170 MB of memory with one worker, and 195 MB with four. Attacks and large bodies are not measured.
 
 To run it yourself:
 
 ```bash
-git clone --branch v0.4.0 https://github.com/soaig-org/soaig-core
+git clone --branch v0.5.0 https://github.com/soaig-org/soaig-core
 cd soaig-core
 docker build -f docker/gateway.Dockerfile -t soaig-gateway .
 docker build -f docker/bench.Dockerfile -t soaig-bench .
-bench/waf.sh 15 3
-GATEWAY_CPUS=0-3 UPSTREAM_CPUS=4-5 LOAD_CPUS=6-7 WORKERS=4 bench/waf.sh 15 3
+bench/waf.sh 10 3
+GATEWAY_CPUS=0-3 UPSTREAM_CPUS=4-5 LOAD_CPUS=6-7 WORKERS=4 bench/waf.sh 10 3
 ```
+
+## The cost of two other plugins
+
+Median of 3 rounds of 10 seconds, on the same machine:
+
+- **[`geoip`](plugins/security.md#geoip)** takes 7% of the throughput with one CPU and 5% with four, when it refuses a country and
+  adds the one of the client in a header.
+- **[`data-mapper`](plugins/transformation.md#data-mapper)** depends on the filter and on the size of the document. Here, one filter
+  rewrites each object of the request, and another one the answer, on one CPU:
+
+| Request | Without, req/s | With, req/s | Divided by | Without, p99 | With, p99 |
+| --- | --- | --- | --- | --- | --- |
+| `GET`, answer transformed | 69,739 | 20,496 | 3.4 | 1.3 ms | 5.3 ms |
+| `POST`, 1 object | 68,030 | 15,466 | 4.4 | 1.4 ms | 6.2 ms |
+| `POST`, 10 objects | 64,094 | 9,271 | 6.9 | 1.4 ms | 9.2 ms |
 
 ## Endurance
 
-With nine plugins, quotas shared in Valkey and a new configuration about every 3 seconds, Soaig served 19 million
-requests in 10 minutes, without an error. This is the second run: the first one counted 7 timeouts, explained below.
+With nine plugins, quotas shared in Valkey and a new configuration about every 3 seconds, Soaig served 20 million
+requests in 10 minutes, without an error.
 
 | Measure | Result |
 | --- | --- |
-| Throughput, 2 workers | 31,881 requests per second |
-| Latency | 1.0 ms at the median, 6.2 ms at p99 |
+| Throughput, 2 workers | 33,492 requests per second |
+| Latency | 0.9 ms at the median, 2.9 ms at p99 |
 | Changes of configuration | 189 |
-| Memory of the workers | 195 MB early in the test, 193 MB at the end |
+| Private memory of the workers | 62 MB early in the test, 63 MB at the end |
 
-- At this load, `http-log` and `fluent-bit` could not send everything: log entries were lost. The requests were not
-  affected.
-- The memory was stable. Ten minutes are too short to rule out a slow leak. Longer tests will follow.
-
-### Timeouts that the load generator invents
-
-wrk 4.1.0 reads the clock of the machine. When this clock steps back, wrk counts timeouts that did not happen. This time, we recorded
-every step of the clock:
-
-- In another test of this session, one round counted 63 timeouts. The clock stepped back by 2.7 ms during this round.
-- The first endurance test counted 7 timeouts in 19.1 million requests. The clock stepped back by 2.9 ms during it. wrk does not date
-  its errors, so the link is very likely, not proven.
-- For the second one, we gave wrk a clock that never goes back: no timeout in 19.1 million requests.
-
-The 250 timeouts that we published for 0.3.0 very likely have the same cause, and the 251 errors of 0.2.0 probably too. We also
-wrote that the slowest answer had taken 6.1 ms: this proved nothing, because wrk leaves the timeouts out of this number.
+The memory was stable. Ten minutes are too short to rule out a slow leak. Longer tests will follow.
 
 ## Stability goals
 

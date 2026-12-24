@@ -10,7 +10,7 @@ configuration without writing a file.
 
 <!-- screenshot: fleet | The fleet page: requests per second, errors, and the state of three gateways -->
 
-The screenshots show version 0.4.0, with the APIs of an imaginary shop. Click one to see it in full size.
+The screenshots show version 0.5.0, with the APIs of an imaginary shop. Click one to see it in full size.
 
 ## Sign in
 
@@ -36,13 +36,16 @@ ends after 12 hours, or when you close the tab.
 
 The menu on the left has three parts:
 
-- **Fleet**, **Infrastructure**, **Clusters** and **Security**: the gateways, their traffic, what they serve, and the
-  attacks that they find.
+- **Fleet**, **Infrastructure**, **Security**, **Quotas** and **Clusters**: the gateways, their traffic, the attacks that they
+  find, the LLM tokens that they count, and what they serve.
 - **Workspace**: the APIs and their rules. The list at the top changes the workspace.
 - **Users** and **Audit log**: who can do what, and who did it. Only an administrator sees **Users**.
 
 At the bottom, a line tells which version of the configuration is active, and how many gateways run it. After each change,
-it turns green when all of them are synchronized, in a few seconds. The language and the light or dark theme are just below.
+it turns green when all of them are synchronized, in a few seconds.
+
+The bar at the top shows the version of the control plane. You choose there the language and the light or dark theme, and you
+open your account.
 
 <!-- screenshot: palette | The search window, with the objects whose name contains "orders" -->
 
@@ -57,6 +60,11 @@ page updates by itself. Move the pointer over the chart to read a moment.
 The chart starts when you open the portal: it keeps no history. To keep one, connect
 [Prometheus and Grafana](integrations.md).
 
+When a route has the plugin [geoip](plugins/security.md#geoip), a map shows how many requests came from each country in the last hour.
+Move the pointer over a disc, or over a row of the table, to read it. The routes without this plugin are not counted.
+
+<!-- screenshot: countries | The map of the requests by country, in the last hour -->
+
 Below, a summary of the workspaces shows first the ones that need care. Then comes the list of the gateways:
 
 | State | Meaning |
@@ -70,6 +78,9 @@ The table also gives the version of Soaig of each gateway. **To upgrade** marks 
 plane: they refuse a configuration that uses newer features. **Clusters** counts them for each cluster. To get an alert,
 see [Know which gateways are late](integrations.md#know-which-gateways-are-late).
 
+When a newer Soaig is published, a banner at the top of every page gives the link to its release notes. Once you close it, this
+browser does not show it again for that version. [Update](operations.md#update) tells how to turn this off for everyone.
+
 Choose a gateway to see its details.
 
 <!-- screenshot: gateway | The page of a gateway: its traffic, its version, its memory and the health of its targets -->
@@ -82,7 +93,7 @@ traffic to `catalog-1`.
 **Infrastructure** draws the platform on one page: the control plane, the gateways, the services of each workspace and the
 consumers that use them.
 
-<!-- screenshot: infrastructure | The infrastructure map: three gateways, the services of the shop and an active consumer -->
+<!-- screenshot: infrastructure | The infrastructure map: three gateways, the services of the shop and the active consumers -->
 
 A service shows the last 5xx answer of the past two minutes, or the targets that are down. A consumer appears for five
 minutes after a request with its key or its token. The list at the top keeps a single workspace.
@@ -120,17 +131,27 @@ Choose **Create**. The gateways serve your API a few seconds later.
 Create an **upstream** with the addresses of your API, then choose it in the service. Turn on its health check: an address
 that stops answering gets no more traffic until it is back.
 
+### Stop a service or a route
+
+The lists of the services and of the routes have a switch. Turn it off, and the requests get a 503 a few seconds later. A
+service that is off stops all its routes. Nothing is lost: turn it on, and the traffic comes back.
+
 ## Protect an API
 
-Each rule is a [plugin](plugins.md). On the page of a route, choose **New plugin**, then pick one.
+Each rule is a [plugin](plugins.md). On the page of a route, open the tab **Plugins**, choose **Add a plugin**, then pick one.
 
 <!-- screenshot: plugins | The catalog of plugins, by category -->
 
-A plugin applies to a service, a route or a consumer. Without any of them, it applies to all the traffic of the workspace.
+A service, a consumer and a workspace have the same tab. A plugin of the workspace applies to all its traffic.
+
+The tab lists everything that applies there, from the first to the last to run, with what comes from the service or from the
+workspace. To change the order, drag a plugin or use its arrows: see [Order of the plugins](plugins/order.md).
+
+<!-- screenshot: order | The plugins of the route "orders", from the first to the last to run -->
 
 ### Ask for an API key
 
-1. On the page of the route, add the `key-auth` plugin. Calls without a key now get a `401` answer.
+1. In the tab **Plugins** of the route, add `key-auth`. Calls without a key now get a `401` answer.
 2. In **Consumers**, create the application that calls your API.
 3. On its page, choose **New API key**. You can set an end date.
 
@@ -163,11 +184,44 @@ gateway.
 
 <!-- screenshot: attacks | The attacks on the catalog: the rules that match the most, and the last suspicious requests -->
 
+When a route has the plugin [geoip](plugins/security.md#geoip), a map shows the countries that these requests come from, with the
+banned addresses. Choose a country to see only its requests.
+
 When you know that a request is harmless, choose **Ignore…** next to its rule. The portal proposes the field, and adds the
 exception to the plugin. When only attacks are left, change the `mode` of the plugin to `block`.
 
 The gateways keep these findings in memory, and a gateway that restarts forgets its own. For a longer history, or to receive an
 alert, use the metric `soaig_waf_requests_total` in Prometheus, or send the logs with `http-log` or `fluent-bit`.
+
+### Follow the token quotas
+
+When the plugin [`token-budget`](plugins/ai.md#token-budget) limits the calls to your models, the page **Quotas** shows what each
+consumer used today or this month, what is left, and when the count goes back to zero. The ones that are the closest to their limit
+come first.
+
+<!-- screenshot: quotas | The token quotas of the consumers: one is used up, another one nearly -->
+
+**Nearly** appears from 80% of the quota, and **Used up** when the gateway refuses the next calls. To give more tokens to a
+consumer, choose the quota in the last column. **Set a quota** creates one, for everyone or for one consumer.
+
+A consumer appears after its first call of the day or of the month. The past days and months are not kept.
+
+### Read the costs
+
+When the plugin [`pricing`](plugins/traffic.md#pricing) gives a price to your calls, the page **Costs** shows what the month costs so far, what it
+will cost at this pace, and what the month before cost. The menu shows this page once a first call has a price.
+
+<!-- screenshot: costs | The costs of the month by consumer -->
+
+Group the costs by consumer, service, route or workspace, and choose a name to see each of its routes and prices. **Export as CSV** gives
+the month as a file for a spreadsheet. The past months stay available.
+
+### Change the JSON of an API
+
+The form of the plugin [`data-mapper`](plugins/transformation.md#data-mapper) tries your filter while you write it. Paste an example of
+the JSON that arrives: the result appears next to it, or the place of the mistake. The example is not saved.
+
+<!-- screenshot: mapper | A filter that shortens an order, with an example and its result -->
 
 ## Offer an API to AI agents
 
@@ -197,18 +251,29 @@ An object that you remove from a section is deleted. A section that you remove w
 
 ## Workspaces
 
-A workspace holds its own services, routes, consumers and plugins, for a team or an environment. Choose **Manage** next to
+A workspace holds its own services, routes, consumers and plugins, for a team or an environment. Choose the gear next to
 the list of workspaces to create one. Only an empty workspace can be deleted.
 
 A route of one workspace can take the traffic of another, if both use the same host and path. To prevent it, an
-administrator chooses **Hosts** on the line of a workspace, then **Only serve some hosts**. The other workspaces can no
-longer use these hosts, and the form of a route shows which ones are allowed. See
+administrator opens the workspace, then its tab **Domains**, and chooses what it serves:
+
+- **All the traffic**: a route without host answers on every domain, except those of other workspaces.
+- **Specific domains**: a route without host answers on all of these. The other workspaces can no longer use them.
+
+The form of a route shows the domains of its workspace. See
 [reserve hosts for a workspace](admin-api.md#reserve-hosts-for-a-workspace).
+
+The tab **Allowed plugins** limits what a team may use. Without a choice, every plugin is allowed.
+A plugin in use cannot leave the list: delete it from the workspace first.
+
+<!-- screenshot: workspace | The plugins that a workspace may use -->
 
 ## Users and roles
 
-An administrator creates an account for each person in **Users**, then gives them their password. They can change it from
-their account.
+An administrator creates an account for each person in **Users**: a username, a first and a last name, an email address
+and a password. The person signs in with the username or the address, and can change the password from their account.
+
+With single sign-on, the names and the address come from the identity provider, and are read again at each sign in.
 
 <!-- screenshot: user | The rights of a user: viewer everywhere, editor in two workspaces -->
 
@@ -223,7 +288,7 @@ their account.
 
 ## Your account
 
-Your name, at the bottom of the menu, opens your account. You change your password there, and you create tokens for
+Your name, at the top of the page, opens your account. You change your password there, and you create tokens for
 `soaigctl` and your scripts.
 
 <!-- screenshot: account | The account page, with two personal tokens and their end dates -->

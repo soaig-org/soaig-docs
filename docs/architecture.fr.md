@@ -27,15 +27,16 @@ La légèreté est la première règle de Soaig, et elle décide de ce qui entre
 - **Éteint par défaut.** Un plugin ne s'exécute que sur les requêtes des services, des routes ou des consumers où vous l'activez,
   ou du workspace si vous ne choisissez rien de plus petit.
 - **Peu de pièces.** La gateway démarre avec un conteneur et un fichier. PostgreSQL ne vient qu'avec le control plane, et Redis
-  que si vous partagez des quotas.
+  que pour ce que plusieurs gateways partagent.
 - **Votre propre liste.** `SOAIG_PLUGINS=key-auth,rate-limiting` limite une gateway à ces plugins. Elle refuse une configuration
-  qui en utilise un autre.
+  qui en utilise un autre. Un administrateur peut aussi [choisir les plugins de chaque
+  workspace](admin-api.md#choisir-les-plugins-dun-workspace).
 
-| Mesuré sur la version 0.4.0 | |
+| Mesuré sur la version 0.5.0 | |
 | --- | --- |
-| Image de la gateway, à télécharger | 83 Mo, OpenResty pour l'essentiel |
-| Image du control plane avec le portail, à télécharger | 9 Mo |
-| Mémoire d'une gateway au repos | Environ 20 Mo |
+| Image de la gateway, à télécharger | 43 Mo, environ la moitié de la version 0.4.0 |
+| Image du control plane avec le portail, à télécharger | 10 Mo |
+| Mémoire d'une gateway au repos | Environ 27 Mo |
 
 Les images sont celles pour amd64, compressées. La mémoire est celle du conteneur avec un worker et une route, sans trafic : elle
 augmente avec les workers, la configuration et la charge.

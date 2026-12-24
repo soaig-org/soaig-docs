@@ -28,7 +28,13 @@ _TEXTS = {
         "required": "required",
         "applies": "Applies to",
         "protocols": "Protocols",
-        "scopes": {"global": "workspace", "service": "service", "route": "route", "consumer": "consumer"},
+        "scopes": {
+            "global": "workspace",
+            "paths": "its own paths",
+            "service": "service",
+            "route": "route",
+            "consumer": "consumer",
+        },
         "types": {
             "array": "list",
             "boolean": "`true` or `false`",
@@ -50,7 +56,13 @@ _TEXTS = {
         "required": "obligatoire",
         "applies": "S'applique à",
         "protocols": "Protocoles",
-        "scopes": {"global": "workspace", "service": "service", "route": "route", "consumer": "consumer"},
+        "scopes": {
+            "global": "workspace",
+            "paths": "ses propres chemins",
+            "service": "service",
+            "route": "route",
+            "consumer": "consumer",
+        },
         "types": {
             "array": "liste",
             "boolean": "`true` ou `false`",

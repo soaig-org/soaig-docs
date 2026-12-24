@@ -14,6 +14,8 @@ description: "La sécurité de Soaig : plans séparés, mTLS, jetons hachés, im
 - **Plans séparés** : les gateways exposées à Internet ne servent jamais l'Admin API.
 - **Les gateways appellent, on ne les appelle pas** : chacune ouvre sa connexion vers le control plane, en
   mTLS avec son propre certificat. Aucun port d'administration n'y est ouvert.
+- **Gateways volées refusées** : une fois son certificat [révoqué](deployment.md#refuser-une-gateway-volee), une gateway ne
+  reçoit plus rien.
 - **Configuration signée** : une gateway refuse un snapshot dont la signature n'est pas valide.
 - **Jetons affichés une seule fois** : seul le hash d'un jeton d'API est gardé. Son préfixe `soaig_` permet
   aux détecteurs de secrets de le repérer dans un dépôt.
@@ -21,7 +23,7 @@ description: "La sécurité de Soaig : plans séparés, mTLS, jetons hachés, im
   un certificat ou un compte Kubernetes prouve leur nom.
 - **Hôtes réservés** : un administrateur [choisit les hôtes d'un workspace](admin-api.md#reserver-des-hotes-a-un-workspace),
   et les routes des autres ne peuvent pas les utiliser.
-- **Clés des fournisseurs de LLM dans des fichiers** : elles restent dans la gateway, jamais dans la configuration.
+- **Clés des fournisseurs de LLM et des comptes SaaS dans des fichiers** : elles restent dans la gateway, jamais dans la configuration.
 - **Journal d'audit** : chaque changement de configuration est enregistré avec son auteur.
 
 ## Livraison

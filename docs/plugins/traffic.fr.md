@@ -1,11 +1,12 @@
 ---
-title: "Plugins de trafic : quotas, CORS, taille, mock"
-description: "Maîtriser le trafic de vos API avec Soaig : requêtes par seconde ou par jour, taille des corps, navigateurs et réponses fixes."
+title: "Plugins de trafic : quotas, cache, CORS, coûts"
+description: "Maîtriser le trafic de vos API avec Soaig : requêtes par seconde ou par jour, cache des réponses, navigateurs, taille des corps et prix des appels."
 ---
 
 # Plugins de trafic
 
 Ils gardent votre API disponible : pas trop de requêtes, pas trop grosses, et depuis les sites que vous choisissez.
+Deux autres épargnent son travail et comptent son coût : `response-cache` et `pricing`.
 
 ## cors
 
@@ -84,6 +85,72 @@ plugins:
 | --- | --- |
 | 429 `rate_limited` | Une limite est atteinte. `Retry-After` donne les secondes à attendre. La requête refusée n'est pas comptée |
 
+## connection-limiting
+
+<!-- plugin: connection-limiting -->
+
+`rate-limiting` compte les requêtes qui arrivent, ce plugin compte celles qui restent : un client qui garde ouverts beaucoup de
+requêtes lentes ou de flux épuise votre API sans jamais dépasser un quota.
+
+```yaml
+plugins:
+  - name: connections
+    plugin: connection-limiting
+    config:
+      connections: 100
+```
+
+<!-- settings: connection-limiting -->
+
+Un flux ou une connexion WebSocket compte tant qu'il est ouvert, pendant une à deux heures au plus. En HTTP/2, une connexion porte
+plusieurs requêtes : chacune compte. Une adresse IPv6 est comptée avec tout son /64.
+
+Derrière un répartiteur de charge, réglez d'abord
+[`SOAIG_TRUSTED_PROXIES`](../operations.md#derriere-un-repartiteur-de-charge). Sans lui, tous les clients ont la même adresse.
+
+| Réponse | Raison |
+| --- | --- |
+| 429 `too_many_connections` | L'adresse a trop de requêtes en cours |
+
+Voir aussi comment [protéger vos API des attaques DDoS](../ddos.md).
+
+## response-cache
+
+<!-- plugin: response-cache -->
+
+Votre API travaille moins, et vos clients
+attendent moins.
+
+```yaml
+plugins:
+  - name: catalog-cache
+    plugin: response-cache
+    service: catalog
+    config:
+      ttl: 60
+```
+
+<!-- settings: response-cache -->
+
+Les réponses 200, 301 et 308 à un GET sont gardées. Votre API a le dernier mot : `Cache-Control`, `Expires` et `Vary` sont
+respectés, et une réponse avec un cookie n'est jamais gardée. L'en-tête de réponse `Cache-Status` dit ce qui s'est passé :
+`Soaig; hit` quand la réponse vient du cache.
+
+Par défaut, une réponse ne revient qu'au client qui l'a demandée : le même consumer, avec les mêmes en-têtes `Authorization` et
+`Cookie`. Quand votre API donne les mêmes réponses à tout le monde, `per_client: false` les partage. Les clients ont toujours
+besoin de leur clé, et leurs quotas comptent toujours.
+
+Un POST, PUT, PATCH ou DELETE que votre API accepte fait oublier les réponses de la même adresse, quand il passe par la même
+route.
+
+!!! warning "Quand votre API vérifie elle-même une clé"
+    Si votre API lit une clé dans un autre en-tête, comme `X-API-Key`, ajoutez cet en-tête à `vary_headers`. Sans lui, un client
+    pourrait recevoir la réponse d'un autre.
+
+Chaque gateway a son propre cache, qu'un redémarrage vide. Un changement qui passe par une gateway laisse l'ancienne réponse aux
+autres jusqu'à son expiration. `SOAIG_CACHE_SIZE` limite la mémoire pour toutes les réponses d'une gateway, `64m` par défaut :
+une fois pleine, les réponses qui n'ont pas servi depuis le plus longtemps partent en premier.
+
 ## mock
 
 <!-- plugin: mock -->
@@ -104,3 +171,47 @@ plugins:
 
 Il passe en dernier : l'authentification, les quotas et CORS s'appliquent toujours. Chaque route donne une seule réponse. Les
 statuts 204, 205 et 304 n'acceptent pas de `body`.
+
+## pricing
+
+<!-- plugin: pricing -->
+
+À utiliser pour répartir le coût d'une API entre des équipes, ou savoir ce qu'un partenaire vous doit.
+
+```yaml
+plugins:
+  - name: price-of-payments
+    plugin: pricing
+    service: payments
+    config: { price: 0.012, currency: EUR }
+  - name: price-for-acme
+    plugin: pricing
+    service: payments
+    consumer: acme
+    config: { price: 0.010, currency: EUR }
+```
+
+<!-- settings: pricing -->
+
+Ici, `acme` paie 0,010 par appel, et les autres 0,012.
+
+Un appel compte quand votre service l'a reçu et n'a pas échoué : une réponse 4xx compte, une 5xx non. Les appels que la gateway
+refuse ne comptent pas, ni ceux auxquels répond un plugin comme `mock` ou un cache. Un appel relancé compte une fois.
+
+Lisez les coûts sur la [page Coûts du portail](../portal.md#lire-les-couts), ou demandez à l'[Admin API](../admin-api.md#etat-de-la-plateforme) du
+JSON ou un fichier CSV :
+
+```bash
+curl -H "Authorization: Bearer $SOAIG_ADMIN_TOKEN" \
+  "http://localhost:8001/v1/costs?month=2026-12&workspace=default&format=csv"
+```
+
+C'est une estimation, pas une facture :
+
+- Une gateway envoie ses comptes toutes les 10 secondes, et une dernière fois quand elle s'arrête. Une gateway tuée perd les appels
+  qu'elle n'avait pas encore envoyés.
+- Un nouveau prix s'applique aux appels suivants. Le mois a alors une ligne pour chaque prix.
+- Les mois sont en UTC, et rien n'est arrondi.
+- Les coûts restent quand vous supprimez un consumer, une route ou un service. Ils partent avec leur workspace.
+
+Le plugin a besoin du control plane, et n'a aucun effet en mode autonome.

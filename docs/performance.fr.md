@@ -1,15 +1,15 @@
 ---
 title: "Performance de l'API Gateway : débit et latence"
-description: "Combien de requêtes Soaig 0.4.0 sert sur un et quatre CPU, sa latence, le coût de son WAF, les conditions et les commandes pour refaire la mesure."
+description: "Combien de requêtes Soaig 0.5.0 sert sur un et quatre CPU, avec et sans HTTPS, sa latence, le coût de son WAF, et les commandes pour refaire la mesure."
 ---
 
 # Performance et stabilité
 
-Sur un CPU, Soaig 0.4.0 sert environ 73 000 requêtes par seconde sans plugin, et 58 000 avec un quota et une clé d'API. Les
+Sur un CPU, Soaig 0.5.0 sert environ 73 000 requêtes par seconde sans plugin, et 59 000 avec un quota et une clé d'API. Les
 conditions et les limites de ce test sont plus bas : lisez-les avec les chiffres.
-Le WAF a un coût élevé, [mesuré à part](#limpact-du-waf).
+[HTTPS](#avec-https) et le [WAF](#limpact-du-waf) sont mesurés à part.
 
-Le calculateur de [Dimensionner votre infrastructure](sizing.md) traduit ces chiffres en gateways, CPU et mémoire pour votre trafic.
+Le calculateur de la page [Dimensionner votre infrastructure](sizing.md) traduit ces chiffres en gateways, en CPU et en mémoire pour votre trafic.
 
 ## Débit et latence
 
@@ -17,29 +17,49 @@ Le calculateur de [Dimensionner votre infrastructure](sizing.md) traduit ces chi
 
 | Scénario | 1 CPU, req/s | 1 CPU, p99 | 4 CPU, req/s | 4 CPU, p99 |
 | --- | --- | --- | --- | --- |
-| 1 route | 72 894 | 1,3 ms | 147 261 | 2,5 ms |
-| 100 routes | 71 415 | 1,3 ms | 143 620 | 2,5 ms |
-| 100 routes, quota | 64 392 | 1,5 ms | 131 815 | 2,7 ms |
-| 100 routes, quota, clé d'API | 57 957 | 1,7 ms | 126 080 | 3,0 ms |
+| 1 route | 74 111 | 1,3 ms | 145 802 | 2,6 ms |
+| 100 routes | 72 738 | 1,3 ms | 142 104 | 2,5 ms |
+| 100 routes, quota | 64 405 | 1,5 ms | 131 598 | 2,9 ms |
+| 100 routes, quota, clé d'API | 58 733 | 1,7 ms | 125 205 | 3,1 ms |
 
-Médiane de 3 tours, le 23 décembre 2026 : 20 secondes chacun avec un CPU, 15 secondes avec quatre. Aucune erreur. Sur un CPU, le tour
-le plus lent et le plus rapide diffèrent de 4 à 6 % : les petits écarts ne veulent rien dire.
+Médiane de 3 tours de 15 secondes, dans la nuit du 23 au 24 décembre 2026. Aucune erreur. Sur un CPU, le tour le plus lent et le plus
+rapide diffèrent de 2 à 6 % : les petits écarts ne veulent rien dire.
 
-### Comparé à Soaig 0.3.0
+### Comparé à Soaig 0.4.0
 
-Sur un CPU, en 4 tours de 20 secondes, chaque version passant en premier à son tour :
+Dans les mêmes tours, chaque version passant en premier à son tour :
 
-| Scénario | 0.3.0, req/s | 0.4.0, req/s | Écart |
-| --- | --- | --- | --- |
-| 1 route | 73 547 | 73 952 | +1 % |
-| 100 routes | 72 961 | 73 378 | +1 % |
-| 100 routes, quota | 65 380 | 63 593 | -3 % |
-| 100 routes, quota, clé d'API | 58 974 | 57 927 | -2 % |
+| Scénario | 0.4.0, 1 CPU | 0.5.0, 1 CPU | 0.4.0, 4 CPU | 0.5.0, 4 CPU |
+| --- | --- | --- | --- | --- |
+| 1 route | 75 529 | 74 111 (-2 %) | 146 913 | 145 802 (-1 %) |
+| 100 routes | 71 823 | 72 738 (+1 %) | 142 401 | 142 104 (0 %) |
+| 100 routes, quota | 63 613 | 64 405 (+1 %) | 132 149 | 131 598 (0 %) |
+| 100 routes, quota, clé d'API | 56 481 | 58 733 (+4 %) | 127 085 | 125 205 (-1 %) |
 
-Ces écarts restent dans la variation d'un tour à l'autre : le test ne montre pas de différence entre les deux. La
-[charge de chaque worker](operations.md#surveiller-la-charge), que la 0.4.0 mesure en permanence, n'a pas de coût visible.
+Ces écarts restent dans la variation d'un tour à l'autre : le test ne montre pas de différence. Sous cette charge, une gateway en 0.5.0
+prend quelques mégaoctets de plus : 37 à 43 Mo au lieu de 33 à 38 Mo avec un CPU, 80 à 87 Mo au lieu de 75 à 81 Mo avec quatre.
 
-Avec le même test, la 0.3.0 était de 1 à 7 % plus lente que la 0.2.0. Nous n'en avons pas mesuré la cause.
+## Avec HTTPS
+
+Le même test avec 100 routes et sans plugin. Le chiffrement coûte peu. Ouvrir une connexion coûte cher :
+
+| Clients | 1 CPU, req/s | 1 CPU, p99 | 4 CPU, req/s | 4 CPU, p99 |
+| --- | --- | --- | --- | --- |
+| Connexions gardées, HTTP | 66 610 | 1,4 ms | 149 568 | 2,5 ms |
+| Connexions gardées, HTTPS | 59 452 | 1,5 ms | 133 755 | 2,7 ms |
+| Une nouvelle connexion par requête, HTTP | 40 483 | 2,2 ms | 119 304 | 6,9 ms |
+| Une nouvelle connexion par requête, HTTPS | 5 269 | 12 ms | 17 176 | 27 ms |
+
+- **Sur des connexions qui restent ouvertes**, HTTPS prend 6 à 11 % du débit, avec ou sans quota et clé d'API.
+- **Avec une nouvelle connexion par requête**, la négociation TLS divise le débit par 6 à 8. Laissez vos clients garder leurs connexions.
+- Le p99 part de l'envoi de la requête. Sur une nouvelle connexion, le client attend aussi la négociation, qui n'est pas dans ce chiffre.
+- En HTTPS sur des connexions qui restent ouvertes, la 0.5.0 sert 97 % du débit de la 0.4.0 sur un CPU, et 99 % sur quatre.
+
+Médiane de 3 tours de 12 secondes, en TLS 1.3 avec un certificat ECDSA P-256. Aucune erreur. Le générateur de charge avait plus de CPU
+que dans le test du haut : ne comparez pas les deux tableaux. Un certificat RSA de 2048 bits coûte plus cher : sur la 0.4.0, la gateway
+ouvrait environ trois fois moins de connexions avec lui.
+
+## Conditions et limites
 
 ### Conditions
 
@@ -47,7 +67,7 @@ Avec le même test, la 0.3.0 était de 1 à 7 % plus lente que la 0.2.0. Nous n'
 | --- | --- |
 | Machine | Mac mini, Apple M5 Pro à 15 cœurs, 24 Go de mémoire, macOS 27.2.1 |
 | Docker | Docker Desktop 4.102.0, machine virtuelle avec 15 CPU et 8,3 Go, Linux arm64 |
-| Gateway | Soaig 0.4.0, depuis son image sur Docker Hub |
+| Gateway | Soaig 0.5.0, construite sur le Mac depuis son code source. L'image de la 0.4.0 vient de Docker Hub |
 | Un CPU | Un CPU et un worker pour la gateway, un CPU pour l'API de test, deux pour le générateur de charge, 64 connexions |
 | Quatre CPU | Quatre CPU et quatre workers pour la gateway, quatre CPU pour l'API de test, sept pour le générateur de charge, 256 connexions |
 | Charge | wrk 4.1.0, requêtes `GET` en HTTP avec une minuscule réponse JSON |
@@ -60,8 +80,7 @@ Entre les étapes du test, le processeur du Mac était inactif à 95 % ou plus.
 - **Ne prenez pas ces chiffres pour ceux de votre serveur.** Docker tourne dans une machine virtuelle sur ce Mac, et le générateur de
   charge partage l'ordinateur avec la gateway.
 - Les réponses sont minuscules et immédiates. Vos API sont plus lentes, et ce sont elles qui limiteront le plus souvent.
-- Le [HTTPS](sizing.md#avec-https) a ses propres chiffres. Les gros corps, les API lentes, amd64, les tests longs, gRPC et les plugins LLM et MCP ne sont pas mesurés. Le WAF a
-  [son propre test](#limpact-du-waf).
+- Les gros corps, HTTP/2, les API lentes, amd64, les tests longs, gRPC et les plugins LLM et MCP ne sont pas mesurés.
 - Nous avons écrit Soaig et ce banc de mesure. Lancez-le vous-même, et
   [dites-nous](https://github.com/soaig-org/soaig-core/issues) ce que vous trouvez.
 
@@ -71,17 +90,18 @@ Docker suffit. Les [scripts](https://github.com/soaig-org/soaig-core/tree/main/b
 `run.sh` mesure aussi une autre gateway, comme référence :
 
 ```bash
-git clone --branch v0.4.0 https://github.com/soaig-org/soaig-core
+git clone --branch v0.5.0 https://github.com/soaig-org/soaig-core
 cd soaig-core
 docker build -f docker/bench.Dockerfile -t soaig-bench .
-SOAIG_GATEWAY_IMAGE=ltoinel/soaig-gateway:0.4.0 bench/run.sh 20 3
+SOAIG_GATEWAY_IMAGE=ltoinel/soaig-gateway:0.5.0 bench/run.sh 15 3
 ```
 
-Pour quatre CPU, sur une machine qui en a 15 :
+Pour quatre CPU, sur une machine qui en a 15, puis pour HTTPS :
 
 ```bash
 GATEWAY_CPUS=0-3 UPSTREAM_CPUS=4-7 LOAD_CPUS=8-14 CONNECTIONS=256 \
-  SOAIG_GATEWAY_IMAGE=ltoinel/soaig-gateway:0.4.0 bench/run.sh 15 3
+  SOAIG_GATEWAY_IMAGE=ltoinel/soaig-gateway:0.5.0 bench/run.sh 15 3
+UPSTREAM_CPUS=1,2 LOAD_CPUS=3-8 SOAIG_GATEWAY_IMAGE=ltoinel/soaig-gateway:0.5.0 bench/tls.sh 12 3
 ```
 
 ## L'impact du WAF
@@ -97,17 +117,17 @@ Avec 64 connexions, c'est le processeur de la gateway qui limite. Sur un CPU :
 
 | Requête | Sans, req/s | Avec, req/s | Divisé par | Sans, p99 | Avec, p99 |
 | --- | --- | --- | --- | --- | --- |
-| `GET` | 70 724 | 3 098 | 23 | 1,34 ms | 56 ms |
-| `POST`, 1 objet | 69 310 | 1 408 | 49 | 1,38 ms | 99 ms |
-| `POST`, 10 objets | 65 964 | 246 | 268 | 1,45 ms | 352 ms |
+| `GET` | 73 001 | 11 759 | 6,2 | 1,28 ms | 10 ms |
+| `POST`, 1 objet | 71 397 | 8 072 | 8,8 | 1,29 ms | 14 ms |
+| `POST`, 10 objets | 66 250 | 3 057 | 21,7 | 1,41 ms | 47 ms |
 
 Sur quatre CPU :
 
 | Requête | Sans, req/s | Avec, req/s | Divisé par | Sans, p99 | Avec, p99 |
 | --- | --- | --- | --- | --- | --- |
-| `GET` | 247 995 | 10 479 | 24 | 0,44 ms | 15 ms |
-| `POST`, 1 objet | 247 691 | 4 653 | 53 | 0,44 ms | 24 ms |
-| `POST`, 10 objets | 241 015 | 950 | 254 | 0,48 ms | 81 ms |
+| `GET` | 247 454 | 54 262 | 4,6 | 0,47 ms | 2,3 ms |
+| `POST`, 1 objet | 246 970 | 34 916 | 7,1 | 0,47 ms | 5,3 ms |
+| `POST`, 10 objets | 237 595 | 11 914 | 19,9 | 0,50 ms | 15 ms |
 
 ### À faible charge
 
@@ -115,9 +135,22 @@ Avec une requête à la fois, sur un CPU, voici ce que le WAF ajoute à chaque r
 
 | Requête | Sans, médiane | Avec, médiane | Sans, p99 | Avec, p99 |
 | --- | --- | --- | --- | --- |
-| `GET` | 0,07 ms | 0,34 ms | 0,10 ms | 2,49 ms |
-| `POST`, 1 objet | 0,07 ms | 0,64 ms | 0,11 ms | 3,14 ms |
-| `POST`, 10 objets | 0,07 ms | 3,43 ms | 0,11 ms | 9,19 ms |
+| `GET` | 0,08 ms | 0,13 ms | 0,10 ms | 0,19 ms |
+| `POST`, 1 objet | 0,07 ms | 0,17 ms | 0,11 ms | 0,25 ms |
+| `POST`, 10 objets | 0,07 ms | 0,37 ms | 0,11 ms | 0,52 ms |
+
+### Un moteur plus rapide depuis la 0.5.0
+
+La version 0.5.0 remplace le moteur du WAF, Coraza, par un moteur en Rust. Sur un CPU avec 64 connexions, il sert 4 à 11 fois plus
+de requêtes, sur la même machine à quelques heures d'écart :
+
+<!-- diagram: waf-engine -->
+
+| Requête | Avant, req/s | Après, req/s | Fois | Avant, p99 | Après, p99 |
+| --- | --- | --- | --- | --- | --- |
+| `GET` | 3 157 | 11 759 | 3,7 | 56 ms | 10 ms |
+| `POST`, 1 objet | 1 399 | 8 072 | 5,8 | 100 ms | 14 ms |
+| `POST`, 10 objets | 274 | 3 057 | 11,2 | 316 ms | 47 ms |
 
 ### Ce qu'il faut en faire
 
@@ -125,52 +158,50 @@ Avec une requête à la fois, sur un CPU, voici ce que le WAF ajoute à chaque r
 - Activez-le sur les routes qui en ont besoin. Une route sans le plugin ne passe pas par le moteur.
 - Donnez plus de CPU à la gateway.
 
-Médiane de 3 tours de 15 secondes, dans la nuit du 22 au 23 décembre 2026, sur la même machine que plus haut, avec le plugin en mode
-`block` et ses autres réglages par défaut. La gateway a été construite sur le
-Mac, depuis le code de la version 0.4.0. Quatre CPU veut dire quatre workers. Une requête a échoué, sans le plugin, dans un des 72 tours : nous ne savons pas pourquoi,
-et cela ne s'est pas reproduit quand nous avons relancé ce cas. Les attaques et les gros corps ne sont pas mesurés.
+Médiane de 3 tours de 10 secondes, dans la nuit du 23 au 24 décembre 2026, sur la même machine que plus haut, avec le plugin en mode
+`block` et ses autres réglages par défaut. Quatre CPU veut dire quatre workers. Aucune requête n'a échoué. Dans un autre test de la même
+nuit, à quelques changements près, le moteur a utilisé jusqu'à 170 Mo de mémoire avec un worker, et 195 Mo avec quatre. Les attaques et
+les gros corps ne sont pas mesurés.
 
 Pour refaire la mesure :
 
 ```bash
-git clone --branch v0.4.0 https://github.com/soaig-org/soaig-core
+git clone --branch v0.5.0 https://github.com/soaig-org/soaig-core
 cd soaig-core
 docker build -f docker/gateway.Dockerfile -t soaig-gateway .
 docker build -f docker/bench.Dockerfile -t soaig-bench .
-bench/waf.sh 15 3
-GATEWAY_CPUS=0-3 UPSTREAM_CPUS=4-5 LOAD_CPUS=6-7 WORKERS=4 bench/waf.sh 15 3
+bench/waf.sh 10 3
+GATEWAY_CPUS=0-3 UPSTREAM_CPUS=4-5 LOAD_CPUS=6-7 WORKERS=4 bench/waf.sh 10 3
 ```
+
+## Le coût de deux autres plugins
+
+Médiane de 3 tours de 10 secondes, sur la même machine :
+
+- **[`geoip`](plugins/security.md#geoip)** prend 7 % du débit avec un CPU et 5 % avec quatre, quand il refuse un pays et ajoute celui
+  du client dans un en-tête.
+- **[`data-mapper`](plugins/transformation.md#data-mapper)** dépend du filtre et de la taille du document. Ici, un filtre réécrit
+  chaque objet de la requête, et un autre la réponse, sur un CPU :
+
+| Requête | Sans, req/s | Avec, req/s | Divisé par | Sans, p99 | Avec, p99 |
+| --- | --- | --- | --- | --- | --- |
+| `GET`, réponse transformée | 69 739 | 20 496 | 3,4 | 1,3 ms | 5,3 ms |
+| `POST`, 1 objet | 68 030 | 15 466 | 4,4 | 1,4 ms | 6,2 ms |
+| `POST`, 10 objets | 64 094 | 9 271 | 6,9 | 1,4 ms | 9,2 ms |
 
 ## Endurance
 
 Avec neuf plugins, des quotas partagés dans Valkey et une nouvelle configuration toutes les 3 secondes environ, Soaig
-a servi 19 millions de requêtes en 10 minutes, sans erreur. C'est le second passage : le premier a compté 7 délais dépassés,
-expliqués plus bas.
+a servi 20 millions de requêtes en 10 minutes, sans erreur.
 
 | Mesure | Résultat |
 | --- | --- |
-| Débit, 2 workers | 31 881 requêtes par seconde |
-| Latence | 1,0 ms en médiane, 6,2 ms au p99 |
+| Débit, 2 workers | 33 492 requêtes par seconde |
+| Latence | 0,9 ms en médiane, 2,9 ms au p99 |
 | Changements de configuration | 189 |
-| Mémoire des workers | 195 Mo en début de test, 193 Mo à la fin |
+| Mémoire privée des workers | 62 Mo en début de test, 63 Mo à la fin |
 
-- À cette charge, `http-log` et `fluent-bit` n'ont pas pu tout envoyer : des entrées de journal ont été perdues. Les
-  requêtes n'ont pas été touchées.
-- La mémoire est restée stable. Dix minutes, c'est trop court pour exclure une fuite lente. Des tests plus longs suivront.
-
-### Des délais dépassés que le générateur de charge invente
-
-wrk 4.1.0 lit l'horloge de la machine. Quand cette horloge recule, wrk compte des délais dépassés qui n'ont pas eu lieu. Cette fois,
-nous avons noté tous les sauts de l'horloge :
-
-- Dans une autre mesure de cette session, un tour a compté 63 délais dépassés. L'horloge a reculé de 2,7 ms pendant ce tour.
-- Le premier test d'endurance a compté 7 délais dépassés sur 19,1 millions de requêtes. L'horloge a reculé de 2,9 ms pendant ce
-  test. wrk ne date pas ses erreurs : le lien est donc très probable, pas prouvé.
-- Pour le second, nous avons donné à wrk une horloge qui ne recule jamais : aucun délai dépassé sur 19,1 millions de requêtes.
-
-Les 250 délais dépassés publiés pour la 0.3.0 ont très probablement la même cause, et les 251 erreurs de la 0.2.0 sans doute aussi.
-Nous avions aussi écrit que la réponse la plus lente avait pris 6,1 ms : cela ne prouvait rien, car wrk exclut les délais dépassés de
-ce chiffre.
+La mémoire est restée stable. Dix minutes, c'est trop court pour exclure une fuite lente. Des tests plus longs suivront.
 
 ## Objectifs de stabilité
 

@@ -6,7 +6,8 @@ description: "Recognize the clients of your APIs with Soaig: API keys, signed to
 # Access plugins
 
 They answer two questions: who calls, and may they come in? `jwt` and `key-auth` recognize the
-[consumer](../docs.md#vocabulary), the client of your API. `acl` checks its groups.
+[consumer](../docs.md#vocabulary), the client of your API. `acl` checks its groups. `upstream-auth` does the
+opposite: it opens a service with an account that your clients never see.
 
 ## jwt
 
@@ -99,3 +100,30 @@ At least one of the two is required.
 | Answer | Reason |
 | --- | --- |
 | 403 `forbidden` | The consumer is not in the right group, or no plugin recognized a consumer |
+
+## upstream-auth
+
+<!-- plugin: upstream-auth -->
+
+Your clients keep their Soaig key to use a SaaS, and never see its account.
+
+```yaml
+plugins:
+  - name: crm-account
+    plugin: upstream-auth
+    service: crm
+    config:
+      secret: crm
+      oauth2:
+        token_url: https://login.crm.example.com/oauth/token
+        client_id: soaig
+        scopes: [contacts.read]
+```
+
+<!-- settings: upstream-auth -->
+
+The gateway renews the OAuth token before it expires. Add [`key-auth`](#key-auth) or [`jwt`](#jwt) on the same service:
+without it, anybody who reaches the route uses your account. Bind the plugin to a consumer to give this one another account.
+
+Cookies do not pass, in either direction: a session opened with your account would work without the gateway. An account for
+each person, with their consent, is not supported.

@@ -10,7 +10,7 @@ the others do not run: this is how Soaig [stays light](architecture.md#small-on-
 
 <!-- diagram: request -->
 
-Twenty come with version 0.4.0. They are all in the image of the gateway: choose one to read what it does, an example and
+Twenty-eight come with version 0.5.0. They are all in the image of the gateway: choose one to read what it does, an example and
 all its settings.
 
 ## Access
@@ -21,19 +21,19 @@ Recognize your clients, then decide what they may use. [The settings of these pl
 
 ## Security
 
-Stop the unwanted addresses and the attacks. [The settings of these plugins](plugins/security.md).
+Stop the unwanted addresses and countries, the attacks, and those who insist. [The settings of these plugins](plugins/security.md).
 
 <!-- plugins: security -->
 
 ## Traffic
 
-Set quotas and limits, and answer the browsers. [The settings of these plugins](plugins/traffic.md).
+Set quotas and limits, answer the browsers, keep answers in memory and give a price to each call. [The settings of these plugins](plugins/traffic.md).
 
 <!-- plugins: traffic -->
 
 ## Transformation
 
-Change the headers and the parameters, without a change in your API. [The settings of these plugins](plugins/transformation.md).
+Change the headers, the parameters and the JSON, without a change in your API. [The settings of these plugins](plugins/transformation.md).
 
 <!-- plugins: transformation -->
 
@@ -53,7 +53,7 @@ Measure, trace and record the requests. [The settings of these plugins](plugins/
 
 | Plugin | Planned for |
 | --- | --- |
-| OpenID Connect, mTLS, request validation, cache, traffic split | v1.0 |
+| OpenID Connect, mTLS, request validation, traffic split | v1.0 |
 | [MCP proxy, your own MCP Apps](ai-gateway.md) | Planned |
 
 ## Where a plugin applies
@@ -72,7 +72,7 @@ A plugin is a folder with three files. Start from
 | --- | --- |
 | `handler.lua` | The code, which only uses the `soaig` module |
 | `schema.json` | The JSON Schema of its settings, checked by the Admin API and the command line |
-| `plugin.yaml` | Name, version, phases, priority, where it can be bound, `protocols` (`http` alone by default, add `grpc` if it needs no body), supported Soaig versions |
+| `plugin.yaml` | Name, version, `author` (optional, shown in the portal), phases, priority, where it can be bound, `protocols` (`http` alone by default, add `grpc` if it needs no body), supported Soaig versions |
 
 Put it in `/etc/soaig/plugins/<name>` and allow it on the gateway with `SOAIG_PLUGINS=bundled,<name>`.
 

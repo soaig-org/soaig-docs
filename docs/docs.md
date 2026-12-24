@@ -18,6 +18,8 @@ feature is only planned.
 - Use it in a chat: [Connect ChatGPT, Claude and Gemini](connect-ai-apps.md)
 - Choose where to run the control plane: [Deployment](deployment.md)
 - Set up health checks, HTTPS and shared quotas: [Operating Soaig](operations.md)
+- Resist a flood of requests: [DDoS attacks](ddos.md)
+- Learn what is wrong, by an alert or from your AI agent: [Monitoring](monitoring.md)
 - Estimate the servers for your traffic: [Size your infrastructure](sizing.md)
 - Set up or write a plugin: [Plugins](plugins.md)
 - Take part: [Contributing](contributing.md)
@@ -31,5 +33,5 @@ feature is only planned.
 | Service | One of your APIs, with its address |
 | Route | The rule that sends a request to a service: host, path, method |
 | Consumer | A client of your APIs: an application, a partner, an agent |
-| Plugin | A policy applied to requests, attached to a service, a route or a consumer |
+| Plugin | A policy applied to requests, attached to a workspace, a service, a route or a consumer |
 | Snapshot | A complete and versioned configuration, sent to the gateways |

@@ -62,7 +62,7 @@ docker run -d --name soaig-control-plane --restart unless-stopped \
   -p 8005:8005 -p 127.0.0.1:8001:8001 \
   -e SOAIG_DATABASE_URL -e SOAIG_ADMIN_TOKEN \
   -v "$PWD/certs/control-plane:/etc/soaig/tls:ro" \
-  ltoinel/soaig-control-plane:0.4.0
+  ltoinel/soaig-control-plane:0.5.0
 ```
 
 !!! warning "Gardez l'Admin API privée"
@@ -79,7 +79,7 @@ sudo chown -R 65532:65532 orders-1
 docker run -d --name soaig-gateway --restart unless-stopped -p 8000:8000 \
   -e SOAIG_CONTROL_PLANE=soaig.example.com:8005 \
   -v "$PWD/orders-1:/etc/soaig/tls:ro" -v soaig-state:/var/lib/soaig \
-  ltoinel/soaig-gateway:0.4.0
+  ltoinel/soaig-gateway:0.5.0
 ```
 
 Le volume garde la dernière configuration : la gateway peut redémarrer même si le control plane est arrêté.
@@ -114,12 +114,34 @@ sudo chown -R 65532:65532 payments
 docker run -d --name soaig-gateway --restart unless-stopped -p 8000:8000 \
   -e SOAIG_CONTROL_PLANE=soaig.example.com:8005 -e SOAIG_CLUSTER=payments \
   -v "$PWD/payments:/etc/soaig/tls:ro" -v soaig-state:/var/lib/soaig \
-  ltoinel/soaig-gateway:0.4.0
+  ltoinel/soaig-gateway:0.5.0
 ```
 
 La gateway reçoit le contenu de ses workspaces et rien d'autre. Le certificat prouve le nom : un projet ne peut donc pas
 rejoindre le cluster d'un autre. Un cluster que personne n'a déclaré apparaît dans le portail quand il se connecte, et
 reçoit une configuration vide.
+
+### Refuser une gateway volée
+
+Depuis la version 0.5.0, vous pouvez révoquer le certificat d'une gateway. Sur la machine de l'administrateur, donnez son nom, ou
+celui de son cluster, à côté de l'autorité du control plane :
+
+```bash
+soaigctl certs --dir certs --revoke orders-1
+```
+
+Copiez `certs/control-plane/crl.pem` dans le dossier `SOAIG_TLS_DIR` de chaque instance du control plane. Aucun redémarrage n'est
+nécessaire : la gateway est coupée en moins de 20 secondes, et ne reçoit plus rien.
+
+!!! warning "Elle garde ce qu'elle a déjà"
+    Une gateway volée a toujours sa dernière configuration, et peut la servir. Changez les clés des consumers qu'elle servait, et
+    les secrets qu'elle avait dans des fichiers.
+
+- Les gateways d'un cluster partagent leur certificat : elles sont révoquées ensemble.
+- Pour remplacer la gateway sous le même nom, émettez un nouveau certificat : `soaigctl certs --dir certs --data-plane orders-1`.
+- Avec votre propre autorité, mettez sa liste de certificats révoqués (CRL, en PEM) dans ce fichier.
+- Dans Kubernetes, une gateway qui prouve son cluster avec un compte de service n'a pas de certificat : supprimez son pod, ou
+  retirez le compte du cluster.
 
 ### Avec Helm
 
@@ -190,9 +212,9 @@ controlPlane:
     SOAIG_PUBLIC_URL: https://soaig.example.com
 ```
 
-### Donner à la gateway les clés des fournisseurs de LLM
+### Donner à la gateway les clés des autres services
 
-Le plugin [`llm-proxy`](plugins/ai.md#llm-proxy) les lit dans un secret Kubernetes par workspace. Ici, la clé `openai` du secret
+Les plugins [`llm-proxy`](plugins/ai.md#llm-proxy) et [`upstream-auth`](plugins/access.md#upstream-auth) les lisent dans un secret Kubernetes par workspace. Ici, la clé `openai` du secret
 `llm-keys` donne `secret: openai` aux plugins du workspace `default` :
 
 ```yaml
