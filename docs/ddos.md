@@ -67,9 +67,15 @@ Others help too:
 Some protections are always on: the gateway closes a connection that takes more than 10 seconds to send its headers, and refuses a
 body over the [limit of the service](operations.md#largest-request-body).
 
+## During an attack
+
+An attack that comes from thousands of addresses, each one below its limits, passes the limits above. Turn on the mode
+[**under attack**](plugins/security.md#under-attack), from the page **Security** of the [portal](portal.md). The clients with a key
+pass as usual. The others have much lower limits, one for each address and one for all of them together, or are all refused if
+you choose so. The mode stops by itself after an hour, unless you choose another duration.
+
 ## What to expect
 
-- An attack that comes from thousands of addresses, each one below its limits, passes these limits. A
-  [quota](plugins/traffic.md#rate-limiting) `by: route` protects your API, but it also refuses honest clients.
+- During an attack, honest clients without a key may be refused too: nothing tells them from the others.
 - Refusing a request still costs a little. With enough of them, the gateways are busy with refusals: the page **Fleet** of the
   [portal](portal.md) shows how full they are.
