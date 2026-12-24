@@ -30,6 +30,8 @@ et <!-- abaques: tls-new-connection --> quand chaque requête en ouvrait une nou
 - **Laissez les clients garder leurs connexions.** Les navigateurs le font. Regardez vos scripts et votre répartiteur de charge.
 - **Préférez un certificat ECDSA.** Nous avons mesuré avec P-256, en TLS 1.3 et sans reprise de session. Avec un certificat RSA de 2048 bits, la
   gateway a ouvert environ trois fois moins de connexions : comptez trois fois plus de CPU pour les nouvelles connexions.
+- **Un échange de clés post-quantique coûte un peu plus.** Avec X25519MLKEM768 au lieu de X25519, la gateway a ouvert 9 % de connexions en
+  moins sur un CPU et 13 % sur quatre. Beaucoup de clients récents le demandent.
 
 ## Le calcul
 
@@ -58,7 +60,8 @@ Nous n'avons pas mesuré le CPU et la mémoire qu'il leur faut : le calculateur 
 - **Les gros corps et les API lentes.** Notre API de test envoie aussitôt une réponse minuscule. La taille des réponses ne donne que le
   réseau nécessaire : elle ne change pas le nombre de CPU.
 - **Les connexions qui restent ouvertes**, comme WebSocket ou les réponses d'un LLM. Surveillez la mémoire et les connexions.
-- **Les autres plugins**, y compris ceux de l'IA. Le test à neuf plugins ne cherchait pas la limite de la gateway : elle peut faire mieux.
+- **Les autres plugins**, y compris ceux de l'IA. `geoip` et `data-mapper` sont mesurés plus bas, mais pas dans le calcul : le coût de
+  `data-mapper` dépend de vos filtres. Le test à neuf plugins ne cherchait pas la limite de la gateway : elle peut faire mieux.
 - **Le WAF face aux attaques et aux gros corps.** Son coût dépend du nombre de valeurs à inspecter.
 
 En production, [surveillez la charge des workers](operations.md#surveiller-la-charge) : elle vous dit quand ajouter une gateway.
