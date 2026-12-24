@@ -12,7 +12,7 @@ hide: [navigation, toc]
 
 # Toutes vos API.<br><span class="soaig-glow">Une seule porte.</span>
 
-Soaig est l'AI Gateway native et minimaliste. D'abord une API Gateway qui tient ses promesses, avec un
+Soaig est la 3A Gateway minimaliste : **API / AI / APP**. D'abord une API Gateway qui tient ses promesses, avec un
 pare-feu applicatif à l'intérieur, puis les mêmes règles pour vos agents IA.
 
 [Essayer Soaig](getting-started.md){ .md-button .md-button--primary }
