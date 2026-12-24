@@ -228,10 +228,10 @@ API key there, put it in a file of `SOAIG_SECRETS_DIR/<workspace>`, and give the
 What leaves your gateway:
 
 - To ask: the address, and nothing else.
-- To report: the address, the number of attacks and their period, and the kinds and numbers of the OWASP rules. Never a path, a
+- To report, only if you set `report: true`: the address, the number of attacks and their period, and the kinds and numbers of the OWASP rules. Never a path, a
   value, a header, a token, nor the name of your own rules.
-- The report leaves as soon as the address made enough attacks, even if its score does not confirm the ban. Set `report: false`
-  to send none.
+- The report leaves as soon as the address made enough attacks, even if its score does not confirm the ban.
+  Everybody can read it.
 - A private address is never sent.
 
 No request waits for AbuseIPDB. When it does not answer, or when the quota of your account is used up, nobody is banned, and `waf`

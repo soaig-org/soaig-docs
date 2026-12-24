@@ -45,6 +45,7 @@ la dernière colonne donne l'étape prévue, voir la [feuille de route](roadmap.
 | CORS | Appels depuis un navigateur sur une autre origine | Disponible |
 | Taille des requêtes | Un [corps maximal](operations.md#taille-maximale-des-requetes) pour chaque API | Disponible |
 | Transformations | En-têtes et paramètres d'URL ajoutés, remplacés ou retirés | Disponible |
+| JSON | Corps des requêtes et des réponses [changés par un filtre jq](plugins/transformation.md#data-mapper) | Disponible |
 | Réponses simulées | Une réponse fixe à la place d'une API qui n'existe pas encore | Disponible |
 | HTTPS | Certificats par hôte, renouvelés sans redémarrage | Disponible |
 | Certificats automatiques (ACME) | Obtenus et renouvelés par Soaig | Prévu |
@@ -60,7 +61,7 @@ la dernière colonne donne l'étape prévue, voir la [feuille de route](roadmap.
 | Prometheus | Métriques par route et par service, avec un tableau de bord Grafana prêt à l'emploi | Disponible |
 | Journal d'accès | JSON sur la sortie standard | Disponible |
 | État des gateways | Dans le portail et l'[Admin API](admin-api.md) | Disponible |
-| Surveillance | [Problèmes trouvés](monitoring.md) par le control plane, pour Prometheus ou pour votre agent IA en MCP. Désactivée par défaut | Disponible |
+| Surveillance | [Problèmes trouvés](monitoring.md) par le control plane, pour Prometheus, par e-mail ou pour votre agent IA en MCP. Désactivée par défaut | Disponible |
 | Carte de l'infrastructure | [Gateways, services et consumers actifs](portal.md#voir-toute-la-plateforme) sur une page du portail | Disponible |
 | OpenTelemetry | Traces envoyées à votre collecteur | Disponible |
 | Envoi des journaux | Journal d'accès envoyé par lots à une adresse HTTP | Disponible |

@@ -69,8 +69,9 @@ plugins:
     Les corps ne sont pas modifiés : ils peuvent contenir des mots de passe et des données personnelles. Retirez
     `request_body` et `response_body` de `include` là où cela compte.
 
-Les entrées partent après la réponse. Quand Fluent Bit est lent ou en panne, la gateway en garde une partie, puis abandonne
-les nouvelles et les compte dans `soaig_queue_dropped_total` : votre trafic n'attend jamais.
+Les entrées partent après la réponse. Quand Fluent Bit est lent ou en panne, chaque worker de la gateway garde jusqu'à
+10 000 entrées ou 32 Mo, pendant cinq minutes, et les envoie à son retour. Les autres sont abandonnées et comptées dans
+`soaig_queue_dropped_total` : votre trafic n'attend jamais.
 
 ## http-log
 

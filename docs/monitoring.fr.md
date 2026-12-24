@@ -1,13 +1,13 @@
 ---
 title: Surveillance et alertes
-description: "Laissez Soaig trouver ce qui ne va pas : gateway muette, service en échec, vague d'attaques. Pour Prometheus, ou pour votre agent IA en MCP."
+description: "Laissez Soaig trouver ce qui ne va pas : gateway muette, service en échec, vague d'attaques. Par e-mail, dans Prometheus ou votre agent IA."
 ---
 
 # Surveillance et alertes
 
 Le control plane connaît l'état de chaque gateway, les réponses de vos services et les attaques qui arrivent. Il peut chercher
-lui-même les problèmes, et les signaler à Prometheus ou à un agent IA. Les deux options sont désactivées par défaut, et demandent la
-version 0.5.0.
+lui-même les problèmes, et vous les signaler par e-mail, ou les signaler à Prometheus ou à un agent IA. Tout cela est désactivé par
+défaut, et demande la version 0.5.0.
 
 ## L'activer
 
@@ -38,6 +38,32 @@ curl http://localhost:8001/v1/me/tokens -H "Authorization: Bearer $TOKEN_OF_THE_
 
 !!! warning "Avant de revenir à une version plus ancienne"
     Supprimez ces jetons. Un control plane en 0.4.0 ne connaît pas leur portée, et leur donne tous les droits de leur utilisateur.
+
+## Recevoir un e-mail
+
+Vous recevez un e-mail quand un problème commence, et un quand il se termine. Donnez un serveur de messagerie au control plane :
+
+| Variable | Valeur |
+| --- | --- |
+| `SOAIG_SMTP_SERVER` | Adresse du serveur, comme `smtp.example.com:587`. Active aussi la surveillance |
+| `SOAIG_SMTP_FROM` | Adresse qui envoie les e-mails |
+| `SOAIG_SMTP_USERNAME`, `SOAIG_SMTP_PASSWORD` | Compte sur ce serveur, s'il en demande un |
+| `SOAIG_SMTP_TLS` | `off` accepte un serveur sans TLS, et alors aucun mot de passe |
+
+Choisissez ensuite qui reçoit les problèmes d'un workspace, et à partir de quelle gravité. Le portail n'a pas encore de formulaire pour
+cela :
+
+```bash
+curl -X PUT http://localhost:8001/v1/workspaces/default/alerts \
+  -H "Authorization: Bearer $SOAIG_ADMIN_TOKEN" \
+  -d '{"addresses": ["team@example.com"], "min_severity": "critical"}'
+```
+
+`/v1/alerts` fait la même chose pour tous les workspaces et pour le control plane lui-même. Chaque nouvelle adresse reçoit un premier
+email : il prouve que les e-mails partent. Une liste vide les arrête.
+
+Quand le serveur de messagerie refuse les e-mails, seuls les journaux du control plane le disent. Quand le control plane est arrêté,
+aucun e-mail ne part : surveillez-le depuis ailleurs, comme ci-dessous.
 
 ## Alerter avec Prometheus
 

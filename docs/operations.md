@@ -205,7 +205,8 @@ gateway:
 | `soaig_node_connections_active`, `soaig_node_connections_limit` | Connections of the clients, and what the workers can hold |
 
 When a gateway is saturated, set more workers with `SOAIG_WORKERS` if CPUs are free, or add a gateway. A gateway is also
-saturated when clients hold half of the connections, because each request to a service takes a second one.
+saturated when clients hold 40% of the connections: each request to a service takes a second one, so clients are refused before
+they hold half of them.
 
 If you limit the container to a part of a CPU, such as 0.8 for one worker, look at the figures: the warning may not come.
 
@@ -228,7 +229,8 @@ and announces nothing. A development version or a pre-release does not look for 
 !!! warning "From 0.4.0 to 0.5.0"
     - Wait until every gateway runs 0.5.0 before you add a new plugin, `fallbacks`, or an `llm-proxy` with
       `paths`. Wait too before you turn a service or a
-      route off, or change the order of the plugins: an older gateway ignores these two settings.
+      route off, or change the order of the plugins: an older gateway ignores these two settings. It also ignores
+      `include` of `fluent-bit`, and sends everything.
     - The gateway refuses the old ciphers of TLS 1.2 by default (CBC, or without forward secrecy). If an old client needs one
       with forward secrecy, [list the ciphers](#versions-and-ciphers-of-tls).
     - Behind a load balancer of `SOAIG_TRUSTED_PROXIES` that ends HTTPS, your APIs now receive `https` and the port 443.

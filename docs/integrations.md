@@ -191,7 +191,7 @@ plugins:
   - name: ban
     plugin: ban
     config:
-      abuseipdb: { secret: abuseipdb, report: false }
+      abuseipdb: { secret: abuseipdb }
 ```
 
 ## Trademarks

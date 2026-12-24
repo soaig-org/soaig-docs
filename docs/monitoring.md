@@ -1,12 +1,12 @@
 ---
 title: Monitoring and alerts
-description: "Let Soaig find what is wrong: a gateway that is silent, a service that fails, a wave of attacks. For Prometheus, or for your AI agent over MCP."
+description: "Let Soaig find what is wrong: a gateway that is silent, a service that fails, a wave of attacks. By email, in Prometheus or in your AI agent."
 ---
 
 # Monitoring and alerts
 
 The control plane knows the state of every gateway, how your services answer and which attacks arrive. It can look for problems
-by itself, and tell Prometheus or an AI agent. Both options are off by default, and need version 0.5.0.
+by itself, and tell you by email, or tell Prometheus or an AI agent. All this is off by default, and needs version 0.5.0.
 
 ## Turn it on
 
@@ -36,6 +36,31 @@ curl http://localhost:8001/v1/me/tokens -H "Authorization: Bearer $TOKEN_OF_THE_
 
 !!! warning "Before you go back to an older version"
     Delete these tokens. A control plane in 0.4.0 does not know their scope, and gives them all the rights of their user.
+
+## Receive an email
+
+You receive one email when a problem begins, and one when it ends. Give the control plane a mail server:
+
+| Variable | Value |
+| --- | --- |
+| `SOAIG_SMTP_SERVER` | Address of the server, such as `smtp.example.com:587`. It turns the monitoring on too |
+| `SOAIG_SMTP_FROM` | Address that sends the emails |
+| `SOAIG_SMTP_USERNAME`, `SOAIG_SMTP_PASSWORD` | Account on this server, if it asks for one |
+| `SOAIG_SMTP_TLS` | `off` accepts a server without TLS, and then no password |
+
+Then choose who receives the problems of a workspace, and from which severity. There is no form for this in the portal yet:
+
+```bash
+curl -X PUT http://localhost:8001/v1/workspaces/default/alerts \
+  -H "Authorization: Bearer $SOAIG_ADMIN_TOKEN" \
+  -d '{"addresses": ["team@example.com"], "min_severity": "critical"}'
+```
+
+`/v1/alerts` does the same for every workspace and for the control plane itself. Each new address receives a first email: it proves
+that the emails leave. An empty list stops them.
+
+When the mail server refuses the emails, only the logs of the control plane say it. When the control plane is down, no email leaves:
+watch it from elsewhere, as below.
 
 ## Alert with Prometheus
 

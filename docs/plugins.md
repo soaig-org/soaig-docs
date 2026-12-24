@@ -10,7 +10,7 @@ the others do not run: this is how Soaig [stays light](architecture.md#small-on-
 
 <!-- diagram: request -->
 
-Twenty-seven come with version 0.5.0. They are all in the image of the gateway: choose one to read what it does, an example and
+Twenty-eight come with version 0.5.0. They are all in the image of the gateway: choose one to read what it does, an example and
 all its settings.
 
 ## Access
@@ -33,7 +33,7 @@ Set quotas and limits, answer the browsers, keep answers in memory and give a pr
 
 ## Transformation
 
-Change the headers and the parameters, without a change in your API. [The settings of these plugins](plugins/transformation.md).
+Change the headers, the parameters and the JSON, without a change in your API. [The settings of these plugins](plugins/transformation.md).
 
 <!-- plugins: transformation -->
 

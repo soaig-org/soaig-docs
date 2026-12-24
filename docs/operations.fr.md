@@ -211,8 +211,8 @@ gateway :
 | `soaig_node_connections_active`, `soaig_node_connections_limit` | Connexions des clients, et ce que les workers peuvent tenir |
 
 Quand une gateway est saturée, augmentez le nombre de workers avec `SOAIG_WORKERS` si des processeurs sont libres, ou
-ajoutez une gateway. Une gateway est aussi saturée quand les clients occupent la moitié des connexions, car chaque requête
-vers un service en prend une deuxième.
+ajoutez une gateway. Une gateway est aussi saturée quand les clients occupent 40 % des connexions : chaque requête vers
+un service en prend une deuxième, et des clients sont refusés avant qu'ils en occupent la moitié.
 
 Si vous limitez le conteneur à une partie d'un processeur, comme 0,8 pour un worker, regardez les chiffres :
 l'avertissement peut ne pas venir.
@@ -237,7 +237,8 @@ de version plus récente.
 !!! warning "De la 0.4.0 à la 0.5.0"
     - Attendez que toutes les gateways soient en 0.5.0 avant d'ajouter un nouveau plugin, `fallbacks` ou un
       `llm-proxy` avec `paths`. Attendez aussi avant
-      d'arrêter un service ou une route, ou de changer l'ordre des plugins : une gateway plus ancienne ignore ces deux réglages.
+      d'arrêter un service ou une route, ou de changer l'ordre des plugins : une gateway plus ancienne ignore ces deux réglages. Elle
+      ignore aussi `include` de `fluent-bit`, et envoie tout.
     - La gateway refuse par défaut les anciens chiffrements de TLS 1.2 (CBC, ou sans confidentialité persistante). Si un ancien
       client a besoin d'un chiffrement avec confidentialité persistante, [listez les chiffrements](#versions-et-chiffrements-tls).
     - Derrière un répartiteur de `SOAIG_TRUSTED_PROXIES` qui termine le HTTPS, vos API reçoivent maintenant `https` et le port 443.

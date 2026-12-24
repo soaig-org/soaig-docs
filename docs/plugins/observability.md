@@ -68,8 +68,9 @@ plugins:
     The bodies are not changed: they may hold passwords and personal data. Leave `request_body` and
     `response_body` out of `include` where it matters.
 
-The entries leave after the response. When Fluent Bit is slow or down, the gateway keeps some of them, then drops the new ones
-and counts them in `soaig_queue_dropped_total`: your traffic never waits.
+The entries leave after the response. When Fluent Bit is slow or down, each worker of the gateway keeps up to 10,000 entries or 32 MB, for
+five minutes, and sends them when it is back. The others are dropped and counted in `soaig_queue_dropped_total`: your traffic never
+waits.
 
 ## http-log
 

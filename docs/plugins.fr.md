@@ -10,7 +10,7 @@ besoin, et les autres ne s'exécutent pas : c'est ainsi que Soaig [reste léger]
 
 <!-- diagram: request -->
 
-Vingt-sept sont livrés avec la version 0.5.0. Ils sont tous dans l'image de la gateway : choisissez-en un pour lire ce qu'il fait,
+Vingt-huit sont livrés avec la version 0.5.0. Ils sont tous dans l'image de la gateway : choisissez-en un pour lire ce qu'il fait,
 un exemple et tous ses réglages.
 
 ## Accès
@@ -33,7 +33,7 @@ Poser des quotas et des limites, répondre aux navigateurs, garder des réponses
 
 ## Transformation
 
-Changer les en-têtes et les paramètres, sans modifier votre API. [Les réglages de ces plugins](plugins/transformation.md).
+Changer les en-têtes, les paramètres et le JSON, sans modifier votre API. [Les réglages de ces plugins](plugins/transformation.md).
 
 <!-- plugins: transformation -->
 

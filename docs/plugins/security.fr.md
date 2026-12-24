@@ -235,10 +235,10 @@ Créez-y une clé d'API, mettez-la dans un fichier de `SOAIG_SECRETS_DIR/<worksp
 Ce qui sort de votre gateway :
 
 - Pour interroger : l'adresse, et rien d'autre.
-- Pour signaler : l'adresse, le nombre d'attaques et leur période, le type et le numéro des règles de l'OWASP. Jamais un chemin, une
+- Pour signaler, seulement avec `report: true` : l'adresse, le nombre d'attaques et leur période, le type et le numéro des règles de l'OWASP. Jamais un chemin, une
   valeur, un en-tête, un jeton, ni le nom de vos propres règles.
-- Le signalement part dès que l'adresse a fait assez d'attaques, même si son score ne confirme pas le bannissement. Réglez
-  `report: false` pour n'en envoyer aucun.
+- Le signalement part dès que l'adresse a fait assez d'attaques, même si son score ne confirme pas le bannissement.
+  Tout le monde peut le lire.
 - Une adresse privée ne part jamais.
 
 Aucune requête n'attend AbuseIPDB. S'il ne répond pas, ou si le quota de votre compte est épuisé, personne n'est banni, et `waf`

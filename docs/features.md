@@ -45,6 +45,7 @@ column gives the planned step, see the [roadmap](roadmap.md).
 | CORS | Calls from browsers on another origin | Available |
 | Request size | A [largest body](operations.md#largest-request-body) for each API | Available |
 | Transformations | Headers and URL parameters added, replaced or removed | Available |
+| JSON | Bodies of the requests and of the answers [changed by a filter of jq](plugins/transformation.md#data-mapper) | Available |
 | Mock responses | A fixed answer in place of an API that does not exist yet | Available |
 | HTTPS | Certificates by host, renewed without restart | Available |
 | Automatic certificates (ACME) | Obtained and renewed by Soaig | Planned |
@@ -60,7 +61,7 @@ column gives the planned step, see the [roadmap](roadmap.md).
 | Prometheus | Metrics by route and service, with a ready-made Grafana dashboard | Available |
 | Access log | JSON on the standard output | Available |
 | State of the gateways | In the portal and the [Admin API](admin-api.md) | Available |
-| Monitoring | [Problems found](monitoring.md) by the control plane, for Prometheus or for your AI agent over MCP. Off by default | Available |
+| Monitoring | [Problems found](monitoring.md) by the control plane, for Prometheus, by email or for your AI agent over MCP. Off by default | Available |
 | Infrastructure map | [Gateways, services and active consumers](portal.md#see-the-whole-platform) on one page of the portal | Available |
 | OpenTelemetry | Traces sent to your collector | Available |
 | Log shipping | Access log sent in batches to an HTTP address | Available |
