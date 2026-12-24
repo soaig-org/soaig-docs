@@ -10,7 +10,7 @@
 {%- set active = config.theme.language -%}
 <div class="md-header__option">
   <div class="md-select">
-    <button class="md-header__button soaig-lang" aria-label="{{ lang.t('select.language') }}">
+    <button class="md-header__button soaig-lang" aria-label="{{ active | upper }}, {{ lang.t('select.language') }}">
       {{ active | upper }}
     </button>
     <div class="md-select__inner">

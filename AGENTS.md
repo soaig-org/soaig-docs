@@ -15,7 +15,7 @@ published on GitHub Pages at each push to `main`.
 | `hooks/` | MkDocs hooks in Python: diagrams, plugins, screenshots, tables, counters, metadata for the search engines |
 | `overrides/` | Templates that extend the theme |
 | `tests/` | Tests of the hooks and of the built site |
-| `tools/` | Checks run by the Git hooks and by CI. `screenshots/` takes the images of the portal manual |
+| `tools/` | Checks run by the Git hooks and by CI. `indexnow.py` tells Bing which pages changed. `screenshots/` takes the images of the portal manual |
 | `mkdocs.yml` | Navigation, languages, hooks |
 
 ## Commands
@@ -56,11 +56,15 @@ Both checks must pass before a pull request. CI runs the same ones. Never skip a
 
 ## When a version of soaig-core is released
 
-Update, in both languages: the `changelog`, the tag in `getting-started`, the version in `features`, the state in `roadmap` and in
+Update, in both languages: the `changelog`, the tags in `getting-started` and
+in `docs/assets/quick-start/compose.yaml`, the version in `features`, the state in `roadmap` and in
 `diagrams/roadmap.html`, then the pages of the features that changed. For the plugins, set `VERSION` in
 `tools/plugins.py`, run it, and give a new plugin its part in the page of its chapter, in `docs/plugins/`. For the portal, set `VERSION` in
 `tools/screenshots/capture.py`, run it, and read `docs/portal.md` again next to the new images.
 After the performance test, add its output to `data/abaques.json` with `tools/abaques.py`.
+
+A new variable of the containers goes in `settings`, a new field of a service or of a route in `configuration`, a new metric in
+`integrations`.
 
 ## Rules of every Soaig repository
 

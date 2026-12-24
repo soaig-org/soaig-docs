@@ -1,85 +1,98 @@
 ---
-title: "Getting started: an API gateway with Docker"
-description: "Start Soaig with Docker in a few minutes, call a protected API, then change the configuration."
+title: "Quick start: an API gateway with Docker"
+description: "Start Soaig on your computer with Docker in a few minutes, publish an API with a key and a quota, and follow it in the portal."
 ---
 
-# Getting started
+# Quick start
+
+Start Soaig on your computer, publish a first API with a key and a quota, then see it in the portal.
 
 !!! warning "Early version"
     Version 0.6 is there to try Soaig. It is not ready for production before version 1.0.
 
-You need Git, Docker with Compose v2, and the ports 8000, 8001 and 8100 free on your machine.
+You need Docker with Compose v2, a terminal (on Windows, the one of WSL), and the ports 8000 and 8001 free.
 
-## Start
-
-```bash
-git clone https://github.com/soaig-org/soaig-core
-cd soaig-core
-./start.sh
-```
-
-The script builds Soaig from its sources, then starts a gateway, the control plane, PostgreSQL, Valkey and a test API, with the configuration of
-[`examples/orders.yaml`](https://github.com/soaig-org/soaig-core/blob/main/examples/orders.yaml): one
-route, an API key, a quota and metrics.
-
-## Call the API
+## 1. Start Soaig
 
 ```bash
-curl -H 'X-API-Key: demo-key-do-not-use-in-production' http://localhost:8000/orders/42
+mkdir soaig && cd soaig
+curl -fsSLO https://soaig.org/assets/quick-start/compose.yaml
+echo "SOAIG_ADMIN_TOKEN=$(openssl rand -hex 32)" > .env
+docker compose up --detach --wait
 ```
 
-The test API answers with a description of the request it received. Without the key, the gateway answers
-in its place, with a `401` status:
+The [Compose file](assets/quick-start/compose.yaml) starts the published images: a gateway, the control plane with its portal,
+PostgreSQL, and `hello`, a small test API. The third line creates your administrator token, in the file `.env`.
 
-```json
-{"error": {"code": "unauthorized", "message": "An API key is required."}}
-```
+## 2. Publish an API
 
-| Address | What it serves |
-| --- | --- |
-| `http://localhost:8000` | The gateway |
-| `http://localhost:8001/portal/` | The [admin portal](portal.md). Its token is in `deploy/dev/.env` |
-| `http://localhost:8001` | The [Admin API](admin-api.md) |
-| `http://localhost:8100/metrics` | The metrics of the gateway |
+This file sends `/hello` to the test API, asks for a key, and accepts 5 requests per minute:
 
-## Change the configuration
-
-The configuration is a YAML file that you can keep in Git. This one puts a quota on an API.
-Replace `orders.internal` and `8080` with the address of yours:
-
-```yaml
+```bash
+cat > hello.yaml <<'EOF'
 format: soaig/v1
 
 services:
-  - name: orders
-    host: orders.internal
-    port: 8080
+  - { name: hello, host: hello, port: 80 }
 
 routes:
-  - name: orders
-    service: orders
-    paths: [/orders]
+  - { name: hello, service: hello, paths: [/hello] }
+
+consumers:
+  - { name: my-app }
+
+keys:
+  # SHA-256 of "demo-key-do-not-use-in-production"
+  - name: my-app-key
+    consumer: my-app
+    sha256: 4c9c103750da7864e8841dded84364f347c3d247a4dd2c91398edcc980dbfd82
 
 plugins:
-  - name: orders-quota
+  - { name: hello-key, plugin: key-auth, route: hello }
+  - name: hello-quota
     plugin: rate-limiting
-    route: orders
+    route: hello
     config:
       limits:
-        - { window: second, limit: 20 }
+        - { window: minute, limit: 5 }
+EOF
+docker compose run --rm -T soaigctl apply - < hello.yaml
 ```
 
-`soaigctl` checks it, shows what would change, then applies it. Download it from the
-[latest release](https://github.com/soaig-org/soaig-core/releases/latest), for Linux, macOS or Windows, or build it with
-Go in the folder of soaig-core:
+`soaigctl`, the command line of Soaig, sends it to the control plane. The gateway applies it within seconds, without a restart.
+
+## 3. Call it
 
 ```bash
-go build -o /usr/local/bin/soaigctl ./cmd/soaigctl
-export SOAIG_ADMIN_TOKEN=$(sed -n 's/^SOAIG_ADMIN_TOKEN=//p' deploy/dev/.env)
+curl -H 'X-API-Key: demo-key-do-not-use-in-production' http://localhost:8000/hello
+```
 
-soaigctl validate soaig.yaml
-soaigctl apply --dry-run soaig.yaml
-soaigctl apply soaig.yaml
+The test API answers with a description of the request that it received. The gateway answers in its place:
+
+- without the key, with a `401` status;
+- from the sixth request in the same minute, with a `429` status.
+
+## 4. Open the portal
+
+Open <http://localhost:8001/portal/>, choose **Sign in with the administrator token**, and paste the value that is in `.env`. You
+find there the service, the route and the plugins that you just created, and you can change them. The [manual](portal.md)
+shows every screen.
+
+## Put your own API behind it
+
+For an API that runs on your computer, the gateway calls it `host.docker.internal`. Change the service in `hello.yaml`, here
+for the port 3000:
+
+```yaml
+services:
+  - { name: hello, host: host.docker.internal, port: 3000 }
+```
+
+On Linux, this API must listen on `0.0.0.0`, not only on `127.0.0.1`. Look at what would change, then apply it:
+
+```bash
+docker compose run --rm -T soaigctl apply --dry-run - < hello.yaml
+docker compose run --rm -T soaigctl apply - < hello.yaml
 ```
 
 !!! warning "A section is complete"
@@ -88,10 +101,17 @@ soaigctl apply soaig.yaml
 
 You can also change one object at a time in the [portal](portal.md) or with the [Admin API](admin-api.md).
 
+## Stop
+
+| Command | Effect |
+| --- | --- |
+| `docker compose down` | Stops everything and keeps the data |
+| `docker compose down --volumes` | Stops everything and deletes the data |
+
 ## Without a control plane
 
-A gateway can run alone, from a file, without a database. This one publishes httpbin.org on `/httpbin`, with
-the [image of the gateway](https://hub.docker.com/r/ltoinel/soaig-gateway):
+A gateway can also run alone, from a file, without a database. Stop the quick start first: it uses the same port. This gateway
+publishes httpbin.org on `/httpbin`:
 
 ```bash
 cat > soaig.yaml <<'EOF'
@@ -105,7 +125,7 @@ docker run --rm -p 8000:8000 -e SOAIG_CONFIG=/soaig.yaml \
   -v "$PWD/soaig.yaml:/soaig.yaml:ro" ltoinel/soaig-gateway:0.6.0
 ```
 
-It uses the same port as `start.sh`: run `./start.sh stop` first. Then, in another terminal:
+Then, in another terminal:
 
 ```bash
 curl http://localhost:8000/httpbin/get
@@ -116,25 +136,29 @@ curl http://localhost:8000/httpbin/get
 | Standalone | The gateway and one file, read at startup | A first try, a small setup |
 | Connected | Gateways, a control plane and PostgreSQL | Several gateways, changes without restart |
 
-For the connected mode, see [where to run the control plane](deployment.md).
+## From the sources
 
-## Other commands
+To change the code of Soaig, start it from its repository. You need Git, and the first build takes longer:
 
-| Command | Effect |
-| --- | --- |
-| `./start.sh --standalone` | Starts the gateway alone, on the same example |
-| `./start.sh --obs` | Also starts Prometheus and Grafana |
-| `./start.sh logs` | Follows the logs |
-| `./start.sh stop` | Stops everything and keeps the data |
-| `./start.sh reset` | Stops everything and deletes the data |
+```bash
+git clone https://github.com/soaig-org/soaig-core
+cd soaig-core
+./start.sh
+```
+
+The token of the portal is then in `deploy/dev/.env`. `./start.sh --obs` adds Prometheus and Grafana, and `./start.sh help` lists
+the other commands. The [development guide](https://github.com/soaig-org/soaig-core/blob/main/docs/development.md) has the tour
+of the code.
 
 ## If it does not start
 
-- `Docker is not running`: start Docker, then run the script again.
-- `The gateway has no configuration`: `./start.sh logs` says why.
-- You want to start from scratch: `./start.sh reset`, which deletes the data, then `./start.sh`.
+- `port is already allocated` or `address already in use`: choose other ports, for example with
+  `SOAIG_GATEWAY_PORT=9000 SOAIG_ADMIN_PORT=9001 docker compose up --detach --wait`.
+- `create the file .env first`: run the commands in the folder of `compose.yaml`, after the one that creates `.env`.
+- Anything else: `docker compose logs` says why.
 
 Still stuck? Ask on [Discord](https://discord.gg/WNWESv4jex) or open an
 [issue](https://github.com/soaig-org/soaig-core/issues).
 
-Next: health checks, HTTPS and shared quotas, in [Operating Soaig](operations.md).
+Next: [where to run the control plane](deployment.md) for a real installation, then health checks, HTTPS and shared quotas in
+[Operating Soaig](operations.md).

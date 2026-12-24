@@ -10,14 +10,16 @@ quand une fonction est seulement prévue.
 
 ## Par où commencer
 
-- Lancer Soaig en quelques minutes : [Démarrer](getting-started.md)
+- Lancer Soaig en quelques minutes : [Démarrage rapide](getting-started.md)
 - Utiliser l'interface web : [Portail d'administration](portal.md)
+- Décrire vos API dans un fichier, et utiliser la ligne de commande : [Services et routes](configuration.md)
 - Changer la configuration depuis un script : [Admin API](admin-api.md)
 - Comprendre son fonctionnement : [Architecture](architecture.md)
 - Ouvrir une API aux agents IA : [AI Gateway et MCP](ai-gateway.md)
 - L'utiliser dans un chat : [Connecter ChatGPT, Claude et Gemini](connect-ai-apps.md)
 - Choisir où placer le control plane : [Déploiement](deployment.md)
 - Régler les contrôles de santé, HTTPS et les quotas partagés : [Exploiter Soaig](operations.md)
+- Trouver une variable des conteneurs : [Réglages](settings.md)
 - Résister à un flot de requêtes : [Attaques DDoS](ddos.md)
 - Savoir ce qui ne va pas, par une alerte ou par votre agent IA : [Surveillance](monitoring.md)
 - Estimer les serveurs pour votre trafic : [Dimensionner votre infrastructure](sizing.md)

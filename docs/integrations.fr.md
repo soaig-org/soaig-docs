@@ -56,6 +56,29 @@ Pour Grafana, importez le [tableau de bord de soaig-core](https://github.com/soa
 source de données dont l'identifiant est `prometheus`. Pour voir les deux à l'œuvre, lancez `./start.sh --obs` dans
 soaig-core.
 
+### Les autres métriques
+
+La même adresse donne celles-ci quand elles ont quelque chose à dire. La plupart viennent du plugin que vous utilisez, sans `prometheus` :
+
+| Métrique | Ce qu'elle mesure |
+| --- | --- |
+| `soaig_llm_tokens_total` | Les tokens, par modèle et par type, avec le plugin `prometheus` |
+| `soaig_llm_first_chunk_seconds` | Le temps avant le premier morceau d'un flux de modèle, avec le plugin `prometheus` |
+| `soaig_llm_cache_requests_total` | Les appels à un modèle auxquels [`llm-cache`](plugins/ai.md#llm-cache) pouvait répondre, par résultat |
+| `soaig_mcp_tool_calls_total` | Les appels d'[outils MCP](plugins/ai.md#mcp), par résultat |
+| `soaig_cache_requests_total` | Les requêtes auxquelles [`response-cache`](plugins/traffic.md#response-cache) pouvait répondre, par résultat |
+| `soaig_waf_requests_total`, `soaig_waf_duration_seconds` | Ce que le [pare-feu](plugins/security.md#waf) a trouvé, et le temps qu'il a pris |
+| `soaig_bans_total`, `soaig_banned_requests_total` | Les adresses [bannies](plugins/security.md#ban), et les requêtes refusées pour cette raison |
+| `soaig_connections_refused_total` | Les requêtes refusées par [`connection-limiting`](plugins/traffic.md#connection-limiting) |
+| `soaig_under_attack_refused_total` | Les requêtes refusées [pendant une attaque](plugins/security.md#under-attack) |
+| `soaig_data_mapper_duration_seconds` | Le temps passé dans un filtre de [`data-mapper`](plugins/transformation.md#data-mapper) |
+| `soaig_queue_dropped_total` | Les lignes de journal et les traces perdues, par plugin |
+| `soaig_target_healthy` | Le résultat des [contrôles de santé](operations.md#controles-de-sante) : 1 ou 0 |
+| `soaig_node_requests_total` | Les requêtes de la gateway, par classe de statut |
+| `soaig_node_snapshot_version` | La version de la configuration que la gateway applique |
+
+La [charge des workers](operations.md#surveiller-la-charge) a ses propres métriques.
+
 ### Savoir quelles gateways sont en retard
 
 Depuis la version 0.4.0, le control plane compte les gateways dont la version de Soaig est plus ancienne que la sienne.

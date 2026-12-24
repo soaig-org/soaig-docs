@@ -15,15 +15,15 @@ voir en grand.
 
 ## Se connecter
 
-Le control plane sert le portail à l'adresse `/portal/`. Avec `./start.sh`, il se trouve sur
-<http://localhost:8001/portal/>. Pour lancer Soaig, voyez [Démarrer](getting-started.md).
+Le control plane sert le portail à l'adresse `/portal/`. Sur votre ordinateur, il se trouve sur
+<http://localhost:8001/portal/>. Pour lancer Soaig, voyez [Démarrage rapide](getting-started.md).
 
 <!-- screenshot: sign-in | La page de connexion, avec le champ du jeton d'administrateur -->
 
 La première fois, personne n'a encore de compte :
 
 1. Choisissez **Se connecter avec le jeton d'administrateur**.
-2. Collez la valeur de `SOAIG_ADMIN_TOKEN`. Avec `./start.sh`, elle est dans `deploy/dev/.env`.
+2. Collez la valeur de `SOAIG_ADMIN_TOKEN`. Avec le [démarrage rapide](getting-started.md), elle est dans `.env`.
 3. Ouvrez **Utilisateurs** et [créez votre compte](#utilisateurs-et-roles), en tant qu'administrateur.
 4. Déconnectez-vous, puis reconnectez-vous avec votre nom et votre mot de passe.
 

@@ -53,6 +53,29 @@ scrape_configs:
 For Grafana, import the [dashboard of soaig-core](https://github.com/soaig-org/soaig-core/blob/main/deploy/observability/soaig.json). It reads the
 data source whose identifier is `prometheus`. To see both at work, run `./start.sh --obs` in soaig-core.
 
+### The other metrics
+
+The same address gives these ones when they have something to say. Most of them come from the plugin that you use, without `prometheus`:
+
+| Metric | What it measures |
+| --- | --- |
+| `soaig_llm_tokens_total` | Tokens, by model and kind, with the plugin `prometheus` |
+| `soaig_llm_first_chunk_seconds` | Time before the first part of a stream of a model, with the plugin `prometheus` |
+| `soaig_llm_cache_requests_total` | Calls to a model that [`llm-cache`](plugins/ai.md#llm-cache) could answer, by result |
+| `soaig_mcp_tool_calls_total` | Calls of [MCP tools](plugins/ai.md#mcp), by result |
+| `soaig_cache_requests_total` | Requests that [`response-cache`](plugins/traffic.md#response-cache) could answer, by result |
+| `soaig_waf_requests_total`, `soaig_waf_duration_seconds` | What the [firewall](plugins/security.md#waf) found, and the time that it took |
+| `soaig_bans_total`, `soaig_banned_requests_total` | Addresses [banned](plugins/security.md#ban), and requests refused for this reason |
+| `soaig_connections_refused_total` | Requests refused by [`connection-limiting`](plugins/traffic.md#connection-limiting) |
+| `soaig_under_attack_refused_total` | Requests refused [during an attack](plugins/security.md#under-attack) |
+| `soaig_data_mapper_duration_seconds` | Time spent in a filter of [`data-mapper`](plugins/transformation.md#data-mapper) |
+| `soaig_queue_dropped_total` | Log entries and traces lost, by plugin |
+| `soaig_target_healthy` | Result of the [health checks](operations.md#health-checks): 1 or 0 |
+| `soaig_node_requests_total` | Requests of the gateway, by class of status |
+| `soaig_node_snapshot_version` | Version of the configuration that the gateway applies |
+
+The [load of the workers](operations.md#watch-the-load) has its own metrics.
+
 ### Know which gateways are late
 
 From version 0.4.0, the control plane counts the gateways that run an older version of Soaig than its own. Create a

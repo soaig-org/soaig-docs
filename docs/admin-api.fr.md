@@ -5,7 +5,7 @@ description: "L'Admin API de Soaig : authentification, ressources, exemples avec
 
 # Admin API
 
-Le control plane sert une API REST, que `soaigctl` utilise aussi. Son contrat complet est
+Le control plane sert une API REST, que [`soaigctl`](configuration.md#la-ligne-de-commande) utilise aussi. Son contrat complet est
 [`api/openapi.yaml`](https://github.com/soaig-org/soaig-core/blob/main/api/openapi.yaml), également servi
 par un control plane lancé, à l'adresse `/openapi.yaml`.
 
@@ -21,10 +21,10 @@ d'administrateur, puis créez un compte pour chaque personne. `SOAIG_PORTAL=off`
 
 ## Premier appel
 
-En développement, `start.sh` crée le jeton :
+Avec le [démarrage rapide](getting-started.md), le jeton est dans `.env` :
 
 ```bash
-export SOAIG_ADMIN_TOKEN=$(sed -n 's/^SOAIG_ADMIN_TOKEN=//p' deploy/dev/.env)
+export SOAIG_ADMIN_TOKEN=$(sed -n 's/^SOAIG_ADMIN_TOKEN=//p' .env)
 curl -X POST http://localhost:8001/v1/workspaces/default/services \
   -H "Authorization: Bearer $SOAIG_ADMIN_TOKEN" \
   -d '{"name": "httpbin", "protocol": "https", "host": "httpbin.org"}'
@@ -32,7 +32,7 @@ curl -X POST http://localhost:8001/v1/workspaces/default/services \
 
 ## Ressources
 
-Elles se trouvent sous `/v1/workspaces/{workspace}/`. Chacune peut être listée, créée, lue, remplacée et
+Elles se trouvent sous `/v1/workspaces/{workspace}/`, avec les [mêmes champs](configuration.md) que dans un fichier. Chacune peut être listée, créée, lue, remplacée et
 supprimée.
 
 | Ressource | Ce que c'est |
@@ -163,8 +163,12 @@ gateways appliquent en quelques secondes.
 | `GET /v1/token-budgets` | Ce que chaque consumer a consommé de son [budget de tokens de LLM](ai-gateway.md#suivre-le-budget-de-chaque-consumer) |
 | `GET /v1/costs` | Ce que coûtent chaque mois les [appels qui ont un prix](plugins/traffic.md#pricing), en JSON ou en CSV |
 | `GET /v1/cost-budgets` | Ce qui est dépensé ce mois-ci des [budgets de vos API](plugins/traffic.md#cost-budget) |
+| `GET /v1/findings` | Ce que le [pare-feu](waf.md) a trouvé depuis un jour |
+| `GET /v1/bans` | Les adresses que le plugin [`ban`](plugins/security.md#ban) refuse |
+| `GET /v1/problems` | Les [problèmes](monitoring.md) que la surveillance a trouvés |
 | `GET /v1/traffic/countries` | Combien de requêtes sont venues de chaque pays depuis une heure, avec le plugin [geoip](plugins/security.md#geoip) |
 | `GET /v1/snapshot` | La version de la configuration active |
 | `GET /v1/plugins` | Les plugins disponibles et le schéma de leur configuration |
+| `GET /v1/marketplace`, `GET /v1/installed-plugins` | Les plugins de la [marketplace](marketplace.md), et ceux qui sont installés |
 | `GET /metrics` | Les [métriques du control plane](integrations.md#savoir-quelles-gateways-sont-en-retard), pour Prometheus |
 | `GET /healthz`, `GET /readyz` | Si le processus tourne, si la base de données répond |

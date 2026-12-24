@@ -183,7 +183,7 @@ plugins:
         - { window: month, tokens: 5000000 }
 ```
 
-3. Ajoutez un consumer avec une clé d'API, comme dans [Démarrer](getting-started.md).
+3. Ajoutez un consumer avec une clé d'API, comme dans [Démarrage rapide](getting-started.md).
 4. Gardez le SDK du fournisseur, et changez deux réglages :
 
 ```python

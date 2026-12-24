@@ -1,5 +1,5 @@
 ---
-title: "Soaig: open source API gateway and native AI gateway"
+title: "Soaig: open source API gateway, AI gateway and WAF"
 description: "Soaig is a minimalist, open source AI gateway: one door for your APIs, with a WAF, authentication and quotas. MCP tools for AI agents."
 hide: [navigation, toc]
 ---
@@ -12,8 +12,8 @@ hide: [navigation, toc]
 
 # All your APIs.<br><span class="soaig-glow">One door.</span>
 
-Soaig is the minimalist, native AI gateway. First an API gateway that keeps its promises, with a web
-application firewall inside, then the same rules for your AI agents.
+Soaig is the minimalist 3A gateway: **API / AI / APP**. First an API gateway that keeps its promises, with a
+web application firewall inside, then the same rules for your AI agents.
 
 [Try Soaig](getting-started.md){ .md-button .md-button--primary }
 [See the code](https://github.com/soaig-org/soaig-core){ .md-button }
@@ -128,8 +128,8 @@ An address that insists can be banned, on the advice of AbuseIPDB if you choose 
 
 ## A protected API in a few commands
 
-One script starts Soaig with Docker, next to a test API that already has its key, its quota and its
-metrics. Then it is your turn: a YAML file in Git, or the Admin API.
+One file starts Soaig with Docker, next to a test API. Then a few lines of YAML publish this API, with its key and
+its quota.
 
 [Follow the guide](getting-started.md){ .soaig-more }
 
@@ -137,10 +137,9 @@ metrics. Then it is your turn: a YAML file in Git, or the Admin API.
 <div markdown>
 
 ```bash
-git clone https://github.com/soaig-org/soaig-core
-cd soaig-core && ./start.sh
-curl -H 'X-API-Key: demo-key-do-not-use-in-production' \
-  http://localhost:8000/orders/42
+curl -fsSLO https://soaig.org/assets/quick-start/compose.yaml
+echo "SOAIG_ADMIN_TOKEN=$(openssl rand -hex 32)" > .env
+docker compose up --detach --wait
 ```
 
 </div>
