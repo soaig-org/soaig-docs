@@ -266,26 +266,22 @@ real ones, only Ollama was tried, by hand.
 
 ### When a provider fails
 
-With a list of `providers`, the next one that has the model answers. On a service of your own, `fallbacks` names the others, tried
-in order. Each one is a provider that Soaig knows, or a service, which needs no route:
+The next provider of the list `providers` that has the model answers. Each one is a provider that Soaig knows, or a service, which
+needs no route. Here, a service named `openai` only shortens the wait before `mistral` is tried:
 
 ```yaml
 services:
   - { name: openai, protocol: https, host: api.openai.com, path: /v1, read_timeout: 60000 }
-  - { name: mistral, protocol: https, host: api.mistral.ai, path: /v1, read_timeout: 600000 }
 
 plugins:
   - name: openai
     plugin: llm-proxy
-    service: openai
+    paths: [/openai]
     config:
-      format: openai
-      secret: openai
-      aliases: { fast: a-model-of-openai }
-      fallbacks:
-        - service: mistral
-          secret: mistral
-          stream_usage: false
+      providers:
+        - provider: openai
+          models: { fast: a-model-of-openai }
+        - provider: mistral
           models: { fast: a-model-of-mistral }
 ```
 
@@ -303,6 +299,10 @@ that it is overloaded. Your application changes nothing.
 
 The [page of the plugin](https://github.com/soaig-org/soaig-core/blob/main/plugins/llm-proxy/README.md#when-a-provider-fails)
 gives the calls that stay with the first provider, such as embeddings. This was tried with false providers only.
+
+!!! warning "The setting `fallbacks` is deprecated"
+    On a service, `fallbacks` lists the other providers. It keeps working until version 1.0, which removes it: use `providers`
+    in its place.
 
 ### Follow the budget of each consumer
 

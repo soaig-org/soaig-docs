@@ -269,26 +269,22 @@ fournisseur. Parmi les vrais, seul Ollama a été essayé, à la main.
 
 ### Quand un fournisseur est en panne
 
-Avec une liste `providers`, le suivant qui a le modèle répond. Sur votre propre service, `fallbacks` cite les autres, essayés
-dans l'ordre. Chacun est un fournisseur que Soaig connaît, ou un service, qui n'a pas besoin de route :
+Le fournisseur suivant de la liste `providers` qui a le modèle répond. Chacun est un fournisseur que Soaig connaît, ou un service,
+qui n'a pas besoin de route. Ici, un service nommé `openai` sert seulement à raccourcir l'attente avant d'essayer `mistral` :
 
 ```yaml
 services:
   - { name: openai, protocol: https, host: api.openai.com, path: /v1, read_timeout: 60000 }
-  - { name: mistral, protocol: https, host: api.mistral.ai, path: /v1, read_timeout: 600000 }
 
 plugins:
   - name: openai
     plugin: llm-proxy
-    service: openai
+    paths: [/openai]
     config:
-      format: openai
-      secret: openai
-      aliases: { fast: a-model-of-openai }
-      fallbacks:
-        - service: mistral
-          secret: mistral
-          stream_usage: false
+      providers:
+        - provider: openai
+          models: { fast: a-model-of-openai }
+        - provider: mistral
           models: { fast: a-model-of-mistral }
 ```
 
@@ -306,6 +302,10 @@ est surchargé. Votre application ne change rien.
 
 La [page du plugin](https://github.com/soaig-org/soaig-core/blob/main/plugins/llm-proxy/README.md#when-a-provider-fails) donne les
 appels qui restent chez le premier fournisseur, comme les embeddings. Seuls de faux fournisseurs ont servi aux essais.
+
+!!! warning "Le réglage `fallbacks` est dépassé"
+    Sur un service, `fallbacks` cite les autres fournisseurs. Il fonctionne jusqu'à la version 1.0, qui le retire : utilisez
+    `providers` à la place.
 
 ### Suivre le budget de chaque consumer
 

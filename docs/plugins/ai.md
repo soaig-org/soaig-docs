@@ -59,8 +59,8 @@ plugins:
 <!-- settings: llm-proxy -->
 
 With `paths`, the plugin needs no service and no route, and only takes `providers`: the [list of the
-providers](../ai-gateway.md#what-soaig-creates-for-you), in the order to try them. On a service, it takes the other settings, and `fallbacks` names the [other
-providers](../ai-gateway.md#when-a-provider-fails), 4 at most.
+providers](../ai-gateway.md#what-soaig-creates-for-you), in the order to try them. On a service, it takes the other settings. `fallbacks` is
+[deprecated](../ai-gateway.md#when-a-provider-fails): use `providers` in its place.
 
 Only the calls whose tokens can be counted pass. The key would also open the files and the batches of your account: those are
 refused.
