@@ -1,0 +1,151 @@
+<form class="soaig-sizing" id="sizing" hidden>
+  <fieldset>
+    <legend>{{Your traffic|Votre trafic}}</legend>
+    <label>{{Requests|Requêtes}}
+      <span class="soaig-sizing__pair">
+        <input name="requests" type="number" min="1" step="any" value="1000" required>
+        <select name="period" aria-label="{{Period|Période}}">
+          <option value="1">{{per second (peak)|par s, en pointe}}</option>
+          <option value="86400">{{per day|par jour}}</option>
+          <option value="2592000">{{per month|par mois}}</option>
+        </select>
+      </span>
+    </label>
+    <label data-show="average">{{Peak, in times the average|Pointe, en nombre de fois la moyenne}}
+      <input name="peak" type="number" min="1" step="any" value="10" required>
+    </label>
+    <label>{{Average size of an answer, in kB|Taille moyenne d'une réponse, en ko}}
+      <input name="size" type="number" min="0" step="any" value="5" required>
+    </label>
+  </fieldset>
+  <fieldset>
+    <legend>{{What the gateway does|Ce que fait la gateway}}</legend>
+    <label>Plugins
+      <select name="plugins">
+        <option value="">{{None|Aucun}}</option>
+        <option value="rate-limiting">{{Quota|Quota}}</option>
+        <option value="key-auth,rate-limiting" selected>{{Quota and API key|Quota et clé d'API}}</option>
+        <option value="correlation-id,fluent-bit,http-log,key-auth,opentelemetry,prometheus,rate-limiting,request-transformer,response-transformer">{{Nine plugins, with logs and traces|Neuf plugins, avec journaux et traces}}</option>
+      </select>
+    </label>
+    <label>{{Requests that the WAF inspects, in %|Requêtes inspectées par le WAF, en %}}
+      <input name="waf" type="number" min="0" max="100" step="any" value="0" required>
+    </label>
+    <label data-show="waf">{{Request to inspect|Requête à inspecter}}
+      <select name="body">
+        <option value="GET">GET</option>
+        <option value="POST-1">{{POST, 1 JSON object (95 bytes)|POST, 1 objet JSON (95 octets)}}</option>
+        <option value="POST-10">{{POST, 10 JSON objects (942 bytes)|POST, 10 objets JSON (942 octets)}}</option>
+      </select>
+    </label>
+    <label data-show="tls-measured">{{HTTPS on the gateway|HTTPS sur la gateway}}
+      <select name="tls">
+        <option value="">{{No, a load balancer does it|Non, un répartiteur s'en charge}}</option>
+        <option value="yes">{{Yes|Oui}}</option>
+      </select>
+    </label>
+    <label data-show="tls">{{Requests that open a new connection, in %|Requêtes qui ouvrent une nouvelle connexion, en %}}
+      <input name="connections" type="number" min="0" max="100" step="any" value="10" required>
+    </label>
+  </fieldset>
+  <fieldset>
+    <legend>{{Your servers|Vos serveurs}}</legend>
+    <label>{{CPUs of a gateway|CPU d'une gateway}}
+      <select name="cpus"><option>1</option><option selected>2</option><option>4</option></select>
+    </label>
+    <label>{{Speed of a CPU, in % of our Mac|Vitesse d'un CPU, en % de notre Mac}}
+      <input name="speed" type="number" min="1" step="any" value="50" required>
+    </label>
+    <label>{{Highest use of the CPUs, in %|Utilisation maximale des CPU, en %}}
+      <input name="use" type="number" min="1" max="90" step="any" value="60" required>
+    </label>
+    <label>{{Gateways that can stop without effect|Gateways qui peuvent s'arrêter sans effet}}
+      <input name="spare" type="number" min="0" step="1" value="1" required>
+    </label>
+  </fieldset>
+  <div class="soaig-sizing__result" role="status">
+    <p><strong><output name="gateways"></output></strong> {{gateways of|gateways de}} <output name="each"></output></p>
+    <dl>
+      <div><dt>{{Requests per second, at peak|Requêtes par seconde, en pointe}}</dt><dd><output name="rps"></output></dd></div>
+      <div><dt>{{CPUs busy at peak, in total|CPU occupés en pointe, au total}}</dt><dd><output name="busy"></output></dd></div>
+      <div><dt>{{Use of the CPUs, all gateways up|Utilisation des CPU, toutes gateways en marche}}</dt><dd><output name="load"></output></dd></div>
+      <div><dt>{{Answers sent, at peak|Réponses envoyées, en pointe}}</dt><dd><output name="network"></output></dd></div>
+    </dl>
+  </div>
+  <p class="soaig-sizing__invalid" hidden>{{Check the values above: one is missing or out of range.|Vérifiez les valeurs ci-dessus : il en manque une, ou l'une est hors limites.}}</p>
+</form>
+<noscript><p>{{The calculator needs JavaScript. The formula and the measurements are below.|Le calculateur a besoin de JavaScript. La formule et les mesures sont plus bas.}}</p></noscript>
+<script type="application/json" id="sizing-measures"><!-- abaques: json --></script>
+<script>
+(() => {
+  const measures = JSON.parse(document.getElementById("sizing-measures").textContent);
+  const form = document.getElementById("sizing");
+  const fields = form.elements;
+  const number = (name) => Number(fields[name].value);
+  const format = (value, options) => new Intl.NumberFormat(document.documentElement.lang, options).format(value);
+
+  // The measure made with as many CPUs, or the next one: it is the slower for each CPU
+  const find = (kind, plugins, request, tls, cpus) => {
+    const found = measures.filter((measure) => kind in measure && measure.request === request && measure.tls === tls
+      && [...measure.plugins].sort().join() === plugins);
+    return found.find((measure) => measure.cpus >= cpus) ?? found.at(-1);
+  };
+
+  // Seconds of CPU for one request
+  const cost = (plugins, request, cpus) => {
+    const measure = find("rps", plugins, request, "off", cpus);
+    return measure.cpus / measure.rps;
+  };
+
+  // Seconds of CPU that TLS adds to one request, compared in the same test
+  const costOfTls = (tls, cpus) => {
+    const measure = find("rps", "", "GET", tls, cpus);
+    return Math.max(0, measure.cpus / measure.rps - measure.cpus / measure.rps_without_tls);
+  };
+
+  const tlsMeasured = ["keep-alive", "new-connection"].every((tls) => find("rps", "", "GET", tls, 1));
+
+  const costOfRequest = (cpus) => {
+    let total = cost(fields.plugins.value, "GET", cpus);
+    if (number("waf") > 0) total += number("waf") / 100 * cost("waf", fields.body.value, cpus);
+    if (fields.tls.value) {
+      const opened = number("connections") / 100;
+      total += (1 - opened) * costOfTls("keep-alive", cpus) + opened * costOfTls("new-connection", cpus);
+    }
+    return total;
+  };
+
+  // Twice the highest peak measured, by steps of 256 MB
+  const memory = (cpus) => {
+    const peaks = measures.filter((measure) => measure.memory_mb && measure.cpus <= cpus
+      && (number("waf") > 0 || !measure.plugins.includes("waf"))).map((measure) => measure.memory_mb);
+    return Math.ceil(2 * Math.max(...peaks) / 256) * 256;
+  };
+
+  const update = () => {
+    const shown = { average: number("period") > 1, waf: number("waf") > 0, "tls-measured": tlsMeasured, tls: fields.tls.value };
+    for (const field of form.querySelectorAll("[data-show]")) field.hidden = !shown[field.dataset.show];
+
+    const valid = form.checkValidity();
+    form.querySelector(".soaig-sizing__result").hidden = !valid;
+    form.querySelector(".soaig-sizing__invalid").hidden = valid;
+    if (!valid) return;
+
+    const cpus = number("cpus");
+    const rps = number("requests") / number("period") * (shown.average ? number("peak") : 1);
+    const busy = rps * costOfRequest(cpus) / (number("speed") / 100);
+    const gateways = Math.max(1, Math.ceil(busy / (cpus * number("use") / 100))) + number("spare");
+    fields.gateways.value = format(gateways);
+    fields.each.value = `${cpus} CPU, ${format(memory(cpus))} {{MB|Mo}}`;
+    fields.rps.value = format(rps, { maximumSignificantDigits: 3 });
+    fields.busy.value = format(busy, { maximumSignificantDigits: 2 });
+    fields.load.value = format(busy / (cpus * gateways), { style: "percent", maximumSignificantDigits: 2 });
+    fields.network.value = `${format(rps * number("size") * 8 / 1000, { maximumSignificantDigits: 3 })} Mbit/s`;
+  };
+
+  form.addEventListener("input", update);
+  form.addEventListener("submit", (event) => event.preventDefault());
+  form.hidden = false;
+  update();
+})();
+</script>

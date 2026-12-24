@@ -18,6 +18,7 @@ feature is only planned.
 - Use it in a chat: [Connect ChatGPT, Claude and Gemini](connect-ai-apps.md)
 - Choose where to run the control plane: [Deployment](deployment.md)
 - Set up health checks, HTTPS and shared quotas: [Operating Soaig](operations.md)
+- Estimate the servers for your traffic: [Size your infrastructure](sizing.md)
 - Set up or write a plugin: [Plugins](plugins.md)
 - Take part: [Contributing](contributing.md)
 

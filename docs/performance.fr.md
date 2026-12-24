@@ -9,6 +9,8 @@ Sur un CPU, Soaig 0.4.0 sert environ 73 000 requêtes par seconde sans plugin, e
 conditions et les limites de ce test sont plus bas : lisez-les avec les chiffres.
 Le WAF a un coût élevé, [mesuré à part](#limpact-du-waf).
 
+Le calculateur de [Dimensionner votre infrastructure](sizing.md) traduit ces chiffres en gateways, CPU et mémoire pour votre trafic.
+
 ## Débit et latence
 
 <!-- diagram: performance -->
@@ -58,7 +60,7 @@ Entre les étapes du test, le processeur du Mac était inactif à 95 % ou plus.
 - **Ne prenez pas ces chiffres pour ceux de votre serveur.** Docker tourne dans une machine virtuelle sur ce Mac, et le générateur de
   charge partage l'ordinateur avec la gateway.
 - Les réponses sont minuscules et immédiates. Vos API sont plus lentes, et ce sont elles qui limiteront le plus souvent.
-- HTTPS, les gros corps, les API lentes, amd64, les tests longs, gRPC et les plugins LLM et MCP ne sont pas mesurés. Le WAF a
+- Le [HTTPS](sizing.md#avec-https) a ses propres chiffres. Les gros corps, les API lentes, amd64, les tests longs, gRPC et les plugins LLM et MCP ne sont pas mesurés. Le WAF a
   [son propre test](#limpact-du-waf).
 - Nous avons écrit Soaig et ce banc de mesure. Lancez-le vous-même, et
   [dites-nous](https://github.com/soaig-org/soaig-core/issues) ce que vous trouvez.

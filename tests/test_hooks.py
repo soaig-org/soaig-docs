@@ -3,8 +3,10 @@
 import io
 import json
 import subprocess
+import sys
 from types import SimpleNamespace
 
+import abaques
 import asset_versions
 import french_spacing
 import llms
@@ -280,3 +282,102 @@ def test_page_without_history_has_no_date(monkeypatch):
 
     monkeypatch.setattr(seo.subprocess, "run", fail)
     assert _dates_of("unknown.md") == {}
+
+
+def _measure(**fields):
+    measure = {"cpus": 1, "connections": 64, "routes": 100, "plugins": [], "request": "GET", "tls": "off"}
+    return {**measure, "rps": 1000, "p50_ms": 1.0, "p99_ms": 2.5, "errors": 0, **fields}
+
+
+def _run(*measures, **fields):
+    run = {"version": "1.0.0", "commit": "abc", "date": "2026-01-01", "machine": "Mac", "arch": "arm64"}
+    return {**run, **fields, "measures": list(measures)}
+
+
+def _abaques(*runs):
+    return {"format": 1, "reference_machine": "Mac", "runs": list(runs)}
+
+
+def _without(measure, *names):
+    return {name: value for name, value in measure.items() if name not in names}
+
+
+@pytest.mark.parametrize(
+    "content",
+    [
+        {**_abaques(), "format": 2},
+        {**_abaques(), "comment": "unknown field"},
+        _abaques(_without(_run(), "commit")),
+        _abaques(_run(date="yesterday")),
+        _abaques(_run(_measure(rps="fast"))),
+        _abaques(_run(_measure(rps=0))),
+        _abaques(_run(_measure(tls="maybe"))),
+        _abaques(_run(_measure(tls="keep-alive"))),
+        _abaques(_run(_without(_measure(), "p99_ms"))),
+        _abaques(_run(_without(_measure(), "rps", "p50_ms", "p99_ms", "errors"))),
+    ],
+)
+def test_measurements_out_of_the_format_are_refused(content):
+    with pytest.raises(ValueError):
+        abaques.check(content)
+
+
+def test_the_last_test_counts_on_the_machine_of_reference():
+    content = _abaques(
+        _run(_measure(rps=1000), _measure(cpus=4, rps=3000)),
+        _run(_measure(rps=1500), version="1.1.0"),
+        _run(_measure(rps=9000), machine="Another"),
+    )
+    assert [(measure["rps"], measure["version"]) for measure in abaques.latest(content)] == [
+        (1500, "1.1.0"),
+        (3000, "1.0.0"),
+    ]
+
+
+def test_the_cost_of_tls_is_compared_in_the_same_test():
+    content = _abaques(_run(_measure(rps=1000)), _run(_measure(rps=900), _measure(rps=600, tls="keep-alive")))
+    assert [(measure["rps"], measure.get("rps_without_tls")) for measure in abaques.latest(content)] == [
+        (1000, None),
+        (600, 900),
+    ]
+
+
+def test_measurements_are_shown_in_each_language(monkeypatch, tmp_path):
+    path = tmp_path / "abaques.json"
+    memory = {**_without(_measure(), "rps", "p50_ms", "p99_ms", "errors"), "memory_mb": 99}
+    path.write_text(
+        abaques.dump(_abaques(_run(_measure(rps=12345), _measure(plugins=[*"abcdefghi", "waf"]), memory))),
+        encoding="utf-8",
+    )
+    monkeypatch.setattr(abaques, "PATH", path)
+
+    def render(html, language):
+        return abaques.on_page_content(html, None, SimpleNamespace(theme={"language": language}))
+
+    assert json.loads(render("<!-- abaques: json -->", "en"))[0]["rps"] == 12345
+    assert render("<!-- abaques: reference -->", "en") == "12,345"
+    table = render("<!-- abaques: throughput --><!-- abaques: memory -->", "fr")
+    assert "<td>9 plugins, <code>waf</code> (GET)</td>" in table
+    assert "12\u202f345" in table
+    assert "2,5\u00a0ms" in table
+    assert "99\u00a0Mo" in table
+    assert render("No measurement", "en") == "No measurement"
+
+
+def test_a_performance_test_is_added_to_the_measurements(tmp_path):
+    path = tmp_path / "abaques.json"
+    path.write_text(abaques.dump(_abaques()), encoding="utf-8")
+    tool = [sys.executable, "tools/abaques.py", "--version", "1.0.0", "--commit", "abc", "--date", "2026-01-01"]
+    tool += ["--machine", "Mac", "--arch", "arm64", "--file", str(path)]
+
+    def add(output):
+        return subprocess.run(
+            tool, input=output, text=True, cwd=abaques.PATH.parents[1], capture_output=True
+        ).returncode
+
+    assert add(f"1 worker\nMEASURE {json.dumps(_measure())}\n") == 0
+    expected = _abaques(_run(_measure()))
+    assert json.loads(path.read_text(encoding="utf-8")) == expected
+    assert add("nothing measured") != 0
+    assert add('MEASURE {"rps": 1}') != 0
+    assert json.loads(path.read_text(encoding="utf-8")) == expected

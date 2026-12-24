@@ -41,6 +41,7 @@ the measure for the badge above. CI runs the same commands. Commit messages foll
 | Folder | Content |
 | --- | --- |
 | `docs/` | Pages in Markdown, stylesheets and images |
+| `data/` | Measurements of the performance tests, for the calculator |
 | `diagrams/` | Diagrams of the pages |
 | `data/` | The official plugins, written by `tools/plugins.py` from a release of soaig-core |
 | `hooks/` | MkDocs hooks: diagrams, plugins, screenshots, tables, counters, metadata for the search engines |
@@ -76,6 +77,18 @@ language: `{{Your API|Votre API}}` holds the English and the French text. The co
 `<!-- screenshot: name | text -->` shows an image of `docs/assets/portal/`, in the language and the color scheme of the
 page. The text describes it. Nobody takes them by hand: `tools/screenshots/capture.py` starts the published images of
 Soaig in Docker, fills them with an example, and takes all of them again. Give it names to take only some.
+
+## Measurements of the calculator
+
+`docs/sizing.md` estimates the gateways from `data/abaques.json`. The scripts of `bench/` in soaig-core print each result on a line
+that starts with `MEASURE`. At the end of a performance test, add its output to the file:
+
+```bash
+tools/abaques.py --version 0.4.0 --commit 897628a --machine "Mac mini, Apple M5 Pro" --arch arm64 < result.txt
+```
+
+The build refuses a file that does not follow the format of `hooks/abaques.py`. The last measurement of each case counts, and only the
+machine named in `reference_machine` gives the throughput. The tests run the calculator with Node.js.
 
 ## Counters
 

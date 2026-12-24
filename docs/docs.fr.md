@@ -18,6 +18,7 @@ quand une fonction est seulement prévue.
 - L'utiliser dans un chat : [Connecter ChatGPT, Claude et Gemini](connect-ai-apps.md)
 - Choisir où placer le control plane : [Déploiement](deployment.md)
 - Régler les contrôles de santé, HTTPS et les quotas partagés : [Exploiter Soaig](operations.md)
+- Estimer les serveurs pour votre trafic : [Dimensionner votre infrastructure](sizing.md)
 - Régler ou écrire un plugin : [Plugins](plugins.md)
 - Participer : [Contribuer](contributing.md)
 

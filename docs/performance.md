@@ -9,6 +9,8 @@ On one CPU, Soaig 0.4.0 serves about 73,000 requests per second without a plugin
 conditions and the limits of this test are below: read them with the numbers.
 The WAF has a high cost, [measured apart](#the-impact-of-the-waf).
 
+The calculator of [Size your infrastructure](sizing.md) turns these numbers into gateways, CPUs and memory for your traffic.
+
 ## Throughput and latency
 
 <!-- diagram: performance -->
@@ -58,7 +60,7 @@ Between the steps of the test, the processor of the Mac was idle at 95% or more.
 - **Do not take these numbers as the ones of your server.** Docker runs in a virtual machine on this Mac, and the load generator
   shares the computer with the gateway.
 - The answers are tiny and come at once. Your APIs are slower, and they will most often be the limit.
-- HTTPS, large bodies, slow APIs, amd64, long runs, gRPC, and the LLM and MCP plugins are not measured. The WAF has
+- [HTTPS](sizing.md#with-https) has its own numbers. Large bodies, slow APIs, amd64, long runs, gRPC, and the LLM and MCP plugins are not measured. The WAF has
   [its own test](#the-impact-of-the-waf).
 - We wrote Soaig and this benchmark. Run it yourself, and
   [tell us](https://github.com/soaig-org/soaig-core/issues) what you find.

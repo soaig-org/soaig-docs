@@ -105,6 +105,7 @@ plugins:
             Admin API: Admin API
             Deployment: Déploiement
             Operating Soaig: Exploiter Soaig
+            Sizing: Dimensionner
             AI gateway and MCP: AI Gateway et MCP
             Connect AI applications: Connecter les applications IA
             Extend: Étendre
@@ -148,6 +149,7 @@ extra:
 hooks:
   - hooks/project_stats.py
   - hooks/diagrams.py
+  - hooks/abaques.py
   - hooks/plugins.py
   - hooks/screenshots.py
   - hooks/tables.py
@@ -166,6 +168,7 @@ extra_css:
   - stylesheets/tables.css
   - stylesheets/plugins.css
   - stylesheets/screenshots.css
+  - stylesheets/sizing.css
 
 validation:
   links:
@@ -200,6 +203,7 @@ nav:
       - Admin API: admin-api.md
       - Deployment: deployment.md
       - Operating Soaig: operations.md
+      - Sizing: sizing.md
       - AI gateway and MCP: ai-gateway.md
       - Connect AI applications: connect-ai-apps.md
   - Extend:
