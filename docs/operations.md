@@ -231,6 +231,8 @@ and announces nothing. A development version or a pre-release does not look for 
 
 !!! warning "From 0.6.0 to 0.7.0"
     - Wait until every gateway runs 0.7.0 before you give a `budget` to an API.
+    - Wait too before you install, from the [marketplace](marketplace.md), a version of a plugin that asks for Soaig 0.7.0. A gateway
+      that still runs 0.6.0 refuses it, and refuses every new configuration until you update it.
     - In `llm-proxy`, `fallbacks` is deprecated. It works until version 1.0: [move to `providers`](ai-gateway.md#when-a-provider-fails)
       when you can.
     - If you wrote a plugin that calls `soaig.start_engine`, update it: this function changed.
