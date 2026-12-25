@@ -75,7 +75,7 @@ Give one of the first two.
 | --- | --- | --- |
 | `SOAIG_ADMIN_ALLOWED_IPS` | everyone | Addresses that may reach the Admin API and the portal, such as `10.0.0.0/8,192.0.2.7` |
 | `SOAIG_ADMIN_TRUSTED_PROXIES` | none | Proxies in front of the Admin API, whose `X-Forwarded-For` is believed |
-| `SOAIG_PUBLIC_URL` | none | Address of the control plane in the browsers, in HTTPS |
+| `SOAIG_PUBLIC_URL` | none | Address of the control plane in the browsers, in HTTPS. Required with an identity provider, and to [let people create their account](admin-api.md#let-people-create-their-own-account) |
 | `SOAIG_OIDC_ISSUER` | none | Provider of the [single sign-on](admin-api.md#single-sign-on) |
 | `SOAIG_OIDC_CLIENT_ID`, `SOAIG_OIDC_CLIENT_SECRET` | none | What the provider gave you for Soaig |
 | `SOAIG_OIDC_NAME` | `SSO` | Name on the button of the portal |

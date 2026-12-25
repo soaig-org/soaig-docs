@@ -325,6 +325,10 @@ version: the gateways load it within seconds, without a restart. **Change versio
 An administrator creates an account for each person in **Users**: a username, a first and a last name, an email address
 and a password. The person signs in with the username or the address, and can change the password from their account.
 
+To do without this step, choose **Let people create their own account** on the same page. People of the email domains that
+you list then find **Create an account** on the sign in page, and get a workspace of their own.
+[What it needs](admin-api.md#let-people-create-their-own-account).
+
 With single sign-on, the names and the address come from the identity provider, and are read again at each sign in.
 
 The page of a user has two tabs: **Profile**, and **Role** for their rights.
