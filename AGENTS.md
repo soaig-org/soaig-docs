@@ -12,7 +12,7 @@ published on GitHub Pages at each push to `main`.
 | `diagrams/` | Diagrams, put in a page by `<!-- diagram: name -->`. One file holds the text of every language: `{{English\|Français}}` |
 | `data/abaques.json` | Measurements of each performance test, read by the calculator of `docs/sizing.md` |
 | `data/` | `plugins.json`, the official plugins: written by `tools/plugins.py`, never by hand |
-| `hooks/` | MkDocs hooks in Python: diagrams, plugins, screenshots, tables, counters, metadata for the search engines |
+| `hooks/` | MkDocs hooks in Python: diagrams, plugins, screenshots, tables, counters, metadata for the search engines, copies of the pages in Markdown for AI assistants |
 | `overrides/` | Templates that extend the theme |
 | `tests/` | Tests of the hooks and of the built site |
 | `tools/` | Checks run by the Git hooks and by CI. `indexnow.py` tells Bing which pages changed. `screenshots/` takes the images of the portal manual |
