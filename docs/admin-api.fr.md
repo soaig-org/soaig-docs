@@ -78,6 +78,34 @@ n'appartient qu'à un seul compte. Le journal d'audit dit que ces informations o
 
 Un script utilise un jeton qui porte un nom et une date de fin, avec les droits de son utilisateur.
 
+### Double authentification
+
+Un administrateur peut imposer un second facteur après le mot de passe, à tout le monde à la fois. Vous choisissez ce qui
+est accepté, dans **Utilisateurs** sur le portail ou avec l'API :
+
+```bash
+curl -X PUT http://localhost:8001/v1/second-factor \
+  -H "Authorization: Bearer $SOAIG_ADMIN_TOKEN" \
+  -d '{"methods": ["app", "email"]}'
+```
+
+| Méthode | Ce que la personne donne | Ce qu'il faut au control plane |
+| --- | --- | --- |
+| `app` | Le code d'une application comme Google Authenticator ou Microsoft Authenticator | Le fichier `encryption.key` dans `SOAIG_TLS_DIR`, que crée `soaigctl certs` |
+| `email` | Un code reçu par e-mail | [`SOAIG_SMTP_SERVER`](settings.md#surveillance-et-e-mail), et une adresse pour chaque utilisateur |
+
+Avec `app` seul, chaque personne ajoute l'application à sa prochaine connexion. Avec les deux, elle reçoit un code par
+e-mail, sauf si elle ajoute une application sur la page de son compte. Une liste vide revient au mot de passe seul.
+
+- **Imposer une autre méthode ferme les sessions des autres utilisateurs.** Prévenez-les d'abord.
+- **Un téléphone perdu** : un des dix codes de secours le remplace. Sans eux, un administrateur retire l'application sur la
+  page de l'utilisateur, ou avec `DELETE /v1/users/{name}/authenticator`.
+- **Des codes faux** : après cinq, le compte attend avant le suivant, jusqu'à une heure.
+
+!!! warning "Ce qu'elle ne couvre pas"
+    Les jetons, `SOAIG_ADMIN_TOKEN` compris, ouvrent l'Admin API sans second facteur. Les comptes d'un fournisseur
+    d'identité ne changent pas non plus : imposez-y le second facteur.
+
 ### Authentification unique
 
 Chacun peut aussi ouvrir le portail avec son compte d'entreprise, grâce au fournisseur OpenID Connect de celle-ci :

@@ -67,7 +67,8 @@ not start with a weaker one. You can [accept TLS 1.3 only, or choose the ciphers
 ## Everyone at their place
 
 - **Roles**: each person reads or changes only [their workspaces](admin-api.md). Removing a right applies at once.
-- **Your accounts**: people can sign in with [OpenID Connect](admin-api.md#single-sign-on).
+- **Your accounts**: people can sign in with [OpenID Connect](admin-api.md#single-sign-on), or with a password and
+  [a second factor](admin-api.md#two-factor-authentication).
 - **Audit log**: each change of configuration is recorded with its author. The API can neither change it nor erase it.
 
 ## Attacks stopped at the door
