@@ -28,5 +28,7 @@ commit-msg:
 
 pre-push:
   jobs:
+    - name: branch name
+      run: tools/check-branch-name.sh "$(git branch --show-current)"
     - name: site
       run: tools/check.sh
