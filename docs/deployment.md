@@ -50,7 +50,10 @@ soaigctl certs --dir certs --data-plane orders-1
 | `certs/orders-1` | The gateway `orders-1`, and no other |
 | `certs/authority` | Nowhere. Keep it in a safe place: its key can issue new certificates |
 
-Certificates are valid for one year. Run the same commands again to renew them: the authority is kept.
+Certificates are valid for one year. Choose another number of days with `--days`, from 1 to 3650. A certificate never
+outlives the authority, which lasts ten years. Nothing renews the ones of the gateways for you: run the same command
+again, then copy the new `tls.crt` and `tls.key` to the gateway, without a restart. The authority is kept. Choose a short
+lifetime only if you automate this copy: a gateway whose certificate has expired keeps serving, but receives no more changes.
 
 ### 2. Start the control plane
 
@@ -158,7 +161,7 @@ depends on where they run:
 
 | The project is | Its gateways prove their cluster with |
 | --- | --- |
-| [In another Kubernetes](https://github.com/soaig-org/soaig-charts/tree/main/charts/soaig#a-project-in-another-kubernetes) | A certificate that you issue. It lasts one year, and you renew it yourself |
+| [In another Kubernetes](https://github.com/soaig-org/soaig-charts/tree/main/charts/soaig#a-project-in-another-kubernetes) | A certificate that you issue. It lasts one year, unless you choose otherwise, and you renew it yourself |
 | [In the same Kubernetes](https://github.com/soaig-org/soaig-charts/tree/main/charts/soaig#a-project-in-the-same-kubernetes), in its own namespace | Their Kubernetes account, without any certificate to issue |
 
 ## In the Kubernetes cluster of the project

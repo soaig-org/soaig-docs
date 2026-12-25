@@ -28,6 +28,9 @@ quand deux passages de suite le voient, et se termine après trois minutes sans 
 les problèmes des workspaces qu'il lit. Les mauvais mots de passe, les gateways refusées et les nouveaux administrateurs sont
 réservés aux administrateurs.
 
+Les certificats entre les gateways et le control plane peuvent être [courts](deployment.md#1-creer-les-certificats). Quand l'un
+d'eux dure moins de six semaines, l'alerte arrive dans le dernier tiers de sa vie : dix jours avant la fin pour 30 jours.
+
 ## Créer un jeton qui ne fait que surveiller
 
 Prometheus et un agent n'ont pas besoin de lire votre configuration. Donnez-leur un jeton de portée `monitoring` : il ouvre les
