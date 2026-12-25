@@ -81,5 +81,5 @@ quelqu'un a tapé pour se connecter ne part que si un utilisateur le porte.
 Un SIEM qui refuse un événement du control plane bloque les suivants : ses journaux le disent.
 
 !!! note "Ce qui a été essayé"
-    Les événements ont été comparés au schéma d'OCSF 1.4.0. Ils n'ont pas encore été essayés avec Splunk, Elastic ou un compte
-    Datadog.
+    Les événements ont été comparés au schéma d'OCSF 1.4.0, et retrouvés dans Splunk Enterprise 10.9.0. Ils n'ont pas encore été
+    essayés avec Splunk Enterprise Security, Elastic ou un compte Datadog.

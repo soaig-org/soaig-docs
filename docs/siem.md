@@ -80,4 +80,5 @@ somebody typed to sign in is only sent when a user has it.
 A SIEM that refuses an event of the control plane blocks the next ones: its logs say so.
 
 !!! note "What was tried"
-    The events were checked against the OCSF 1.4.0 schema. They were not tried yet with Splunk, Elastic or a Datadog account.
+    The events were checked against the OCSF 1.4.0 schema, and found again in Splunk Enterprise 10.9.0. They were not tried yet
+    with Splunk Enterprise Security, Elastic or a Datadog account.

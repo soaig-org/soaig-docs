@@ -35,8 +35,8 @@ plugins:
       secret: splunk
 ```
 
-Each request gives an entry, with the source `soaig` and the sourcetype `soaig:access`. This search counts the errors of each
-route:
+Each request gives an entry, with the source `soaig` and the sourcetype `soaig:access`. Its `host` is the domain that the client
+asked for. This search counts the errors of each route:
 
 ```text
 sourcetype="soaig:access" status>=500 | stats count by route
@@ -77,7 +77,8 @@ service:
     traces: { receivers: [otlp], exporters: [splunk_hec/traces] }
 ```
 
-Create both indexes first: `soaig_metrics` is an index of metrics, and `soaig` of events. Then turn on both plugins:
+Create both indexes first: `soaig_metrics` is an index of metrics, and `soaig` of events. Splunk accepts what goes to an
+index that does not exist, then drops it. Then turn on both plugins:
 
 ```yaml
 plugins:
@@ -89,12 +90,23 @@ plugins:
       endpoint: http://collector:4318/v1/traces
 ```
 
+This search gives the requests of each route, all gateways together:
+
+```text
+| mstats latest(_value) AS requests WHERE index=soaig_metrics metric_name=soaig_http_requests_total BY service.instance.id, route, status
+| stats sum(requests) BY route, status
+```
+
 ## When nothing arrives
 
 - The log of the gateway says why entries were lost: `status 403` is a wrong token, `status 400` often an index that the token
   may not use.
+- `lua ssl certificate verify error` means that the gateway does not trust the certificate of Splunk.
+- The messages of Splunk name the indexes that do not exist. They also speak of a metric that is "not properly structured" when a
+  gateway stops: the collector says so with an empty value, and nothing is lost.
 - `soaig_queue_dropped_total` counts them, by plugin.
 - The gateways list in `/status` the secrets that they miss.
 
 !!! note "What was tried"
-    These settings were tried with the receiver for Splunk of the OpenTelemetry Collector 0.167.0, not yet with Splunk itself.
+    These settings and searches were tried with Splunk Enterprise 10.9.0 and the OpenTelemetry Collector 0.167.0, on one machine.
+    Splunk Cloud was not tried.

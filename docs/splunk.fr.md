@@ -35,8 +35,8 @@ plugins:
       secret: splunk
 ```
 
-Chaque requête donne une entrée, avec la source `soaig` et le sourcetype `soaig:access`. Cette recherche compte les erreurs de
-chaque route :
+Chaque requête donne une entrée, avec la source `soaig` et le sourcetype `soaig:access`. Son `host` est le domaine demandé par le
+client. Cette recherche compte les erreurs de chaque route :
 
 ```text
 sourcetype="soaig:access" status>=500 | stats count by route
@@ -77,7 +77,8 @@ service:
     traces: { receivers: [otlp], exporters: [splunk_hec/traces] }
 ```
 
-Créez d'abord les deux index : `soaig_metrics` est un index de métriques, et `soaig` d'événements. Activez ensuite les deux
+Créez d'abord les deux index : `soaig_metrics` est un index de métriques, et `soaig` d'événements. Splunk accepte ce qui va
+vers un index qui n'existe pas, puis le jette. Activez ensuite les deux
 plugins :
 
 ```yaml
@@ -90,13 +91,23 @@ plugins:
       endpoint: http://collector:4318/v1/traces
 ```
 
+Cette recherche donne les requêtes de chaque route, toutes gateways confondues :
+
+```text
+| mstats latest(_value) AS requests WHERE index=soaig_metrics metric_name=soaig_http_requests_total BY service.instance.id, route, status
+| stats sum(requests) BY route, status
+```
+
 ## Quand rien n'arrive
 
 - Le journal de la gateway dit pourquoi des entrées sont perdues : `status 403` est un mauvais token, `status 400` souvent un index
   que le token ne peut pas utiliser.
+- `lua ssl certificate verify error` veut dire que la gateway ne connaît pas l'autorité du certificat de Splunk.
+- Les messages de Splunk nomment les index qui n'existent pas. Ils parlent aussi d'une métrique « not properly structured » quand une
+  gateway s'arrête : le collecteur le signale par une valeur vide, et rien n'est perdu.
 - `soaig_queue_dropped_total` les compte, par plugin.
 - Les gateways listent dans `/status` les secrets qui leur manquent.
 
 !!! note "Ce qui a été essayé"
-    Ces réglages ont été essayés avec le récepteur pour Splunk du collecteur OpenTelemetry 0.167.0, pas encore avec Splunk
-    lui-même.
+    Ces réglages et ces recherches ont été essayés avec Splunk Enterprise 10.9.0 et le collecteur OpenTelemetry 0.167.0, sur une
+    seule machine. Splunk Cloud n'a pas été essayé.
