@@ -46,6 +46,27 @@ qu'elles n'atteignent vos API. Commencez par détecter, lisez ce qu'il trouve da
 
 </div>
 
+<div class="soaig-section soaig-section--split" markdown>
+<div markdown>
+
+Security by design
+{ .soaig-tag }
+
+## Le chiffrement d'abord
+
+Entre les gateways et le control plane, le chiffrement est toujours actif : TLS 1.3, un certificat des deux côtés, une configuration
+signée. Devant vos API, les anciens chiffrements sont refusés.
+
+L'échange des clés est déjà conçu pour résister aux ordinateurs quantiques, avec les clients récents.
+
+[Voir comment Soaig est protégé](security.md){ .soaig-more }
+
+</div>
+
+<!-- diagram: encryption -->
+
+</div>
+
 <div class="soaig-section" markdown>
 
 ## Arrêtez de reconstruire la même porte

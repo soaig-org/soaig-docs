@@ -208,6 +208,7 @@ nav:
       - Why Soaig: why.md
       - Features: features.md
       - Other gateways: comparison.md
+      - Security by design: security.md
       - Web application firewall: waf.md
       - Roadmap: roadmap.md
       - Changelog: changelog.md
@@ -240,7 +241,6 @@ nav:
       - Marketplace: marketplace.md
   - Technical:
       - Architecture: architecture.md
-      - Security: security.md
       - Performance and stability: performance.md
   - Community:
       - Contributing: contributing.md
