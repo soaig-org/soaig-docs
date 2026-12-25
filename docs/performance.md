@@ -39,6 +39,27 @@ In the same rounds, with the two versions in turn first:
 These gaps are within the variation between two rounds: the test shows no difference. Under this load, a gateway in 0.5.0 takes a few
 megabytes more: 37 to 43 MB instead of 33 to 38 MB with one CPU, 80 to 87 MB instead of 75 to 81 MB with four.
 
+### Version 0.7.0 is as fast as 0.6.0
+
+The two versions in the same rounds, on the same machine. Requests per second:
+
+| Case | 0.6.0, 1 CPU | 0.7.0, 1 CPU | 0.6.0, 4 CPUs | 0.7.0, 4 CPUs |
+| --- | --- | --- | --- | --- |
+| Tiny answer, over HTTP | 60,162 | 60,714 (+1%) | 136,953 | 137,302 (0%) |
+| Access log on | 54,046 | 53,783 (0%) | 118,910 | 119,325 (0%) |
+| HTTPS, connections kept | 57,862 | 57,515 (-1%) | 125,950 | 126,732 (+1%) |
+| Answers of 1 MB | 2,520 | 2,442 (-3%) | 9,669 | 9,734 (+1%) |
+| `jwt`, the same token each time | 44,752 | 42,228 (-6%) | 112,698 | 112,334 (0%) |
+| `pricing`, without a budget | 59,866 | 58,149 (-3%) | 135,509 | 133,097 (-2%) |
+
+The gaps of 3 and 6% on one CPU, for the answers of 1 MB and `jwt`, are not there on four CPUs: we read them as variation between two
+rounds. `pricing` is 2 to 3% lower on both. Case by case, the memory is the same within 3 MB.
+
+What is new has a price: with a [budget](plugins/traffic.md#cost-budget) that refuses the calls, `pricing` serves 5 to 6% fewer requests
+than without a budget: 54,419 per second on one CPU and 126,364 on four. The gateway read a file: the exchange with the control plane is not measured.
+
+Median of 3 rounds of 10 seconds, on December 25, 2026, with images built on the Mac. No error. The access log is off, except on its line.
+
 ### What version 0.6.0 changes
 
 Version 0.6.0 is measured against 0.5.0 in the same rounds, on the same machine. The other tables of this page are the ones of 0.5.0.
@@ -227,6 +248,8 @@ requests in 10 minutes, without an error.
 | Latency | 0.9 ms at the median, 2.9 ms at p99 |
 | Changes of configuration | 189 |
 | Private memory of the workers | 62 MB early in the test, 63 MB at the end |
+
+The same test with 0.7.0 gave 32,618 requests per second and no error, with 63 MB from the start to the end.
 
 The memory was stable. Ten minutes are too short to rule out a slow leak. Longer tests will follow.
 

@@ -231,6 +231,7 @@ quand un autre réglage lui donne un autre prix. Pour limiter une API et l'un de
 
 Pour laisser passer les appels avant la fin du mois, augmentez le budget ou choisissez `alert`. Les gateways suivent en quelques secondes.
 
+- Le comptage prend [5 à 6 % du débit](../performance.md#la-version-070-est-aussi-rapide-que-la-060) de la gateway, pour les appels que couvre un budget.
 - Une gateway dépasse le budget du prix d'un appel au plus. Plusieurs gateways se disent ce qu'elles ont dépensé toutes les 10
   secondes, et peuvent le dépasser de ce qu'elles dépensent entre-temps.
 - Quand le control plane est arrêté, chaque gateway continue avec le dernier total reçu et ses propres appels.

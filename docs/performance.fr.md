@@ -39,6 +39,29 @@ Dans les mêmes tours, chaque version passant en premier à son tour :
 Ces écarts restent dans la variation d'un tour à l'autre : le test ne montre pas de différence. Sous cette charge, une gateway en 0.5.0
 prend quelques mégaoctets de plus : 37 à 43 Mo au lieu de 33 à 38 Mo avec un CPU, 80 à 87 Mo au lieu de 75 à 81 Mo avec quatre.
 
+### La version 0.7.0 est aussi rapide que la 0.6.0
+
+Les deux versions dans les mêmes tours, sur la même machine. En requêtes par seconde :
+
+| Cas | 0.6.0, 1 CPU | 0.7.0, 1 CPU | 0.6.0, 4 CPU | 0.7.0, 4 CPU |
+| --- | --- | --- | --- | --- |
+| Réponse minuscule, en HTTP | 60 162 | 60 714 (+1 %) | 136 953 | 137 302 (0 %) |
+| Journal d'accès actif | 54 046 | 53 783 (0 %) | 118 910 | 119 325 (0 %) |
+| HTTPS, connexions gardées | 57 862 | 57 515 (-1 %) | 125 950 | 126 732 (+1 %) |
+| Réponses de 1 Mo | 2 520 | 2 442 (-3 %) | 9 669 | 9 734 (+1 %) |
+| `jwt`, toujours le même jeton | 44 752 | 42 228 (-6 %) | 112 698 | 112 334 (0 %) |
+| `pricing`, sans budget | 59 866 | 58 149 (-3 %) | 135 509 | 133 097 (-2 %) |
+
+Les écarts de 3 et 6 % sur un CPU, pour les réponses de 1 Mo et `jwt`, ne se retrouvent pas sur quatre CPU : nous y voyons la variation d'un
+tour à l'autre. `pricing` est 2 à 3 % plus bas sur les deux. Cas par cas, la mémoire est la même à 3 Mo près.
+
+La nouveauté a un prix : avec un [budget](plugins/traffic.md#cost-budget) qui refuse les appels, `pricing` sert 5 à 6 % de requêtes en moins
+que sans budget : 54 419 par seconde sur un CPU et 126 364 sur quatre. La gateway lisait un fichier : l'échange avec le control plane n'est pas
+mesuré.
+
+Médiane de 3 tours de 10 secondes, le 25 décembre 2026, avec des images construites sur le Mac. Aucune erreur. Le journal d'accès est coupé,
+sauf sur sa ligne.
+
 ### Ce que change la version 0.6.0
 
 La version 0.6.0 est comparée à la 0.5.0 dans les mêmes tours, sur la même machine. Les autres tableaux de cette page sont ceux de la 0.5.0.
@@ -228,6 +251,8 @@ a servi 20 millions de requêtes en 10 minutes, sans erreur.
 | Latence | 0,9 ms en médiane, 2,9 ms au p99 |
 | Changements de configuration | 189 |
 | Mémoire privée des workers | 62 Mo en début de test, 63 Mo à la fin |
+
+Le même test avec la 0.7.0 a donné 32 618 requêtes par seconde et aucune erreur, avec 63 Mo du début à la fin.
 
 La mémoire est restée stable. Dix minutes, c'est trop court pour exclure une fuite lente. Des tests plus longs suivront.
 

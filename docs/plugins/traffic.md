@@ -227,6 +227,7 @@ when another setting gives it another price. To limit an API and one of its cons
 
 To let the calls pass before the end of the month, raise the budget or choose `alert`. The gateways follow within seconds.
 
+- Counting takes [5 to 6% of the throughput](../performance.md#version-070-is-as-fast-as-060) of the gateway, for the calls that a budget covers.
 - One gateway goes over the budget by the price of one call at most. Several gateways tell each other what they spent every 10
   seconds, and may go over it by what they spend meanwhile.
 - When the control plane is down, each gateway goes on with the last total that it received and its own calls.
