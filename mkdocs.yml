@@ -163,6 +163,8 @@ hooks:
   - hooks/tables.py
   - hooks/asset_versions.py
   - hooks/seo.py
+  # After the hooks that fill the pages
+  - hooks/markdown_copies.py
   - hooks/llms.py
   - hooks/french_spacing.py
   - hooks/source_maps.py
@@ -192,6 +194,8 @@ markdown_extensions:
   - pymdownx.details
   - pymdownx.highlight:
       anchor_linenums: true
+      # The language of a sample is also in the copies of the pages in Markdown
+      pygments_lang_class: true
   - pymdownx.inlinehilite
   - pymdownx.superfences
   - pymdownx.emoji:
