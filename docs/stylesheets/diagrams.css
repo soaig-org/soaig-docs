@@ -68,6 +68,9 @@
 .sd-line.sd-mess { stroke: #D9694A; opacity: 0.6; }
 .sd-line.sd-config { stroke: var(--soaig-orange); stroke-dasharray: 6 5; }
 .sd-head { fill: var(--soaig-orange); }
+/* A link that is encrypted */
+.sd-lock circle { fill: var(--soaig-gate); stroke: var(--soaig-orange); stroke-width: 2; }
+.sd-lock path { fill: none; stroke: #FFFFFF; stroke-width: 2; stroke-linejoin: round; }
 .sd-sep { stroke: var(--soaig-line); stroke-dasharray: 2 5; }
 .sd-next { stroke-dasharray: 5 5; }
 
