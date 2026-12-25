@@ -239,8 +239,9 @@ de version plus récente.
 
 !!! warning "De la 0.6.0 à la 0.7.0"
     - Attendez que toutes les gateways soient en 0.7.0 avant de donner un `budget` à une API.
-    - Attendez aussi avant d'installer, depuis la [marketplace](marketplace.md), une version d'un plugin qui demande Soaig 0.7.0. Une
-      gateway encore en 0.6.0 la refuse, et refuse toute nouvelle configuration tant que vous ne la mettez pas à jour.
+    - Attendez aussi avant d'installer, depuis la [marketplace](marketplace.md), une version d'un plugin qui demande Soaig 0.7.0, comme
+      celles de `waf`, `data-mapper` et `pricing`. Une gateway encore en 0.6.0 la refuse, et refuse toute nouvelle
+      configuration tant que vous ne la mettez pas à jour.
     - Dans `llm-proxy`, `fallbacks` est déprécié. Il marche jusqu'à la version 1.0 : [passez à
       `providers`](ai-gateway.md#quand-un-fournisseur-est-en-panne) quand vous le pouvez.
     - Si vous avez écrit un plugin qui appelle `soaig.start_engine`, mettez-le à jour : cette fonction a changé.
