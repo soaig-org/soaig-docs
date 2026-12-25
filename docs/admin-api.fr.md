@@ -111,8 +111,10 @@ curl -X PUT http://localhost:8001/v1/groups/platform-team \
 Un administrateur peut ouvrir l'inscription aux adresses e-mail de certains domaines. Chaque personne crée alors un
 compte, et un workspace qu'elle modifie. L'inscription est fermée par défaut.
 
-1. Donnez `SOAIG_SMTP_SERVER`, `SOAIG_SMTP_FROM` et `SOAIG_PUBLIC_URL` au control plane, puis relancez-le : chaque
-   personne reçoit un lien par e-mail. Voir [les réglages](settings.md#control-plane).
+1. Donnez `SOAIG_PUBLIC_URL` au control plane, et un moyen de savoir qui sont les personnes : `SOAIG_SMTP_SERVER` et
+   `SOAIG_SMTP_FROM` pour leur envoyer un lien par e-mail, ou votre
+   [fournisseur d'identité](#authentification-unique). Vous pouvez avoir les deux. Voir
+   [les réglages](settings.md#control-plane).
 
 2. Faites pointer `*.apis.example.com` vers les gateways, avec votre propre domaine.
 
@@ -125,8 +127,15 @@ curl -X PUT http://localhost:8001/v1/sign-up \
        "plugins": ["key-auth", "rate-limiting"], "cluster": null}'
 ```
 
-La personne demande un lien sur la page de connexion. Il fonctionne une fois, pendant une heure. Elle choisit un seul nom,
-pour son compte et pour son workspace : `shop` ne sert que `shop.apis.example.com`. Elle ne voit aucun autre workspace.
+Sur la page de connexion, la personne choisit **Créer un compte** :
+
+- Avec un e-mail, elle reçoit un lien. Il fonctionne une fois, pendant une heure. Elle choisit un seul nom, pour son
+  compte et pour son workspace, et un mot de passe.
+- Avec le fournisseur d'identité, elle s'y connecte, puis choisit seulement le nom de son workspace. C'est pour les
+  personnes dont les groupes ne donnent aucun droit dans Soaig. Les autres sont connectées avec leurs droits.
+
+Le workspace `shop` ne sert que `shop.apis.example.com`. La personne n'en voit aucun autre, sauf si un groupe lui donne
+plus de droits.
 
 `plugins` liste ce que les nouveaux workspaces peuvent utiliser, et `null` permet tout. `cluster` nomme le cluster qui les
 sert. Avec `null`, seules les gateways sans cluster le font. Un changement ne vaut que pour les prochains workspaces.
@@ -135,8 +144,11 @@ sert. Avec `null`, seules les gateways sans cluster le font. Un changement ne va
     Qui modifie un workspace peut faire appeler aux gateways toute adresse qu'elles atteignent, y compris celles de votre
     réseau privé.
 
-Une personne qui s'en va garde son compte jusqu'à ce qu'un administrateur le supprime. Avec un
-[fournisseur d'identité](#authentification-unique), gardez l'inscription fermée : il décide déjà qui entre.
+Les domaines e-mail valent aussi pour les personnes du fournisseur d'identité. Une adresse qu'il signale comme non
+vérifiée est refusée.
+
+Une personne qui s'en va garde un compte avec mot de passe jusqu'à ce qu'un administrateur le supprime. Un compte du
+fournisseur d'identité n'ouvre plus Soaig dès que le fournisseur refuse la personne.
 
 ## Réserver des hôtes à un workspace
 
