@@ -50,10 +50,16 @@ soaigctl certs --dir certs --data-plane orders-1
 | `certs/orders-1` | The gateway `orders-1`, and no other |
 | `certs/authority` | Nowhere. Keep it in a safe place: its key can issue new certificates |
 
-Certificates are valid for one year. Choose another number of days with `--days`, from 1 to 3650. A certificate never
-outlives the authority, which lasts ten years. Nothing renews the ones of the gateways for you: run the same command
-again, then copy the new `tls.crt` and `tls.key` to the gateway, without a restart. The authority is kept. Choose a short
-lifetime only if you automate this copy: a gateway whose certificate has expired keeps serving, but receives no more changes.
+Certificates are valid for one year. Choose another number of days with `--days`, from 1 to 3650.
+
+They renew themselves at half of their life, without a restart, and the authority gets ten more years before its end.
+Each gateway keeps its new certificate in its volume. Three things to know:
+
+- The folder of the control plane holds `ca.key`, the key of the authority: whoever reads it can create gateways. Without
+  this file, nothing is renewed. Run the same commands before the end, and copy the new `tls.crt` and `tls.key`.
+- If your installation is older than version 0.8.0, run the command of the control plane again, with the same options, copy
+  its folder and restart it.
+- A gateway that was stopped until its certificate ended needs a new one from you.
 
 ### 2. Start the control plane
 
@@ -161,7 +167,7 @@ depends on where they run:
 
 | The project is | Its gateways prove their cluster with |
 | --- | --- |
-| [In another Kubernetes](https://github.com/soaig-org/soaig-charts/tree/main/charts/soaig#a-project-in-another-kubernetes) | A certificate that you issue. It lasts one year, unless you choose otherwise, and you renew it yourself |
+| [In another Kubernetes](https://github.com/soaig-org/soaig-charts/tree/main/charts/soaig#a-project-in-another-kubernetes) | A certificate that you issue. It lasts one year, unless you choose otherwise. The pods renew it, but forget it when they are replaced: issue it again before its end |
 | [In the same Kubernetes](https://github.com/soaig-org/soaig-charts/tree/main/charts/soaig#a-project-in-the-same-kubernetes), in its own namespace | Their Kubernetes account, without any certificate to issue |
 
 ## In the Kubernetes cluster of the project

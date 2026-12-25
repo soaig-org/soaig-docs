@@ -26,8 +26,9 @@ row see it, and ends after three minutes without it.
 `GET /v1/problems` lists them, and `?state=all` adds those that ended in the last seven days. Each user sees the problems of the
 workspaces that they read. Wrong passwords, refused gateways and new administrators are for the administrators only.
 
-The certificates between the gateways and the control plane may be [short](deployment.md#1-create-the-certificates). When one
-lives for less than six weeks, the warning comes in the last third of its life: ten days before the end for 30 days.
+The certificates between the gateways and the control plane [renew themselves](deployment.md#1-create-the-certificates): a
+warning about one of them means that this failed. When a certificate lives for less than six weeks, the warning comes in the
+last third of its life.
 
 ## Create a token that only watches
 
