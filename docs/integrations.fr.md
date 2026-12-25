@@ -140,8 +140,16 @@ plugins:
     plugin: http-log
     config:
       url: https://logs.example.com/soaig
-      headers: { Authorization: Bearer my-token }
+      secret: logs
 ```
+
+`secret` est le nom du fichier qui contient le token, dans le dossier du workspace sous `SOAIG_SECRETS_DIR`. Deux produits ont leur
+propre guide : [Splunk](splunk.md) et [Datadog](datadog.md).
+
+## Événements de sécurité : votre SIEM
+
+Envoyez les attaques, les accès refusés, les connexions et les changements au produit de votre équipe sécurité :
+[Événements de sécurité pour un SOC](siem.md).
 
 ## Échanges complets : Fluent Bit
 

@@ -101,6 +101,10 @@ Give one of the first two.
 | `SOAIG_SMTP_FROM` | none | Address that sends them. Required with a server |
 | `SOAIG_SMTP_USERNAME`, `SOAIG_SMTP_PASSWORD` | none | Account on this server, if it asks for one |
 | `SOAIG_SMTP_TLS` | `on` | `off` accepts a server without TLS, and no password |
+| `SOAIG_SIEM_URL` | none | Address that receives the [security events](siem.md#from-the-control-plane). Also turns the monitoring on |
+| `SOAIG_SIEM_FORMAT` | `json` | `json`, `splunk` or `datadog` |
+| `SOAIG_SIEM_TOKEN` | none | Token of the receiver |
+| `SOAIG_SIEM_HEADER_NAME`, `SOAIG_SIEM_SCHEME` | the ones of the format | Header of the token, and word before it |
 
 !!! warning "Two ports to keep private"
     The Admin API and the portal (8001) and the status port of the gateway (8100) must not be reachable from the internet.
