@@ -36,7 +36,8 @@ This installs the Git hooks: format, lint and search for secrets (with
 [gitleaks](https://github.com/gitleaks/gitleaks), if you have it) before a commit, `tools/check.sh` before a push. It checks the
 translations, builds the site in strict mode, then tests it. The unit tests must cover 95% of the hooks: the site publishes
 the measure for the badge above. CI runs the same commands. Commit messages follow
-[Conventional Commits](https://www.conventionalcommits.org/), such as `docs: explain the shared quotas`.
+[Conventional Commits](https://www.conventionalcommits.org/), such as `docs: explain the shared quotas`. Each branch
+belongs to an issue and has its number: `docs/123-shared-quotas`.
 
 | Folder | Content |
 | --- | --- |
