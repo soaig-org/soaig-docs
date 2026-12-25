@@ -84,18 +84,19 @@ Le portail reste privé : il parle en HTTP simple. Joignez-le depuis votre ordin
 ssh -L 8001:localhost:8001 user@server.example.com
 ```
 
-Pour le HTTPS de vos API, voyez [Exploiter Soaig](operations.md). Sauvegardez la base et les clés de l'installation, et gardez les
-deux fichiers en lieu sûr :
+Pour le HTTPS de vos API, voyez [Exploiter Soaig](operations.md). Sauvegardez la base et les clés de l'installation, toujours
+ensemble, et gardez les deux fichiers en lieu sûr :
 
 ```bash
 docker compose exec -T postgres pg_dump -U soaig soaig > database.sql
-docker compose run --rm -T --entrypoint tar certificates -C /var/lib/soaig -c . > keys.tar
+docker compose cp control-plane:/etc/soaig/tls - > keys.tar
 ```
 
 Pour les restaurer dans une installation vide, avant son premier démarrage :
 
 ```bash
-docker compose run --rm -T --entrypoint tar certificates -C /var/lib/soaig -x < keys.tar
+docker compose create
+docker compose cp - control-plane:/etc/soaig < keys.tar
 docker compose up --detach --wait postgres
 docker compose exec -T postgres psql -qU soaig soaig < database.sql
 docker compose up --detach --wait
@@ -157,6 +158,7 @@ tour du code.
 - `port is already allocated` ou `address already in use` : choisissez d'autres ports, par exemple avec
   `SOAIG_GATEWAY_PORT=9000 SOAIG_ADMIN_PORT=9001 docker compose up --detach --wait`.
 - `Le lien est faux, a déjà servi ou a expiré` : relancez la commande de l'étape 2.
+- `holds no key` : les clés de cette base sont perdues. Restaurez-en votre copie, comme [sur un serveur](#sur-un-serveur).
 - Autre chose : `docker compose logs` dit pourquoi.
 
 Toujours bloqué ? Demandez sur [Discord](https://discord.gg/WNWESv4jex) ou ouvrez une

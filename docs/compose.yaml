@@ -11,10 +11,10 @@ services:
       - "${SOAIG_GATEWAY_ADDRESS:-127.0.0.1}:${SOAIG_GATEWAY_HTTPS_PORT:-8443}:8443"
     environment:
       SOAIG_CONTROL_PLANE: control-plane:8005
-      SOAIG_TLS_DIR: /tls/gateway
+      SOAIG_JOIN_TOKEN_FILE: /etc/soaig/join/token
       # For the certificates of the workspaces, chosen in the portal.
       SOAIG_HTTPS: "on"
-    volumes: ["tls:/tls:ro", "gateway:/var/lib/soaig"]
+    volumes: ["join:/etc/soaig/join:ro", "gateway:/var/lib/soaig"]
     # This machine has this name on Linux too, as with Docker Desktop.
     extra_hosts: ["host.docker.internal:host-gateway"]
     depends_on:
@@ -26,12 +26,13 @@ services:
     ports: ["127.0.0.1:${SOAIG_ADMIN_PORT:-8001}:8001"]
     environment:
       SOAIG_DATABASE_URL: postgres://soaig@postgres:5432/soaig?sslmode=disable
-      SOAIG_TLS_DIR: /tls/control-plane
+      # The gateway joins with the token that the control plane writes in this file.
+      SOAIG_JOIN_TOKEN_FILE: /etc/soaig/join/token
       SOAIG_PUBLIC_URL: "${SOAIG_PUBLIC_URL:-http://localhost:${SOAIG_ADMIN_PORT:-8001}}"
-    volumes: ["tls:/tls:ro"]
+    # The keys of the installation, created at the first start: only the control plane sees them.
+    volumes: ["keys:/etc/soaig/tls", "join:/etc/soaig/join"]
     networks: [default, database]
     depends_on:
-      certificates: { condition: service_completed_successfully }
       postgres: { condition: service_healthy }
 
   postgres:
@@ -48,19 +49,12 @@ services:
       interval: 2s
       retries: 30
 
-  # The gateway and the control plane recognize each other with these certificates.
-  certificates:
-    image: ltoinel/soaig-gateway:0.7.0
-    entrypoint: [soaigctl, certs, --dir, /var/lib/soaig, --host, control-plane, --data-plane, gateway]
-    # This folder belongs to the user of the image, so the volume does too.
-    volumes: ["tls:/var/lib/soaig"]
-    network_mode: none
-
 networks:
   database:
     internal: true
 
 volumes:
-  tls:
+  keys:
+  join:
   gateway:
   database:

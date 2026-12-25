@@ -16,8 +16,10 @@ installations. What concerns your APIs is not here, but in the [configuration](c
 | --- | --- | --- |
 | `SOAIG_CONTROL_PLANE` | none | Address of the [control plane](deployment.md#central-control-plane), such as `control-plane:8005` |
 | `SOAIG_CONFIG` | none | A file, to run [without control plane](deployment.md#without-control-plane) |
-| `SOAIG_CLUSTER` | none | [Cluster](deployment.md#separate-the-projects) of this gateway. Its certificate or its service account must prove it |
-| `SOAIG_TLS_DIR` | `/etc/soaig/tls` | Folder of its certificates for the control plane |
+| `SOAIG_CLUSTER` | none | [Cluster](deployment.md#separate-the-projects) of this gateway. Its certificate or its service account must prove it. Not needed with a token |
+| `SOAIG_JOIN_TOKEN` | none | [Token](deployment.md#2-start-a-gateway) that gives the gateway its certificate, when it has none |
+| `SOAIG_JOIN_TOKEN_FILE` | none | File that holds this token, written by the control plane of the same machine |
+| `SOAIG_TLS_DIR` | `/etc/soaig/tls` | Folder of its certificates for the control plane, without a token |
 | `SOAIG_TOKEN_FILE` | none | Token of the Kubernetes pod, in place of a certificate. The Helm chart sets it |
 
 Give one of the first two.
@@ -64,7 +66,8 @@ Give one of the first two.
 | --- | --- | --- |
 | `SOAIG_DATABASE_URL` | **required** | Address of PostgreSQL |
 | `SOAIG_ADMIN_TOKEN` | none | A token with every right, 32 characters or more, for scripts. People [create their account with a link](getting-started.md#2-create-your-account) |
-| `SOAIG_TLS_DIR` | `/etc/soaig/tls` | Folder of its certificates for the gateways |
+| `SOAIG_TLS_DIR` | `/etc/soaig/tls` | Folder of its keys, created at the first start. Save it with the database |
+| `SOAIG_JOIN_TOKEN_FILE` | none | File where it writes a token for the gateways of the same machine. Whoever reads it can add a gateway |
 | `SOAIG_ADMIN_LISTEN` | `:8001` | Address and port of the Admin API and of the portal |
 | `SOAIG_SYNC_LISTEN` | `:8005` | Address and port for the gateways |
 | `SOAIG_KUBERNETES_SERVICE_ACCOUNTS` | none | Accounts whose pods connect without a certificate, such as `soaig:soaig-gateway`. The Helm chart sets it |

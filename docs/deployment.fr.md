@@ -19,7 +19,7 @@ projet. Dans les deux cas, votre trafic ne passe jamais par lui.
 | Gateways | À plusieurs endroits, clusters ou serveurs | Dans le même cluster |
 | Configuration | La même sur toutes les gateways, ou par cluster de gateways | La sienne |
 | À maintenir | Un control plane et un PostgreSQL | Un de chaque par projet |
-| Identité d'une gateway | Un certificat que vous émettez | Le compte de son pod, donné par Kubernetes |
+| Identité d'une gateway | Un jeton que vous lui donnez une fois | Le compte de son pod, donné par Kubernetes |
 | S'installe avec | Docker ou Helm | Helm |
 
 !!! warning "Séparez les projets avec des clusters"
@@ -34,60 +34,52 @@ projet. Dans les deux cas, votre trafic ne passe jamais par lui.
 C'est la gateway qui ouvre la connexion, vers le port 8005 du control plane. Le réseau d'un projet doit seulement la
 laisser sortir : aucun port à ouvrir vers la gateway.
 
-### 1. Créer les certificats
+### 1. Lancer le control plane
 
-Avec [`soaigctl`](https://github.com/soaig-org/soaig-core/releases), sur la machine de l'administrateur. `--host` est
-le nom que les gateways appelleront, `--data-plane` le nom d'une gateway :
-
-```bash
-soaigctl certs --dir certs --host soaig.example.com
-soaigctl certs --dir certs --data-plane orders-1
-```
-
-| Dossier | Destination |
-| --- | --- |
-| `certs/control-plane` | Le control plane |
-| `certs/orders-1` | La gateway `orders-1`, et aucune autre |
-| `certs/authority` | Nulle part. Gardez-le en lieu sûr : sa clé permet d'émettre de nouveaux certificats |
-
-Les certificats sont valables un an. Relancez les mêmes commandes pour les renouveler : l'autorité est conservée.
-
-### 2. Lancer le control plane
-
-Il lui faut une base PostgreSQL déjà en place. Les conteneurs tournent avec l'utilisateur 65532, qui doit pouvoir lire
-les clés :
+Il lui faut une base PostgreSQL déjà en place :
 
 ```bash
 export SOAIG_DATABASE_URL='postgres://soaig:password@db.example.com:5432/soaig?sslmode=require'
 export SOAIG_ADMIN_TOKEN=$(openssl rand -hex 32) # keep it
-sudo chown -R 65532:65532 certs/control-plane
 docker run -d --name soaig-control-plane --restart unless-stopped \
   -p 8005:8005 -p 127.0.0.1:8001:8001 \
   -e SOAIG_DATABASE_URL -e SOAIG_ADMIN_TOKEN \
-  -v "$PWD/certs/control-plane:/etc/soaig/tls:ro" \
+  -v soaig-keys:/etc/soaig/tls \
   ltoinel/soaig-control-plane:0.7.0
 ```
+
+À son premier démarrage, il crée les clés de l'installation dans le volume `soaig-keys`. Sauvegardez ce volume avec la base, toujours
+ensemble : un control plane qui a perdu ses clés refuse de démarrer, car de nouvelles clés couperaient toutes les gateways.
 
 !!! warning "Gardez l'Admin API privée"
     Elle parle en HTTP simple sur le port 8001. La commande ci-dessus ne l'ouvre qu'à la machine elle-même. Pour y
     accéder d'ailleurs, placez-la derrière un proxy TLS, sur un réseau privé.
 
-### 3. Lancer une gateway
+### 2. Lancer une gateway
 
-Copiez le dossier `orders-1` sur la machine de la gateway, puis donnez-lui l'adresse du control plane avec
-`SOAIG_CONTROL_PLANE` :
+Sur la machine du control plane, [`soaigctl`](https://github.com/soaig-org/soaig-core/releases) donne un jeton à la gateway
+`orders-1`. Il sert une fois, pendant une heure :
 
 ```bash
-sudo chown -R 65532:65532 orders-1
+export SOAIG_ADMIN_URL=http://localhost:8001 SOAIG_ADMIN_TOKEN=...
+soaigctl join-token orders-1
+```
+
+Sur la machine de la gateway, donnez ce jeton et l'adresse du control plane :
+
+```bash
 docker run -d --name soaig-gateway --restart unless-stopped -p 8000:8000 \
   -e SOAIG_CONTROL_PLANE=soaig.example.com:8005 \
-  -v "$PWD/orders-1:/etc/soaig/tls:ro" -v soaig-state:/var/lib/soaig \
+  -e SOAIG_JOIN_TOKEN=soaig_join_... \
+  -v soaig-state:/var/lib/soaig \
   ltoinel/soaig-gateway:0.7.0
 ```
 
-Le volume garde la dernière configuration : la gateway peut redémarrer même si le control plane est arrêté.
+La gateway obtient son certificat et le renouvelle seule. Le volume le garde avec la dernière configuration : la gateway peut redémarrer
+même si le control plane est arrêté. Il lui faut un nouveau jeton si elle perd ce volume, ou si elle reste arrêtée jusqu'à la fin de son
+certificat.
 
-### 4. Vérifier
+### 3. Vérifier
 
 Sur la machine du control plane :
 
@@ -99,54 +91,65 @@ La réponse liste `orders-1` et son état, `healthy` quand elle a la dernière c
 
 ### Séparer les projets
 
-Un cluster est un groupe de gateways qui servent les mêmes workspaces. Sur la machine de l'administrateur, créez le
-[workspace](admin-api.md) `payments`, puis déclarez un cluster et émettez son certificat :
+Un cluster est un groupe de gateways qui servent les mêmes workspaces. Créez le [workspace](admin-api.md) `payments`, puis déclarez un
+cluster et créez son jeton :
 
 ```bash
 curl -X PUT http://localhost:8001/v1/clusters/payments \
   -H "Authorization: Bearer $SOAIG_ADMIN_TOKEN" \
   -d '{"workspaces": ["payments"]}'
-soaigctl certs --dir certs --cluster payments
+soaigctl join-token --cluster payments --days 90 payments-2026
 ```
 
-Toutes les gateways du cluster partagent `certs/payments`. Sur chaque serveur du projet, donnez le nom du cluster à la
-gateway :
+Toutes les gateways du cluster démarrent avec ce même jeton, avec la commande de l'étape 2. Ici, il sert pendant 90 jours. Pour le
+révoquer avant, appelez `DELETE /v1/join-tokens/payments-2026` : les gateways déjà inscrites restent.
 
-```bash
-sudo chown -R 65532:65532 payments
-docker run -d --name soaig-gateway --restart unless-stopped -p 8000:8000 \
-  -e SOAIG_CONTROL_PLANE=soaig.example.com:8005 -e SOAIG_CLUSTER=payments \
-  -v "$PWD/payments:/etc/soaig/tls:ro" -v soaig-state:/var/lib/soaig \
-  ltoinel/soaig-gateway:0.7.0
-```
-
-La gateway reçoit le contenu de ses workspaces et rien d'autre. Le certificat prouve le nom : un projet ne peut donc pas
-rejoindre le cluster d'un autre. Un cluster que personne n'a déclaré apparaît dans le portail quand il se connecte, et
-reçoit une configuration vide.
+Une gateway reçoit le contenu des workspaces de son cluster et rien d'autre. Le jeton donne le cluster : un projet ne peut donc pas
+rejoindre celui d'un autre.
 
 ### Refuser une gateway volée
 
-Depuis la version 0.5.0, vous pouvez révoquer le certificat d'une gateway. Sur la machine de l'administrateur, donnez son nom, ou
-celui de son cluster, à côté de l'autorité du control plane :
+Donnez son nom, tel que la liste de l'étape 3 le montre :
 
 ```bash
-soaigctl certs --dir certs --revoke orders-1
+soaigctl remove-gateway orders-1
 ```
 
-Copiez `certs/control-plane/crl.pem` dans le dossier `SOAIG_TLS_DIR` de chaque instance du control plane. Aucun redémarrage n'est
-nécessaire : la gateway est coupée en moins de 20 secondes, et ne reçoit plus rien.
+La gateway est coupée en moins de 20 secondes, et ne reçoit plus rien. Pour la remplacer sous le même nom, donnez un nouveau jeton à la
+nouvelle.
 
 !!! warning "Elle garde ce qu'elle a déjà"
     Une gateway volée a toujours sa dernière configuration, et peut la servir. Changez les clés des consumers qu'elle servait, et
     les secrets qu'elle avait dans des fichiers.
 
-- Les gateways d'un cluster partagent leur certificat : elles sont révoquées ensemble.
-- Pour remplacer la gateway sous le même nom, émettez un nouveau certificat : `soaigctl certs --dir certs --data-plane orders-1`.
+Dans Kubernetes, une gateway qui prouve son cluster avec un compte de service n'a pas de certificat : supprimez son pod, ou retirez le
+compte du cluster.
+
+### Avec des fichiers plutôt que des jetons
+
+Vous pouvez aussi émettre les certificats vous-même, sur une autre machine, et les copier :
+
+```bash
+soaigctl certs --dir certs --host soaig.example.com
+soaigctl certs --dir certs --data-plane orders-1
+soaigctl certs --dir certs --cluster payments
+```
+
+| Dossier | Va sur |
+| --- | --- |
+| `certs/control-plane` | Le control plane, dans `/etc/soaig/tls` |
+| `certs/orders-1` | La gateway `orders-1`, et aucune autre, dans `/etc/soaig/tls` |
+| `certs/payments` | Toutes les gateways du cluster `payments`, avec `SOAIG_CLUSTER=payments` |
+| `certs/authority` | Nulle part. Gardez-le en lieu sûr : sa clé peut émettre de nouveaux certificats |
+
+- Ils durent un an, ou le nombre de jours donné par `--days`, et se renouvellent comme les autres. Le dossier du control plane a besoin
+  de `ca.key` pour cela : qui le lit peut créer des gateways.
+- Les conteneurs tournent avec l'utilisateur 65532, qui doit pouvoir lire ces fichiers : `sudo chown -R 65532:65532 orders-1`.
+- Pour refuser un certificat que plusieurs gateways partagent, lancez `soaigctl certs --dir certs --revoke payments`, puis copiez
+  `certs/control-plane/crl.pem` dans le dossier du control plane. Aucun redémarrage n'est nécessaire.
 - Avec votre propre autorité, mettez sa liste de certificats révoqués (CRL, en PEM) dans ce fichier.
 - Avec le chart Helm, le fichier va dans son secret : suivez [Refuse a
   project](https://github.com/soaig-org/soaig-charts/tree/main/charts/soaig#refuse-a-project), en anglais.
-- Dans Kubernetes, une gateway qui prouve son cluster avec un compte de service n'a pas de certificat : supprimez son pod, ou
-  retirez le compte du cluster.
 
 ### Avec Helm
 

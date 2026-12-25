@@ -83,18 +83,19 @@ The portal stays private: it speaks plain HTTP. Reach it from your computer with
 ssh -L 8001:localhost:8001 user@server.example.com
 ```
 
-For the HTTPS of your APIs, see [Operating Soaig](operations.md). Save the database and the keys of the installation, and keep the
-two files in a safe place:
+For the HTTPS of your APIs, see [Operating Soaig](operations.md). Save the database and the keys of the installation, always together,
+and keep the two files in a safe place:
 
 ```bash
 docker compose exec -T postgres pg_dump -U soaig soaig > database.sql
-docker compose run --rm -T --entrypoint tar certificates -C /var/lib/soaig -c . > keys.tar
+docker compose cp control-plane:/etc/soaig/tls - > keys.tar
 ```
 
 To restore them in an empty installation, before its first start:
 
 ```bash
-docker compose run --rm -T --entrypoint tar certificates -C /var/lib/soaig -x < keys.tar
+docker compose create
+docker compose cp - control-plane:/etc/soaig < keys.tar
 docker compose up --detach --wait postgres
 docker compose exec -T postgres psql -qU soaig soaig < database.sql
 docker compose up --detach --wait
@@ -156,6 +157,7 @@ of the code.
 - `port is already allocated` or `address already in use`: choose other ports, for example with
   `SOAIG_GATEWAY_PORT=9000 SOAIG_ADMIN_PORT=9001 docker compose up --detach --wait`.
 - `The link is wrong, was used, or has expired`: run the command of the step 2 again.
+- `holds no key`: the keys of this database are lost. Restore your copy of them, as [on a server](#on-a-server).
 - Anything else: `docker compose logs` says why.
 
 Still stuck? Ask on [Discord](https://discord.gg/WNWESv4jex) or open an
