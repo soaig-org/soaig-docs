@@ -127,6 +127,10 @@ def test_quick_start_names_a_single_version():
     assert len(set(re.findall(r"ltoinel/soaig-[a-z-]+:(\S+)", page + compose))) == 1
 
 
+def test_the_first_address_of_the_compose_file_still_answers():
+    assert (SITE / "assets/quick-start/compose.yaml").read_bytes() == (SITE / "compose.yaml").read_bytes()
+
+
 CALCULATOR = {
     "requests": 1000,
     "period": 1,
