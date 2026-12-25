@@ -10,7 +10,7 @@ What each version of Soaig brings, the newest first. Before you update, read
 
 ## 0.7.0
 
-*DATE.* You give an API a monthly budget, you say who to contact about a workspace, and the portal gets a new light theme.
+*December 25, 2026.* You give an API a monthly budget, you say who to contact about a workspace, and the portal gets a new light theme.
 
 **New**
 

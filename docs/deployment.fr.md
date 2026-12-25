@@ -143,6 +143,8 @@ nécessaire : la gateway est coupée en moins de 20 secondes, et ne reçoit plus
 - Les gateways d'un cluster partagent leur certificat : elles sont révoquées ensemble.
 - Pour remplacer la gateway sous le même nom, émettez un nouveau certificat : `soaigctl certs --dir certs --data-plane orders-1`.
 - Avec votre propre autorité, mettez sa liste de certificats révoqués (CRL, en PEM) dans ce fichier.
+- Avec le chart Helm, le fichier va dans son secret : suivez [Refuse a
+  project](https://github.com/soaig-org/soaig-charts/tree/main/charts/soaig#refuse-a-project), en anglais.
 - Dans Kubernetes, une gateway qui prouve son cluster avec un compte de service n'a pas de certificat : supprimez son pod, ou
   retirez le compte du cluster.
 
@@ -175,8 +177,8 @@ Le [chart Helm](https://github.com/soaig-org/soaig-charts/tree/main/charts/soaig
 
 ### Installer le chart
 
-!!! note "Le chart installe la version 0.4.0"
-    Les plugins et les réglages arrivés avec la version 0.5.0 ne sont pas encore dans le chart.
+!!! note "Le chart installe la version 0.6.0"
+    Ce qui est arrivé avec la [version 0.7.0](changelog.md) n'est pas encore dans le chart.
 
 Remplacez l'adresse par celle de votre base :
 

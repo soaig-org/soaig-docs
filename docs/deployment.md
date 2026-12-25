@@ -143,6 +143,7 @@ gateway is cut off within 20 seconds, and receives nothing more.
 - The gateways of a cluster share their certificate: they are revoked together.
 - To replace the gateway under the same name, issue a new certificate: `soaigctl certs --dir certs --data-plane orders-1`.
 - With your own authority, put its list of revoked certificates (CRL, in PEM) in this file.
+- With the Helm chart, the file goes in its secret: follow [Refuse a project](https://github.com/soaig-org/soaig-charts/tree/main/charts/soaig#refuse-a-project).
 - In Kubernetes, a gateway that proves its cluster with a service account has no certificate: delete its pod, or remove the
   account from the cluster.
 
@@ -174,8 +175,8 @@ or later, and a PostgreSQL database that already exists.
 
 ### Install the chart
 
-!!! note "The chart installs version 0.4.0"
-    The plugins and the settings that came with version 0.5.0 are not in the chart yet.
+!!! note "The chart installs version 0.6.0"
+    What came with [version 0.7.0](changelog.md) is not in the chart yet.
 
 Replace the address with the one of your database:
 

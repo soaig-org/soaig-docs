@@ -32,7 +32,7 @@ La légèreté est la première règle de Soaig, et elle décide de ce qui entre
   qui en utilise un autre. Un administrateur peut aussi [choisir les plugins de chaque
   workspace](admin-api.md#choisir-les-plugins-dun-workspace).
 
-| Mesuré sur la version 0.6.0 | |
+| Mesuré sur la version 0.7.0 | |
 | --- | --- |
 | Image de la gateway, à télécharger | 44 Mo, environ la moitié de la version 0.4.0 |
 | Image du control plane avec le portail, à télécharger | 11 Mo |

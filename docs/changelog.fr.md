@@ -10,7 +10,7 @@ Ce qu'apporte chaque version de Soaig, la plus récente en premier. Avant de met
 
 ## 0.7.0
 
-*DATE.* Vous donnez un budget mensuel à une API, vous dites qui contacter pour un workspace, et le portail a un nouveau thème clair.
+*25 décembre 2026.* Vous donnez un budget mensuel à une API, vous dites qui contacter pour un workspace, et le portail a un nouveau thème clair.
 
 **Nouveau**
 
