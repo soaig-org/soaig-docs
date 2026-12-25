@@ -27,7 +27,8 @@ Give one of the first two.
 | Variable | Default | Meaning |
 | --- | --- | --- |
 | `SOAIG_HTTP_PORT` | `8000` | Port for HTTP |
-| `SOAIG_HTTPS_PORT` | `8443` | Port for HTTPS, open once there is a certificate |
+| `SOAIG_HTTPS_PORT` | `8443` | Port for HTTPS |
+| `SOAIG_HTTPS` | `on` with a default certificate, else `off` | [Opens the port for HTTPS](operations.md#https) |
 | `SOAIG_STATUS_PORT` | `8100` | Port of `/health`, `/ready`, `/status` and `/metrics`. Keep it private |
 | `SOAIG_TLS_CERTIFICATE`, `SOAIG_TLS_KEY` | none | Files of the [default certificate](operations.md#https) |
 | `SOAIG_CERTIFICATES_DIR` | none | Folder of the [certificates by host](operations.md#https) |
@@ -74,7 +75,7 @@ Give one of the first two.
 | Variable | Default | Meaning |
 | --- | --- | --- |
 | `SOAIG_ADMIN_ALLOWED_IPS` | everyone | Addresses that may reach the Admin API and the portal, such as `10.0.0.0/8,192.0.2.7` |
-| `SOAIG_ADMIN_TRUSTED_PROXIES` | none | Proxies in front of the Admin API, whose `X-Forwarded-For` is believed |
+| `SOAIG_ADMIN_TRUSTED_PROXIES` | none | Proxies in front of the Admin API, whose `X-Forwarded-For` and `X-Forwarded-Proto` are believed |
 | `SOAIG_PUBLIC_URL` | none | Address of the control plane in the browsers, in HTTPS |
 | `SOAIG_OIDC_ISSUER` | none | Provider of the [single sign-on](admin-api.md#single-sign-on) |
 | `SOAIG_OIDC_CLIENT_ID`, `SOAIG_OIDC_CLIENT_SECRET` | none | What the provider gave you for Soaig |
@@ -89,6 +90,7 @@ Give one of the first two.
 | `SOAIG_PLUGINS_DIR` | none | Schemas of [your own plugins](plugins.md#writing-a-plugin). Give it the same ones as the gateways |
 | `SOAIG_MARKETPLACE` | the one of Soaig | [Catalog of plugins](marketplace.md#use-another-catalog): an address or a folder. `off` installs nothing |
 | `SOAIG_MARKETPLACE_KEYS` | none | Public keys of other marketplaces, the same as on the gateways |
+| `SOAIG_ACME_DIRECTORY` | the one of Let's Encrypt | Address of the authority that signs the [automatic certificates](admin-api.md#lets-encrypt). Never called without them |
 | `SOAIG_UPDATE_CHECK` | `on` | Asks GitHub once a day for [the last release](operations.md#update). `off` never asks |
 
 ### Monitoring and email

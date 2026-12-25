@@ -46,10 +46,14 @@ de nouveau.
 | Variable | Ce qu'elle donne |
 | --- | --- |
 | `SOAIG_TLS_CERTIFICATE`, `SOAIG_TLS_KEY` | Fichiers du certificat par défaut. Ils ouvrent le port 8443 |
+| `SOAIG_HTTPS` | `on` ouvre le port 8443 sans certificat par défaut. Un hôte qui n'en a pas en reçoit alors un qu'aucun client n'accepte |
 | `SOAIG_CERTIFICATES_DIR` | Dossier des certificats par hôte : `<nom>/tls.crt` et `<nom>/tls.key` |
 
 Remplacez un fichier pour renouveler un certificat : la gateway l'applique en moins de 10 secondes, sans
-redémarrage. L'obtention automatique des certificats (ACME) n'est pas encore disponible.
+redémarrage.
+
+Le control plane peut aussi donner ses certificats à chaque workspace : [les vôtres](admin-api.md#votre-certificat), ou ceux qu'il
+obtient et renouvelle avec [Let's Encrypt](admin-api.md#lets-encrypt). Pour un même hôte, un fichier de la gateway l'emporte.
 
 ### Versions et chiffrements TLS
 

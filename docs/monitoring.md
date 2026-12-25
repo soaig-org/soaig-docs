@@ -16,9 +16,11 @@ row see it, and ends after three minutes without it.
 | Severity | What it finds |
 | --- | --- |
 | `critical` | A cluster without any gateway online. A service whose health checks all fail, or that fails half of its requests |
+| `critical` | A [certificate of a workspace](admin-api.md#give-a-certificate-to-a-workspace) that has expired |
 | `warning` | A gateway that is silent, [saturated](operations.md#watch-the-load), or refuses its configuration |
 | `warning` | A wave of attacks, attacks that the WAF only detects, ten banned addresses or more |
 | `warning` | Many wrong passwords on the control plane, a gateway that is refused |
+| `warning` | A certificate that you gave and that expires within 14 days, an automatic one that cannot be obtained |
 | `info` | A gateway to update, a new administrator, 90% of a token budget used |
 
 `GET /v1/problems` lists them, and `?state=all` adds those that ended in the last seven days. Each user sees the problems of the

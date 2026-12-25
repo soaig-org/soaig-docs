@@ -57,7 +57,7 @@ Kong still corrects its version 3.9, but the versions from 3.10 only exist in it
 | Rate limiting shared between gateways | Yes | Yes | Yes | Yes | Yes |
 | WAF with the rules of OWASP | Yes | No | Yes | Paid | No |
 | Response cache | Yes | Yes | Yes | Paid | Yes |
-| Automatic certificates (ACME) | No, planned | Yes | No | Yes | No |
+| Automatic certificates (ACME) | Yes | Yes | No | Yes | No |
 | TCP services | No, planned | Yes | Yes | Yes | Yes |
 | Languages of the plugins | Lua | Lua, Go, JavaScript, Python | Lua, Wasm, others by a runner | Go, Wasm | Go, JavaScript, Python, gRPC |
 

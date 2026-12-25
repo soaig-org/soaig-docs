@@ -48,8 +48,8 @@ Available does not mean ready for production: Soaig will not be before version 1
 | Request size | A [largest body](operations.md#largest-request-body) for each API | Available |
 | Transformations | Headers and URL parameters added, replaced or removed, and [JSON changed by filters of jq](plugins/transformation.md#data-mapper) | Available |
 | Mock responses | A fixed answer in place of an API that does not exist yet | Available |
-| HTTPS | Certificates by host, renewed without restart | Available |
-| Automatic certificates (ACME) | Obtained and renewed by Soaig | Planned |
+| HTTPS | Certificates by host, from files or [given to a workspace](admin-api.md#give-a-certificate-to-a-workspace), renewed without restart | Available |
+| Automatic certificates (ACME) | Obtained from [Let's Encrypt](admin-api.md#lets-encrypt) and renewed by Soaig | Available |
 | Users, roles and audit log | [Who can read or change each workspace](admin-api.md#users-and-roles), and who changed what | Available |
 | Reserved hosts | An administrator [chooses the hosts of a workspace](admin-api.md#reserve-hosts-for-a-workspace), closed to the others | Available |
 | Single sign-on | The portal opens with [the accounts of your company](admin-api.md#single-sign-on), over OpenID Connect, with roles by group | Available |

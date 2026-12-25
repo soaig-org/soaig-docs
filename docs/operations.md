@@ -45,10 +45,13 @@ Each gateway runs its own checks. When every target fails, they all get traffic 
 | Variable | What it gives |
 | --- | --- |
 | `SOAIG_TLS_CERTIFICATE`, `SOAIG_TLS_KEY` | Files of the default certificate. They open port 8443 |
+| `SOAIG_HTTPS` | `on` opens port 8443 without a default certificate. A host that has none then receives one that no client trusts |
 | `SOAIG_CERTIFICATES_DIR` | Folder of the certificates by host: `<name>/tls.crt` and `<name>/tls.key` |
 
-Replace a file to renew a certificate: the gateway applies it within 10 seconds, without restart. Obtaining
-certificates automatically (ACME) is not available yet.
+Replace a file to renew a certificate: the gateway applies it within 10 seconds, without restart.
+
+The control plane can also give its certificates to each workspace: [yours](admin-api.md#your-certificate), or the ones that it obtains
+and renews with [Let's Encrypt](admin-api.md#lets-encrypt). For the same host, a file of the gateway wins.
 
 ### Versions and ciphers of TLS
 

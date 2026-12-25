@@ -27,7 +27,8 @@ Donnez une des deux premières.
 | Variable | Par défaut | Sens |
 | --- | --- | --- |
 | `SOAIG_HTTP_PORT` | `8000` | Port pour HTTP |
-| `SOAIG_HTTPS_PORT` | `8443` | Port pour HTTPS, ouvert dès qu'il y a un certificat |
+| `SOAIG_HTTPS_PORT` | `8443` | Port pour HTTPS |
+| `SOAIG_HTTPS` | `on` avec un certificat par défaut, sinon `off` | [Ouvre le port pour HTTPS](operations.md#https) |
 | `SOAIG_STATUS_PORT` | `8100` | Port de `/health`, `/ready`, `/status` et `/metrics`. Gardez-le privé |
 | `SOAIG_TLS_CERTIFICATE`, `SOAIG_TLS_KEY` | aucun | Fichiers du [certificat par défaut](operations.md#https) |
 | `SOAIG_CERTIFICATES_DIR` | aucun | Dossier des [certificats par hôte](operations.md#https) |
@@ -74,7 +75,7 @@ Donnez une des deux premières.
 | Variable | Par défaut | Sens |
 | --- | --- | --- |
 | `SOAIG_ADMIN_ALLOWED_IPS` | tout le monde | Adresses qui peuvent joindre l'Admin API et le portail, comme `10.0.0.0/8,192.0.2.7` |
-| `SOAIG_ADMIN_TRUSTED_PROXIES` | aucun | Proxys devant l'Admin API, dont `X-Forwarded-For` est cru |
+| `SOAIG_ADMIN_TRUSTED_PROXIES` | aucun | Proxys devant l'Admin API, dont `X-Forwarded-For` et `X-Forwarded-Proto` sont crus |
 | `SOAIG_PUBLIC_URL` | aucun | Adresse du control plane dans les navigateurs, en HTTPS |
 | `SOAIG_OIDC_ISSUER` | aucun | Fournisseur de l'[authentification unique](admin-api.md#authentification-unique) |
 | `SOAIG_OIDC_CLIENT_ID`, `SOAIG_OIDC_CLIENT_SECRET` | aucun | Ce que le fournisseur vous a donné pour Soaig |
@@ -89,6 +90,7 @@ Donnez une des deux premières.
 | `SOAIG_PLUGINS_DIR` | aucun | Schémas de [vos propres plugins](plugins.md#ecrire-un-plugin). Donnez-lui les mêmes qu'aux gateways |
 | `SOAIG_MARKETPLACE` | celle de Soaig | [Catalogue de plugins](marketplace.md#utiliser-un-autre-catalogue) : une adresse ou un dossier. `off` n'installe rien |
 | `SOAIG_MARKETPLACE_KEYS` | aucun | Clés publiques d'autres marketplaces, les mêmes que sur les gateways |
+| `SOAIG_ACME_DIRECTORY` | celle de Let's Encrypt | Adresse de l'autorité qui signe les [certificats automatiques](admin-api.md#lets-encrypt). Jamais appelée sans eux |
 | `SOAIG_UPDATE_CHECK` | `on` | Demande une fois par jour à GitHub [la dernière version](operations.md#mettre-a-jour). `off` ne demande jamais |
 
 ### Surveillance et e-mail
