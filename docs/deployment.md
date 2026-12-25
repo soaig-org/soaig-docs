@@ -175,10 +175,7 @@ or later, and a PostgreSQL database that already exists.
 
 ### Install the chart
 
-!!! note "The chart installs version 0.6.0"
-    What came with [version 0.7.0](changelog.md) is not in the chart yet.
-
-Replace the address with the one of your database:
+The chart 0.5.0 installs [version 0.7.0](changelog.md) of Soaig. Replace the address with the one of your database:
 
 ```bash
 kubectl create namespace soaig
@@ -194,6 +191,8 @@ Helm then prints how to reach the portal and the Admin API. The chart has more
 database for a trial.
 
 To move to a new version, save the database, then follow the [update of the chart](https://github.com/soaig-org/soaig-charts/tree/main/charts/soaig#update).
+Update every gateway, the ones outside the cluster too, before you install `waf`, `data-mapper` or `pricing` from the
+[marketplace](marketplace.md#install-a-plugin): their versions ask for Soaig 0.7.0.
 
 !!! warning "Keep the authority of the certificates"
     `helm uninstall` leaves the secret `soaig-authority`. Save it with the database: a later installation on the same
