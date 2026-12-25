@@ -67,6 +67,31 @@ L'échange des clés est déjà conçu pour résister aux ordinateurs quantiques
 
 </div>
 
+<div class="soaig-section soaig-section--split" markdown>
+<div markdown>
+
+## Solide, parce qu'on le casse exprès
+
+Avant chaque version, un test casse deux gateways et tout ce qui les entoure, dans un ordre au hasard. Pendant ce temps, des clients
+vérifient chaque réponse. La version n'est publiée que s'ils voient ce qui est attendu.
+
+Chaque nuit, Soaig sert aussi une heure de trafic pendant que sa configuration change sans arrêt. Une requête perdue, ou une mémoire qui
+grossit, et le test échoue.
+
+[Voir les mesures](performance.md#endurance){ .soaig-more }
+
+</div>
+
+<!-- diagram: faults -->
+
+</div>
+
+<div class="soaig-facts" markdown>
+<div markdown="span">**Plus de 97 %** du code Go et Lua est exécuté par les tests</div>
+<div markdown="span">**[Les grands choix expliqués](https://github.com/soaig-org/soaig-core/tree/main/docs/adr)** en public, avec leurs raisons</div>
+<div markdown="span">**[Des limites écrites](security.md#limites-connues)** et pas prêt pour la production avant la 1.0</div>
+</div>
+
 <div class="soaig-section" markdown>
 
 ## Arrêtez de reconstruire la même porte

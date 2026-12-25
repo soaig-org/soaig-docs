@@ -67,6 +67,31 @@ The exchange of the keys is already made to resist quantum computers, with recen
 
 </div>
 
+<div class="soaig-section soaig-section--split" markdown>
+<div markdown>
+
+## Solid, because it is broken on purpose
+
+Before each release, a test breaks two gateways and everything around them, in a random order. Meanwhile, clients check every answer. The
+version is only published if they see what is expected.
+
+Every night, Soaig also serves an hour of traffic while its configuration keeps changing. One lost request, or a memory that grows, and
+the test fails.
+
+[See the measurements](performance.md#endurance){ .soaig-more }
+
+</div>
+
+<!-- diagram: faults -->
+
+</div>
+
+<div class="soaig-facts" markdown>
+<div markdown="span">**Over 97%** of the Go and Lua code is run by the tests</div>
+<div markdown="span">**[The big choices explained](https://github.com/soaig-org/soaig-core/tree/main/docs/adr)** in public, with their reasons</div>
+<div markdown="span">**[Limits written down](security.md#known-limits)** and not ready for production before 1.0</div>
+</div>
+
 <div class="soaig-section" markdown>
 
 ## Stop building the same door again

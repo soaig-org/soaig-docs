@@ -355,6 +355,34 @@
   background-color: transparent;
 }
 
+/* What breaks, and what the clients see (diagrams/faults.html) */
+.md-typeset .soaig-faults {
+  margin: 0;
+  font-size: 0.75rem;
+}
+
+.soaig-faults > div {
+  display: grid;
+  grid-template-columns: 1.1fr 1fr;
+  gap: 1rem;
+  padding: 0.7rem 0;
+  border-bottom: 1px solid var(--md-default-fg-color--lightest);
+}
+
+.md-typeset .soaig-faults dd {
+  margin: 0;
+  font-weight: 600;
+}
+
+.md-typeset .soaig-faults .soaig-faults__head {
+  border-bottom: 2px solid var(--soaig-orange);
+  color: var(--md-default-fg-color--light);
+}
+
+.md-typeset .soaig-faults__head dd {
+  font-weight: 400;
+}
+
 /* An exchange with an AI agent (diagrams/agent.html) */
 .md-typeset .soaig-chat {
   display: flex;
