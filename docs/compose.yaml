@@ -1,39 +1,48 @@
-# Soaig on your computer, to try it: https://soaig.org/getting-started/
-# Not for a server: the database has no password, and the Admin API speaks plain HTTP.
-name: soaig-quick-start
+# Soaig on one machine, a computer or a server: https://soaig.org/getting-started/
+# Everything only listens on this machine, unless a file .env beside this one says otherwise.
+name: soaig
 
 services:
   gateway:
     image: ltoinel/soaig-gateway:0.7.0
-    ports: ["127.0.0.1:${SOAIG_GATEWAY_PORT:-8000}:8000"]
+    restart: unless-stopped
+    ports:
+      - "${SOAIG_GATEWAY_ADDRESS:-127.0.0.1}:${SOAIG_GATEWAY_PORT:-8000}:8000"
+      - "${SOAIG_GATEWAY_ADDRESS:-127.0.0.1}:${SOAIG_GATEWAY_HTTPS_PORT:-8443}:8443"
     environment:
       SOAIG_CONTROL_PLANE: control-plane:8005
       SOAIG_TLS_DIR: /tls/gateway
+      # For the certificates of the workspaces, chosen in the portal.
+      SOAIG_HTTPS: "on"
     volumes: ["tls:/tls:ro", "gateway:/var/lib/soaig"]
-    # Your computer has this name on Linux too, as with Docker Desktop.
+    # This machine has this name on Linux too, as with Docker Desktop.
     extra_hosts: ["host.docker.internal:host-gateway"]
     depends_on:
       control-plane: { condition: service_healthy }
 
   control-plane:
     image: ltoinel/soaig-control-plane:0.7.0
+    restart: unless-stopped
     ports: ["127.0.0.1:${SOAIG_ADMIN_PORT:-8001}:8001"]
     environment:
       SOAIG_DATABASE_URL: postgres://soaig@postgres:5432/soaig?sslmode=disable
-      SOAIG_ADMIN_TOKEN: "${SOAIG_ADMIN_TOKEN:?create the file .env first}"
       SOAIG_TLS_DIR: /tls/control-plane
+      SOAIG_PUBLIC_URL: "${SOAIG_PUBLIC_URL:-http://localhost:${SOAIG_ADMIN_PORT:-8001}}"
     volumes: ["tls:/tls:ro"]
+    networks: [default, database]
     depends_on:
       certificates: { condition: service_completed_successfully }
       postgres: { condition: service_healthy }
 
   postgres:
     image: postgres:17-alpine
+    restart: unless-stopped
     environment:
       POSTGRES_USER: soaig
-      # Only the containers of this file can reach it.
+      # Its network only holds the control plane: there is no password to keep.
       POSTGRES_HOST_AUTH_METHOD: trust
     volumes: ["database:/var/lib/postgresql/data"]
+    networks: [database]
     healthcheck:
       test: [CMD, pg_isready, -U, soaig, -h, 127.0.0.1]
       interval: 2s
@@ -45,19 +54,11 @@ services:
     entrypoint: [soaigctl, certs, --dir, /var/lib/soaig, --host, control-plane, --data-plane, gateway]
     # This folder belongs to the user of the image, so the volume does too.
     volumes: ["tls:/var/lib/soaig"]
+    network_mode: none
 
-  # An API to publish: it answers with the request that it received.
-  hello:
-    image: traefik/whoami
-
-  # docker compose run --rm -T soaigctl
-  soaigctl:
-    profiles: [tools]
-    image: ltoinel/soaig-gateway:0.7.0
-    entrypoint: [soaigctl]
-    environment:
-      SOAIG_ADMIN_URL: http://control-plane:8001
-      SOAIG_ADMIN_TOKEN: "${SOAIG_ADMIN_TOKEN:?create the file .env first}"
+networks:
+  database:
+    internal: true
 
 volumes:
   tls:

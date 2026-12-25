@@ -173,7 +173,20 @@ or later, and a PostgreSQL database that already exists.
 - **PostgreSQL is yours**: the chart uses an existing database, in the cluster or outside.
 - **The Admin API stays inside**: it is a private service of the cluster.
 
+### Try it
+
+One command installs Soaig with a PostgreSQL that has a disk, but no backup and no replica:
+
+```bash
+helm install soaig oci://registry-1.docker.io/ltoinel/soaig --namespace soaig --create-namespace \
+  --set controlPlane.database.trial=true
+```
+
+Helm then prints two commands: one opens the portal, the other gives the link that creates the first administrator.
+
 ### Install the chart
+
+For a real installation, use your own database.
 
 The chart 0.5.0 installs [version 0.7.0](changelog.md) of Soaig. Replace the address with the one of your database:
 
@@ -186,9 +199,8 @@ helm install soaig oci://registry-1.docker.io/ltoinel/soaig --namespace soaig \
   --set controlPlane.database.existingSecret=soaig-database
 ```
 
-Helm then prints how to reach the portal and the Admin API. The chart has more
-[examples](https://github.com/soaig-org/soaig-charts/tree/main/examples): HTTPS, shared quotas and autoscaling, or a
-database for a trial.
+Helm prints the same two commands. The chart has more
+[examples](https://github.com/soaig-org/soaig-charts/tree/main/examples): HTTPS, shared quotas and autoscaling.
 
 To move to a new version, save the database, then follow the [update of the chart](https://github.com/soaig-org/soaig-charts/tree/main/charts/soaig#update).
 Update every gateway, the ones outside the cluster too, before you install `waf`, `data-mapper` or `pricing` from the

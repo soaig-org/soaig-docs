@@ -22,16 +22,18 @@ Le control plane sert le portail à l'adresse `/portal/`. Sur votre ordinateur, 
 
 La première fois, personne n'a encore de compte :
 
-1. Choisissez **Se connecter avec le jeton d'administrateur**.
-2. Collez la valeur de `SOAIG_ADMIN_TOKEN`. Avec le [démarrage rapide](getting-started.md), elle est dans `.env`.
-3. Ouvrez **Utilisateurs** et [créez votre compte](#utilisateurs-et-roles), en tant qu'administrateur.
-4. Déconnectez-vous, puis reconnectez-vous avec votre nom et votre mot de passe.
+1. Lancez `soaig-control-plane admin-link` dans le conteneur du control plane. La page donne la commande pour Docker Compose, et
+   Helm affiche celle pour Kubernetes.
+2. Ouvrez le lien qu'elle écrit, et choisissez votre nom et votre mot de passe.
+
+Vous êtes le premier administrateur. Le lien marche une fois, pendant une heure. La même commande donne un nouveau mot de passe à qui a
+perdu le sien : choisissez le nom du compte existant. Il devient administrateur.
 
 Quand le control plane connaît [le fournisseur de votre entreprise](admin-api.md#authentification-unique), la page a aussi
 un bouton pour se connecter avec lui.
 
-Gardez le jeton d'administrateur pour les urgences : il n'appartient à personne, et le journal d'audit ne peut donc pas
-dire qui s'en est servi. Une session se termine au bout de 12 heures, ou quand vous fermez l'onglet.
+Quand le control plane a un jeton dans `SOAIG_ADMIN_TOKEN`, la page l'accepte aussi. Gardez-le pour les scripts : il n'appartient à
+personne, et le journal d'audit ne peut donc pas dire qui s'en est servi. Une session se termine au bout de 12 heures, ou quand vous fermez l'onglet.
 
 ## Se repérer
 

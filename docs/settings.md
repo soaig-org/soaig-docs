@@ -63,7 +63,7 @@ Give one of the first two.
 | Variable | Default | Meaning |
 | --- | --- | --- |
 | `SOAIG_DATABASE_URL` | **required** | Address of PostgreSQL |
-| `SOAIG_ADMIN_TOKEN` | **required** | First administrator token, 32 characters or more. Use it to [create the users](admin-api.md#users-and-roles) |
+| `SOAIG_ADMIN_TOKEN` | none | A token with every right, 32 characters or more, for scripts. People [create their account with a link](getting-started.md#2-create-your-account) |
 | `SOAIG_TLS_DIR` | `/etc/soaig/tls` | Folder of its certificates for the gateways |
 | `SOAIG_ADMIN_LISTEN` | `:8001` | Address and port of the Admin API and of the portal |
 | `SOAIG_SYNC_LISTEN` | `:8005` | Address and port for the gateways |

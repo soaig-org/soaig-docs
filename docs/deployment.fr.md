@@ -175,7 +175,20 @@ Le [chart Helm](https://github.com/soaig-org/soaig-charts/tree/main/charts/soaig
 - **PostgreSQL reste le vôtre** : le chart utilise une base existante, dans le cluster ou en dehors.
 - **L'Admin API reste à l'intérieur** : c'est un service privé du cluster.
 
+### L'essayer
+
+Une commande installe Soaig avec un PostgreSQL qui a un disque, mais ni sauvegarde ni réplique :
+
+```bash
+helm install soaig oci://registry-1.docker.io/ltoinel/soaig --namespace soaig --create-namespace \
+  --set controlPlane.database.trial=true
+```
+
+Helm affiche ensuite deux commandes : l'une ouvre le portail, l'autre donne le lien qui crée le premier administrateur.
+
 ### Installer le chart
+
+Pour une vraie installation, utilisez votre propre base.
 
 Le chart 0.5.0 installe la [version 0.7.0](changelog.md) de Soaig. Remplacez l'adresse par celle de votre base :
 
@@ -188,9 +201,8 @@ helm install soaig oci://registry-1.docker.io/ltoinel/soaig --namespace soaig \
   --set controlPlane.database.existingSecret=soaig-database
 ```
 
-Helm affiche ensuite comment joindre le portail et l'Admin API. Le chart a d'autres
-[exemples](https://github.com/soaig-org/soaig-charts/tree/main/examples) : HTTPS, quotas partagés et autoscaling, ou une base
-pour un essai.
+Helm affiche les deux mêmes commandes. Le chart a d'autres
+[exemples](https://github.com/soaig-org/soaig-charts/tree/main/examples) : HTTPS, quotas partagés et autoscaling.
 
 Pour passer à une nouvelle version, sauvegardez la base, puis suivez la [mise à jour du chart](https://github.com/soaig-org/soaig-charts/tree/main/charts/soaig#update), en anglais.
 Mettez à jour toutes les gateways, y compris celles hors du cluster, avant d'installer `waf`, `data-mapper` ou `pricing` depuis la

@@ -63,7 +63,7 @@ Donnez une des deux premières.
 | Variable | Par défaut | Sens |
 | --- | --- | --- |
 | `SOAIG_DATABASE_URL` | **obligatoire** | Adresse de PostgreSQL |
-| `SOAIG_ADMIN_TOKEN` | **obligatoire** | Premier jeton d'administrateur, 32 caractères ou plus. Il sert à [créer les utilisateurs](admin-api.md#utilisateurs-et-roles) |
+| `SOAIG_ADMIN_TOKEN` | aucun | Jeton avec tous les droits, 32 caractères ou plus, pour les scripts. Les personnes [créent leur compte avec un lien](getting-started.md#2-creer-votre-compte) |
 | `SOAIG_TLS_DIR` | `/etc/soaig/tls` | Dossier de ses certificats pour les gateways |
 | `SOAIG_ADMIN_LISTEN` | `:8001` | Adresse et port de l'Admin API et du portail |
 | `SOAIG_SYNC_LISTEN` | `:8005` | Adresse et port pour les gateways |
