@@ -76,7 +76,8 @@ plugins:
 ## Quand rien n'arrive
 
 - Le journal de la gateway dit pourquoi des logs sont perdus : `status 403` est une mauvaise clé, ou la clé d'un autre site.
-- `soaig_queue_dropped_total` les compte, par plugin.
+- `soaig_queue_dropped_total` les compte, par plugin. Quand le journal dit `the queue is full`, [envoyez des lots plus
+  grands](siem.md#avec-beaucoup-de-trafic).
 - `agent check openmetrics`, sur l'agent, montre les métriques qu'il lit.
 - Les gateways listent dans `/status` les secrets qui leur manquent.
 

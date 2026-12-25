@@ -70,6 +70,21 @@ the first start with this address is not sent.
 **What never leaves**: the bodies, the headers, the parameters and the keys of the requests, and the content of a change. The name that
 somebody typed to sign in is only sent when a user has it.
 
+## With a lot of traffic
+
+Each worker sends one batch at a time, and waits for the answer. What it can send in a second is the size of a batch divided by the
+time of an answer: with batches of 200 events, the default, and a product that answers in 100 ms, 2,000 events. What comes faster
+waits, then is lost: the requests never wait for it.
+
+A distant product, such as a cloud, answers slowly. If `soaig_queue_dropped_total` grows, send larger batches, in `siem` and in
+[`http-log`](plugins/observability.md#http-log):
+
+```yaml
+batch_size: 1000
+```
+
+The product must accept a body of 1 or 2 MB. Datadog takes 1,000 entries at most.
+
 ## When the SIEM is down
 
 - **The gateways** keep up to 10,000 events for each worker, in memory, for five minutes. They count what they lose in

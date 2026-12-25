@@ -104,7 +104,8 @@ This search gives the requests of each route, all gateways together:
 - `lua ssl certificate verify error` means that the gateway does not trust the certificate of Splunk.
 - The messages of Splunk name the indexes that do not exist. They also speak of a metric that is "not properly structured" when a
   gateway stops: the collector says so with an empty value, and nothing is lost.
-- `soaig_queue_dropped_total` counts them, by plugin.
+- `soaig_queue_dropped_total` counts them, by plugin. When the log says `the queue is full`, [send larger
+  batches](siem.md#with-a-lot-of-traffic).
 - The gateways list in `/status` the secrets that they miss.
 
 !!! note "What was tried"

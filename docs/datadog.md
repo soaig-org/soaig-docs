@@ -75,7 +75,8 @@ plugins:
 ## When nothing arrives
 
 - The log of the gateway says why logs were lost: `status 403` is a wrong key, or the key of another site.
-- `soaig_queue_dropped_total` counts them, by plugin.
+- `soaig_queue_dropped_total` counts them, by plugin. When the log says `the queue is full`, [send larger
+  batches](siem.md#with-a-lot-of-traffic).
 - `agent check openmetrics`, on the Agent, shows the metrics that it reads.
 - The gateways list in `/status` the secrets that they miss.
 

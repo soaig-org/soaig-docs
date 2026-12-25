@@ -71,6 +71,21 @@ sous `ocsf`.
 **Ce qui ne part jamais** : les corps, les en-têtes, les paramètres et les clés des requêtes, et le contenu d'un changement. Le nom que
 quelqu'un a tapé pour se connecter ne part que si un utilisateur le porte.
 
+## Avec beaucoup de trafic
+
+Chaque worker envoie un lot à la fois, et attend la réponse. Ce qu'il peut envoyer en une seconde est la taille d'un lot divisée par
+le temps d'une réponse : avec des lots de 200 événements, par défaut, et un produit qui répond en 100 ms, 2 000 événements. Ce qui
+arrive plus vite attend, puis est perdu : les requêtes n'attendent jamais.
+
+Un produit distant, comme un cloud, répond lentement. Si `soaig_queue_dropped_total` augmente, envoyez des lots plus grands, dans
+`siem` et dans [`http-log`](plugins/observability.md#http-log) :
+
+```yaml
+batch_size: 1000
+```
+
+Le produit doit accepter un corps de 1 ou 2 Mo. Datadog prend 1 000 entrées au maximum.
+
 ## Quand le SIEM est en panne
 
 - **Les gateways** gardent jusqu'à 10 000 événements par worker, en mémoire, pendant cinq minutes. Elles comptent ce qu'elles perdent
