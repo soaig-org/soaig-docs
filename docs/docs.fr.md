@@ -14,7 +14,7 @@ quand une fonction est seulement prévue.
 - Utiliser l'interface web : [Portail d'administration](portal.md)
 - Décrire vos API dans un fichier, et utiliser la ligne de commande : [Services et routes](configuration.md)
 - Changer la configuration depuis un script : [Admin API](admin-api.md)
-- Comprendre son fonctionnement : [Architecture](architecture.md)
+- Voir les éléments de Soaig sur un schéma, et leur fonctionnement : [Architecture](architecture.md)
 - Ouvrir une API aux agents IA : [AI Gateway et MCP](ai-gateway.md)
 - L'utiliser dans un chat : [Connecter ChatGPT, Claude et Gemini](connect-ai-apps.md)
 - Choisir où placer le control plane : [Déploiement](deployment.md)
