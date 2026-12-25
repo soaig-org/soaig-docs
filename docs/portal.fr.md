@@ -37,8 +37,8 @@ dire qui s'en est servi. Une session se termine au bout de 12 heures, ou quand v
 
 Le menu de gauche a trois parties :
 
-- **Flotte**, **Infrastructure**, **Clusters**, **Sécurité** et **Quotas** : les gateways, leur trafic, ce qu'elles servent, les
-  attaques qu'elles trouvent, et les tokens de LLM qu'elles comptent.
+- **Flotte**, **Infrastructure**, **Clusters**, **Sécurité** et **Budgets de tokens** : les gateways, leur trafic, ce qu'elles
+  servent, les attaques qu'elles trouvent, et les tokens de LLM qu'elles comptent.
 - **Workspace** : les API et leurs règles. La liste, en haut, change de workspace.
 - **Utilisateurs**, **Alertes par email**, **Marketplace** et **Journal d'audit** : qui peut faire quoi, qui est prévenu d'un problème,
   les plugins à installer, et qui a changé quoi. Seul un administrateur voit les trois premiers.
@@ -212,16 +212,16 @@ Le mode s'arrête seul après une heure, sauf si vous choisissez une autre duré
 refusées, et permet d'arrêter le mode ou de le prolonger d'une heure. Voyez le plugin
 [`under-attack`](plugins/security.md#under-attack).
 
-### Suivre les quotas de tokens
+### Suivre les budgets de tokens
 
-Quand le plugin [`token-budget`](plugins/ai.md#token-budget) limite les appels à vos modèles, la page **Quotas** montre ce que chaque
-consumer a consommé aujourd'hui ou ce mois-ci, ce qui lui reste, et quand le compte revient à zéro. Les plus proches de leur limite
+Quand le plugin [`token-budget`](plugins/ai.md#token-budget) limite les appels à vos modèles, la page **Budgets de tokens** montre ce
+que chaque consumer a consommé aujourd'hui ou ce mois-ci, ce qui lui reste, et quand le compte revient à zéro. Les plus proches de leur limite
 viennent en premier.
 
-<!-- screenshot: quotas | Les quotas de tokens des consumers : un est épuisé, un autre presque -->
+<!-- screenshot: quotas | Les budgets de tokens des consumers : un est épuisé, un autre presque -->
 
-**Bientôt épuisé** apparaît à partir de 80 % du quota, et **Épuisé** quand la gateway refuse les appels suivants. Pour donner plus de
-tokens à un consumer, choisissez le quota dans la dernière colonne. **Définir un quota** en crée un, pour tous ou pour un seul
+**Bientôt épuisé** apparaît à partir de 80 % du budget, et **Épuisé** quand la gateway refuse les appels suivants. Pour donner plus de
+tokens à un consumer, choisissez le budget dans la dernière colonne. **Définir un budget** en crée un, pour tous ou pour un seul
 consumer.
 
 Un consumer apparaît après son premier appel du jour ou du mois. Les jours et les mois passés ne sont pas gardés.
