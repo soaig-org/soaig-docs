@@ -51,10 +51,14 @@ Donnez une des deux premières.
 | Variable | Par défaut | Sens |
 | --- | --- | --- |
 | `SOAIG_WORKERS` | `auto` | [Processus de travail](operations.md#surveiller-la-charge), un par CPU. À régler quand le conteneur a une limite de CPU |
+| `SOAIG_WORKER_CONNECTIONS` | `16384` | Connexions que chaque worker peut tenir, avec les clients et avec vos API |
 | `SOAIG_UPSTREAM_KEEPALIVE` | `1024` | Connexions inactives vers vos API que chaque worker garde |
 | `SOAIG_MAX_BODY_SIZE` | `10m` | [Taille maximale d'une requête](operations.md#taille-maximale-des-requetes) pour un service sans limite à lui |
 | `SOAIG_BODY_SIZE_CEILING` | `100m` | Plus grande limite qu'un service peut avoir |
+| `SOAIG_COUNTERS_SIZE` | `64m` | Mémoire des compteurs, comme ceux des quotas |
+| `SOAIG_METRICS_SIZE` | `16m` | Mémoire des [métriques](plugins/observability.md#prometheus) |
 | `SOAIG_ACCESS_LOG` | `on` | Journal d'accès en JSON sur la sortie standard. `off` l'arrête |
+| `SOAIG_LOG_LEVEL` | `notice` | Messages les moins graves du journal d'erreurs : `debug`, `info`, `notice`, `warn`, `error` ou `crit` |
 
 ## Control plane
 
