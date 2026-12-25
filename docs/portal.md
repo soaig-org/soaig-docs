@@ -231,6 +231,9 @@ spent, and whether the calls are refused. Choose its name to change it.
 Group the costs by consumer, service, route or workspace, and choose a name to see each of its routes and prices. **Export as CSV** gives
 the month as a file for a spreadsheet. The past months stay available.
 
+When your models have [prices](plugins/traffic.md#token-prices), the table **Models** shows the tokens that each one read and wrote, and what they
+cost. A budget given to each user has a line for each of them, the closest to its end first.
+
 ### Change the JSON of an API
 
 The form of the plugin [`data-mapper`](plugins/transformation.md#data-mapper) tries your filter while you write it. Paste an example of

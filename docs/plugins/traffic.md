@@ -172,7 +172,7 @@ accept no `body`.
 
 <!-- plugin: pricing -->
 
-Use it to share the cost of an API between teams, or to know what a partner owes you.
+Use it to share the cost of an API or of a model between teams, or to know what a partner owes you.
 
 ```yaml
 plugins:
@@ -201,6 +201,33 @@ JSON or for a CSV file:
 curl -H "Authorization: Bearer $SOAIG_ADMIN_TOKEN" \
   "http://localhost:8001/v1/costs?month=2026-12&workspace=default&format=csv"
 ```
+
+### Price the tokens of your models { #token-prices }
+
+The calls that [`llm-proxy`](ai.md#llm-proxy) sends to a model cost what their tokens cost. Give the prices of your providers, for a
+million tokens. These are examples: copy yours, in the currency of your contract.
+
+```yaml
+plugins:
+  - name: price-of-ai
+    plugin: pricing
+    route: llm
+    config:
+      currency: USD
+      token_prices:
+        - { provider: openai, model: large-1, input: 2, cached_input: 0.2, output: 10 }
+        - { provider: anthropic, model: large-2, input: 3, cached_input: 0.3, cache_write: 3.75, output: 15 }
+        - { input: 5, output: 25 }
+```
+
+- `provider` is the service that answers, and `model` the name that this provider knows. After
+  [a fallback](../ai-gateway.md#when-a-provider-fails), the price is the one of the provider that answered.
+- The first line that fits applies. End with a line without provider and without model: it is the price of everything else. A model
+  that no line fits counts for 0, and the logs of the gateway name it once.
+- Without `cached_input` or `cache_write`, these tokens cost as much as the input.
+- `price` adds an amount for each call. An answer of [`llm-cache`](ai.md#llm-cache) costs nothing.
+
+Soaig comes with no price: check yours when a provider changes them.
 
 ### Set a budget { #cost-budget }
 
@@ -233,6 +260,42 @@ To let the calls pass before the end of the month, raise the budget or choose `a
 - When the control plane is down, each gateway goes on with the last total that it received and its own calls.
 - An answer that comes from a cache or from `mock` costs nothing, and still passes.
 
+### Give each user a budget { #consumer-budget }
+
+Give each user a consumer and a key, then say in `consumer_budget` what each of them may spend in a month:
+
+```yaml
+plugins:
+  - name: price-of-ai
+    plugin: pricing
+    route: llm
+    config:
+      currency: USD
+      token_prices: [{ input: 5, output: 25 }]
+      consumer_budget: 20
+      over_budget: block
+  - name: more-for-ann
+    plugin: pricing
+    route: llm
+    consumer: ann
+    config:
+      currency: USD
+      token_prices: [{ input: 5, output: 25 }]
+      budget: 100
+      over_budget: block
+```
+
+Here, each consumer may spend 20 USD, and `ann` 100. A plugin for one consumer replaces `consumer_budget` when it has the same route or
+service, and a budget. It also replaces the prices: repeat them. Add `budget` to the first plugin to limit all the consumers together.
+
+- The cost of a call is only known after the answer. The last call of a user may go over the budget, and the next one is refused.
+- The calls without consumer share one budget.
+- Only the calls that `llm-proxy` serves have the price of their tokens. The ones that a plugin makes to a model by itself do not count.
+- Update your gateways before you use it: an older one does not count the tokens, and does not limit each consumer.
+
+To limit an amount of tokens instead of an amount of money, see [`token-budget`](ai.md#token-budget). It always refuses the calls over its
+limit, when `pricing` only warns unless you choose `block`. A user may have both.
+
 ### What the figures are worth
 
 It is an estimate, not an invoice:
@@ -240,6 +303,8 @@ It is an estimate, not an invoice:
 - A gateway reports every 10 seconds, and once more when it stops. One that is killed loses the calls that it had not reported.
 - A new price applies to the next calls. The month then has one line for each price.
 - Months are in UTC, and nothing is rounded.
+- A model has one price for each kind of token. A provider that has others, for long prompts or for images, bills another amount.
+- When a client leaves in the middle of an answer, the provider may not say what it consumed. The gateway then counts an estimate.
 - The costs stay when you delete a consumer, a route or a service. They go away with their workspace.
 
 The plugin needs the control plane. In standalone mode, only `block` works: each gateway counts alone, since its start.
