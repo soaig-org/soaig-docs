@@ -1,0 +1,92 @@
+<svg class="soaig-diagram soaig-diagram--large" viewBox="0 0 520 700" role="img" aria-label="{{The portal, soaigctl and scripts talk to the control plane, on port 8001. It holds the admin portal, the Admin API and the sync server, and only it reaches PostgreSQL. The agent of each gateway opens a gRPC connection to port 8005, receives the signed snapshot and keeps it on disk. In the gateway, a request goes through the router, the plugins and the balancer, from the clients to your APIs. Single sign-on, Redis, Prometheus, OpenTelemetry and a receiver of logs are optional.|Le portail, soaigctl et les scripts parlent au control plane, sur le port 8001. Il contient le portail d’admin, l’Admin API et le serveur de synchronisation, et lui seul joint PostgreSQL. L’agent de chaque gateway ouvre une connexion gRPC vers le port 8005, reçoit le snapshot signé et le garde sur disque. Dans la gateway, une requête passe par le routeur, les plugins et le répartiteur, des clients à vos API. L’authentification unique, Redis, Prometheus, OpenTelemetry et un récepteur de journaux sont optionnels.}}">
+  <text class="sd-zone" x="4" y="16">Administration</text>
+  <rect class="sd-box" x="12" y="28" width="114" height="50" rx="10"/>
+  <text class="sd-t" x="69" y="50">{{Your team|Votre équipe}}</text>
+  <text class="sd-s" x="69" y="68">{{browser|navigateur}}</text>
+  <rect class="sd-box" x="132" y="28" width="114" height="50" rx="10"/>
+  <text class="sd-t" x="189" y="50">soaigctl</text>
+  <text class="sd-s" x="189" y="68">{{files, CI|fichiers, CI}}</text>
+  <rect class="sd-box sd-next" x="252" y="28" width="114" height="50" rx="10"/>
+  <text class="sd-t" x="309" y="50">SSO</text>
+  <text class="sd-s" x="309" y="68">OpenID Connect</text>
+  <rect class="sd-box" x="4" y="112" width="370" height="102" rx="14"/>
+  <path class="sd-line" d="M69 78V156"/>
+  <path class="sd-line" d="M189 78V156"/>
+  <path class="sd-line sd-next" d="M309 78V112"/>
+  <text class="sd-s" x="129" y="100">port 8001</text>
+  <text class="sd-t" x="129" y="140">Control plane</text>
+  <text class="sd-s" x="309" y="140">Go</text>
+  <rect class="sd-part" x="16" y="156" width="106" height="46" rx="8"/>
+  <text x="69" y="184">{{Admin portal|Portail d’admin}}</text>
+  <rect class="sd-part" x="136" y="156" width="106" height="46" rx="8"/>
+  <text x="189" y="184">Admin API</text>
+  <rect class="sd-part" x="256" y="156" width="106" height="46" rx="8"/>
+  <text x="309" y="184">{{Sync server|Synchro}}</text>
+  <path class="sd-line" d="M374 163H400"/>
+  <rect class="sd-box" x="400" y="135" width="116" height="56" rx="10"/>
+  <text class="sd-t" x="458" y="160">PostgreSQL</text>
+  <text class="sd-s" x="458" y="178">configuration</text>
+  <path class="sd-sep" d="M4 280H516"/>
+  <text class="sd-zone" x="4" y="302">{{Traffic|Trafic}}</text>
+  <rect class="sd-fleet" x="136" y="332" width="272" height="236" rx="14"/>
+  <path class="sd-line sd-next" d="M210 556C210 590 62 574 62 606"/>
+  <path class="sd-line sd-next" d="M243 556C243 590 194 574 194 606"/>
+  <path class="sd-line sd-next" d="M276 556C276 590 326 574 326 606"/>
+  <path class="sd-line sd-next" d="M309 556C309 590 458 574 458 606"/>
+  <path class="sd-line" d="M396 463C412 463 408 433 424 433"/>
+  <path class="sd-line" d="M396 463C412 463 408 499 424 499"/>
+  <path class="sd-line" d="M96 463H124"/>
+  <rect class="sd-gate" x="124" y="320" width="272" height="236" rx="14"/>
+  <g class="sd-logo" transform="translate(136 330) scale(0.117188)">{{logo}}</g>
+  <text class="sd-t sd-start" x="174" y="351">Gateway</text>
+  <text class="sd-light sd-start" x="138" y="420">OpenResty</text>
+  <path class="sd-line sd-config" d="M309 202V322"/>
+  <path class="sd-head" d="M302 322L309 332L316 322Z"/>
+  <text class="sd-s sd-start" x="321" y="240">{{Signed snapshot|Snapshot signé}}</text>
+  <text class="sd-s sd-start" x="321" y="258">gRPC, mTLS, port 8005</text>
+  <path class="sd-line sd-config" d="M309 366V382"/>
+  <path class="sd-line sd-config" d="M309 416V432"/>
+  <rect class="sd-frame" x="130" y="432" width="260" height="62" rx="10"/>
+  <rect class="sd-chip" x="246" y="332" width="138" height="34" rx="8"/>
+  <text x="315" y="354">soaig-agent</text>
+  <rect class="sd-chip" x="246" y="382" width="138" height="34" rx="8"/>
+  <text x="315" y="404">{{Snapshot on disk|Snapshot sur disque}}</text>
+  <path class="sd-line" d="M124 463H396"/>
+  <path class="sd-dot" d="M96 463H396"/>
+  <path class="sd-line sd-next" d="M260 494V506"/>
+  <rect class="sd-chip" x="136" y="443" width="76" height="40" rx="8"/>
+  <text x="174" y="468">{{Router|Routeur}}</text>
+  <rect class="sd-chip" x="222" y="443" width="76" height="40" rx="8"/>
+  <text x="260" y="468">Plugins</text>
+  <rect class="sd-chip" x="308" y="443" width="76" height="40" rx="8"/>
+  <text x="346" y="468">{{Balancer|Répartiteur}}</text>
+  <rect class="sd-chip" x="136" y="506" width="248" height="38" rx="8"/>
+  <text x="260" y="529">{{Rust engines: WAF, data-mapper|Moteurs Rust : WAF, data-mapper}}</text>
+  <rect class="sd-box" x="4" y="436" width="92" height="54" rx="10"/>
+  <text class="sd-t" x="50" y="468">Clients</text>
+  <text class="sd-s" x="50" y="512">8000, 8443</text>
+  <rect class="sd-box" x="424" y="408" width="92" height="50" rx="10"/>
+  <text class="sd-t" x="470" y="430">{{Your APIs|Vos API}}</text>
+  <text class="sd-s" x="470" y="448">HTTP, gRPC</text>
+  <rect class="sd-box" x="424" y="474" width="92" height="50" rx="10"/>
+  <text class="sd-t" x="470" y="496">LLM</text>
+  <text class="sd-s" x="470" y="514">{{providers|fournisseurs}}</text>
+  <rect class="sd-box sd-next" x="4" y="606" width="116" height="50" rx="10"/>
+  <text class="sd-t" x="62" y="628">Quotas</text>
+  <text class="sd-s" x="62" y="646">Redis, Valkey</text>
+  <rect class="sd-box sd-next" x="136" y="606" width="116" height="50" rx="10"/>
+  <text class="sd-t" x="194" y="628">{{Metrics|Métriques}}</text>
+  <text class="sd-s" x="194" y="646">Prometheus</text>
+  <rect class="sd-box sd-next" x="268" y="606" width="116" height="50" rx="10"/>
+  <text class="sd-t" x="326" y="628">Traces</text>
+  <text class="sd-s" x="326" y="646">OpenTelemetry</text>
+  <rect class="sd-box sd-next" x="400" y="606" width="116" height="50" rx="10"/>
+  <text class="sd-t" x="458" y="628">{{Logs|Journaux}}</text>
+  <text class="sd-s" x="458" y="646">HTTP, Fluent Bit</text>
+  <path class="sd-line" d="M4 684H32"/>
+  <text class="sd-s sd-start" x="40" y="689">{{Requests|Requêtes}}</text>
+  <path class="sd-line sd-config" d="M180 684H208"/>
+  <text class="sd-s sd-start" x="216" y="689">Configuration</text>
+  <path class="sd-line sd-next" d="M368 684H396"/>
+  <text class="sd-s sd-start" x="404" y="689">{{Optional|Optionnel}}</text>
+</svg>

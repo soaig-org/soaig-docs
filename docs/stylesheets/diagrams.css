@@ -20,6 +20,8 @@
   margin: 0 auto;
 }
 
+.md-typeset .soaig-diagram--large { max-width: 36rem; }
+
 .md-content__inner > .soaig-diagram {
   margin: 1.4rem auto;
 }
@@ -46,13 +48,15 @@
   filter: drop-shadow(0 0 10px rgb(124 98 255 / 55%));
 }
 .sd-fleet { fill: var(--md-default-bg-color); stroke: var(--soaig-orange); stroke-dasharray: 3 4; }
+.sd-part { fill: var(--soaig-tint); stroke: var(--soaig-line); }
+.sd-frame { fill: none; stroke: #6A74AE; }
 .sd-chip { fill: #262B52; }
 .sd-chip.sd-bad { fill: #F9DCD3; }
 .sd-logo { color: #FFFFFF; }
 
 /* Text on the navy of the gateway */
 .soaig-diagram :is(.sd-gate, .sd-chip:not(.sd-bad), .sd-logo) + text,
-.soaig-diagram .sd-code { fill: #FFFFFF; }
+.soaig-diagram :is(.sd-code, .sd-light) { fill: #FFFFFF; }
 .soaig-diagram .sd-bad + text { fill: #7A2410; }
 .soaig-diagram .sd-code.sd-off { fill: #B9BFDD; }
 

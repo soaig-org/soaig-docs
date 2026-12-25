@@ -18,6 +18,28 @@ la configuration, et lui seul touche à la base de données.
 | Control plane | Go, PostgreSQL | Vérifie et garde la configuration, sert l'Admin API |
 | Portail d'admin | Application web | Client de l'Admin API, embarqué dans le control plane |
 
+Voici ce qui tourne dans chaque conteneur, et ce que vous pouvez brancher autour. Le control plane alimente
+autant de gateways que nécessaire. Les cadres en pointillés sont [optionnels](integrations.md).
+
+<!-- diagram: components -->
+
+Une gateway peut aussi [tourner seule](integrations.md#ce-quil-faut-vraiment-a-soaig), avec un fichier de configuration : elle n'a alors
+besoin de rien de la moitié haute.
+
+### Les connexions à ouvrir
+
+| De | Vers | Port | Protocole |
+| --- | --- | --- | --- |
+| Vos clients | Gateway | 8000, 8443 | HTTP, HTTPS |
+| Navigateur, `soaigctl`, scripts | Control plane | 8001 | HTTP |
+| Agent de la gateway | Control plane | 8005 | gRPC sur mTLS |
+| Control plane | PostgreSQL | 5432 | PostgreSQL |
+| Prometheus | Gateway | 8100 | HTTP |
+
+Ce sont les ports par défaut, et les [réglages](settings.md) les changent. Seuls 8000 et 8443 sont faits pour internet. Gardez 8001 et
+8100 privés. L'agent ouvre la connexion vers le control plane, qui n'appelle jamais une gateway : une gateway n'a pas de port à ouvrir
+pour son administration.
+
 ## Léger par choix
 
 La légèreté est la première règle de Soaig, et elle décide de ce qui entre dans le code :

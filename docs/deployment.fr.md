@@ -177,10 +177,7 @@ Le [chart Helm](https://github.com/soaig-org/soaig-charts/tree/main/charts/soaig
 
 ### Installer le chart
 
-!!! note "Le chart installe la version 0.6.0"
-    Ce qui est arrivé avec la [version 0.7.0](changelog.md) n'est pas encore dans le chart.
-
-Remplacez l'adresse par celle de votre base :
+Le chart 0.5.0 installe la [version 0.7.0](changelog.md) de Soaig. Remplacez l'adresse par celle de votre base :
 
 ```bash
 kubectl create namespace soaig
@@ -196,6 +193,8 @@ Helm affiche ensuite comment joindre le portail et l'Admin API. Le chart a d'aut
 pour un essai.
 
 Pour passer à une nouvelle version, sauvegardez la base, puis suivez la [mise à jour du chart](https://github.com/soaig-org/soaig-charts/tree/main/charts/soaig#update), en anglais.
+Mettez à jour toutes les gateways, y compris celles hors du cluster, avant d'installer `waf`, `data-mapper` ou `pricing` depuis la
+[marketplace](marketplace.md#installer-un-plugin) : leurs versions demandent Soaig 0.7.0.
 
 !!! warning "Gardez l'autorité des certificats"
     `helm uninstall` laisse le secret `soaig-authority`. Sauvegardez-le avec la base : une nouvelle installation sur la

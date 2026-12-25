@@ -14,7 +14,7 @@ feature is only planned.
 - Use the web interface: [Admin portal](portal.md)
 - Describe your APIs in a file, and use the command line: [Services and routes](configuration.md)
 - Change the configuration from a script: [Admin API](admin-api.md)
-- Understand how it works: [Architecture](architecture.md)
+- See the parts of Soaig on a diagram, and how they work: [Architecture](architecture.md)
 - Open an API to AI agents: [AI gateway and MCP](ai-gateway.md)
 - Use it in a chat: [Connect ChatGPT, Claude and Gemini](connect-ai-apps.md)
 - Choose where to run the control plane: [Deployment](deployment.md)
