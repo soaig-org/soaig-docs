@@ -52,13 +52,15 @@ liste seulement les changements.
 
 ## Utilisateurs et rôles
 
-Chaque personne reçoit un compte, avec un rôle dans chaque workspace. Le rôle du workspace `*` vaut pour tous.
+Chaque personne reçoit un compte, avec un rôle dans chaque workspace. Le rôle du workspace `*` vaut pour tous, y
+compris les prochains, et celui d'un workspace l'y remplace.
 
 | Qui | Ce que la personne peut faire |
 | --- | --- |
 | Administrateur | Tout : les utilisateurs, les workspaces et chaque configuration |
 | `editor` | Changer la configuration d'un workspace |
 | `viewer` | La lire |
+| `none` | Rien. Ce rôle ferme un workspace que celui de `*` ouvre |
 
 Le jeton d'administrateur crée le premier compte. Le journal d'audit dit ensuite qui a changé quoi, avec le contenu
 avant et après :
@@ -147,6 +149,19 @@ curl -X PUT http://localhost:8001/v1/workspaces/default \
 
 Pour choisir ce qu'une gateway charge, quel que soit le workspace, utilisez [`SOAIG_PLUGINS`](architecture.md#leger-par-choix).
 
+## Dire qui est responsable d'un workspace
+
+Un administrateur nomme un utilisateur, que les membres du workspace peuvent contacter :
+
+```bash
+curl -X PUT http://localhost:8001/v1/workspaces/default \
+  -H "Authorization: Bearer $SOAIG_ADMIN_TOKEN" \
+  -d '{"manager": "ada"}'
+```
+
+Toutes les personnes qui peuvent lire le workspace reçoivent son nom et son adresse e-mail dans `manager_profile`. Cela ne lui donne aucun
+droit. `null` retire le responsable, comme la suppression de cet utilisateur.
+
 ## Vérifiée avant d'être enregistrée
 
 Un changement est vérifié dans son ensemble. Une configuration qu'une gateway ne pourrait pas exécuter est
@@ -165,6 +180,7 @@ gateways appliquent en quelques secondes.
 | `GET /v1/findings` | Ce que le [pare-feu](waf.md) a trouvé depuis un jour |
 | `GET /v1/bans` | Les adresses que le plugin [`ban`](plugins/security.md#ban) refuse |
 | `GET /v1/problems` | Les [problèmes](monitoring.md) que la surveillance a trouvés |
+| `GET /v1/cost-budgets` | Ce qui est dépensé ce mois-ci des [budgets de vos API](plugins/traffic.md#cost-budget) |
 | `GET /v1/traffic/countries` | Combien de requêtes sont venues de chaque pays depuis une heure, avec le plugin [geoip](plugins/security.md#geoip) |
 | `GET /v1/snapshot` | La version de la configuration active |
 | `GET /v1/plugins` | Les plugins disponibles et le schéma de leur configuration |

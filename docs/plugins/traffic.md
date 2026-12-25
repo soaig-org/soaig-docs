@@ -202,6 +202,39 @@ curl -H "Authorization: Bearer $SOAIG_ADMIN_TOKEN" \
   "http://localhost:8001/v1/costs?month=2026-12&workspace=default&format=csv"
 ```
 
+### Set a budget { #cost-budget }
+
+Some APIs are expensive. Give one a budget for the month, and choose what happens when it is spent:
+
+```yaml
+plugins:
+  - name: price-of-maps
+    plugin: pricing
+    service: maps
+    config: { price: 0.005, currency: EUR, budget: 200, over_budget: block, alert_at: 0.8 }
+```
+
+| `over_budget` | Once the budget is spent |
+| --- | --- |
+| `alert`, the default | The calls still pass |
+| `block` | The gateways answer 429 with the code `budget_exceeded` until the next month, and your service receives nothing |
+
+Soaig warns you when the part `alert_at` of the budget is spent, then when all of it is. With a mail server, the
+warnings [leave by email](../monitoring.md#receive-an-email).
+
+The budget covers what the plugin covers: a service, a route, a consumer or the whole workspace. Every call there counts, even
+when another setting gives it another price. To limit an API and one of its consumers, use two plugins.
+
+To let the calls pass before the end of the month, raise the budget or choose `alert`. The gateways follow within seconds.
+
+- Counting takes [5 to 6% of the throughput](../performance.md#version-070-is-as-fast-as-060) of the gateway, for the calls that a budget covers.
+- One gateway goes over the budget by the price of one call at most. Several gateways tell each other what they spent every 10
+  seconds, and may go over it by what they spend meanwhile.
+- When the control plane is down, each gateway goes on with the last total that it received and its own calls.
+- An answer that comes from a cache or from `mock` costs nothing, and still passes.
+
+### What the figures are worth
+
 It is an estimate, not an invoice:
 
 - A gateway reports every 10 seconds, and once more when it stops. One that is killed loses the calls that it had not reported.
@@ -209,4 +242,4 @@ It is an estimate, not an invoice:
 - Months are in UTC, and nothing is rounded.
 - The costs stay when you delete a consumer, a route or a service. They go away with their workspace.
 
-The plugin needs the control plane, and has no effect in standalone mode.
+The plugin needs the control plane. In standalone mode, only `block` works: each gateway counts alone, since its start.

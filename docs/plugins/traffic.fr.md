@@ -206,6 +206,39 @@ curl -H "Authorization: Bearer $SOAIG_ADMIN_TOKEN" \
   "http://localhost:8001/v1/costs?month=2026-12&workspace=default&format=csv"
 ```
 
+### Fixer un budget { #cost-budget }
+
+Certaines API coûtent cher. Donnez-leur un budget pour le mois, et choisissez ce qui se passe quand il est dépensé :
+
+```yaml
+plugins:
+  - name: price-of-maps
+    plugin: pricing
+    service: maps
+    config: { price: 0.005, currency: EUR, budget: 200, over_budget: block, alert_at: 0.8 }
+```
+
+| `over_budget` | Une fois le budget dépensé |
+| --- | --- |
+| `alert`, par défaut | Les appels passent encore |
+| `block` | Les gateways répondent 429 avec le code `budget_exceeded` jusqu'au mois suivant, et votre service ne reçoit rien |
+
+Soaig vous prévient quand la part `alert_at` du budget est dépensée, puis quand il l'est en entier. Avec un serveur de messagerie, les
+alertes [partent par e-mail](../monitoring.md#recevoir-un-e-mail).
+
+Le budget couvre ce que couvre le plugin : un service, une route, un consumer ou tout le workspace. Chaque appel y compte, même
+quand un autre réglage lui donne un autre prix. Pour limiter une API et l'un de ses consumers, utilisez deux plugins.
+
+Pour laisser passer les appels avant la fin du mois, augmentez le budget ou choisissez `alert`. Les gateways suivent en quelques secondes.
+
+- Le comptage prend [5 à 6 % du débit](../performance.md#la-version-070-est-aussi-rapide-que-la-060) de la gateway, pour les appels que couvre un budget.
+- Une gateway dépasse le budget du prix d'un appel au plus. Plusieurs gateways se disent ce qu'elles ont dépensé toutes les 10
+  secondes, et peuvent le dépasser de ce qu'elles dépensent entre-temps.
+- Quand le control plane est arrêté, chaque gateway continue avec le dernier total reçu et ses propres appels.
+- Une réponse qui vient d'un cache ou de `mock` ne coûte rien, et passe encore.
+
+### Ce que valent les chiffres
+
 C'est une estimation, pas une facture :
 
 - Une gateway envoie ses comptes toutes les 10 secondes, et une dernière fois quand elle s'arrête. Une gateway tuée perd les appels
@@ -214,4 +247,4 @@ C'est une estimation, pas une facture :
 - Les mois sont en UTC, et rien n'est arrondi.
 - Les coûts restent quand vous supprimez un consumer, une route ou un service. Ils partent avec leur workspace.
 
-Le plugin a besoin du control plane, et n'a aucun effet en mode autonome.
+Le plugin a besoin du control plane. En mode autonome, seul `block` fonctionne : chaque gateway compte de son côté, depuis son démarrage.

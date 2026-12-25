@@ -65,7 +65,7 @@ docker run -d --name soaig-control-plane --restart unless-stopped \
   -p 8005:8005 -p 127.0.0.1:8001:8001 \
   -e SOAIG_DATABASE_URL -e SOAIG_ADMIN_TOKEN \
   -v "$PWD/certs/control-plane:/etc/soaig/tls:ro" \
-  ltoinel/soaig-control-plane:0.6.0
+  ltoinel/soaig-control-plane:0.7.0
 ```
 
 !!! warning "Gardez l'Admin API privée"
@@ -82,7 +82,7 @@ sudo chown -R 65532:65532 orders-1
 docker run -d --name soaig-gateway --restart unless-stopped -p 8000:8000 \
   -e SOAIG_CONTROL_PLANE=soaig.example.com:8005 \
   -v "$PWD/orders-1:/etc/soaig/tls:ro" -v soaig-state:/var/lib/soaig \
-  ltoinel/soaig-gateway:0.6.0
+  ltoinel/soaig-gateway:0.7.0
 ```
 
 Le volume garde la dernière configuration : la gateway peut redémarrer même si le control plane est arrêté.
@@ -117,7 +117,7 @@ sudo chown -R 65532:65532 payments
 docker run -d --name soaig-gateway --restart unless-stopped -p 8000:8000 \
   -e SOAIG_CONTROL_PLANE=soaig.example.com:8005 -e SOAIG_CLUSTER=payments \
   -v "$PWD/payments:/etc/soaig/tls:ro" -v soaig-state:/var/lib/soaig \
-  ltoinel/soaig-gateway:0.6.0
+  ltoinel/soaig-gateway:0.7.0
 ```
 
 La gateway reçoit le contenu de ses workspaces et rien d'autre. Le certificat prouve le nom : un projet ne peut donc pas
@@ -143,6 +143,8 @@ nécessaire : la gateway est coupée en moins de 20 secondes, et ne reçoit plus
 - Les gateways d'un cluster partagent leur certificat : elles sont révoquées ensemble.
 - Pour remplacer la gateway sous le même nom, émettez un nouveau certificat : `soaigctl certs --dir certs --data-plane orders-1`.
 - Avec votre propre autorité, mettez sa liste de certificats révoqués (CRL, en PEM) dans ce fichier.
+- Avec le chart Helm, le fichier va dans son secret : suivez [Refuse a
+  project](https://github.com/soaig-org/soaig-charts/tree/main/charts/soaig#refuse-a-project), en anglais.
 - Dans Kubernetes, une gateway qui prouve son cluster avec un compte de service n'a pas de certificat : supprimez son pod, ou
   retirez le compte du cluster.
 
@@ -175,8 +177,8 @@ Le [chart Helm](https://github.com/soaig-org/soaig-charts/tree/main/charts/soaig
 
 ### Installer le chart
 
-!!! note "Le chart installe la version 0.4.0"
-    Les plugins et les réglages arrivés avec la version 0.5.0 ne sont pas encore dans le chart.
+!!! note "Le chart installe la version 0.6.0"
+    Ce qui est arrivé avec la [version 0.7.0](changelog.md) n'est pas encore dans le chart.
 
 Remplacez l'adresse par celle de votre base :
 

@@ -40,7 +40,7 @@ pas qui appelle.
 
 Cet ordre convient à la plupart des API. Depuis la version 0.5.0, vous pouvez donner une autre place à un plugin, avec une `priority` de 1 à
 10000 : la plus haute passe en premier. `GET /v1/plugins` donne le nombre habituel de chacun, comme 1000 pour `key-auth` et 900
-pour `rate-limiting`. Dans le portail, glissez le plugin dans l'onglet **Plugins** d'une route, d'un service ou d'un workspace.
+pour `rate-limiting`. Dans le portail, glissez le plugin dans l'onglet **Plugins** d'une route, d'un service ou d'un workspace. Le champ **Priorité** vide de son formulaire montre ce nombre.
 
 Ce quota passe avant l'authentification. Il ralentit aussi ceux qui essaient des clés au hasard :
 

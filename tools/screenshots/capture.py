@@ -32,7 +32,7 @@ from pathlib import Path
 from PIL import Image
 from playwright.sync_api import expect, sync_playwright
 
-VERSION = "0.6.0"
+VERSION = "0.7.0"
 HERE = Path(__file__).parent
 IMAGES = HERE.parents[1] / "docs/assets/portal"
 ADMIN_API = "http://localhost:18001"
@@ -124,6 +124,7 @@ def fill():
         call("POST", "/v1/users", {"name": name, "password": PASSWORDS[name], **profile, **person})
 
     camille, lucas = sign_in("camille"), sign_in("lucas")
+    call("PUT", f"/v1/workspaces/{WORKSPACE}", {"manager": "lucas"}, camille)
     shop = f"/v1/workspaces/{WORKSPACE}"
     call("PUT", f"{shop}/config", (HERE / "shop.yaml").read_text(), camille)
     keys = {
@@ -221,6 +222,12 @@ def route(page):
     open_path(page, f"w/{WORKSPACE}/routes/orders")
 
 
+def code(page):
+    route(page)
+    page.get_by_role("button", name="Code", exact=True).click()
+    page.get_by_role("dialog").locator("pre").wait_for()
+
+
 def order(page):
     open_path(page, f"w/{WORKSPACE}/routes/orders?tab=plugins")
     page.locator("main li, main tbody tr").first.wait_for()
@@ -309,6 +316,11 @@ def workspace(page):
     page.get_by_role("radio").last.check()
 
 
+def manager(page):
+    open_path(page, f"workspaces/{WORKSPACE}?tab=manager")
+    page.locator("main select").wait_for()
+
+
 def mapper(page):
     open_path(page, f"w/{WORKSPACE}/plugins/+new?plugin=data-mapper")
     page.get_by_role("checkbox", name=re.compile("^(Request|Requête)")).check()
@@ -329,7 +341,7 @@ def agents(page):
 
 
 def user(page):
-    open_path(page, "users/lucas")
+    open_path(page, "users/lucas?tab=role")
 
 
 def account(page):
@@ -352,6 +364,7 @@ SCREENS = {
     "palette": palette,
     "service": new_service,
     "route": route,
+    "code": code,
     "order": order,
     "plugins": plugins,
     "quota": quota,
@@ -365,6 +378,7 @@ SCREENS = {
     "costs": costs,
     "countries": countries,
     "workspace": workspace,
+    "manager": manager,
     "status-page": status_page,
     "marketplace": marketplace,
     "alerts": alerts,
@@ -410,7 +424,7 @@ def capture_screens(pages, names):
         for (language, scheme), page in pages.items():
             SCREENS[name](page)
             if name != "sign-in":
-                page.locator(".configuration-state[data-complete=true]").wait_for()
+                page.locator(".sidebar .version").wait_for()
             save(page, name, language, scheme)
 
 

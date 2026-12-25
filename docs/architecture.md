@@ -30,7 +30,7 @@ Being light is the first rule of Soaig, and it decides what enters the code:
 - **Your own list.** `SOAIG_PLUGINS=key-auth,rate-limiting` limits a gateway to these plugins. It refuses a configuration that
   uses another one. An administrator can also [choose the plugins of each workspace](admin-api.md#choose-the-plugins-of-a-workspace).
 
-| Measured on version 0.6.0 | |
+| Measured on version 0.7.0 | |
 | --- | --- |
 | Image of the gateway, to download | 44 MB, about half of version 0.4.0 |
 | Image of the control plane with the portal, to download | 11 MB |

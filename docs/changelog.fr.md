@@ -8,6 +8,32 @@ description: "Chaque version de Soaig, la gateway API et IA open source, avec sa
 Ce qu'apporte chaque version de Soaig, la plus récente en premier. Avant de mettre à jour, lisez
 [ce qu'il faut vérifier](operations.md#mettre-a-jour). Pour connaître la suite, voyez la [feuille de route](roadmap.md).
 
+## 0.7.0
+
+*25 décembre 2026.* Vous donnez un budget mensuel à une API, vous dites qui contacter pour un workspace, et le portail a un nouveau thème clair.
+
+**Nouveau**
+
+- **[Budget d'une API](plugins/traffic.md#cost-budget)** : une fois dépensé, Soaig vous prévient ou refuse les appels jusqu'au mois suivant.
+- **[Responsable d'un workspace](portal.md#choisir-qui-contacter)** : chacun voit à qui s'adresser, avec un bouton pour lui écrire.
+- **[Droits par workspace](portal.md#utilisateurs-et-roles)** : choisis dans un seul onglet, sur la page d'un utilisateur. Vous pouvez
+  fermer un workspace à quelqu'un qui voit tous les autres.
+- **Portail** : un thème clair qui l'est partout, le YAML et la commande `curl` derrière un bouton **Code**, les clusters à côté de
+  l'infrastructure dans le menu, et la priorité habituelle de chaque plugin dans son formulaire.
+- **Accessibilité** : le portail en dit plus aux lecteurs d'écran, et garde le focus du clavier.
+
+**À changer**
+
+- `fallbacks` de `llm-proxy` est déprécié et disparaît dans la version 1.0. [Utilisez
+  `providers`](ai-gateway.md#quand-un-fournisseur-est-en-panne).
+- Quelques points [à vérifier avant la mise à jour](operations.md#mettre-a-jour), surtout si vous avez écrit vos propres plugins.
+
+**Plus léger**
+
+- La gateway arrête le moteur du WAF et celui de `data-mapper` quand plus rien ne les utilise.
+
+[Toutes les notes de la 0.7.0, en anglais](https://github.com/soaig-org/soaig-core/releases/tag/v0.7.0)
+
 ## 0.6.0
 
 *24 décembre 2026.* Vous installez des plugins depuis le portail, vous tenez pendant une attaque, et vous montrez l'état de vos API à vos

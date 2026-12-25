@@ -51,13 +51,15 @@ the changes.
 
 ## Users and roles
 
-Each person gets an account, with a role in each workspace. The role of the workspace `*` applies to all of them.
+Each person gets an account, with a role in each workspace. The role of the workspace `*` applies to all of them, the
+next ones included, and the role of a workspace replaces it there.
 
 | Who | What they can do |
 | --- | --- |
 | Administrator | Everything: users, workspaces and every configuration |
 | `editor` | Change the configuration of a workspace |
 | `viewer` | Read it |
+| `none` | Nothing. It closes a workspace that the role of `*` opens |
 
 The administrator token creates the first account. The audit log then tells who changed what, with the content before
 and after:
@@ -145,6 +147,19 @@ curl -X PUT http://localhost:8001/v1/workspaces/default \
 
 To choose what a gateway loads, whatever the workspace, use [`SOAIG_PLUGINS`](architecture.md#small-on-purpose).
 
+## Say who manages a workspace
+
+An administrator names one user, whom the members of the workspace may contact:
+
+```bash
+curl -X PUT http://localhost:8001/v1/workspaces/default \
+  -H "Authorization: Bearer $SOAIG_ADMIN_TOKEN" \
+  -d '{"manager": "ada"}'
+```
+
+Everyone who may read the workspace gets their name and their email address in `manager_profile`. This gives them no right. `null` removes
+the manager, and so does deleting the user.
+
 ## Checked before it is saved
 
 A change is checked as a whole. A configuration that a gateway could not run is refused, with the list of
@@ -162,6 +177,7 @@ its problems. An accepted one publishes a new version, which the gateways apply 
 | `GET /v1/findings` | What the [firewall](waf.md) found in the last day |
 | `GET /v1/bans` | The addresses that the plugin [`ban`](plugins/security.md#ban) refuses |
 | `GET /v1/problems` | The [problems](monitoring.md) that the monitoring found |
+| `GET /v1/cost-budgets` | What is spent this month of the [budgets of your APIs](plugins/traffic.md#cost-budget) |
 | `GET /v1/traffic/countries` | How many requests came from each country in the last hour, with the plugin [geoip](plugins/security.md#geoip) |
 | `GET /v1/snapshot` | The version of the active configuration |
 | `GET /v1/plugins` | The available plugins and the schema of their configuration |
