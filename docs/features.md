@@ -53,7 +53,8 @@ Available does not mean ready for production: Soaig will not be before version 1
 | Users, roles and audit log | [Who can read or change each workspace](admin-api.md#users-and-roles), and who changed what | Available |
 | Reserved hosts | An administrator [chooses the hosts of a workspace](admin-api.md#reserve-hosts-for-a-workspace), closed to the others | Available |
 | Single sign-on | The portal opens with [the accounts of your company](admin-api.md#single-sign-on), over OpenID Connect, with roles by group | Available |
-| OpenID Connect for your APIs, request validation | More [plugins](plugins.md) | v1.0 |
+| OpenID Connect for your APIs | One more [plugin](plugins.md) | Planned |
+| Request validation | One more [plugin](plugins.md) | v1.0 |
 
 ## Observability
 
