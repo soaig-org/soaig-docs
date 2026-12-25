@@ -46,6 +46,27 @@ your APIs. Start by detecting, read what it finds in the portal, then block.
 
 </div>
 
+<div class="soaig-section soaig-section--split" markdown>
+<div markdown>
+
+Security by design
+{ .soaig-tag }
+
+## Encryption comes first
+
+Between the gateways and the control plane, encryption is always on: TLS 1.3, a certificate on both sides, a signed configuration. In
+front of your APIs, the old ciphers are refused.
+
+The exchange of the keys is already made to resist quantum computers, with recent clients.
+
+[See how Soaig is protected](security.md){ .soaig-more }
+
+</div>
+
+<!-- diagram: encryption -->
+
+</div>
+
 <div class="soaig-section" markdown>
 
 ## Stop building the same door again

@@ -1,38 +1,94 @@
 ---
-title: "Sécurité de la gateway : mTLS, images signées"
-description: "La sécurité de Soaig : plans séparés, mTLS, jetons hachés, images signées, et comment signaler une vulnérabilité."
+title: "API Gateway security by design : chiffrement, mTLS"
+description: "La sécurité dès la conception : TLS 1.3 et mTLS entre les composants, clés post-quantiques, configuration et images signées. Et les limites."
 ---
 
-# Sécurité
+# Security by design
 
-!!! note "Objectifs de conception"
-    Les mesures ci-dessous sont des critères d'acceptation de la v1.0. Les coffres ne sont pas
-    encore construits, et rien n'a été audité par un tiers.
+Une gateway voit tout le trafic de vos API. Sa protection fait partie de l'architecture dès la conception, et le chiffrement vient en
+premier.
 
-## Dès la conception
+<!-- diagram: encryption -->
 
-- **Plans séparés** : les gateways exposées à Internet ne servent jamais l'Admin API.
-- **Les gateways appellent, on ne les appelle pas** : chacune ouvre sa connexion vers le control plane, en
-  mTLS avec son propre certificat. Aucun port d'administration n'y est ouvert.
-- **Gateways volées refusées** : une fois son certificat [révoqué](deployment.md#refuser-une-gateway-volee), une gateway ne
-  reçoit plus rien.
-- **Configuration signée** : une gateway refuse un snapshot dont la signature n'est pas valide.
-- **Jetons affichés une seule fois** : seul le hash d'un jeton d'API est gardé. Son préfixe `soaig_` permet
-  aux détecteurs de secrets de le repérer dans un dépôt.
-- **Projets séparés** : les gateways d'un [cluster](deployment.md#separer-les-projets) ne reçoivent que ses workspaces, et
-  un certificat ou un compte Kubernetes prouve leur nom.
-- **Hôtes réservés** : un administrateur [choisit les hôtes d'un workspace](admin-api.md#reserver-des-hotes-a-un-workspace),
-  et les routes des autres ne peuvent pas les utiliser.
-- **Clés des fournisseurs de LLM et des comptes SaaS dans des fichiers** : elles restent dans la gateway, jamais dans la configuration.
-- **Journal d'audit** : chaque changement de configuration est enregistré avec son auteur.
+## Le chiffrement, liaison par liaison
 
-## Livraison
+| Liaison | Chiffrement | Qui prouve son identité |
+| --- | --- | --- |
+| Gateway et control plane | **Toujours actif** : TLS 1.3 seulement. Aucun réglage ne le désactive | Les deux, avec un certificat (mTLS). Dans Kubernetes, un pod peut utiliser son compte à la place |
+| Clients et gateway | TLS 1.3 ou 1.2, dès que vous [donnez un certificat](operations.md#https). 1.0 et 1.1 sont toujours refusés | La gateway, avec votre certificat |
+| Gateway et vos API | TLS 1.3 ou 1.2, avec `protocol: https` | Votre API. Un certificat non valide est refusé, et aucun réglage ne désactive ce contrôle |
+| Gateway et Redis | TLS avec une adresse en `rediss://` | Redis, avec son certificat |
+| Control plane et PostgreSQL | TLS, avec `sslmode=verify-full` dans l'adresse | PostgreSQL, avec son certificat |
 
-Le workflow de publication signe les images avec cosign, et les publie avec leur SBOM et leur provenance. Les
-dépendances sont épinglées et mises à jour par Dependabot. Les conteneurs tournent sans privilèges root, et acceptent
-un système de fichiers en lecture seule.
+L'Admin API et le portail parlent HTTP sans chiffrement : [placez un proxy TLS devant](deployment.md).
+
+### Un échange de clés post-quantique
+
+Un attaquant peut enregistrer votre trafic aujourd'hui, et le déchiffrer le jour où un ordinateur quantique le permettra. En TLS 1.3, Soaig
+convient des clés avec `X25519MLKEM768`, qui joint un échange habituel à un autre conçu pour résister à ces ordinateurs. Il n'y a rien à
+régler : les clients récents l'utilisent, et les autres gardent l'échange habituel.
+
+Il protège aussi la liaison entre la gateway et le control plane. Les certificats eux-mêmes gardent les signatures habituelles.
+
+Pour le voir sur votre gateway, avec OpenSSL 3.5 ou plus récent :
+
+```bash
+openssl s_client -connect api.example.com:443 < /dev/null | grep group
+```
+
+```text
+Negotiated TLS1.3 group: X25519MLKEM768
+```
+
+### Des chiffrements modernes seulement
+
+Chaque chiffrement accepté des clients a la confidentialité persistante : une clé privée volée demain n'ouvre pas le trafic d'aujourd'hui. La
+gateway ne démarre pas avec un chiffrement plus faible. Vous pouvez [n'accepter que TLS 1.3, ou choisir les
+chiffrements](operations.md#versions-et-chiffrements-tls).
+
+## Un intrus ne va pas loin
+
+- **Des plans séparés** : les gateways exposées à Internet ne servent jamais l'Admin API.
+- **Les gateways appellent, on ne les appelle pas** : chacune ouvre sa connexion vers le control plane.
+- **Configuration signée** : une gateway refuse une configuration dont la signature n'est pas valide, même venue de son control plane. Les
+  plugins installés ont leur propre signature.
+- **Gateways volées refusées** : une fois son certificat [révoqué](deployment.md#refuser-une-gateway-volee), une gateway est coupée en moins
+  de 20 secondes.
+- **Projets séparés** : les gateways d'un [cluster](deployment.md#separer-les-projets) ne reçoivent que ses workspaces. Un administrateur
+  peut [réserver des hôtes](admin-api.md#reserver-des-hotes-a-un-workspace) à un workspace.
+- **Pas de root** : les conteneurs tournent sans les droits root, et acceptent un système de fichiers en lecture seule. Le [chart
+  Helm](deployment.md#dans-le-cluster-kubernetes-du-projet) le règle pour vous.
+
+## Les secrets restent secrets
+
+- **Les clés privées restent sur la gateway** : le control plane ne voit jamais celles de vos certificats.
+- **Les clés des fournisseurs LLM et des comptes SaaS aussi** : ce sont des fichiers de la gateway, jamais dans la configuration.
+- **Seules des empreintes sont gardées** pour les clés d'API, les jetons et les mots de passe. Un jeton n'est montré qu'une fois, et son
+  préfixe `soaig_` permet aux outils de le repérer dans un dépôt.
+
+## Chacun à sa place
+
+- **Des rôles** : chacun lit ou change seulement [ses workspaces](admin-api.md). Un droit retiré l'est tout de suite.
+- **Vos comptes** : on peut se connecter avec [OpenID Connect](admin-api.md#authentification-unique).
+- **Journal d'audit** : chaque changement de configuration est gardé avec son auteur. L'API ne peut ni le modifier ni l'effacer.
+
+## Les attaques s'arrêtent à la porte
+
+Un [pare-feu applicatif](waf.md) avec les règles de l'OWASP, des [bannissements](plugins/security.md#ban), des
+[quotas](plugins/traffic.md#rate-limiting) et un mode [sous attaque](plugins/security.md#under-attack). Ce sont des plugins : vous choisissez
+où ils agissent.
+
+## Du code à vos serveurs
+
+- **Images signées**, avec cosign, publiées avec la liste de ce qu'elles contiennent (SBOM) et la preuve de leur origine.
+- **Analysées chaque jour** : on cherche dans les images publiées les vulnérabilités critiques et élevées qui ont une correction.
+- **Contrôlées à chaque changement** : vulnérabilités connues du code Go, nouvelles dépendances, et secrets oubliés dans un commit.
+- **Open source** : chacun peut lire [le code](https://github.com/soaig-org/soaig-core) et les
+  [raisons de chaque choix](https://github.com/soaig-org/soaig-core/tree/main/docs/adr), en anglais.
 
 ## Limites connues
+
+**Pas d'audit externe.** Aucun tiers n'a audité Soaig, et il n'est pas prêt pour la production avant la version 1.0.
 
 **Les secrets dans la configuration.** Un secret écrit dans les réglages d'un plugin, comme un en-tête `Authorization`
 pour `http-log`, est gardé tel quel. Toute personne qui peut lire la configuration peut le lire. Donnez à ces secrets le
@@ -46,6 +102,8 @@ des [clusters](deployment.md#separer-les-projets).
 **Les plugins ne sont pas isolés.**
 LuaJIT n'isole pas la mémoire des plugins entre eux. Un environnement restreint évite les accidents, pas
 le code hostile : un plugin chargé dans la gateway doit être de confiance.
+
+**Le port d'état n'a pas de mot de passe.** Le port 8100 de la gateway donne son état et ses métriques : gardez-le sur un réseau privé.
 
 ## Signaler une vulnérabilité
 
