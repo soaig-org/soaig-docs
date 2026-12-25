@@ -1,11 +1,11 @@
 ---
 title: "Plugins d'accès : JWT, clés d'API et groupes"
-description: "Reconnaître les clients de vos API avec Soaig : clés d'API, jetons signés d'un fournisseur d'identité, puis droits par groupe."
+description: "Reconnaître les clients de vos API avec Soaig : clés d'API, jetons, connexion avec OpenID Connect, puis droits par groupe."
 ---
 
 # Plugins d'accès
 
-Ils répondent à deux questions : qui appelle, et peut-il entrer ? `jwt` et `key-auth` reconnaissent le
+Ils répondent à deux questions : qui appelle, et peut-il entrer ? `jwt`, `oidc` et `key-auth` reconnaissent le
 [consumer](../docs.md#vocabulaire), le client de votre API. `acl` vérifie ses groupes.
 `upstream-auth` fait l'inverse : il ouvre un service avec un compte que vos clients ne voient jamais.
 
@@ -39,6 +39,75 @@ plugins:
 | 401 `unauthorized` | Pas de jeton, ou un jeton expiré, mal signé ou d'un autre émetteur |
 | 403 `forbidden` | Le jeton est valide mais ne correspond à aucun consumer. `consumer_required: false` l'accepte |
 | 503 `unavailable` | La gateway n'a jamais pu lire les clés de l'émetteur |
+
+## oidc
+
+<!-- plugin: oidc -->
+
+À utiliser quand vous avez un fournisseur OpenID Connect, par exemple celui des comptes de votre entreprise. Vous donnez son
+adresse, et la gateway y lit le reste. Elle vérifie les jetons que les applications envoient, connecte les personnes, ou fait
+les deux.
+
+### Vérifier les jetons d'une API
+
+```yaml
+plugins:
+  - name: company
+    plugin: oidc
+    service: orders
+    config:
+      issuer: https://id.example.com/realms/main
+      audiences: [orders]
+```
+
+Chaque requête a besoin de `Authorization: Bearer <jeton>`. `audiences` est obligatoire ici : sans lui, un jeton fait pour
+n'importe quelle autre application ouvrirait cette API. Le claim `sub` doit être le `custom_id` d'un consumer, sauf avec
+`consumer_required: false`.
+
+### Connecter les personnes à une application web
+
+```yaml
+plugins:
+  - name: company
+    plugin: oidc
+    service: back-office
+    config:
+      issuer: https://id.example.com/realms/main
+      client_id: back-office
+      secret: sso
+      redirect_uri: https://app.example.com/oidc/callback
+      logout_path: /oidc/logout
+      consumer_required: false
+      required_claims: { groups: [finance] }
+      claim_headers: { X-User-Email: email }
+```
+
+1. Chez le fournisseur, créez une application avec un mot de passe et le flux par code. Enregistrez-y `redirect_uri`.
+2. Sur la gateway, mettez ce mot de passe dans le fichier `SOAIG_SECRETS_DIR/<workspace>/sso`.
+3. Vérifiez qu'une route avec ce plugin reçoit `/oidc/callback` et `/oidc/logout`. La gateway y répond elle-même.
+
+Une personne sans session va chez le fournisseur, puis revient à la page demandée. Ici, seul le groupe `finance` entre, et
+l'application lit l'adresse e-mail dans `X-User-Email`. La gateway retire cet en-tête de ce qu'un client envoie.
+
+La session est dans un cookie chiffré, qui n'arrive jamais à votre service. Les gateways ne stockent rien. Après 8 heures par
+défaut, la personne repasse par le fournisseur. Quelqu'un qui quitte l'entreprise garde une session ouverte jusque-là.
+
+### Réglages d'oidc
+
+<!-- settings: oidc -->
+
+| Réponse | Raison |
+| --- | --- |
+| 302 | Une page est demandée sans session : le navigateur va chez le fournisseur |
+| 401 `unauthorized` | Pas de jeton valide, ou un script qui appelle sans session |
+| 403 `forbidden` | Les claims ne contiennent pas les valeurs exigées, ou ne correspondent à aucun consumer |
+| 503 `unavailable` | Le fournisseur ne répond pas, ou `issuer` n'est pas exactement le nom qu'il se donne |
+
+- Quand le fournisseur est en panne, les sessions ouvertes et les clés connues marchent encore.
+- Le service reçoit des claims de la personne, jamais son jeton d'accès.
+- Les certificats clients et les assertions signées ne sont pas pris en charge.
+- Ne mettez pas `oidc` et `jwt` sur la même route. Gardez `jwt` pour un émetteur qui n'est pas un fournisseur OpenID Connect, et
+  pour [connecter des applications IA](../connect-ai-apps.md).
 
 ## key-auth
 

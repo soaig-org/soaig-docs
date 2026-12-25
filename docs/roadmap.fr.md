@@ -20,7 +20,7 @@ La page [Fonctionnalités](features.md) dit ce qui marche déjà, et le [changel
 | 6. Marketplace | v0.6 | Des plugins [installés depuis le portail](marketplace.md) sur toutes les gateways. Aussi le mode [sous attaque](plugins/security.md#under-attack), la [page de statut](monitoring.md#publier-une-page-de-statut), et des [tests de chaos](https://github.com/soaig-org/soaig-core/tree/main/tests/chaos) avant chaque version | Fait |
 | 7. Équipes et budgets | v0.7 | Un [budget pour chaque API](plugins/traffic.md#cost-budget), un [responsable pour chaque workspace](portal.md#choisir-qui-contacter), les [droits d'un utilisateur](portal.md#utilisateurs-et-roles) dans un seul onglet, et un nouveau thème clair pour le portail | Fait |
 | 8. Certificats | | Des certificats pour chaque workspace, demandés à Let's Encrypt et renouvelés par Soaig | Prochaine étape |
-| 9. Version 1.0 | v1.0 | Soaig prêt pour la production. OpenID Connect, mTLS, validation des requêtes, partage du trafic, et la marketplace ouverte aux plugins de la communauté | Prévu |
+| 9. Version 1.0 | v1.0 | Soaig prêt pour la production. mTLS, validation des requêtes, partage du trafic, et la marketplace ouverte aux plugins de la communauté | Prévu |
 
 **Soaig ne sera pas prêt pour la production avant la version 1.0**. D'ici là, les versions servent à l'essayer.
 

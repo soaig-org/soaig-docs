@@ -1,11 +1,11 @@
 ---
 title: "Access plugins: JWT, API keys and groups"
-description: "Recognize the clients of your APIs with Soaig: API keys, signed tokens of an identity provider, then rights by group."
+description: "Recognize the clients of your APIs with Soaig: API keys, tokens, sign-in with OpenID Connect, then rights by group."
 ---
 
 # Access plugins
 
-They answer two questions: who calls, and may they come in? `jwt` and `key-auth` recognize the
+They answer two questions: who calls, and may they come in? `jwt`, `oidc` and `key-auth` recognize the
 [consumer](../docs.md#vocabulary), the client of your API. `acl` checks its groups. `upstream-auth` does the
 opposite: it opens a service with an account that your clients never see.
 
@@ -38,6 +38,74 @@ plugins:
 | 401 `unauthorized` | No token, or a token that is expired, badly signed or from another issuer |
 | 403 `forbidden` | The token is valid but matches no consumer. `consumer_required: false` accepts it |
 | 503 `unavailable` | The gateway could never read the keys of the issuer |
+
+## oidc
+
+<!-- plugin: oidc -->
+
+Use it when you have an OpenID Connect provider, the one that holds the accounts of your company for example. You give its
+address, and the gateway reads the rest there. It checks the tokens that applications send, signs people in, or does both.
+
+### Check the tokens of an API
+
+```yaml
+plugins:
+  - name: company
+    plugin: oidc
+    service: orders
+    config:
+      issuer: https://id.example.com/realms/main
+      audiences: [orders]
+```
+
+Each request needs `Authorization: Bearer <token>`. `audiences` is required here: without it, a token made for any other
+application would open this API. The claim `sub` must be the `custom_id` of a consumer, unless you set
+`consumer_required: false`.
+
+### Sign people in to a web application
+
+```yaml
+plugins:
+  - name: company
+    plugin: oidc
+    service: back-office
+    config:
+      issuer: https://id.example.com/realms/main
+      client_id: back-office
+      secret: sso
+      redirect_uri: https://app.example.com/oidc/callback
+      logout_path: /oidc/logout
+      consumer_required: false
+      required_claims: { groups: [finance] }
+      claim_headers: { X-User-Email: email }
+```
+
+1. At the provider, create an application with a password and the code flow. Register `redirect_uri` there.
+2. On the gateway, put this password in the file `SOAIG_SECRETS_DIR/<workspace>/sso`.
+3. Check that a route with this plugin receives `/oidc/callback` and `/oidc/logout`. The gateway answers them itself.
+
+Someone without a session goes to the provider, then comes back to the page they asked for. Here, only the group `finance`
+enters, and the application reads the email address in `X-User-Email`. The gateway removes this header from what a client sends.
+
+The session is in an encrypted cookie, which never reaches your service. The gateways store nothing. After 8 hours by default,
+the person goes through the provider again. Someone who leaves the company keeps an open session until then.
+
+### Settings of oidc
+
+<!-- settings: oidc -->
+
+| Answer | Reason |
+| --- | --- |
+| 302 | A page was asked without a session: the browser goes to the provider |
+| 401 `unauthorized` | No valid token, or a script that calls without a session |
+| 403 `forbidden` | The claims do not hold the required values, or match no consumer |
+| 503 `unavailable` | The provider does not answer, or `issuer` is not exactly the name that it gives itself |
+
+- When the provider is down, the open sessions and the known keys still work.
+- The service receives claims of the person, never their access token.
+- Client certificates and signed assertions are not supported.
+- Do not put `oidc` and `jwt` on the same route. Keep `jwt` for an issuer that is not an OpenID Connect provider, and to
+  [connect AI applications](../connect-ai-apps.md).
 
 ## key-auth
 

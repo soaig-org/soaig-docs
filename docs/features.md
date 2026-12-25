@@ -33,6 +33,7 @@ Available does not mean ready for production: Soaig will not be before version 1
 | --- | --- | --- |
 | API keys | Several keys per consumer, with an expiry date. Only their hash is stored | Available |
 | JWT | Tokens checked with the public keys of their issuer | Available |
+| OpenID Connect | [Tokens checked and people signed in](plugins/access.md#oidc) with your provider, from its address alone | Available |
 | IP restriction | Addresses allowed or denied | Available |
 | Countries | Clients [allowed or denied by country](plugins/security.md#geoip), without calling another service | Available |
 | Web application firewall | Attacks [detected, then blocked](waf.md), with the rules of OWASP | Available |
@@ -53,7 +54,7 @@ Available does not mean ready for production: Soaig will not be before version 1
 | Users, roles and audit log | [Who can read or change each workspace](admin-api.md#users-and-roles), and who changed what | Available |
 | Reserved hosts | An administrator [chooses the hosts of a workspace](admin-api.md#reserve-hosts-for-a-workspace), closed to the others | Available |
 | Single sign-on | The portal opens with [the accounts of your company](admin-api.md#single-sign-on), over OpenID Connect, with roles by group | Available |
-| OpenID Connect for your APIs, request validation | More [plugins](plugins.md) | v1.0 |
+| Request validation | More [plugins](plugins.md) | v1.0 |
 
 ## Observability
 
