@@ -69,7 +69,8 @@ chiffrements](operations.md#versions-et-chiffrements-tls).
 ## Chacun à sa place
 
 - **Des rôles** : chacun lit ou change seulement [ses workspaces](admin-api.md). Un droit retiré l'est tout de suite.
-- **Vos comptes** : on peut se connecter avec [OpenID Connect](admin-api.md#authentification-unique).
+- **Vos comptes** : on peut se connecter avec [OpenID Connect](admin-api.md#authentification-unique), ou avec un mot de passe et
+  [un second facteur](admin-api.md#double-authentification).
 - **Journal d'audit** : chaque changement de configuration est gardé avec son auteur. L'API ne peut ni le modifier ni l'effacer.
 
 ## Les attaques s'arrêtent à la porte

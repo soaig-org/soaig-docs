@@ -77,6 +77,34 @@ belongs to one account only. The audit log tells that these details changed, wit
 
 A script uses a token with a name and an end date, which has the rights of its user.
 
+### Two-factor authentication
+
+An administrator can require a second factor after the password, for everyone at once. You choose what is accepted, in
+**Users** in the portal or with the API:
+
+```bash
+curl -X PUT http://localhost:8001/v1/second-factor \
+  -H "Authorization: Bearer $SOAIG_ADMIN_TOKEN" \
+  -d '{"methods": ["app", "email"]}'
+```
+
+| Method | What the person gives | What the control plane needs |
+| --- | --- | --- |
+| `app` | The code of an application such as Google Authenticator or Microsoft Authenticator | The file `encryption.key` in `SOAIG_TLS_DIR`, which `soaigctl certs` creates |
+| `email` | A code that they receive by email | [`SOAIG_SMTP_SERVER`](settings.md#monitoring-and-email), and an address for each user |
+
+With `app` alone, each person adds the application the next time that they sign in. With both, they receive a code by email,
+unless they add an application on the page of their account. An empty list goes back to the password alone.
+
+- **Requiring another method closes the sessions of the other users.** Tell them first.
+- **A lost phone**: one of the ten recovery codes replaces it. Without them, an administrator removes the application on the
+  page of the user, or with `DELETE /v1/users/{name}/authenticator`.
+- **Wrong codes**: after five, the account waits before the next one, up to an hour.
+
+!!! warning "What it does not cover"
+    The tokens, `SOAIG_ADMIN_TOKEN` included, open the Admin API without a second factor. The accounts of an identity
+    provider do not change either: require the second factor there.
+
 ### Single sign-on
 
 People can also open the portal with the account of their company, through its OpenID Connect provider:
