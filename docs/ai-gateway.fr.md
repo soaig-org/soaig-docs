@@ -309,8 +309,8 @@ appels qui restent chez le premier fournisseur, comme les embeddings. Seuls de f
 
 ### Suivre le budget de chaque consumer
 
-Depuis la version 0.5.0, la page [**Quotas**](portal.md#suivre-les-quotas-de-tokens) du portail montre ce que chaque consumer a
-consommé et ce qui lui reste. L'Admin API donne la même chose, pour toutes les gateways réunies :
+Depuis la version 0.5.0, la page [**Budgets de tokens**](portal.md#suivre-les-budgets-de-tokens) du portail montre ce que chaque
+consumer a consommé et ce qui lui reste. L'Admin API donne la même chose, pour toutes les gateways réunies :
 
 ```bash
 curl -H "Authorization: Bearer $SOAIG_ADMIN_TOKEN" \

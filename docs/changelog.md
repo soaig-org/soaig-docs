@@ -8,6 +8,46 @@ description: "Every version of Soaig, the open source API and AI gateway, with i
 What each version of Soaig brings, the newest first. Before you update, read
 [what to check](operations.md#update). To know what comes next, see the [roadmap](roadmap.md).
 
+## 0.8.0
+
+*December 26, 2026.* Soaig gives each workspace its own certificates, lets your teams sign up by themselves, and brings a controller for the
+`Ingress` objects of Kubernetes.
+
+**New**
+
+- **[Kubernetes Ingress](kubernetes-ingress.md)**: a team publishes its API with a standard object, and you add the plugins in Soaig. You
+  turn it on with the next version of the Helm chart, not published yet.
+- **[Certificates of a workspace](admin-api.md#give-a-certificate-to-a-workspace)**: yours, or the ones that Soaig obtains from Let's Encrypt
+  and renews. The private keys are encrypted in the database.
+- **[Self-service](admin-api.md#let-people-create-their-own-account)**: the people of the email domains that you choose create their account and
+  their workspace. Closed by default.
+- **[Conditions in the rules of the WAF](plugins/security.md#combine-several-conditions)**: on the path, the method, the address of the client
+  and more, all in one rule.
+- **[Cache for a fixed time](plugins/traffic.md#response-cache)**: `force_ttl` keeps an answer for the time that you choose, whatever your API
+  says.
+- **[Exact paths](configuration.md#which-route-takes-a-request)**: with `path_type: exact`, a route takes one path and nothing under it.
+- **[Addresses that always pass](plugins/security.md#geoip)**: `geoip` lets your partners in, whatever their country.
+- **Portal**: the [settings in use](portal.md#see-the-settings-in-use) on the control plane and on each gateway, the health of each service in
+  the list, a menu that shrinks and a full screen mode.
+
+**Safer**
+
+- The certificates between the gateways and the control plane [renew themselves](deployment.md#1-create-the-certificates), without a restart.
+- The [monitoring](monitoring.md) warns you before any certificate expires.
+- The portal asks before you turn off a plugin that protects an API.
+
+**Fixed**
+
+- `response-cache` and `llm-cache` tell apart the people that `jwt` accepts without a consumer.
+- A new workspace no longer shows the changes and the problems of an earlier one with the same name.
+
+**To change**
+
+- `soaigctl certs` is to run once more, and some points are [to check before the update](operations.md#update).
+- In the portal, the page **Quotas** is now called **Token budgets**.
+
+[All the notes of 0.8.0](https://github.com/soaig-org/soaig-core/releases/tag/v0.8.0)
+
 ## 0.7.0
 
 *December 25, 2026.* You give an API a monthly budget, you say who to contact about a workspace, and the portal gets a new light theme.

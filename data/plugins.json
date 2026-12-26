@@ -1,5 +1,5 @@
 {
-  "version": "0.7.0",
+  "version": "0.8.0",
   "plugins": {
     "correlation-id": {
       "category": "observability",
@@ -503,6 +503,16 @@
           "description": {
             "en": "Clients from these countries are refused, even if they are allowed above.",
             "fr": "Les clients de ces pays sont refusés, même s'ils sont autorisés au-dessus."
+          }
+        },
+        {
+          "name": "never",
+          "required": false,
+          "type": "array",
+          "maxItems": 200,
+          "description": {
+            "en": "Addresses that are never refused, whatever their country, such as 192.0.2.7 or 198.51.100.0/24: your offices, your partners, your monitoring.",
+            "fr": "Adresses qui ne sont jamais refusées, quel que soit leur pays, comme 192.0.2.7 ou 198.51.100.0/24 : vos bureaux, vos partenaires, votre supervision."
           }
         },
         {
@@ -1095,8 +1105,8 @@
           "type": "array",
           "maxItems": 50,
           "description": {
-            "en": "Your own rules, beside the ones of OWASP. A rule adds its score when it finds its pattern in a field.",
-            "fr": "Vos propres règles, en plus de celles d'OWASP. Une règle ajoute son score quand elle trouve son motif dans un champ."
+            "en": "Your own rules, beside the ones of OWASP. A rule adds its score when it finds its `pattern` in its `field`, or when all its `conditions` are true.",
+            "fr": "Vos propres règles, en plus de celles d'OWASP. Une règle ajoute son score quand elle trouve son motif, `pattern`, dans son champ, `field`, ou quand toutes ses `conditions` sont vraies."
           }
         },
         {
@@ -1110,7 +1120,7 @@
         },
         {
           "name": "rules[].field",
-          "required": true,
+          "required": false,
           "type": "string",
           "description": {
             "en": "Where to search, such as ARGS for every parameter, `REQUEST_HEADERS:user-agent` or `REQUEST_FILENAME` for the path. A `*` stands for any text: `ARGS:json.items.*.comment`.",
@@ -1119,11 +1129,67 @@
         },
         {
           "name": "rules[].pattern",
-          "required": true,
+          "required": false,
           "type": "string",
           "description": {
             "en": "Regular expression to find, in the syntax of Go. Start with `(?i)` to ignore the case. Long repetitions such as `{0,999}` are refused.",
             "fr": "Expression régulière à trouver, dans la syntaxe de Go. Commencez par `(?i)` pour ignorer la casse. Les longues répétitions comme `{0,999}` sont refusées."
+          }
+        },
+        {
+          "name": "rules[].conditions",
+          "required": false,
+          "type": "array",
+          "maxItems": 5,
+          "description": {
+            "en": "What the request has to be, in place of `field` and `pattern`. The rule matches when all the conditions are true.",
+            "fr": "Ce que la requête doit être, à la place de `field` et `pattern`. La règle correspond quand toutes les conditions sont vraies."
+          }
+        },
+        {
+          "name": "rules[].conditions[].field",
+          "required": true,
+          "type": "string",
+          "description": {
+            "en": "Where to look: a field such as the ones above, `REQUEST_METHOD`, or `CLIENT_IP` with the operator `in_range`.",
+            "fr": "Où regarder : un champ comme ceux ci-dessus, `REQUEST_METHOD`, ou `CLIENT_IP` avec l'opérateur `in_range`."
+          }
+        },
+        {
+          "name": "rules[].conditions[].operator",
+          "required": true,
+          "type": "string",
+          "values": [
+            "equals",
+            "contains",
+            "starts_with",
+            "ends_with",
+            "matches",
+            "in_range"
+          ],
+          "description": {
+            "en": "How to compare the field with the values. Capital letters count. `matches` takes one regular expression, and `in_range` addresses such as 10.0.0.0/8.",
+            "fr": "Comment comparer le champ aux valeurs. Les majuscules comptent. `matches` prend une seule expression régulière, et `in_range` des adresses comme 10.0.0.0/8."
+          }
+        },
+        {
+          "name": "rules[].conditions[].values",
+          "required": true,
+          "type": "array",
+          "maxItems": 20,
+          "description": {
+            "en": "What to compare with. One of the values is enough.",
+            "fr": "À quoi comparer. Une seule des valeurs suffit."
+          }
+        },
+        {
+          "name": "rules[].conditions[].not",
+          "required": false,
+          "type": "boolean",
+          "default": false,
+          "description": {
+            "en": "The condition is true when none of the values is found, or when the field is absent.",
+            "fr": "La condition est vraie quand aucune des valeurs n'est trouvée, ou quand le champ est absent."
           }
         },
         {
@@ -1995,8 +2061,18 @@
           "minimum": 0,
           "maximum": 86400,
           "description": {
-            "en": "Seconds to keep an answer when the service does not say how long, up to a day. With 0, only the answers that the service allows to keep are kept.",
-            "fr": "Secondes pendant lesquelles garder une réponse quand le service n'indique pas de durée, un jour au plus. Avec 0, seules les réponses que le service permet de garder le sont."
+            "en": "Seconds to keep an answer, up to a day. The duration that the service gives in `Cache-Control` or `Expires` comes first, unless `force_ttl` is on. With 0, only the answers with a duration from the service are kept.",
+            "fr": "Secondes pendant lesquelles garder une réponse, un jour au plus. La durée que le service donne dans `Cache-Control` ou `Expires` passe d'abord, sauf si `force_ttl` est activé. Avec 0, seules les réponses auxquelles le service donne une durée sont gardées."
+          }
+        },
+        {
+          "name": "force_ttl",
+          "required": false,
+          "type": "boolean",
+          "default": false,
+          "description": {
+            "en": "Always keep the answers for `ttl` seconds, whatever duration the service gives, `no-cache` included. Answers with `no-store`, `private` or a cookie are still never kept.",
+            "fr": "Garde toujours les réponses pendant `ttl` secondes, quelle que soit la durée donnée par le service, `no-cache` compris. Les réponses avec `no-store`, `private` ou un cookie ne sont toujours jamais gardées."
           }
         },
         {

@@ -16,13 +16,19 @@ row see it, and ends after three minutes without it.
 | Severity | What it finds |
 | --- | --- |
 | `critical` | A cluster without any gateway online. A service whose health checks all fail, or that fails half of its requests |
+| `critical` | A certificate that has expired: of a [workspace](admin-api.md#give-a-certificate-to-a-workspace), in the files of a gateway, or between a gateway and the control plane |
 | `warning` | A gateway that is silent, [saturated](operations.md#watch-the-load), or refuses its configuration |
 | `warning` | A wave of attacks, attacks that the WAF only detects, ten banned addresses or more |
 | `warning` | Many wrong passwords on the control plane, a gateway that is refused |
+| `warning` | One of these certificates that expires within 14 days, the one of the control plane, an automatic one that cannot be obtained |
 | `info` | A gateway to update, a new administrator, 90% of a token budget used |
 
 `GET /v1/problems` lists them, and `?state=all` adds those that ended in the last seven days. Each user sees the problems of the
 workspaces that they read. Wrong passwords, refused gateways and new administrators are for the administrators only.
+
+The certificates between the gateways and the control plane [renew themselves](deployment.md#1-create-the-certificates): a
+warning about one of them means that this failed. When a certificate lives for less than six weeks, the warning comes in the
+last third of its life.
 
 ## Create a token that only watches
 

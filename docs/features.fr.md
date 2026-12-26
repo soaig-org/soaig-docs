@@ -6,7 +6,7 @@ description: "Ce que Soaig fait aujourd'hui et ce qui vient ensuite : gestion d'
 # Fonctionnalités
 
 **Disponible** veut dire que la fonction marche dans la
-[version 0.7.0](https://github.com/soaig-org/soaig-core/releases/tag/v0.7.0). Pour les autres,
+[version 0.8.0](https://github.com/soaig-org/soaig-core/releases/tag/v0.8.0). Pour les autres,
 la dernière colonne donne l'étape prévue, voir la [feuille de route](roadmap.md).
 Disponible ne veut pas dire prêt pour la production : Soaig ne le sera pas avant la version 1.0.
 
@@ -14,7 +14,7 @@ Disponible ne veut pas dire prêt pour la production : Soaig ne le sera pas avan
 
 | Fonction | Ce qu'elle fait | État |
 | --- | --- | --- |
-| Services et routes | Routage par hôte, joker, préfixe de chemin, méthode et en-tête | Disponible |
+| Services et routes | Routage par hôte, joker, chemin exact ou préfixe, méthode et en-tête | Disponible |
 | Répartition de charge | Poids, [délais et nouvelles tentatives](operations.md#delais-et-nouvelles-tentatives) par service ou par route, réutilisation des connexions, flux et WebSocket | Disponible |
 | gRPC | [Services et méthodes](operations.md#services-grpc), flux dans les deux sens, erreurs au format gRPC | Disponible |
 | Configuration à chaud | Une nouvelle configuration s'applique en quelques secondes, sans requête perdue | Disponible |
@@ -22,6 +22,7 @@ Disponible ne veut pas dire prêt pour la production : Soaig ne le sera pas avan
 | Workspaces | Une configuration séparée pour chaque équipe, avec [les plugins que vous autorisez](admin-api.md#choisir-les-plugins-dun-workspace) et [une personne à contacter](portal.md#choisir-qui-contacter) | Disponible |
 | Clusters | Des gateways qui ne reçoivent que les [workspaces de leur projet](deployment.md#separer-les-projets) | Disponible |
 | Chart Helm | [Installation sur Kubernetes](deployment.md#installer-le-chart), 1.30 ou plus | Disponible |
+| Ingress Kubernetes | Les [objets `Ingress`](kubernetes-ingress.md) d'un cluster, avec leurs certificats et les plugins de Soaig. Il attend la prochaine version du chart Helm | Prévu |
 | Mode autonome | Une gateway et un fichier, sans control plane ni base de données | Disponible |
 | Contrôles de santé | Une cible en panne ne reçoit plus de trafic avant son rétablissement | Disponible |
 | Disjoncteur, services TCP | | Prévu |
@@ -35,7 +36,7 @@ Disponible ne veut pas dire prêt pour la production : Soaig ne le sera pas avan
 | JWT | Jetons vérifiés avec les clés publiques de leur émetteur | Disponible |
 | Restriction d'IP | Adresses autorisées ou refusées | Disponible |
 | Pays | Clients [autorisés ou refusés selon leur pays](plugins/security.md#geoip), sans appeler un autre service | Disponible |
-| Pare-feu applicatif (WAF) | Attaques [détectées, puis bloquées](waf.md), avec les règles de l'OWASP | Disponible |
+| Pare-feu applicatif (WAF) | Attaques [détectées, puis bloquées](waf.md), avec les règles de l'OWASP et [les vôtres](plugins/security.md#combiner-plusieurs-conditions) | Disponible |
 | Bannissement | Adresses qui attaquent, ou dépassent leurs limites, encore et encore [refusées pour un temps](plugins/security.md#ban), sur l'avis d'AbuseIPDB si vous le voulez | Disponible |
 | Sous attaque | Le temps d'une attaque, les clients avec une clé passent et les autres sont [ralentis ou refusés](plugins/security.md#under-attack). Arrêt automatique | Disponible |
 | Comptes d'un SaaS | Vos clients utilisent [un service avec un compte](plugins/access.md#upstream-auth) qui reste dans la gateway : token d'API, mot de passe ou OAuth | Disponible |
@@ -48,9 +49,10 @@ Disponible ne veut pas dire prêt pour la production : Soaig ne le sera pas avan
 | Taille des requêtes | Un [corps maximal](operations.md#taille-maximale-des-requetes) pour chaque API | Disponible |
 | Transformations | En-têtes et paramètres d'URL ajoutés, remplacés ou retirés, et [JSON changé par des filtres jq](plugins/transformation.md#data-mapper) | Disponible |
 | Réponses simulées | Une réponse fixe à la place d'une API qui n'existe pas encore | Disponible |
-| HTTPS | Certificats par hôte, renouvelés sans redémarrage | Disponible |
-| Certificats automatiques (ACME) | Obtenus et renouvelés par Soaig | Prévu |
+| HTTPS | Certificats par hôte, en fichiers ou [donnés à un workspace](admin-api.md#donner-un-certificat-a-un-workspace), renouvelés sans redémarrage | Disponible |
+| Certificats automatiques (ACME) | Obtenus auprès de [Let's Encrypt](admin-api.md#lets-encrypt) et renouvelés par Soaig | Disponible |
 | Utilisateurs, rôles et journal d'audit | [Qui peut lire ou changer chaque workspace](admin-api.md#utilisateurs-et-roles), et qui a changé quoi | Disponible |
+| Libre-service | Les personnes des domaines e-mail que vous choisissez [créent leur compte et leur workspace](admin-api.md#laisser-chacun-creer-son-compte). Fermé par défaut | Disponible |
 | Hôtes réservés | Un administrateur [choisit les hôtes d'un workspace](admin-api.md#reserver-des-hotes-a-un-workspace), fermés aux autres | Disponible |
 | Authentification unique | Le portail s'ouvre avec [les comptes de votre entreprise](admin-api.md#authentification-unique), en OpenID Connect, avec des rôles par groupe | Disponible |
 | OpenID Connect pour vos API | Un autre [plugin](plugins.md) | Prévu |

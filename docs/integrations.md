@@ -76,6 +76,9 @@ The same address gives these ones when they have something to say. Most of them 
 
 The [load of the workers](operations.md#watch-the-load) has its own metrics.
 
+The control plane gives `soaig_certificate_expiry_timestamp_seconds`: when the
+[certificate of each host](admin-api.md#give-a-certificate-to-a-workspace) of a workspace expires.
+
 ### Know which gateways are late
 
 From version 0.4.0, the control plane counts the gateways that run an older version of Soaig than its own. Create a

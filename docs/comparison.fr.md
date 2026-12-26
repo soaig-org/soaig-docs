@@ -31,7 +31,7 @@ de son code source, au 24 décembre 2026, et les [sources](#sources) sont à la 
 | | Soaig | Kong | Apache APISIX | Traefik Proxy | Tyk Gateway |
 | --- | --- | --- | --- | --- | --- |
 | Licence | Apache 2.0 | Apache 2.0 | Apache 2.0 | MIT | MPL 2.0 |
-| Dernière version libre | 0.7.0 | 3.9.5 | 3.21.0 | 3.8.3 | 5.17.0 |
+| Dernière version libre | 0.8.0 | 3.9.5 | 3.21.0 | 3.8.3 | 5.17.0 |
 | Prêt pour la production | Non, à partir de la 1.0 | Oui | Oui | Oui | Oui |
 | Support commercial | Non | Avec la version payante | Par d'autres entreprises | Oui | Oui |
 | Fonctionne avec un simple fichier | Oui | Oui | Oui | Oui | Non, il faut Redis |
@@ -47,7 +47,7 @@ Kong corrige encore sa version 3.9, mais les versions à partir de la 3.10 n'exi
 | Utilisateurs avec des rôles | Oui | Payant | Non | Non | Payant |
 | Connexion unique à l'interface | Oui | Payant | Non | Non | Payant |
 | Un espace séparé par équipe | Oui | Payant | Non | Non | Payant |
-| Kubernetes | Chart Helm | Contrôleur Ingress | Contrôleur Ingress | Contrôleur Ingress | Chart Helm, opérateur payant |
+| Kubernetes | Contrôleur Ingress | Contrôleur Ingress | Contrôleur Ingress | Contrôleur Ingress | Chart Helm, opérateur payant |
 
 ### Sécurité et trafic
 
@@ -59,7 +59,7 @@ Kong corrige encore sa version 3.9, mais les versions à partir de la 3.10 n'exi
 | Quotas partagés entre les gateways | Oui | Oui | Oui | Oui | Oui |
 | WAF avec les règles de l'OWASP | Oui | Non | Oui | Payant | Non |
 | Cache des réponses | Oui | Oui | Oui | Payant | Oui |
-| Certificats automatiques (ACME) | Non, prévu | Oui | Non | Oui | Non |
+| Certificats automatiques (ACME) | Oui | Oui | Non | Oui | Non |
 | Services TCP | Non, prévu | Oui | Oui | Oui | Oui |
 | Langages des plugins | Lua | Lua, Go, JavaScript, Python | Lua, Wasm, d'autres par un programme à part | Go, Wasm | Go, JavaScript, Python, gRPC |
 

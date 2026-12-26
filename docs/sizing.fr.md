@@ -62,7 +62,7 @@ Nous n'avons pas mesuré le CPU et la mémoire qu'il leur faut : le calculateur 
   réseau nécessaire : elle ne change pas le nombre de CPU.
 - **Les connexions qui restent ouvertes**, comme WebSocket ou les réponses d'un LLM. Surveillez la mémoire et les connexions.
 - **La petite perte depuis la 0.6.0 sur les petites réponses.** En HTTP, la 0.6.0 sert 4 à 7 % de petites réponses en moins que la 0.5.0 sur un CPU,
-  et environ 3 % de moins sur quatre, et la 0.7.0 est aussi rapide que la 0.6.0. Le débit sans WAF et sans HTTPS vient de la 0.5.0.
+  et environ 3 % de moins sur quatre, et les versions suivantes sont aussi rapides. Le débit sans WAF et sans HTTPS vient de la 0.5.0.
 - **Les autres plugins**, y compris ceux de l'IA. `geoip` et `data-mapper` sont mesurés plus bas, mais pas dans le calcul : le coût de
   `data-mapper` dépend de vos filtres. Le test à neuf plugins ne cherchait pas la limite de la gateway : elle peut faire mieux.
 - **Le WAF face aux attaques et aux gros corps.** Son coût dépend du nombre de valeurs à inspecter.
