@@ -106,6 +106,50 @@ curl -X PUT http://localhost:8001/v1/groups/platform-team \
     Un secret écrit dans les réglages d'un plugin est gardé et renvoyé tel quel, voir
     [les limites connues](security.md#limites-connues).
 
+## Laisser chacun créer son compte
+
+Un administrateur peut ouvrir l'inscription aux adresses e-mail de certains domaines. Chaque personne crée alors un
+compte, et un workspace qu'elle modifie. L'inscription est fermée par défaut.
+
+1. Donnez `SOAIG_PUBLIC_URL` au control plane, et un moyen de savoir qui sont les personnes : `SOAIG_SMTP_SERVER` et
+   `SOAIG_SMTP_FROM` pour leur envoyer un lien par e-mail, ou votre
+   [fournisseur d'identité](#authentification-unique). Vous pouvez avoir les deux. Voir
+   [les réglages](settings.md#control-plane).
+
+2. Faites pointer `*.apis.example.com` vers les gateways, avec votre propre domaine.
+
+3. Ouvrez l'inscription, dans **Utilisateurs** sur le portail ou avec l'API :
+
+```bash
+curl -X PUT http://localhost:8001/v1/sign-up \
+  -H "Authorization: Bearer $SOAIG_ADMIN_TOKEN" \
+  -d '{"enabled": true, "email_domains": ["example.com"], "host_domain": "apis.example.com",
+       "plugins": ["key-auth", "rate-limiting"], "cluster": null}'
+```
+
+Sur la page de connexion, la personne choisit **Créer un compte** :
+
+- Avec un e-mail, elle reçoit un lien. Il fonctionne une fois, pendant une heure. Elle choisit un seul nom, pour son
+  compte et pour son workspace, et un mot de passe.
+- Avec le fournisseur d'identité, elle s'y connecte, puis choisit seulement le nom de son workspace. C'est pour les
+  personnes dont les groupes ne donnent aucun droit dans Soaig. Les autres sont connectées avec leurs droits.
+
+Le workspace `shop` ne sert que `shop.apis.example.com`. La personne n'en voit aucun autre, sauf si un groupe lui donne
+plus de droits.
+
+`plugins` liste ce que les nouveaux workspaces peuvent utiliser, et `null` permet tout. `cluster` nomme le cluster qui les
+sert. Avec `null`, seules les gateways sans cluster le font. Un changement ne vaut que pour les prochains workspaces.
+
+!!! warning "Ne l'ouvrez qu'à des personnes de confiance"
+    Qui modifie un workspace peut faire appeler aux gateways toute adresse qu'elles atteignent, y compris celles de votre
+    réseau privé.
+
+Les domaines e-mail valent aussi pour les personnes du fournisseur d'identité. Une adresse qu'il signale comme non
+vérifiée est refusée.
+
+Une personne qui s'en va garde un compte avec mot de passe jusqu'à ce qu'un administrateur le supprime. Un compte du
+fournisseur d'identité n'ouvre plus Soaig dès que le fournisseur refuse la personne.
+
 ## Réserver des hôtes à un workspace
 
 Les workspaces partagent les hôtes et les chemins des gateways. Sans limite, la route d'un `editor` peut prendre le trafic

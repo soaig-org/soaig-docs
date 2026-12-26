@@ -105,6 +105,48 @@ curl -X PUT http://localhost:8001/v1/groups/platform-team \
     A secret written in the settings of a plugin is stored and returned as it is, see
     [the known limits](security.md#known-limits).
 
+## Let people create their own account
+
+An administrator can open the sign-up to the email addresses of some domains. Each person then creates an account, and a
+workspace that they edit. It is closed by default.
+
+1. Give `SOAIG_PUBLIC_URL` to the control plane, and a way to know who people are: `SOAIG_SMTP_SERVER` and
+   `SOAIG_SMTP_FROM` to send them a link by email, or your [identity provider](#single-sign-on). You can have both. See
+   [the settings](settings.md#control-plane).
+
+2. Point `*.apis.example.com` to the gateways, with your own domain.
+
+3. Open the sign-up, in **Users** in the portal or with the API:
+
+```bash
+curl -X PUT http://localhost:8001/v1/sign-up \
+  -H "Authorization: Bearer $SOAIG_ADMIN_TOKEN" \
+  -d '{"enabled": true, "email_domains": ["example.com"], "host_domain": "apis.example.com",
+       "plugins": ["key-auth", "rate-limiting"], "cluster": null}'
+```
+
+On the sign in page, the person chooses **Create an account**:
+
+- With an email, they receive a link. It works once, for an hour. They choose one name, for their account and for their
+  workspace, and a password.
+- With the identity provider, they sign in there, then only choose the name of their workspace. This is for people whose
+  groups give no right in Soaig. The others are signed in with their rights.
+
+The workspace `shop` only serves `shop.apis.example.com`. The person sees no other one, unless a group gives them more.
+
+`plugins` lists what the new workspaces may use, and `null` allows everything. `cluster` names the cluster that serves
+them. With `null`, only the gateways without cluster do. A change applies to the next workspaces only.
+
+!!! warning "Only open it to people you trust"
+    Whoever edits a workspace can make the gateways call any address that they reach, those of your private network
+    included.
+
+The email domains also apply to the people of the identity provider. An address that the provider marks as not verified is
+refused.
+
+Someone who leaves keeps an account with a password until an administrator deletes it. An account of the identity provider
+stops opening Soaig once the provider refuses the person.
+
 ## Reserve hosts for a workspace
 
 Workspaces share the hosts and the paths of the gateways. Without a limit, the route of an `editor` can take the traffic of

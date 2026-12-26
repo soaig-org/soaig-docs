@@ -340,6 +340,10 @@ Un administrateur crée un compte pour chaque personne dans **Utilisateurs** : u
 adresse e-mail et un mot de passe. La personne se connecte avec l'identifiant ou l'adresse, et peut changer le mot de
 passe depuis son compte.
 
+Pour vous passer de cette étape, choisissez **Laisser chacun créer son compte** sur la même page. Les personnes des
+domaines e-mail que vous listez trouvent alors **Créer un compte** sur la page de connexion, et reçoivent leur propre
+workspace. [Ce qu'il faut](admin-api.md#laisser-chacun-creer-son-compte).
+
 Avec l'authentification unique, le prénom, le nom et l'adresse viennent du fournisseur d'identité, et sont relus à chaque
 connexion.
 

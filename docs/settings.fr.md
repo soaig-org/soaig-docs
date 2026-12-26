@@ -80,7 +80,7 @@ Donnez une des deux premières.
 | --- | --- | --- |
 | `SOAIG_ADMIN_ALLOWED_IPS` | tout le monde | Adresses qui peuvent joindre l'Admin API et le portail, comme `10.0.0.0/8,192.0.2.7` |
 | `SOAIG_ADMIN_TRUSTED_PROXIES` | aucun | Proxys devant l'Admin API, dont `X-Forwarded-For` et `X-Forwarded-Proto` sont crus |
-| `SOAIG_PUBLIC_URL` | aucun | Adresse du control plane dans les navigateurs, en HTTPS |
+| `SOAIG_PUBLIC_URL` | aucun | Adresse du control plane dans les navigateurs, en HTTPS. Obligatoire avec un fournisseur d'identité, et pour [laisser chacun créer son compte](admin-api.md#laisser-chacun-creer-son-compte) |
 | `SOAIG_OIDC_ISSUER` | aucun | Fournisseur de l'[authentification unique](admin-api.md#authentification-unique) |
 | `SOAIG_OIDC_CLIENT_ID`, `SOAIG_OIDC_CLIENT_SECRET` | aucun | Ce que le fournisseur vous a donné pour Soaig |
 | `SOAIG_OIDC_NAME` | `SSO` | Nom sur le bouton du portail |
