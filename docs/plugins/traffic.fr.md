@@ -132,9 +132,17 @@ plugins:
 
 <!-- settings: response-cache -->
 
-Les réponses 200, 301 et 308 à un GET sont gardées. Votre API a le dernier mot : `Cache-Control`, `Expires` et `Vary` sont
-respectés, et une réponse avec un cookie n'est jamais gardée. L'en-tête de réponse `Cache-Status` dit ce qui s'est passé :
-`Soaig; hit` quand la réponse vient du cache.
+Les réponses 200, 301 et 308 à un GET sont gardées. Il y a deux façons de dire combien de temps :
+
+| Configuration | Durée de conservation d'une réponse |
+| --- | --- |
+| `ttl: 60` | La durée que votre API donne dans `Cache-Control` ou `Expires`, ou 60 secondes quand elle n'en donne pas |
+| `ttl: 60` et `force_ttl: true` | Toujours 60 secondes, même quand votre API donne une autre durée ou répond `no-cache` |
+
+Une réponse avec `Cache-Control: no-store` ou `private`, ou avec un cookie, n'est jamais gardée, même avec `force_ttl`. `Vary`
+est toujours respecté. Le client reçoit le `Cache-Control` de votre API, sans changement.
+
+L'en-tête de réponse `Cache-Status` dit ce qui s'est passé : `Soaig; hit` quand la réponse vient du cache.
 
 Par défaut, une réponse ne revient qu'au client qui l'a demandée : le même consumer, avec les mêmes en-têtes `Authorization` et
 `Cookie`. Quand votre API donne les mêmes réponses à tout le monde, `per_client: false` les partage. Les clients ont toujours
