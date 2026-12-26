@@ -38,7 +38,7 @@ Open source. Version 0.8 to try, not ready for production before 1.0.
 
 ## Fast, on a single CPU { #performance }
 
-Soaig serves about 60,000 requests per second on one CPU, and more than 130,000 on four. HTTPS only costs 5 to 8% of them, when the
+Soaig serves about 60,000 requests per second on one CPU, and more than 130,000 on four. HTTPS only costs 7 to 8% of them, when the
 connections stay open.
 
 Measured on a Mac mini M5 Pro, with tiny responses and no plugin. Your server will give other numbers: the commands to run the test
@@ -178,7 +178,7 @@ you set them once, in front of all of them.
 Soaig keeps its core small: routes, load balancing, HTTPS. The rest is a plugin, off until you turn it on, for one API or for
 a whole workspace. What you do not use does not run on your requests.
 
-The gateway and the control plane are about 92 MB to download, together.
+The gateway and the control plane are about 55 MB to download, together.
 
 [Why Soaig stays light](architecture.md#small-on-purpose){ .soaig-more }
 
