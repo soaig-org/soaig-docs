@@ -6,7 +6,7 @@ description: "What Soaig does today and what comes next: API management, securit
 # Features
 
 **Available** means that the feature works in
-[version 0.7.0](https://github.com/soaig-org/soaig-core/releases/tag/v0.7.0). For the others, the last
+[version 0.8.0](https://github.com/soaig-org/soaig-core/releases/tag/v0.8.0). For the others, the last
 column gives the planned step, see the [roadmap](roadmap.md).
 Available does not mean ready for production: Soaig will not be before version 1.0.
 
@@ -14,7 +14,7 @@ Available does not mean ready for production: Soaig will not be before version 1
 
 | Feature | What it does | Status |
 | --- | --- | --- |
-| Services and routes | Routing by host, wildcard, path prefix, method and header | Available |
+| Services and routes | Routing by host, wildcard, path, exact or prefix, method and header | Available |
 | Load balancing | Weights, [timeouts and retries](operations.md#timeouts-and-retries) by service or route, connection reuse, streams and WebSocket | Available |
 | gRPC | [Services and methods](operations.md#grpc-services), streams in both directions, errors of gRPC | Available |
 | Live configuration | A new configuration is applied within seconds, without dropping requests | Available |
@@ -22,6 +22,7 @@ Available does not mean ready for production: Soaig will not be before version 1
 | Workspaces | A separate configuration for each team, with [the plugins that you allow](admin-api.md#choose-the-plugins-of-a-workspace) and [someone to contact](portal.md#choose-who-to-contact) | Available |
 | Clusters | Gateways that only receive the [workspaces of their project](deployment.md#separate-the-projects) | Available |
 | Helm chart | [Installation on Kubernetes](deployment.md#install-the-chart), 1.30 or later | Available |
+| Kubernetes Ingress | The [`Ingress` objects](kubernetes-ingress.md) of a cluster, with their certificates and the plugins of Soaig. It waits for the next version of the Helm chart | Planned |
 | Standalone mode | A gateway and a file, without control plane or database | Available |
 | Health checks | Targets that fail get no traffic until they recover | Available |
 | Circuit breaker, TCP services | | Planned |
@@ -36,7 +37,7 @@ Available does not mean ready for production: Soaig will not be before version 1
 | OpenID Connect | [Tokens checked and people signed in](plugins/access.md#oidc) with your provider, from its address alone | Available |
 | IP restriction | Addresses allowed or denied | Available |
 | Countries | Clients [allowed or denied by country](plugins/security.md#geoip), without calling another service | Available |
-| Web application firewall | Attacks [detected, then blocked](waf.md), with the rules of OWASP | Available |
+| Web application firewall | Attacks [detected, then blocked](waf.md), with the rules of OWASP and [yours](plugins/security.md#combine-several-conditions) | Available |
 | Bans | Addresses that attack, or pass their limits, again and again [refused for a while](plugins/security.md#ban), on the advice of AbuseIPDB if you want | Available |
 | Under attack | For the time of an attack, the clients with a key pass and the others are [slowed down or refused](plugins/security.md#under-attack). It stops by itself | Available |
 | Accounts of a SaaS | Your clients use [a service with an account](plugins/access.md#upstream-auth) that stays in the gateway: API token, password or OAuth | Available |
@@ -49,12 +50,13 @@ Available does not mean ready for production: Soaig will not be before version 1
 | Request size | A [largest body](operations.md#largest-request-body) for each API | Available |
 | Transformations | Headers and URL parameters added, replaced or removed, and [JSON changed by filters of jq](plugins/transformation.md#data-mapper) | Available |
 | Mock responses | A fixed answer in place of an API that does not exist yet | Available |
-| HTTPS | Certificates by host, renewed without restart | Available |
-| Automatic certificates (ACME) | Obtained and renewed by Soaig | Planned |
+| HTTPS | Certificates by host, from files or [given to a workspace](admin-api.md#give-a-certificate-to-a-workspace), renewed without restart | Available |
+| Automatic certificates (ACME) | Obtained from [Let's Encrypt](admin-api.md#lets-encrypt) and renewed by Soaig | Available |
 | Users, roles and audit log | [Who can read or change each workspace](admin-api.md#users-and-roles), and who changed what | Available |
+| Self-service | People of the email domains that you choose [create their account and their workspace](admin-api.md#let-people-create-their-own-account). Closed by default | Available |
 | Reserved hosts | An administrator [chooses the hosts of a workspace](admin-api.md#reserve-hosts-for-a-workspace), closed to the others | Available |
 | Single sign-on | The portal opens with [the accounts of your company](admin-api.md#single-sign-on), over OpenID Connect, with roles by group | Available |
-| Request validation | More [plugins](plugins.md) | v1.0 |
+| Request validation | One more [plugin](plugins.md) | v1.0 |
 
 ## Observability
 

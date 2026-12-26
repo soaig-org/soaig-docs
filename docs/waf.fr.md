@@ -18,7 +18,8 @@ par un moteur en Rust, dans l'image de la gateway. Il n'y a rien d'autre à inst
 - **Les injections SQL**, les scripts, et les commandes cachées dans une requête.
 - **Les chemins qui remontent** vers les fichiers du serveur, comme `../../etc/passwd`.
 - **Les scanners**, et les requêtes qui ne respectent pas HTTP.
-- **Ce que vous ajoutez** : vos propres règles, sur un paramètre, un en-tête, un cookie ou le corps.
+- **Ce que vous ajoutez** : vos propres règles, sur un paramètre, un en-tête, un cookie ou le corps, avec
+  [plusieurs conditions](plugins/security.md#combiner-plusieurs-conditions) si besoin.
 
 Il lit l'adresse, les en-têtes, et les corps en JSON, en XML et en formulaire.
 
@@ -36,7 +37,7 @@ routes:
 plugins:
   - { name: firewall, plugin: waf, route: httpbin, config: { mode: block } }
 EOF
-docker run --rm -p 8000:8000 -e SOAIG_CONFIG=/soaig.yaml -v "$PWD/soaig.yaml:/soaig.yaml:ro" ltoinel/soaig-gateway:0.7.0
+docker run --rm -p 8000:8000 -e SOAIG_CONFIG=/soaig.yaml -v "$PWD/soaig.yaml:/soaig.yaml:ro" ltoinel/soaig-gateway:0.8.0
 ```
 
 Puis, dans un autre terminal, une requête habituelle et une attaque. La seconde reçoit un `403` :

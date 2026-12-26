@@ -108,6 +108,7 @@ plugins:
             Services and routes: Services et routes
             Admin API: Admin API
             Deployment: Déploiement
+            Kubernetes Ingress: Ingress Kubernetes
             Operating Soaig: Exploiter Soaig
             Settings: Réglages
             DDoS attacks: Attaques DDoS
@@ -163,6 +164,8 @@ hooks:
   - hooks/tables.py
   - hooks/asset_versions.py
   - hooks/seo.py
+  # After the hooks that fill the pages
+  - hooks/markdown_copies.py
   - hooks/llms.py
   - hooks/french_spacing.py
   - hooks/source_maps.py
@@ -192,6 +195,8 @@ markdown_extensions:
   - pymdownx.details
   - pymdownx.highlight:
       anchor_linenums: true
+      # The language of a sample is also in the copies of the pages in Markdown
+      pygments_lang_class: true
   - pymdownx.inlinehilite
   - pymdownx.superfences
   - pymdownx.emoji:
@@ -204,6 +209,7 @@ nav:
       - Why Soaig: why.md
       - Features: features.md
       - Other gateways: comparison.md
+      - Security by design: security.md
       - Web application firewall: waf.md
       - Roadmap: roadmap.md
       - Changelog: changelog.md
@@ -214,6 +220,7 @@ nav:
       - Services and routes: configuration.md
       - Admin API: admin-api.md
       - Deployment: deployment.md
+      - Kubernetes Ingress: kubernetes-ingress.md
       - Operating Soaig: operations.md
       - Settings: settings.md
       - DDoS attacks: ddos.md
@@ -236,7 +243,6 @@ nav:
       - Marketplace: marketplace.md
   - Technical:
       - Architecture: architecture.md
-      - Security: security.md
       - Performance and stability: performance.md
   - Community:
       - Contributing: contributing.md

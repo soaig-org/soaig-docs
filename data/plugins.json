@@ -1,5 +1,5 @@
 {
-  "version": "0.7.0",
+  "version": "0.8.0",
   "plugins": {
     "correlation-id": {
       "category": "observability",
@@ -2255,8 +2255,18 @@
           "minimum": 0,
           "maximum": 86400,
           "description": {
-            "en": "Seconds to keep an answer when the service does not say how long, up to a day. With 0, only the answers that the service allows to keep are kept.",
-            "fr": "Secondes pendant lesquelles garder une réponse quand le service n'indique pas de durée, un jour au plus. Avec 0, seules les réponses que le service permet de garder le sont."
+            "en": "Seconds to keep an answer, up to a day. The duration that the service gives in `Cache-Control` or `Expires` comes first, unless `force_ttl` is on. With 0, only the answers with a duration from the service are kept.",
+            "fr": "Secondes pendant lesquelles garder une réponse, un jour au plus. La durée que le service donne dans `Cache-Control` ou `Expires` passe d'abord, sauf si `force_ttl` est activé. Avec 0, seules les réponses auxquelles le service donne une durée sont gardées."
+          }
+        },
+        {
+          "name": "force_ttl",
+          "required": false,
+          "type": "boolean",
+          "default": false,
+          "description": {
+            "en": "Always keep the answers for `ttl` seconds, whatever duration the service gives, `no-cache` included. Answers with `no-store`, `private` or a cookie are still never kept.",
+            "fr": "Garde toujours les réponses pendant `ttl` secondes, quelle que soit la durée donnée par le service, `no-cache` compris. Les réponses avec `no-store`, `private` ou un cookie ne sont toujours jamais gardées."
           }
         },
         {

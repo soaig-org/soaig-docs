@@ -1,6 +1,6 @@
 ---
 title: "Feuille de route : de l'API Gateway à l'IA"
-description: "La feuille de route de Soaig : l'API Gateway, le portail, l'AI Gateway, le WAF et la marketplace sont là. Ensuite : les certificats, puis la 1.0."
+description: "La feuille de route de Soaig : l'API Gateway, le portail, l'AI Gateway, WAF, marketplace et certificats sont là. Ensuite : intégrations, 1.0."
 ---
 
 # Feuille de route
@@ -19,14 +19,14 @@ La page [Fonctionnalités](features.md) dit ce qui marche déjà, et le [changel
 | 5. Protection et coûts | v0.5 | Un [WAF plus rapide](performance.md#limpact-du-waf), les [bannissements](plugins/security.md#ban), les [pays](plugins/security.md#geoip), les [caches](plugins/traffic.md#response-cache), [un prix par appel](plugins/traffic.md#pricing) et les [plugins de chaque workspace](admin-api.md#choisir-les-plugins-dun-workspace) | Fait |
 | 6. Marketplace | v0.6 | Des plugins [installés depuis le portail](marketplace.md) sur toutes les gateways. Aussi le mode [sous attaque](plugins/security.md#under-attack), la [page de statut](monitoring.md#publier-une-page-de-statut), et des [tests de chaos](https://github.com/soaig-org/soaig-core/tree/main/tests/chaos) avant chaque version | Fait |
 | 7. Équipes et budgets | v0.7 | Un [budget pour chaque API](plugins/traffic.md#cost-budget), un [responsable pour chaque workspace](portal.md#choisir-qui-contacter), les [droits d'un utilisateur](portal.md#utilisateurs-et-roles) dans un seul onglet, et un nouveau thème clair pour le portail | Fait |
-| 8. Certificats | | Des certificats pour chaque workspace, demandés à Let's Encrypt et renouvelés par Soaig | Prochaine étape |
-| 9. Version 1.0 | v1.0 | Soaig prêt pour la production. mTLS, validation des requêtes, partage du trafic, et la marketplace ouverte aux plugins de la communauté | Prévu |
+| 8. Certificats et Kubernetes | v0.8 | Des [certificats pour chaque workspace](admin-api.md#donner-un-certificat-a-un-workspace), demandés à Let's Encrypt et renouvelés par Soaig, et les [objets `Ingress`](kubernetes-ingress.md) de Kubernetes, avec la prochaine version du chart Helm. Aussi l'[inscription de vos équipes](admin-api.md#laisser-chacun-creer-son-compte) et des [règles WAF à plusieurs conditions](plugins/security.md#combiner-plusieurs-conditions) | Fait |
+| 9. Intégrations | | OpenID Connect pour vos API, événements de sécurité envoyés à un SIEM, et la Gateway API de Kubernetes, après ses [objets `Ingress`](kubernetes-ingress.md). Une installation plus simple et un second facteur pour le portail. Pour l'IA, un prix des tokens avec un budget mensuel pour chaque utilisateur, et un cache sémantique pour les agents | Prochaine étape |
+| 10. Version 1.0 | v1.0 | Soaig prêt pour la production. mTLS, validation des requêtes, partage du trafic, une clé de signature remplacée étape par étape, et la marketplace ouverte aux plugins de la communauté | Prévu |
 
 **Soaig ne sera pas prêt pour la production avant la version 1.0**. D'ici là, les versions servent à l'essayer.
 
 ## Aussi prévu
 
-- Des règles WAF écrites comme de simples conditions en YAML.
 - Des appels à des fonctions hébergées ailleurs, comme AWS Lambda, signés par la gateway. Ensuite, de petites fonctions en WebAssembly.
 
 ## La suite de l'AI Gateway
@@ -37,7 +37,7 @@ La page [Fonctionnalités](features.md) dit ce qui marche déjà, et le [changel
 
 ## Après la v1.0
 
-- Opérateur Kubernetes, avec la Gateway API.
+- Opérateur Kubernetes.
 - Provider Terraform.
 - Exécution externe des plugins, pour ceux écrits dans un autre langage que Lua.
 

@@ -10,7 +10,7 @@ the others do not run: this is how Soaig [stays light](architecture.md#small-on-
 
 <!-- diagram: request -->
 
-Twenty-nine come with version 0.7.0. They are all in the image of the gateway: choose one to read what it does, an example and
+Twenty-nine come with version 0.8.0. They are all in the image of the gateway: choose one to read what it does, an example and
 all its settings.
 
 ## Access

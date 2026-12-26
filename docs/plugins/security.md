@@ -47,6 +47,7 @@ plugins:
     route: orders
     config:
       allow: [FR, BE, CH]
+      never: [198.51.100.0/24]
       header_name: X-Country-Code
 ```
 
@@ -55,6 +56,8 @@ plugins:
 A refused client gets a 403. Without any setting, the plugin refuses nobody: it only adds the field `country` to what
 `http-log` and `fluent-bit` send.
 The [portal](../portal.md#follow-the-traffic) shows the countries on a map.
+
+The addresses of `never` always pass, whatever their country: a partner abroad, or your monitoring.
 
 `XX` stands for the addresses without a known country, such as the private ones. An `allow` list refuses them: add `XX` to it
 if your own services call the route from a private network.
@@ -141,6 +144,42 @@ is in the `field`:
 | `XML` | The texts and the attributes of an XML body |
 
 A pattern that would take too much memory, such as `\pL{0,100}`, is refused when you save it.
+
+### Combine several conditions
+
+In place of `field` and `pattern`, a rule can have up to 5 `conditions`. It matches when all of them are true. Here, the
+pages of the administrators are only for the office, and each write needs a header:
+
+```yaml
+plugins:
+  - name: firewall
+    plugin: waf
+    route: orders
+    config:
+      rules:
+        - name: admin-outside-the-office
+          conditions:
+            - { field: REQUEST_FILENAME, operator: starts_with, values: [/admin] }
+            - { field: CLIENT_IP, operator: in_range, values: [10.0.0.0/8], not: true }
+        - name: write-without-token
+          conditions:
+            - { field: REQUEST_METHOD, operator: equals, values: [POST, PUT, DELETE] }
+            - { field: "REQUEST_HEADERS:x-csrf-token", operator: matches, values: ["."], not: true }
+```
+
+One of the `values` is enough. With `not: true`, the condition is true when none of them is found, and so when the field is
+absent. For "or" between two fields, write two rules.
+
+| Operator | The field |
+| --- | --- |
+| `equals`, `contains`, `starts_with`, `ends_with` | Is, contains, starts or ends with the text. Capital letters count |
+| `matches` | Contains the regular expression, a single one. Start it with `(?i)` to ignore the case |
+| `in_range` | Is one of the addresses, such as `192.0.2.7` or `10.0.0.0/8`. Only for `CLIENT_IP` |
+
+The conditions read the fields above, and two more: `REQUEST_METHOD` and `CLIENT_IP`, the address of the client.
+
+Update all your gateways before you write conditions. An older one cannot read them: it no longer inspects the route, and
+`on_failure` says what happens to the requests.
 
 ### What to expect
 

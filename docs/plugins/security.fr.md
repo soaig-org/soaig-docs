@@ -47,6 +47,7 @@ plugins:
     route: orders
     config:
       allow: [FR, BE, CH]
+      never: [198.51.100.0/24]
       header_name: X-Country-Code
 ```
 
@@ -55,6 +56,8 @@ plugins:
 Un client refusé reçoit un 403. Sans aucun réglage, le plugin ne refuse personne : il ajoute seulement le champ `country` à ce
 qu'envoient `http-log` et `fluent-bit`.
 Le [portail](../portal.md#suivre-le-trafic) montre les pays sur une carte.
+
+Les adresses de `never` passent toujours, quel que soit leur pays : un partenaire à l'étranger, ou votre supervision.
 
 `XX` désigne les adresses sans pays connu, comme les adresses privées. Une liste `allow` les refuse : ajoutez-y `XX` si vos
 propres services appellent la route depuis un réseau privé.
@@ -142,6 +145,43 @@ Une règle ajoute son `score` à celui des règles de l'OWASP quand son `pattern
 | `XML` | Les textes et les attributs d'un corps XML |
 
 Un motif qui prendrait trop de mémoire, comme `\pL{0,100}`, est refusé à l'enregistrement.
+
+### Combiner plusieurs conditions
+
+À la place de `field` et `pattern`, une règle peut avoir jusqu'à 5 `conditions`. Elle s'applique quand toutes sont vraies.
+Ici, les pages des administrateurs sont réservées au bureau, et chaque écriture demande un en-tête :
+
+```yaml
+plugins:
+  - name: firewall
+    plugin: waf
+    route: orders
+    config:
+      rules:
+        - name: admin-outside-the-office
+          conditions:
+            - { field: REQUEST_FILENAME, operator: starts_with, values: [/admin] }
+            - { field: CLIENT_IP, operator: in_range, values: [10.0.0.0/8], not: true }
+        - name: write-without-token
+          conditions:
+            - { field: REQUEST_METHOD, operator: equals, values: [POST, PUT, DELETE] }
+            - { field: "REQUEST_HEADERS:x-csrf-token", operator: matches, values: ["."], not: true }
+```
+
+Une seule des `values` suffit. Avec `not: true`, la condition est vraie quand aucune n'est trouvée, donc aussi quand le champ
+est absent. Pour un « ou » entre deux champs, écrivez deux règles.
+
+| Opérateur | Le champ |
+| --- | --- |
+| `equals`, `contains`, `starts_with`, `ends_with` | Est le texte, le contient, commence ou finit par lui. Les majuscules comptent |
+| `matches` | Contient l'expression régulière, une seule. Commencez-la par `(?i)` pour ignorer la casse |
+| `in_range` | Est l'une des adresses, comme `192.0.2.7` ou `10.0.0.0/8`. Seulement pour `CLIENT_IP` |
+
+Les conditions lisent les champs ci-dessus, et deux de plus : `REQUEST_METHOD`, la méthode, et `CLIENT_IP`, l'adresse du
+client.
+
+Mettez à jour toutes vos gateways avant d'écrire des conditions. Une plus ancienne ne sait pas les lire : elle n'inspecte plus
+la route, et `on_failure` dit ce que deviennent les requêtes.
 
 ### À quoi s'attendre
 

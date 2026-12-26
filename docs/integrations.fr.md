@@ -79,6 +79,9 @@ La même adresse donne celles-ci quand elles ont quelque chose à dire. La plupa
 
 La [charge des workers](operations.md#surveiller-la-charge) a ses propres métriques.
 
+Le control plane donne `soaig_certificate_expiry_timestamp_seconds` : la date d'expiration du
+[certificat de chaque hôte](admin-api.md#donner-un-certificat-a-un-workspace) d'un workspace.
+
 ### Savoir quelles gateways sont en retard
 
 Depuis la version 0.4.0, le control plane compte les gateways dont la version de Soaig est plus ancienne que la sienne.

@@ -18,6 +18,7 @@
   {% endblock %}
   {% if page and page.canonical_url %}
     <link rel="canonical" href="{{ page.canonical_url }}">
+    <link rel="alternate" type="text/markdown" href="{{ page.canonical_url }}index.md">
   {% endif %}
   {% if page and page.previous_page %}
     <link rel="prev" href="{{ page.previous_page.url | url }}">

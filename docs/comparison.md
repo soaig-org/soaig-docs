@@ -28,7 +28,7 @@ source code, on December 24, 2026, and the [sources](#sources) are at the end. S
 | | Soaig | Kong | Apache APISIX | Traefik Proxy | Tyk Gateway |
 | --- | --- | --- | --- | --- | --- |
 | License | Apache 2.0 | Apache 2.0 | Apache 2.0 | MIT | MPL 2.0 |
-| Newest open source version | 0.7.0 | 3.9.5 | 3.21.0 | 3.8.3 | 5.17.0 |
+| Newest open source version | 0.8.0 | 3.9.5 | 3.21.0 | 3.8.3 | 5.17.0 |
 | Ready for production | No, from 1.0 | Yes | Yes | Yes | Yes |
 | Commercial support | No | With the paid version | From other companies | Yes | Yes |
 | Runs from a file alone | Yes | Yes | Yes | Yes | No, needs Redis |
@@ -44,7 +44,7 @@ Kong still corrects its version 3.9, but the versions from 3.10 only exist in it
 | Users with roles | Yes | Paid | No | No | Paid |
 | Single sign-on to the interface | Yes | Paid | No | No | Paid |
 | A separate space for each team | Yes | Paid | No | No | Paid |
-| Kubernetes | Helm chart | Ingress controller | Ingress controller | Ingress controller | Helm chart, paid operator |
+| Kubernetes | Ingress controller | Ingress controller | Ingress controller | Ingress controller | Helm chart, paid operator |
 
 ### Security and traffic
 
@@ -56,7 +56,7 @@ Kong still corrects its version 3.9, but the versions from 3.10 only exist in it
 | Rate limiting shared between gateways | Yes | Yes | Yes | Yes | Yes |
 | WAF with the rules of OWASP | Yes | No | Yes | Paid | No |
 | Response cache | Yes | Yes | Yes | Paid | Yes |
-| Automatic certificates (ACME) | No, planned | Yes | No | Yes | No |
+| Automatic certificates (ACME) | Yes | Yes | No | Yes | No |
 | TCP services | No, planned | Yes | Yes | Yes | Yes |
 | Languages of the plugins | Lua | Lua, Go, JavaScript, Python | Lua, Wasm, others by a runner | Go, Wasm | Go, JavaScript, Python, gRPC |
 
