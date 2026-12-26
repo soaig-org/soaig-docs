@@ -10,7 +10,7 @@ Lancez Soaig sur votre ordinateur, publiez une première API avec une clé et un
 !!! warning "Première version"
     La version 0.8 sert à essayer Soaig. Il ne sera pas prêt pour la production avant la version 1.0.
 
-Pour regarder d'abord sans rien installer, ouvrez la [démo en ligne](https://demo.soaig.org/index.fr.html) : une vraie gateway devant
+Pour regarder d'abord sans rien installer, ouvrez la [démo en ligne](https://demo.soaig.org/portal/) : une vraie gateway devant
 une API d'exemple, que vous pouvez seulement lire.
 
 Il vous faut Docker avec Compose v2, un terminal (sous Windows, celui de WSL), et les ports 8000 et 8001 libres.
