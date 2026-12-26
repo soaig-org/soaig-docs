@@ -306,8 +306,8 @@ gives the calls that stay with the first provider, such as embeddings. This was 
 
 ### Follow the budget of each consumer
 
-From version 0.5.0, the page [**Quotas**](portal.md#follow-the-token-quotas) of the portal shows what each consumer used and
-what is left. The Admin API gives the same, for all the gateways together:
+From version 0.5.0, the page [**Token budgets**](portal.md#follow-the-token-budgets) of the portal shows what each consumer
+used and what is left. The Admin API gives the same, for all the gateways together:
 
 ```bash
 curl -H "Authorization: Bearer $SOAIG_ADMIN_TOKEN" \

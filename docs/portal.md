@@ -36,8 +36,8 @@ ends after 12 hours, or when you close the tab.
 
 The menu on the left has three parts:
 
-- **Fleet**, **Infrastructure**, **Clusters**, **Security** and **Quotas**: the gateways, their traffic, what they serve, the attacks
-  that they find, and the LLM tokens that they count.
+- **Fleet**, **Infrastructure**, **Clusters**, **Security** and **Token budgets**: the gateways, their traffic, what they serve, the
+  attacks that they find, and the LLM tokens that they count.
 - **Workspace**: the APIs and their rules. The list at the top changes the workspace.
 - **Users**, **Email alerts**, **Marketplace**, **System settings** and **Audit log**: who can do what, who is told of a problem, the plugins to
   install, the settings in use, and who changed what. Only an administrator sees the first four.
@@ -207,16 +207,16 @@ pass as usual, and the others are slowed down, or all refused if you prefer.
 The mode stops by itself after an hour, unless you choose another duration. Until then, a notice on the same page counts the refused
 requests, and lets you stop the mode or keep it one hour more. See the plugin [`under-attack`](plugins/security.md#under-attack).
 
-### Follow the token quotas
+### Follow the token budgets
 
-When the plugin [`token-budget`](plugins/ai.md#token-budget) limits the calls to your models, the page **Quotas** shows what each
-consumer used today or this month, what is left, and when the count goes back to zero. The ones that are the closest to their limit
+When the plugin [`token-budget`](plugins/ai.md#token-budget) limits the calls to your models, the page **Token budgets** shows what
+each consumer used today or this month, what is left, and when the count goes back to zero. The ones that are the closest to their limit
 come first.
 
-<!-- screenshot: quotas | The token quotas of the consumers: one is used up, another one nearly -->
+<!-- screenshot: quotas | The token budgets of the consumers: one is used up, another one nearly -->
 
-**Nearly** appears from 80% of the quota, and **Used up** when the gateway refuses the next calls. To give more tokens to a
-consumer, choose the quota in the last column. **Set a quota** creates one, for everyone or for one consumer.
+**Nearly** appears from 80% of the budget, and **Used up** when the gateway refuses the next calls. To give more tokens to a
+consumer, choose the budget in the last column. **Set a budget** creates one, for everyone or for one consumer.
 
 A consumer appears after its first call of the day or of the month. The past days and months are not kept.
 
