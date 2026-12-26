@@ -286,6 +286,10 @@ l'éviter, un administrateur ouvre le workspace, puis son onglet **Domaines**, e
 Le formulaire d'une route montre les domaines de son workspace. Voyez
 [réserver des hôtes à un workspace](admin-api.md#reserver-des-hotes-a-un-workspace).
 
+Dans l'onglet **Certificats**, un administrateur ajoute les certificats de ces domaines, ou active les **Certificats automatiques**
+pour les obtenir auprès de Let's Encrypt. La page dit quand chacun expire, et pourquoi l'un d'eux n'a pas pu être obtenu. Voir
+[donner un certificat à un workspace](admin-api.md#donner-un-certificat-a-un-workspace).
+
 L'onglet **Plugins autorisés** limite ce qu'une équipe peut utiliser. Sans choix, tous les plugins sont autorisés.
 Un plugin utilisé ne peut pas quitter la liste : supprimez-le d'abord du workspace.
 

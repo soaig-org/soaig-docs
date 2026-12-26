@@ -132,6 +132,55 @@ curl -X PUT http://localhost:8001/v1/workspaces/default \
     Un workspace sans liste peut avoir une route sans hôte. Elle reçoit alors les requêtes vers vos hôtes réservés qu'aucune
     autre route ne prend. Quand chaque workspace a sa liste, cela ne peut pas arriver.
 
+## Donner un certificat à un workspace
+
+Les gateways servent les [hôtes d'un workspace](#reserver-des-hotes-a-un-workspace) en HTTPS avec ses propres certificats. Le
+workspace doit d'abord avoir une liste d'hôtes, et les gateways [HTTPS](operations.md#https). Seul un administrateur change les
+certificats.
+
+### Votre certificat
+
+Donnez le certificat en PEM, suivi de ceux de son autorité, et sa clé privée :
+
+```bash
+jq -n --rawfile certificate shop.crt --rawfile private_key shop.key '$ARGS.named' \
+  | curl -X PUT http://localhost:8001/v1/workspaces/default/certificates/main \
+      -H "Authorization: Bearer $SOAIG_ADMIN_TOKEN" -d @-
+```
+
+- Le certificat doit nommer un hôte du workspace. Il ne sert que pour ces hôtes, au plus tard 10 secondes après.
+- Un autre `PUT` sur le même nom le remplace, sans redémarrage.
+- `GET /v1/workspaces/default/certificates` dit quand chaque certificat expire. Aucune réponse ne donne de clé privée.
+
+!!! warning "Protégez les clés privées"
+    La base les garde chiffrées avec `encryption.key`, un fichier du dossier `SOAIG_TLS_DIR` du control plane. Une installation plus
+    ancienne le crée quand vous relancez [`soaigctl certs`](deployment.md#1-creer-les-certificats) avec les mêmes options.
+    Gardez-en une copie : sans ce fichier, vous devrez redonner vos certificats.
+
+    L'Admin API refuse une clé privée qui arrive en clair d'une autre machine. Placez-la derrière un proxy en HTTPS qui envoie
+    `X-Forwarded-Proto`, et nommez ce proxy dans `SOAIG_ADMIN_TRUSTED_PROXIES`.
+
+### Let's Encrypt
+
+Le control plane peut aussi obtenir les certificats auprès de [Let's Encrypt](https://letsencrypt.org/fr/), et les renouveler à
+temps :
+
+```bash
+curl -X PUT http://localhost:8001/v1/workspaces/default \
+  -H "Authorization: Bearer $SOAIG_ADMIN_TOKEN" \
+  -d '{"automatic_certificates": true}'
+```
+
+Chaque hôte reçoit son propre certificat, sauf si vous en avez donné un valide. Le `GET` ci-dessus dit ce qui a été obtenu, ce qui
+a échoué et pourquoi, et quand le control plane réessaie.
+
+- Le DNS doit mener chaque hôte aux gateways, et le port 80 d'Internet à leur port 8000 : Let's Encrypt y fait son contrôle.
+- Le control plane a besoin d'un accès à Internet et de `encryption.key`. Les gateways, non.
+- Un hôte comme `*.shop.example.com` est laissé de côté : donnez-lui votre propre certificat.
+- Quand un répartiteur de charge termine HTTPS devant les gateways, le certificat va sur le répartiteur.
+- Cet interrupteur accepte les [conditions de Let's Encrypt](https://letsencrypt.org/repository/), qui publie le nom de chaque hôte
+  qu'il signe.
+
 ## Choisir les plugins d'un workspace
 
 Chaque workspace peut utiliser tous les plugins. Depuis la version 0.5.0, un administrateur peut les choisir :

@@ -59,7 +59,7 @@ Kong corrige encore sa version 3.9, mais les versions à partir de la 3.10 n'exi
 | Quotas partagés entre les gateways | Oui | Oui | Oui | Oui | Oui |
 | WAF avec les règles de l'OWASP | Oui | Non | Oui | Payant | Non |
 | Cache des réponses | Oui | Oui | Oui | Payant | Oui |
-| Certificats automatiques (ACME) | Non, prévu | Oui | Non | Oui | Non |
+| Certificats automatiques (ACME) | Oui | Oui | Non | Oui | Non |
 | Services TCP | Non, prévu | Oui | Oui | Oui | Oui |
 | Langages des plugins | Lua | Lua, Go, JavaScript, Python | Lua, Wasm, d'autres par un programme à part | Go, Wasm | Go, JavaScript, Python, gRPC |
 

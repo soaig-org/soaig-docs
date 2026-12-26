@@ -278,6 +278,10 @@ administrator opens the workspace, then its tab **Domains**, and chooses what it
 The form of a route shows the domains of its workspace. See
 [reserve hosts for a workspace](admin-api.md#reserve-hosts-for-a-workspace).
 
+In the tab **Certificates**, an administrator adds the certificates of these domains, or turns on **Automatic certificates** to
+obtain them from Let's Encrypt. The page tells when each one expires, and why one could not be obtained. See
+[give a certificate to a workspace](admin-api.md#give-a-certificate-to-a-workspace).
+
 The tab **Allowed plugins** limits what a team may use. Without a choice, every plugin is allowed.
 A plugin in use cannot leave the list: delete it from the workspace first.
 

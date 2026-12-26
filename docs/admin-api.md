@@ -130,6 +130,53 @@ curl -X PUT http://localhost:8001/v1/workspaces/default \
     A workspace without list can have a route without host. It then receives the requests to your reserved hosts that no
     other route matches. When every workspace has its list, this cannot happen.
 
+## Give a certificate to a workspace
+
+The gateways serve the [hosts of a workspace](#reserve-hosts-for-a-workspace) in HTTPS with its own certificates. The workspace
+needs a list of hosts first, and the gateways need [HTTPS](operations.md#https). Only an administrator changes the certificates.
+
+### Your certificate
+
+Give the certificate in PEM, followed by the ones of its authority, and its private key:
+
+```bash
+jq -n --rawfile certificate shop.crt --rawfile private_key shop.key '$ARGS.named' \
+  | curl -X PUT http://localhost:8001/v1/workspaces/default/certificates/main \
+      -H "Authorization: Bearer $SOAIG_ADMIN_TOKEN" -d @-
+```
+
+- The certificate must name a host of the workspace. It is only used for these hosts, 10 seconds later at most.
+- Another `PUT` on the same name replaces it, without a restart.
+- `GET /v1/workspaces/default/certificates` tells when each certificate expires. No answer gives a private key.
+
+!!! warning "Protect the private keys"
+    The database holds them encrypted with `encryption.key`, a file of the folder `SOAIG_TLS_DIR` of the control plane. An older
+    installation creates it when you run [`soaigctl certs`](deployment.md#1-create-the-certificates) again with the same options.
+    Keep a copy of it: without this file, you add your certificates again.
+
+    The Admin API refuses a private key that comes in clear from another machine. Put it behind a proxy with HTTPS that sends
+    `X-Forwarded-Proto`, and name this proxy in `SOAIG_ADMIN_TRUSTED_PROXIES`.
+
+### Let's Encrypt
+
+The control plane can also obtain the certificates from [Let's Encrypt](https://letsencrypt.org), and renew them in time:
+
+```bash
+curl -X PUT http://localhost:8001/v1/workspaces/default \
+  -H "Authorization: Bearer $SOAIG_ADMIN_TOKEN" \
+  -d '{"automatic_certificates": true}'
+```
+
+Each host gets its own certificate, unless you gave a valid one. The `GET` above tells what was obtained, what failed and why, and
+when the control plane tries again.
+
+- The DNS must lead each host to the gateways, and port 80 of the Internet to their port 8000: Let's Encrypt checks it there.
+- The control plane needs an access to the Internet and `encryption.key`. The gateways do not.
+- A host such as `*.shop.example.com` is left out: give it your own certificate.
+- When a load balancer ends HTTPS in front of the gateways, the certificate goes on the load balancer.
+- This switch accepts the [terms of Let's Encrypt](https://letsencrypt.org/repository/), which publishes the name of each host
+  that it signs.
+
 ## Choose the plugins of a workspace
 
 Every workspace may use all the plugins. From version 0.5.0, an administrator can choose them:
