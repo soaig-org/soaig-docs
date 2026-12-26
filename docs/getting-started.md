@@ -10,8 +10,8 @@ Start Soaig on your computer, publish a first API with a key and a quota, then s
 !!! warning "Early version"
     Version 0.8 is there to try Soaig. It is not ready for production before version 1.0.
 
-To look around first without installing anything, open the [live demo](https://demo.soaig.org/): a real gateway in front of a
-sample API, that you can only read.
+To look around first without installing anything, open the [live demo](https://demo.soaig.org/portal/): a real gateway in front of
+a sample API, that you can only read.
 
 You need Docker with Compose v2, a terminal (on Windows, the one of WSL), and the ports 8000 and 8001 free.
 

@@ -16,7 +16,7 @@ Soaig is the minimalist **API Gateway + APP Gateway + AI Gateway + WAF**. First 
 application firewall inside, then the same rules for your AI agents.
 
 [Try Soaig](getting-started.md){ .md-button .md-button--primary }
-[Open the live demo](https://demo.soaig.org/){ .md-button }
+[Open the live demo](https://demo.soaig.org/portal/){ .md-button }
 
 [Open source](https://github.com/soaig-org/soaig-core). Version 0.8 to try, not ready for production before 1.0.
 { .soaig-hero__status }
