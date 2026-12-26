@@ -16,7 +16,7 @@ Soaig est la gateway minimaliste : **API Gateway + APP Gateway + AI Gateway + WA
 promesses, avec un pare-feu applicatif à l'intérieur, puis les mêmes règles pour vos agents IA.
 
 [Essayer Soaig](getting-started.md){ .md-button .md-button--primary }
-[Essayer la démo](https://demo.soaig.org/index.fr.html){ .md-button }
+[Essayer la démo](https://demo.soaig.org/portal/){ .md-button }
 
 [Open source](https://github.com/soaig-org/soaig-core). Version 0.8 à essayer, pas prête pour la production avant la 1.0.
 { .soaig-hero__status }
