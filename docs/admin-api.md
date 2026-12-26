@@ -182,5 +182,6 @@ its problems. An accepted one publishes a new version, which the gateways apply 
 | `GET /v1/snapshot` | The version of the active configuration |
 | `GET /v1/plugins` | The available plugins and the schema of their configuration |
 | `GET /v1/marketplace`, `GET /v1/installed-plugins` | The plugins of the [marketplace](marketplace.md), and the ones that are installed |
+| `POST /v1/installed-plugins` | Sends [your own plugin](marketplace.md#try-your-own-plugin). `PUT /v1/installed-plugins/{name}/workspaces` chooses who may use it |
 | `GET /metrics` | The [metrics of the control plane](integrations.md#know-which-gateways-are-late), for Prometheus |
 | `GET /healthz`, `GET /readyz` | Whether the process runs, whether the database answers |

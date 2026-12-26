@@ -77,7 +77,8 @@ Un plugin est un dossier de trois fichiers. Partez de
 | `schema.json` | Le JSON Schema de ses réglages, vérifié par l'Admin API et la ligne de commande |
 | `plugin.yaml` | Nom, version, `author` (facultatif, montré dans le portail), phases, priorité, rattachements possibles, `protocols` (`http` seul par défaut, ajoutez `grpc` s'il n'a pas besoin du corps), versions de Soaig compatibles |
 
-Placez-le dans `/etc/soaig/plugins/<nom>` et autorisez-le sur la gateway avec
+Pour l'essayer, [envoyez-le depuis le portail](marketplace.md#essayer-votre-propre-plugin). Pour le mettre plutôt sur les machines,
+placez-le dans `/etc/soaig/plugins/<nom>` et autorisez-le sur la gateway avec
 `SOAIG_PLUGINS=bundled,installed,<nom>` : `bundled` pour les plugins de l'image, `installed` pour ceux de la
 [marketplace](marketplace.md). Donnez au control plane un dossier avec les mêmes plugins dans `SOAIG_PLUGINS_DIR` : il contrôle leurs
 réglages.

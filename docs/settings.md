@@ -39,7 +39,7 @@ Give one of the first two.
 
 | Variable | Default | Meaning |
 | --- | --- | --- |
-| `SOAIG_PLUGINS` | `bundled,installed` | Plugins that may run: the ones of the image, the ones of the [marketplace](marketplace.md), or [names](architecture.md#small-on-purpose) |
+| `SOAIG_PLUGINS` | `bundled,installed` | Plugins that may run: the ones of the image, the ones of the [marketplace](marketplace.md), the ones that an administrator [sent as a file](marketplace.md#try-your-own-plugin) with `uploaded`, or [names](architecture.md#small-on-purpose) |
 | `SOAIG_MARKETPLACE_KEYS` | none | Public keys of [other marketplaces](marketplace.md#use-another-catalog), separated by commas |
 | `SOAIG_SECRETS_DIR` | none | Folder of the [keys for other services](ai-gateway.md#your-first-model-behind-soaig): `<workspace>/<name>` |
 | `SOAIG_REDIS_URL` | none | Redis or Valkey, for what [several gateways share](operations.md#quotas-shared-between-gateways) |
