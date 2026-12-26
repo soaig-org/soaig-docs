@@ -10,7 +10,7 @@ Le portail est l'interface web de Soaig. Vous y suivez le trafic de vos gateways
 
 <!-- screenshot: fleet | La page Flotte : requêtes par seconde, erreurs et état de trois gateways -->
 
-Les copies d'écran montrent la version 0.7.0, avec les API d'une boutique imaginaire. Cliquez sur l'une d'elles pour la
+Les copies d'écran montrent la version 0.8.0, avec les API d'une boutique imaginaire. Cliquez sur l'une d'elles pour la
 voir en grand.
 
 ## Se connecter
@@ -40,11 +40,13 @@ Le menu de gauche a trois parties :
 - **Flotte**, **Infrastructure**, **Clusters**, **Sécurité** et **Quotas** : les gateways, leur trafic, ce qu'elles servent, les
   attaques qu'elles trouvent, et les tokens de LLM qu'elles comptent.
 - **Workspace** : les API et leurs règles. La liste, en haut, change de workspace.
-- **Utilisateurs**, **Alertes par email**, **Marketplace** et **Journal d'audit** : qui peut faire quoi, qui est prévenu d'un problème,
-  les plugins à installer, et qui a changé quoi. Seul un administrateur voit les trois premiers.
+- **Utilisateurs**, **Alertes par email**, **Marketplace**, **Paramètres** et **Journal d'audit** : qui peut faire quoi, qui est prévenu d'un
+  problème, les plugins à installer, les réglages actifs, et qui a changé quoi. Seul un administrateur voit les quatre premiers.
 
 En bas, vous lisez la version du control plane. Après un changement, la page **Flotte** dit quelles gateways l'utilisent : toutes sont
 synchronisées en quelques secondes.
+
+**Réduire le menu** n'en garde que les icônes, et **Plein écran** cache le reste du navigateur, pour un écran au mur.
 
 Dans la barre du haut, vous choisissez la langue et le thème, clair ou sombre, et vous ouvrez votre compte.
 
@@ -61,12 +63,6 @@ réunies. La page se met à jour toute seule. Passez le pointeur sur la courbe p
 La courbe commence quand vous ouvrez le portail : il ne garde pas d'historique. Pour en avoir un, branchez
 [Prometheus et Grafana](integrations.md).
 
-Quand une route a le plugin [geoip](plugins/security.md#geoip), une carte montre combien de requêtes sont venues de chaque pays depuis
-une heure. Passez le pointeur sur un disque, ou sur une ligne du tableau, pour le lire. Les routes sans ce plugin ne sont pas
-comptées.
-
-<!-- screenshot: countries | La carte des requêtes par pays, depuis une heure -->
-
 En dessous, un résumé des workspaces montre d'abord ceux qui demandent une action. Vient ensuite la liste des gateways :
 
 | État | Sens |
@@ -80,6 +76,12 @@ Le tableau donne aussi la version de Soaig de chaque gateway. **À mettre à jou
 que le control plane : elles refusent une configuration qui utilise des fonctions plus récentes. **Clusters** les compte
 pour chaque cluster. Pour recevoir une alerte, voyez
 [Savoir quelles gateways sont en retard](integrations.md#savoir-quelles-gateways-sont-en-retard).
+
+Quand une route a le plugin [geoip](plugins/security.md#geoip), une carte montre combien de requêtes sont venues de chaque pays depuis
+une heure. Passez le pointeur sur un disque, ou sur une ligne du tableau, pour le lire. Les routes sans ce plugin ne sont pas
+comptées.
+
+<!-- screenshot: countries | La carte des requêtes par pays, depuis une heure -->
 
 Quand une version plus récente de Soaig est publiée, un bandeau en haut de chaque page donne le lien vers ses notes de version.
 Une fois fermé, il ne revient plus dans ce navigateur pour cette version. [Mettre à jour](operations.md#mettre-a-jour) explique
@@ -139,7 +141,7 @@ une adresse qui ne répond plus ne reçoit plus de trafic jusqu'à son retour.
 
 ### Arrêter un service ou une route
 
-Les listes des services et des routes ont un interrupteur. Coupez-le, et les requêtes reçoivent un 503 quelques secondes plus
+La liste des services dit la santé de chacun. Cette liste et celle des routes ont un interrupteur. Coupez-le, et les requêtes reçoivent un 503 quelques secondes plus
 tard. Un service arrêté arrête toutes ses routes. Rien n'est perdu : rallumez-le, et le trafic revient.
 
 ## Protéger une API
@@ -177,7 +179,7 @@ Ajoutez le plugin `rate-limiting` à la route, avec une ou plusieurs limites.
 <!-- screenshot: quota | Les réglages d'un quota : 250 requêtes par seconde et un million par jour -->
 
 Par défaut, chaque consumer a son propre quota. Pour suspendre un plugin, utilisez son interrupteur
-dans la liste des plugins.
+dans la liste des plugins. Le portail demande d'abord confirmation quand ce plugin protège une API.
 
 !!! warning "Supprimer un plugin peut ouvrir une API"
     Sans son plugin `key-auth`, une route répond à tout le monde.
@@ -287,8 +289,10 @@ Le formulaire d'une route montre les domaines de son workspace. Voyez
 [réserver des hôtes à un workspace](admin-api.md#reserver-des-hotes-a-un-workspace).
 
 Dans l'onglet **Certificats**, un administrateur ajoute les certificats de ces domaines, ou active les **Certificats automatiques**
-pour les obtenir auprès de Let's Encrypt. La page dit quand chacun expire, et pourquoi l'un d'eux n'a pas pu être obtenu. Voir
+pour les obtenir auprès de Let's Encrypt. La page dit quand chacun expire, et pourquoi l'un d'eux n'a pas pu être obtenu. Voyez
 [donner un certificat à un workspace](admin-api.md#donner-un-certificat-a-un-workspace).
+
+<!-- screenshot: certificates | Les certificats d'un workspace : les hôtes de chacun, et sa date d'expiration -->
 
 L'onglet **Plugins autorisés** limite ce qu'une équipe peut utiliser. Sans choix, tous les plugins sont autorisés.
 Un plugin utilisé ne peut pas quitter la liste : supprimez-le d'abord du workspace.
@@ -333,6 +337,15 @@ version plus ancienne.
 
 !!! warning "Mettez d'abord toutes les gateways à jour"
     Une gateway plus ancienne que la 0.6.0 ne connaît pas les plugins installés, et refuse une configuration qui en utilise.
+
+## Voir les réglages actifs
+
+La page **Paramètres** montre ce que le control plane et chaque gateway ont lu dans leurs [variables `SOAIG_`](settings.md) au démarrage.
+Choisissez un programme en haut, ou ne gardez que ce qui diffère des valeurs par défaut. Les secrets ne sont jamais montrés.
+
+<!-- screenshot: settings | Les réglages du control plane : leur valeur, et ceux qui diffèrent du défaut -->
+
+Pour en changer un, relancez le programme avec la nouvelle valeur. **Copier en JSON** vous aide quand vous demandez de l'aide.
 
 ## Utilisateurs et rôles
 

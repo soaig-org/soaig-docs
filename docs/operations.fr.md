@@ -241,6 +241,23 @@ de version plus récente.
 4. N'utilisez les nouveaux plugins et réglages qu'une fois toutes les gateways à jour. Une gateway plus ancienne refuse
    une configuration qui en contient, et garde la précédente.
 
+!!! warning "De la 0.7.0 à la 0.8.0"
+    - Relancez [`soaigctl certs`](deployment.md#1-creer-les-certificats) pour le control plane, avec les mêmes options qu'avant, puis copiez
+      son dossier et redémarrez-le. Cela ajoute `ca.key`, qui renouvelle les certificats des gateways, et `encryption.key`, qui protège les
+      clés privées des workspaces. Gardez une copie de ces deux fichiers, et protégez leur dossier : qui le lit peut créer des gateways.
+    - Attendez que toutes les gateways soient en 0.8.0 avant d'écrire une règle du WAF avec [plusieurs
+      conditions](plugins/security.md#combiner-plusieurs-conditions) : une plus ancienne ne peut pas inspecter les routes qui l'utilisent.
+    - Attendez aussi avant d'utiliser `path_type: exact` ou l'[Ingress Kubernetes](kubernetes-ingress.md) : une gateway plus ancienne lit un
+      chemin exact comme un préfixe.
+    - Si vous avez installé `response-cache`, `llm-cache` ou `waf` depuis la [marketplace](marketplace.md), mettez-les à jour une fois les
+      gateways en 0.8.0. Un plugin installé remplace celui de l'image, même quand il est plus ancien.
+    - `SOAIG_PUBLIC_URL` est maintenant vérifiée même sans fournisseur d'identité. Le control plane ne démarre pas avec une adresse en
+      `http://`, sauf si elle est locale.
+    - Une gateway ne démarre pas avec un `geoip` plus ancien que la 0.3.0 dans `/etc/soaig/plugins` : retirez-le, ou mettez-le à jour avant.
+    - Si vous avez écrit un plugin qui appelle `soaig.request.country()`, il ne reçoit un pays que sur les routes qui utilisent `geoip`.
+      `soaig.traffic.count_country` n'existe plus.
+    - Pour revenir à la 0.7.0, restaurez la base que vous avez sauvegardée avant la mise à jour.
+
 !!! warning "De la 0.6.0 à la 0.7.0"
     - Attendez que toutes les gateways soient en 0.7.0 avant de donner un `budget` à une API.
     - Attendez aussi avant d'installer, depuis la [marketplace](marketplace.md), une version d'un plugin qui demande Soaig 0.7.0, comme

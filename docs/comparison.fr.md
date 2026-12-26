@@ -31,7 +31,7 @@ de son code source, au 24 décembre 2026, et les [sources](#sources) sont à la 
 | | Soaig | Kong | Apache APISIX | Traefik Proxy | Tyk Gateway |
 | --- | --- | --- | --- | --- | --- |
 | Licence | Apache 2.0 | Apache 2.0 | Apache 2.0 | MIT | MPL 2.0 |
-| Dernière version libre | 0.7.0 | 3.9.5 | 3.21.0 | 3.8.3 | 5.17.0 |
+| Dernière version libre | 0.8.0 | 3.9.5 | 3.21.0 | 3.8.3 | 5.17.0 |
 | Prêt pour la production | Non, à partir de la 1.0 | Oui | Oui | Oui | Oui |
 | Support commercial | Non | Avec la version payante | Par d'autres entreprises | Oui | Oui |
 | Fonctionne avec un simple fichier | Oui | Oui | Oui | Oui | Non, il faut Redis |

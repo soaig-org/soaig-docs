@@ -232,6 +232,23 @@ and announces nothing. A development version or a pre-release does not look for 
 4. Use the new plugins and settings once every gateway runs the new version. An older gateway refuses a configuration
    that contains them, and keeps the previous one.
 
+!!! warning "From 0.7.0 to 0.8.0"
+    - Run [`soaigctl certs`](deployment.md#1-create-the-certificates) again for the control plane, with the same options as before, then copy
+      its folder and restart it. This adds `ca.key`, which renews the certificates of the gateways, and `encryption.key`, which protects the
+      private keys of the workspaces. Keep a copy of both files, and protect their folder: whoever reads it can create gateways.
+    - Wait until every gateway runs 0.8.0 before you write a rule of the WAF with [several
+      conditions](plugins/security.md#combine-several-conditions): an older one cannot inspect the routes that use it.
+    - Wait too before you use `path_type: exact` or the [Kubernetes Ingress](kubernetes-ingress.md): an older gateway reads an exact path as
+      a prefix.
+    - If you installed `response-cache`, `llm-cache` or `waf` from the [marketplace](marketplace.md), update them once the gateways run
+      0.8.0. An installed plugin replaces the one of the image, even when it is older.
+    - `SOAIG_PUBLIC_URL` is now checked even without an identity provider. The control plane does not start with an address in `http://`,
+      unless it is a local one.
+    - A gateway does not start with a `geoip` older than 0.3.0 in `/etc/soaig/plugins`: remove it, or update it first.
+    - If you wrote a plugin that calls `soaig.request.country()`, it only receives a country on the routes that use `geoip`.
+      `soaig.traffic.count_country` no longer exists.
+    - To go back to 0.7.0, restore the database that you saved before the update.
+
 !!! warning "From 0.6.0 to 0.7.0"
     - Wait until every gateway runs 0.7.0 before you give a `budget` to an API.
     - Wait too before you install, from the [marketplace](marketplace.md), a version of a plugin that asks for Soaig 0.7.0,

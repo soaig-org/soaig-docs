@@ -174,8 +174,8 @@ curl -X PUT http://localhost:8001/v1/workspaces/default \
 
 ## Give a certificate to a workspace
 
-The gateways serve the [hosts of a workspace](#reserve-hosts-for-a-workspace) in HTTPS with its own certificates. The workspace
-needs a list of hosts first, and the gateways need [HTTPS](operations.md#https). Only an administrator changes the certificates.
+The gateways serve the [hosts of a workspace](#reserve-hosts-for-a-workspace) in HTTPS with its own certificates. Without
+a list of hosts, they are the ones that its routes name. The gateways need [HTTPS](operations.md#https), and only an administrator changes the certificates.
 
 ### Your certificate
 
@@ -268,6 +268,7 @@ its problems. An accepted one publishes a new version, which the gateways apply 
 | `GET /v1/problems` | The [problems](monitoring.md) that the monitoring found |
 | `GET /v1/cost-budgets` | What is spent this month of the [budgets of your APIs](plugins/traffic.md#cost-budget) |
 | `GET /v1/traffic/countries` | How many requests came from each country in the last hour, with the plugin [geoip](plugins/security.md#geoip) |
+| `GET /v1/settings` | The [settings in use](portal.md#see-the-settings-in-use), for the administrators. A secret is never shown |
 | `GET /v1/snapshot` | The version of the active configuration |
 | `GET /v1/plugins` | The available plugins and the schema of their configuration |
 | `GET /v1/marketplace`, `GET /v1/installed-plugins` | The plugins of the [marketplace](marketplace.md), and the ones that are installed |

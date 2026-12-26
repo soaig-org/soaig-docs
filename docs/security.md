@@ -19,7 +19,15 @@ A gateway sees all the traffic of your APIs. Its protection is part of the archi
 | Gateway and Redis | TLS with an address in `rediss://` | Redis, with its certificate |
 | Control plane and PostgreSQL | TLS, with `sslmode=verify-full` in the address | PostgreSQL, with its certificate |
 
-The Admin API and the portal speak plain HTTP: [put a TLS proxy in front of them](deployment.md).
+The Admin API and the portal speak plain HTTP: [put a TLS proxy in front of them](deployment.md). For programs,
+[`SOAIG_ADMIN_TLS_LISTEN`](settings.md#to-start) opens a second port in HTTPS, with the certificate that the gateways check.
+
+### Certificates that renew themselves
+
+- **Between the gateways and the control plane**, each certificate is [renewed at half of its life](deployment.md#1-create-the-certificates),
+  without a restart.
+- **For your clients**, Soaig can obtain the certificates from [Let's Encrypt](admin-api.md#lets-encrypt) and renew them in time.
+- **Before any certificate expires**, the [monitoring](monitoring.md) warns you.
 
 ### Post-quantum key exchange
 
@@ -59,8 +67,11 @@ not start with a weaker one. You can [accept TLS 1.3 only, or choose the ciphers
 
 ## Secrets stay secret
 
-- **Private keys stay on the gateway**: the control plane never sees the ones of your certificates.
-- **So do the keys of LLM providers and of SaaS accounts**: they are files of the gateway, never in the configuration.
+- **Private keys are encrypted**: the ones of the [certificates of a workspace](admin-api.md#give-a-certificate-to-a-workspace) are in the
+  database with AES-256-GCM. The key that opens them is a file kept apart: a stolen copy of the database reveals none. No answer of the
+  Admin API gives them.
+- **Or they never leave the gateway**, when you give your certificates [as files](operations.md#https).
+- **The keys of LLM providers and of SaaS accounts stay there too**: they are files of the gateway, never in the configuration.
 - **Only hashes are stored** for API keys, tokens and passwords. A token is shown once, and its `soaig_` prefix lets secret scanners spot
   it in a repository.
 
@@ -90,6 +101,9 @@ and a mode [under attack](plugins/security.md#under-attack). They are plugins: y
 **Secrets in the configuration.** A secret written in the settings of a plugin, such as an `Authorization` header for
 `http-log`, is stored as it is. Anyone who can read the configuration can read it. Give these secrets the smallest rights
 you can. Later, a configuration will point to a vault instead.
+
+**The folder of the control plane is precious.** It holds the key that creates gateways and the one that opens the private keys of the
+workspaces. Protect it, and keep a copy in a safe place.
 
 **Workspaces share the routes.** Until an administrator
 [reserves hosts for a workspace](admin-api.md#reserve-hosts-for-a-workspace), an `editor` can create a route that takes the

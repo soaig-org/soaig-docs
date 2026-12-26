@@ -18,7 +18,7 @@ pare-feu applicatif à l'intérieur, puis les mêmes règles pour vos agents IA.
 [Essayer Soaig](getting-started.md){ .md-button .md-button--primary }
 [Voir le code](https://github.com/soaig-org/soaig-core){ .md-button }
 
-Open source. Version 0.7 à essayer, pas prête pour la production avant la 1.0.
+Open source. Version 0.8 à essayer, pas prête pour la production avant la 1.0.
 { .soaig-hero__status }
 
 </div>

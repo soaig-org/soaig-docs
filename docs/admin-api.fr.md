@@ -178,9 +178,9 @@ curl -X PUT http://localhost:8001/v1/workspaces/default \
 
 ## Donner un certificat à un workspace
 
-Les gateways servent les [hôtes d'un workspace](#reserver-des-hotes-a-un-workspace) en HTTPS avec ses propres certificats. Le
-workspace doit d'abord avoir une liste d'hôtes, et les gateways [HTTPS](operations.md#https). Seul un administrateur change les
-certificats.
+Les gateways servent les [hôtes d'un workspace](#reserver-des-hotes-a-un-workspace) en HTTPS avec ses propres certificats. Sans
+liste d'hôtes, ce sont ceux que nomment ses routes. Les gateways ont besoin d'[HTTPS](operations.md#https), et seul un administrateur change
+les certificats.
 
 ### Votre certificat
 
@@ -275,6 +275,7 @@ gateways appliquent en quelques secondes.
 | `GET /v1/problems` | Les [problèmes](monitoring.md) que la surveillance a trouvés |
 | `GET /v1/cost-budgets` | Ce qui est dépensé ce mois-ci des [budgets de vos API](plugins/traffic.md#cost-budget) |
 | `GET /v1/traffic/countries` | Combien de requêtes sont venues de chaque pays depuis une heure, avec le plugin [geoip](plugins/security.md#geoip) |
+| `GET /v1/settings` | Les [réglages actifs](portal.md#voir-les-reglages-actifs), pour les administrateurs. Un secret n'est jamais montré |
 | `GET /v1/snapshot` | La version de la configuration active |
 | `GET /v1/plugins` | Les plugins disponibles et le schéma de leur configuration |
 | `GET /v1/marketplace`, `GET /v1/installed-plugins` | Les plugins de la [marketplace](marketplace.md), et ceux qui sont installés |

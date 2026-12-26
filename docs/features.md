@@ -6,7 +6,7 @@ description: "What Soaig does today and what comes next: API management, securit
 # Features
 
 **Available** means that the feature works in
-[version 0.7.0](https://github.com/soaig-org/soaig-core/releases/tag/v0.7.0). For the others, the last
+[version 0.8.0](https://github.com/soaig-org/soaig-core/releases/tag/v0.8.0). For the others, the last
 column gives the planned step, see the [roadmap](roadmap.md).
 Available does not mean ready for production: Soaig will not be before version 1.0.
 
@@ -36,7 +36,7 @@ Available does not mean ready for production: Soaig will not be before version 1
 | JWT | Tokens checked with the public keys of their issuer | Available |
 | IP restriction | Addresses allowed or denied | Available |
 | Countries | Clients [allowed or denied by country](plugins/security.md#geoip), without calling another service | Available |
-| Web application firewall | Attacks [detected, then blocked](waf.md), with the rules of OWASP | Available |
+| Web application firewall | Attacks [detected, then blocked](waf.md), with the rules of OWASP and [yours](plugins/security.md#combine-several-conditions) | Available |
 | Bans | Addresses that attack, or pass their limits, again and again [refused for a while](plugins/security.md#ban), on the advice of AbuseIPDB if you want | Available |
 | Under attack | For the time of an attack, the clients with a key pass and the others are [slowed down or refused](plugins/security.md#under-attack). It stops by itself | Available |
 | Accounts of a SaaS | Your clients use [a service with an account](plugins/access.md#upstream-auth) that stays in the gateway: API token, password or OAuth | Available |
@@ -52,6 +52,7 @@ Available does not mean ready for production: Soaig will not be before version 1
 | HTTPS | Certificates by host, from files or [given to a workspace](admin-api.md#give-a-certificate-to-a-workspace), renewed without restart | Available |
 | Automatic certificates (ACME) | Obtained from [Let's Encrypt](admin-api.md#lets-encrypt) and renewed by Soaig | Available |
 | Users, roles and audit log | [Who can read or change each workspace](admin-api.md#users-and-roles), and who changed what | Available |
+| Self-service | People of the email domains that you choose [create their account and their workspace](admin-api.md#let-people-create-their-own-account). Closed by default | Available |
 | Reserved hosts | An administrator [chooses the hosts of a workspace](admin-api.md#reserve-hosts-for-a-workspace), closed to the others | Available |
 | Single sign-on | The portal opens with [the accounts of your company](admin-api.md#single-sign-on), over OpenID Connect, with roles by group | Available |
 | OpenID Connect for your APIs | One more [plugin](plugins.md) | Planned |

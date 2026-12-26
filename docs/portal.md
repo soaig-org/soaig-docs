@@ -10,7 +10,7 @@ configuration without writing a file.
 
 <!-- screenshot: fleet | The fleet page: requests per second, errors, and the state of three gateways -->
 
-The screenshots show version 0.7.0, with the APIs of an imaginary shop. Click one to see it in full size.
+The screenshots show version 0.8.0, with the APIs of an imaginary shop. Click one to see it in full size.
 
 ## Sign in
 
@@ -39,11 +39,13 @@ The menu on the left has three parts:
 - **Fleet**, **Infrastructure**, **Clusters**, **Security** and **Quotas**: the gateways, their traffic, what they serve, the attacks
   that they find, and the LLM tokens that they count.
 - **Workspace**: the APIs and their rules. The list at the top changes the workspace.
-- **Users**, **Email alerts**, **Marketplace** and **Audit log**: who can do what, who is told of a problem, the plugins to install,
-  and who changed what. Only an administrator sees the first three.
+- **Users**, **Email alerts**, **Marketplace**, **System settings** and **Audit log**: who can do what, who is told of a problem, the plugins to
+  install, the settings in use, and who changed what. Only an administrator sees the first four.
 
 At the bottom, you read the version of the control plane. After a change, the page **Fleet** tells which gateways run it: all of them
 are synchronized in a few seconds.
+
+**Reduce the menu** only keeps its icons, and **Full screen** hides the rest of the browser, for a screen on a wall.
 
 In the bar at the top, you choose the language and the light or dark theme, and you open your account.
 
@@ -60,11 +62,6 @@ page updates by itself. Move the pointer over the chart to read a moment.
 The chart starts when you open the portal: it keeps no history. To keep one, connect
 [Prometheus and Grafana](integrations.md).
 
-When a route has the plugin [geoip](plugins/security.md#geoip), a map shows how many requests came from each country in the last hour.
-Move the pointer over a disc, or over a row of the table, to read it. The routes without this plugin are not counted.
-
-<!-- screenshot: countries | The map of the requests by country, in the last hour -->
-
 Below, a summary of the workspaces shows first the ones that need care. Then comes the list of the gateways:
 
 | State | Meaning |
@@ -77,6 +74,11 @@ Below, a summary of the workspaces shows first the ones that need care. Then com
 The table also gives the version of Soaig of each gateway. **To upgrade** marks the ones that are older than the control
 plane: they refuse a configuration that uses newer features. **Clusters** counts them for each cluster. To get an alert,
 see [Know which gateways are late](integrations.md#know-which-gateways-are-late).
+
+When a route has the plugin [geoip](plugins/security.md#geoip), a map shows how many requests came from each country in the last hour.
+Move the pointer over a disc, or over a row of the table, to read it. The routes without this plugin are not counted.
+
+<!-- screenshot: countries | The map of the requests by country, in the last hour -->
 
 When a newer Soaig is published, a banner at the top of every page gives the link to its release notes. Once you close it, this
 browser does not show it again for that version. [Update](operations.md#update) tells how to turn this off for everyone.
@@ -135,7 +137,7 @@ that stops answering gets no more traffic until it is back.
 
 ### Stop a service or a route
 
-The lists of the services and of the routes have a switch. Turn it off, and the requests get a 503 a few seconds later. A
+The list of the services tells the health of each one. This list and the one of the routes have a switch. Turn it off, and the requests get a 503 a few seconds later. A
 service that is off stops all its routes. Nothing is lost: turn it on, and the traffic comes back.
 
 ## Protect an API
@@ -172,7 +174,7 @@ Add the `rate-limiting` plugin to the route, with one or more limits.
 <!-- screenshot: quota | The settings of a quota: 250 requests per second and one million per day -->
 
 By default, each consumer has its own quota. To stop a plugin for a while, use its switch in the
-list of plugins.
+list of plugins. The portal asks first when this plugin protects an API.
 
 !!! warning "Deleting a plugin can open an API"
     Without its `key-auth` plugin, a route answers everyone.
@@ -282,6 +284,8 @@ In the tab **Certificates**, an administrator adds the certificates of these dom
 obtain them from Let's Encrypt. The page tells when each one expires, and why one could not be obtained. See
 [give a certificate to a workspace](admin-api.md#give-a-certificate-to-a-workspace).
 
+<!-- screenshot: certificates | The certificates of a workspace: the hosts of each one, and when it expires -->
+
 The tab **Allowed plugins** limits what a team may use. Without a choice, every plugin is allowed.
 A plugin in use cannot leave the list: delete it from the workspace first.
 
@@ -323,6 +327,15 @@ version: the gateways load it within seconds, without a restart. **Change versio
 
 !!! warning "Update every gateway first"
     A gateway older than 0.6.0 does not know the installed plugins, and refuses a configuration that uses them.
+
+## See the settings in use
+
+The page **System settings** shows what the control plane and each gateway read from their [`SOAIG_` variables](settings.md) when they started.
+Choose a program at the top, or keep only what differs from the default values. The secrets are never shown.
+
+<!-- screenshot: settings | The settings of the control plane: their value, and the ones that differ from the default -->
+
+To change one, start the program again with the new value. **Copy as JSON** helps you when you ask for help.
 
 ## Users and roles
 

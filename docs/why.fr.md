@@ -81,7 +81,7 @@ Vous hésitez encore ? Regardez [Soaig à côté des autres gateways](comparison
 ## Quand vous n'en avez pas besoin
 
 - Vous avez une seule API, appelée par une seule application que vous écrivez aussi. Une bibliothèque dans votre code suffit.
-- Il vous faut une gateway en production aujourd'hui. La version 0.7 est là pour essayer : la [feuille de route](roadmap.md) dit ce qui
+- Il vous faut une gateway en production aujourd'hui. La version 0.8 est là pour essayer : la [feuille de route](roadmap.md) dit ce qui
   manque avant la 1.0.
 - Vous voulez que quelqu'un d'autre s'en occupe pour vous. Soaig n'est pas vendu comme un service.
 
