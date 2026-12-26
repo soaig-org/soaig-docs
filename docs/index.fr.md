@@ -1,6 +1,6 @@
 ---
 title: "Soaig : API Gateway, AI Gateway et WAF open source"
-description: "Soaig est une AI Gateway open source et minimaliste : une seule porte pour vos API, avec WAF, authentification, quotas et outils MCP pour les agents IA."
+description: "API Gateway + APP Gateway + AI Gateway + WAF : Soaig est la gateway minimaliste et open source, une seule porte pour vos API et vos agents IA."
 hide: [navigation, toc]
 ---
 
@@ -12,8 +12,8 @@ hide: [navigation, toc]
 
 # Toutes vos API.<br><span class="soaig-glow">Une seule porte.</span>
 
-Soaig est la 3A Gateway minimaliste : **API / AI / APP**. D'abord une API Gateway qui tient ses promesses, avec un
-pare-feu applicatif à l'intérieur, puis les mêmes règles pour vos agents IA.
+Soaig est la gateway minimaliste : **API Gateway + APP Gateway + AI Gateway + WAF**. D'abord une API Gateway qui tient ses
+promesses, avec un pare-feu applicatif à l'intérieur, puis les mêmes règles pour vos agents IA.
 
 [Essayer Soaig](getting-started.md){ .md-button .md-button--primary }
 [Voir le code](https://github.com/soaig-org/soaig-core){ .md-button }

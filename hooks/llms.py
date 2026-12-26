@@ -8,8 +8,8 @@ under /fr/. /llms-full.txt holds all these copies.
 from pathlib import Path
 
 _SUMMARY = (
-    "Soaig (So AI Gateway) is a minimalist, open source gateway that you host yourself: an API gateway,"
-    " an AI gateway for LLM providers and MCP, and a web application firewall (WAF)."
+    "Soaig (So AI Gateway) is the minimalist API Gateway + APP Gateway + AI Gateway + WAF, open source, that you host"
+    " yourself: an API gateway, MCP Apps, an AI gateway for LLM providers and MCP, and a web application firewall."
 )
 _FACTS = [
     "- Status: the versions before 1.0 are there to try it, not for production.",
