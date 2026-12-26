@@ -129,9 +129,17 @@ plugins:
 
 <!-- settings: response-cache -->
 
-The answers 200, 301 and 308 to a GET are kept. Your API has the last word: `Cache-Control`, `Expires` and `Vary` are respected,
-and an answer with a cookie is never kept. The response header `Cache-Status` tells what happened: `Soaig; hit` when the answer
-comes from the cache.
+The answers 200, 301 and 308 to a GET are kept. There are two ways to say for how long:
+
+| Configuration | How long an answer is kept |
+| --- | --- |
+| `ttl: 60` | The duration that your API gives in `Cache-Control` or `Expires`, or 60 seconds when it gives none |
+| `ttl: 60` and `force_ttl: true` | Always 60 seconds, even when your API gives another duration or answers `no-cache` |
+
+An answer with `Cache-Control: no-store` or `private`, or with a cookie, is never kept, even with `force_ttl`. `Vary` is always
+respected. The client receives the `Cache-Control` of your API, unchanged.
+
+The response header `Cache-Status` tells what happened: `Soaig; hit` when the answer comes from the cache.
 
 By default, an answer only goes back to the client that asked for it: the same consumer, with the same headers `Authorization`
 and `Cookie`. When your API gives everyone the same answers, `per_client: false` shares them. The clients still need their key,
