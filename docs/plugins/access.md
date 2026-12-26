@@ -103,8 +103,8 @@ the person goes through the provider again. Someone who leaves the company keeps
 
 - When the provider is down, the open sessions and the known keys still work.
 - The service receives claims of the person, never their access token.
-- With `consumer_required: false`, a person has no consumer. `rate-limiting`, `token-budget` and `llm-cache` then use the IP
-  address: everyone behind the address of a company shares the same quota, the same budget and the same kept answers.
+- With `consumer_required: false`, a person has no consumer. `rate-limiting` and `token-budget` then use the IP address:
+  everyone behind the address of a company shares the same quota and the same budget.
 - Client certificates and signed assertions are not supported.
 - Do not put `oidc` and `jwt` on the same route. Keep `jwt` for an issuer that is not an OpenID Connect provider, and to
   [connect AI applications](../connect-ai-apps.md).

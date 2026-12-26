@@ -105,9 +105,8 @@ défaut, la personne repasse par le fournisseur. Quelqu'un qui quitte l'entrepri
 
 - Quand le fournisseur est en panne, les sessions ouvertes et les clés connues marchent encore.
 - Le service reçoit des claims de la personne, jamais son jeton d'accès.
-- Avec `consumer_required: false`, une personne n'a pas de consumer. `rate-limiting`, `token-budget` et `llm-cache` se servent
-  alors de l'adresse IP : tous ceux qui partagent l'adresse d'une entreprise ont le même quota, le même budget et les mêmes
-  réponses gardées.
+- Avec `consumer_required: false`, une personne n'a pas de consumer. `rate-limiting` et `token-budget` se servent alors de
+  l'adresse IP : tous ceux qui partagent l'adresse d'une entreprise ont le même quota et le même budget.
 - Les certificats clients et les assertions signées ne sont pas pris en charge.
 - Ne mettez pas `oidc` et `jwt` sur la même route. Gardez `jwt` pour un émetteur qui n'est pas un fournisseur OpenID Connect, et
   pour [connecter des applications IA](../connect-ai-apps.md).
