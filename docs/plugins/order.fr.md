@@ -24,7 +24,7 @@ au même moment, que vous le rattachiez au service, à la route ou au consumer.
 | 7 | `waf` | Inspecte ce qui reste, car c'est lui qui coûte le plus |
 | 8 | `mcp` | Transforme l'appel d'un outil en requête |
 | 9 | `request-transformer` | Modifie la requête |
-| 10 | `llm-proxy`, `agent-guard`, `llm-cache`, puis `token-budget` | Préparent l'appel à un modèle, et vérifient son budget |
+| 10 | `llm-proxy`, `agent-guard`, `llm-cache`, `semantic-cache`, puis `token-budget` | Préparent l'appel à un modèle, et vérifient son budget |
 | 11 | `response-transformer` | Modifie les en-têtes de la réponse, au retour |
 | 12 | `response-cache` | Redonne une réponse déjà connue, une fois tous les contrôles passés |
 | 13 | `data-mapper` | Change le JSON, de la requête et de la réponse |

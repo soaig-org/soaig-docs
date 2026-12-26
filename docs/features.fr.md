@@ -85,6 +85,7 @@ Disponible ne veut pas dire prêt pour la production : Soaig ne le sera pas avan
 | Budgets de tokens | Un montant de tokens de LLM pour chaque consumer, par jour ou par mois, avec [sa consommation](ai-gateway.md#suivre-le-budget-de-chaque-consumer) | Disponible |
 | Garde des agents | Les agents qui tournent en boucle, ou dont la session est trop longue, sont arrêtés | Disponible |
 | Cache LLM | La réponse à [une requête identique](plugins/ai.md#llm-cache) redonnée, sans appeler le fournisseur | Disponible |
+| Cache sémantique pour agents | La réponse finale d'un agent redonnée quand [la même question](plugins/ai.md#semantic-cache) revient avec d'autres mots | Disponible |
 | Repli entre LLM | [Un autre fournisseur](ai-gateway.md#quand-un-fournisseur-est-en-panne) quand le premier est en panne, lent ou surchargé | Disponible |
 
 Plus de détails dans [AI Gateway et MCP](ai-gateway.md).
