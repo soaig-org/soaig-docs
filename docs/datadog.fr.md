@@ -41,6 +41,18 @@ source:soaig @soaig.route:orders @soaig.status:>=500
 
 Pour filtrer sur un champ, faites-en d'abord une facette, dans Datadog.
 
+### Envoyer moins d'entrées
+
+Datadog facture ce qu'il reçoit, et envoyer chaque requête coûte du débit. Cette option de `http-log` garde toutes les erreurs, et
+un succès sur dix :
+
+```yaml
+sampling_ratio: 0.1
+```
+
+Ce qu'un plugin comme [`waf`](plugins/security.md#waf) a trouvé suspect est toujours envoyé. Un succès porte alors le champ
+`sampling_ratio` : il compte pour 1 divisé par ce nombre.
+
 ## Métriques et traces
 
 L'agent lit les métriques des gateways avec ce fichier, `openmetrics.d/conf.yaml` :

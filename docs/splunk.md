@@ -42,6 +42,23 @@ asked for. This search counts the errors of each route:
 sourcetype="soaig:access" status>=500 | stats count by route
 ```
 
+### Send fewer entries
+
+Splunk often bills the volume that it receives, and sending every request costs throughput. This option of `http-log` keeps every error, and one
+success in ten:
+
+```yaml
+sampling_ratio: 0.1
+```
+
+What a plugin such as [`waf`](plugins/security.md#waf) found suspicious is always sent. A success then has the field
+`sampling_ratio`: it counts for 1 divided by this number. This search estimates the requests of each route:
+
+```text
+sourcetype="soaig:access" | eval requests=1/coalesce(sampling_ratio, 1) | stats sum(requests) by route
+```
+
+
 ## Metrics and traces
 
 The [collector](https://opentelemetry.io/docs/collector/), in its distribution `contrib`, reads the metrics of the gateways, receives
