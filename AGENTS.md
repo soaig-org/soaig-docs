@@ -1,7 +1,7 @@
 # soaig-docs
 
-Source of [soaig.org](https://soaig.org), the website and documentation of Soaig, "So AI Gateway": a minimalist,
-open source API gateway that becomes an AI gateway. Built with Material for MkDocs, in English and in French, and
+Source of [soaig.org](https://soaig.org), the website and documentation of Soaig, "So AI Gateway": the minimalist,
+open source API Gateway + APP Gateway + AI Gateway + WAF. Built with Material for MkDocs, in English and in French, and
 published on GitHub Pages at each push to `main`.
 
 ## Structure
