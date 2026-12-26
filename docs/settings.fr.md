@@ -29,7 +29,8 @@ Donnez une des deux premières.
 | Variable | Par défaut | Sens |
 | --- | --- | --- |
 | `SOAIG_HTTP_PORT` | `8000` | Port pour HTTP |
-| `SOAIG_HTTPS_PORT` | `8443` | Port pour HTTPS, ouvert dès qu'il y a un certificat |
+| `SOAIG_HTTPS_PORT` | `8443` | Port pour HTTPS |
+| `SOAIG_HTTPS` | `on` avec un certificat par défaut, sinon `off` | [Ouvre le port pour HTTPS](operations.md#https) |
 | `SOAIG_STATUS_PORT` | `8100` | Port de `/health`, `/ready`, `/status` et `/metrics`. Gardez-le privé |
 | `SOAIG_TLS_CERTIFICATE`, `SOAIG_TLS_KEY` | aucun | Fichiers du [certificat par défaut](operations.md#https) |
 | `SOAIG_CERTIFICATES_DIR` | aucun | Dossier des [certificats par hôte](operations.md#https) |
@@ -53,10 +54,14 @@ Donnez une des deux premières.
 | Variable | Par défaut | Sens |
 | --- | --- | --- |
 | `SOAIG_WORKERS` | `auto` | [Processus de travail](operations.md#surveiller-la-charge), un par CPU. À régler quand le conteneur a une limite de CPU |
+| `SOAIG_WORKER_CONNECTIONS` | `16384` | Connexions que chaque worker peut tenir, avec les clients et avec vos API |
 | `SOAIG_UPSTREAM_KEEPALIVE` | `1024` | Connexions inactives vers vos API que chaque worker garde |
 | `SOAIG_MAX_BODY_SIZE` | `10m` | [Taille maximale d'une requête](operations.md#taille-maximale-des-requetes) pour un service sans limite à lui |
 | `SOAIG_BODY_SIZE_CEILING` | `100m` | Plus grande limite qu'un service peut avoir |
+| `SOAIG_COUNTERS_SIZE` | `64m` | Mémoire des compteurs, comme ceux des quotas |
+| `SOAIG_METRICS_SIZE` | `16m` | Mémoire des [métriques](plugins/observability.md#prometheus) |
 | `SOAIG_ACCESS_LOG` | `on` | Journal d'accès en JSON sur la sortie standard. `off` l'arrête |
+| `SOAIG_LOG_LEVEL` | `notice` | Messages les moins graves du journal d'erreurs : `debug`, `info`, `notice`, `warn`, `error` ou `crit` |
 
 ## Control plane
 
@@ -69,16 +74,18 @@ Donnez une des deux premières.
 | `SOAIG_TLS_DIR` | `/etc/soaig/tls` | Dossier de ses clés, créées au premier démarrage. Sauvegardez-le avec la base |
 | `SOAIG_JOIN_TOKEN_FILE` | aucun | Fichier où il écrit un jeton pour les gateways de la même machine. Qui le lit peut ajouter une gateway |
 | `SOAIG_ADMIN_LISTEN` | `:8001` | Adresse et port de l'Admin API et du portail |
+| `SOAIG_ADMIN_TLS_LISTEN` | aucun | Un second port de l'Admin API, en HTTPS, comme `:8443`, pour les programmes qui font confiance à l'autorité des gateways. Le chart Helm le règle pour les [objets `Ingress`](kubernetes-ingress.md) |
 | `SOAIG_SYNC_LISTEN` | `:8005` | Adresse et port pour les gateways |
 | `SOAIG_KUBERNETES_SERVICE_ACCOUNTS` | aucun | Comptes dont les pods se connectent sans certificat, comme `soaig:soaig-gateway`. Le chart Helm le règle |
+| `SOAIG_KUBERNETES_WORKSPACES` | aucun | Workspace qu'un compte Kubernetes remplit avec des [objets `Ingress`](kubernetes-ingress.md), comme `soaig:soaig-ingress=kubernetes`. Le chart Helm le règle |
 
 ### Qui peut se connecter
 
 | Variable | Par défaut | Sens |
 | --- | --- | --- |
 | `SOAIG_ADMIN_ALLOWED_IPS` | tout le monde | Adresses qui peuvent joindre l'Admin API et le portail, comme `10.0.0.0/8,192.0.2.7` |
-| `SOAIG_ADMIN_TRUSTED_PROXIES` | aucun | Proxys devant l'Admin API, dont `X-Forwarded-For` est cru |
-| `SOAIG_PUBLIC_URL` | aucun | Adresse du control plane dans les navigateurs, en HTTPS |
+| `SOAIG_ADMIN_TRUSTED_PROXIES` | aucun | Proxys devant l'Admin API, dont `X-Forwarded-For` et `X-Forwarded-Proto` sont crus |
+| `SOAIG_PUBLIC_URL` | aucun | Adresse du control plane dans les navigateurs, en HTTPS. Obligatoire avec un fournisseur d'identité, et pour [laisser chacun créer son compte](admin-api.md#laisser-chacun-creer-son-compte) |
 | `SOAIG_OIDC_ISSUER` | aucun | Fournisseur de l'[authentification unique](admin-api.md#authentification-unique) |
 | `SOAIG_OIDC_CLIENT_ID`, `SOAIG_OIDC_CLIENT_SECRET` | aucun | Ce que le fournisseur vous a donné pour Soaig |
 | `SOAIG_OIDC_NAME` | `SSO` | Nom sur le bouton du portail |
@@ -92,6 +99,7 @@ Donnez une des deux premières.
 | `SOAIG_PLUGINS_DIR` | aucun | Schémas de [vos propres plugins](plugins.md#ecrire-un-plugin). Donnez-lui les mêmes qu'aux gateways |
 | `SOAIG_MARKETPLACE` | celle de Soaig | [Catalogue de plugins](marketplace.md#utiliser-un-autre-catalogue) : une adresse ou un dossier. `off` n'installe rien |
 | `SOAIG_MARKETPLACE_KEYS` | aucun | Clés publiques d'autres marketplaces, les mêmes que sur les gateways |
+| `SOAIG_ACME_DIRECTORY` | celle de Let's Encrypt | Adresse de l'autorité qui signe les [certificats automatiques](admin-api.md#lets-encrypt). Jamais appelée sans eux |
 | `SOAIG_UPDATE_CHECK` | `on` | Demande une fois par jour à GitHub [la dernière version](operations.md#mettre-a-jour). `off` ne demande jamais |
 
 ### Surveillance et e-mail

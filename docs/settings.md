@@ -29,7 +29,8 @@ Give one of the first two.
 | Variable | Default | Meaning |
 | --- | --- | --- |
 | `SOAIG_HTTP_PORT` | `8000` | Port for HTTP |
-| `SOAIG_HTTPS_PORT` | `8443` | Port for HTTPS, open once there is a certificate |
+| `SOAIG_HTTPS_PORT` | `8443` | Port for HTTPS |
+| `SOAIG_HTTPS` | `on` with a default certificate, else `off` | [Opens the port for HTTPS](operations.md#https) |
 | `SOAIG_STATUS_PORT` | `8100` | Port of `/health`, `/ready`, `/status` and `/metrics`. Keep it private |
 | `SOAIG_TLS_CERTIFICATE`, `SOAIG_TLS_KEY` | none | Files of the [default certificate](operations.md#https) |
 | `SOAIG_CERTIFICATES_DIR` | none | Folder of the [certificates by host](operations.md#https) |
@@ -53,10 +54,14 @@ Give one of the first two.
 | Variable | Default | Meaning |
 | --- | --- | --- |
 | `SOAIG_WORKERS` | `auto` | [Worker processes](operations.md#watch-the-load), one for each CPU. Set it when the container has a CPU limit |
+| `SOAIG_WORKER_CONNECTIONS` | `16384` | Connections that each worker can hold, with clients and with your APIs |
 | `SOAIG_UPSTREAM_KEEPALIVE` | `1024` | Idle connections to your APIs that each worker keeps |
 | `SOAIG_MAX_BODY_SIZE` | `10m` | [Largest request body](operations.md#largest-request-body) of a service that has no limit of its own |
 | `SOAIG_BODY_SIZE_CEILING` | `100m` | Largest limit that a service can have |
+| `SOAIG_COUNTERS_SIZE` | `64m` | Memory for the counters, such as those of the quotas |
+| `SOAIG_METRICS_SIZE` | `16m` | Memory for the [metrics](plugins/observability.md#prometheus) |
 | `SOAIG_ACCESS_LOG` | `on` | Access log in JSON on the standard output. `off` stops it |
+| `SOAIG_LOG_LEVEL` | `notice` | Least serious messages of the error log: `debug`, `info`, `notice`, `warn`, `error` or `crit` |
 
 ## Control plane
 
@@ -69,16 +74,18 @@ Give one of the first two.
 | `SOAIG_TLS_DIR` | `/etc/soaig/tls` | Folder of its keys, created at the first start. Save it with the database |
 | `SOAIG_JOIN_TOKEN_FILE` | none | File where it writes a token for the gateways of the same machine. Whoever reads it can add a gateway |
 | `SOAIG_ADMIN_LISTEN` | `:8001` | Address and port of the Admin API and of the portal |
+| `SOAIG_ADMIN_TLS_LISTEN` | none | A second port of the Admin API, in HTTPS, such as `:8443`, for the programs that trust the authority of the gateways. The Helm chart sets it for the [`Ingress` objects](kubernetes-ingress.md) |
 | `SOAIG_SYNC_LISTEN` | `:8005` | Address and port for the gateways |
 | `SOAIG_KUBERNETES_SERVICE_ACCOUNTS` | none | Accounts whose pods connect without a certificate, such as `soaig:soaig-gateway`. The Helm chart sets it |
+| `SOAIG_KUBERNETES_WORKSPACES` | none | Workspace that a Kubernetes account fills with [`Ingress` objects](kubernetes-ingress.md), such as `soaig:soaig-ingress=kubernetes`. The Helm chart sets it |
 
 ### Who can sign in
 
 | Variable | Default | Meaning |
 | --- | --- | --- |
 | `SOAIG_ADMIN_ALLOWED_IPS` | everyone | Addresses that may reach the Admin API and the portal, such as `10.0.0.0/8,192.0.2.7` |
-| `SOAIG_ADMIN_TRUSTED_PROXIES` | none | Proxies in front of the Admin API, whose `X-Forwarded-For` is believed |
-| `SOAIG_PUBLIC_URL` | none | Address of the control plane in the browsers, in HTTPS |
+| `SOAIG_ADMIN_TRUSTED_PROXIES` | none | Proxies in front of the Admin API, whose `X-Forwarded-For` and `X-Forwarded-Proto` are believed |
+| `SOAIG_PUBLIC_URL` | none | Address of the control plane in the browsers, in HTTPS. Required with an identity provider, and to [let people create their account](admin-api.md#let-people-create-their-own-account) |
 | `SOAIG_OIDC_ISSUER` | none | Provider of the [single sign-on](admin-api.md#single-sign-on) |
 | `SOAIG_OIDC_CLIENT_ID`, `SOAIG_OIDC_CLIENT_SECRET` | none | What the provider gave you for Soaig |
 | `SOAIG_OIDC_NAME` | `SSO` | Name on the button of the portal |
@@ -92,6 +99,7 @@ Give one of the first two.
 | `SOAIG_PLUGINS_DIR` | none | Schemas of [your own plugins](plugins.md#writing-a-plugin). Give it the same ones as the gateways |
 | `SOAIG_MARKETPLACE` | the one of Soaig | [Catalog of plugins](marketplace.md#use-another-catalog): an address or a folder. `off` installs nothing |
 | `SOAIG_MARKETPLACE_KEYS` | none | Public keys of other marketplaces, the same as on the gateways |
+| `SOAIG_ACME_DIRECTORY` | the one of Let's Encrypt | Address of the authority that signs the [automatic certificates](admin-api.md#lets-encrypt). Never called without them |
 | `SOAIG_UPDATE_CHECK` | `on` | Asks GitHub once a day for [the last release](operations.md#update). `off` never asks |
 
 ### Monitoring and email

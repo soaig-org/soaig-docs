@@ -18,7 +18,7 @@ pare-feu applicatif à l'intérieur, puis les mêmes règles pour vos agents IA.
 [Essayer Soaig](getting-started.md){ .md-button .md-button--primary }
 [Voir le code](https://github.com/soaig-org/soaig-core){ .md-button }
 
-Open source. Version 0.7 à essayer, pas prête pour la production avant la 1.0.
+Open source. Version 0.8 à essayer, pas prête pour la production avant la 1.0.
 { .soaig-hero__status }
 
 </div>
@@ -28,9 +28,59 @@ Open source. Version 0.7 à essayer, pas prête pour la production avant la 1.0.
 </div>
 
 <div class="soaig-facts" markdown>
-<div markdown="span">**1 conteneur** et un fichier suffisent pour démarrer</div>
-<div markdown="span">**0 base de données** sur le chemin d'une requête</div>
-<div markdown="span">**100 % open source** sans édition payante</div>
+<div markdown="span">**[60 000 requêtes/s](#performance)** sur un seul CPU</div>
+<div markdown="span">**[Une marketplace](#marketplace)** de plugins signés</div>
+<div markdown="span">**[100 % open source](#open-source)** sans édition payante</div>
+</div>
+
+<div class="soaig-section soaig-section--split" markdown>
+<div markdown>
+
+## Rapide, sur un seul CPU { #performance }
+
+Soaig sert environ 60 000 requêtes par seconde sur un CPU, et plus de 130 000 sur quatre. Le HTTPS n'en coûte que 7 à 8 %, quand les
+connexions restent ouvertes.
+
+Mesuré sur un Mac mini M5 Pro, avec des réponses minuscules et sans plugin. Votre serveur donnera d'autres chiffres : les commandes
+pour refaire le test sont publiées.
+
+[Voir toutes les mesures](performance.md){ .soaig-more } · [Dimensionner votre infrastructure](sizing.md){ .soaig-more }
+
+</div>
+
+<!-- diagram: throughput -->
+
+</div>
+
+<div class="soaig-section soaig-section--split" markdown>
+<div markdown>
+
+## Une marketplace de plugins { #marketplace }
+
+Choisissez un plugin dans le portail : il s'installe sur toutes vos gateways, sans redémarrage et sans construire d'image. Chaque
+paquet est signé, et chaque gateway vérifie sa signature.
+
+Le catalogue contient les plugins officiels. Il s'ouvrira à la communauté avec la v1.0.
+
+[Découvrir la marketplace](marketplace.md){ .soaig-more } · [Voir les plugins](plugins.md){ .soaig-more }
+
+</div>
+
+<!-- screenshot: marketplace | La marketplace dans le portail : les plugins disponibles, leur version et le bouton pour les installer -->
+
+</div>
+
+<div class="soaig-section" markdown>
+
+## 100 % open source { #open-source }
+
+Le portail, le pare-feu applicatif, l'authentification unique, les plugins IA : tout est là, sous licence Apache 2.0. Il n'y a ni édition
+payante, ni fonction réservée.
+
+<!-- diagram: repositories -->
+
+[Participer au projet](https://github.com/soaig-org/.github/blob/main/CONTRIBUTING.md){ .soaig-more }
+
 </div>
 
 <div class="soaig-section" markdown>
@@ -65,6 +115,31 @@ L'échange des clés est déjà conçu pour résister aux ordinateurs quantiques
 
 <!-- diagram: encryption -->
 
+</div>
+
+<div class="soaig-section soaig-section--split" markdown>
+<div markdown>
+
+## Solide, parce qu'on le casse exprès
+
+Avant chaque version, un test casse deux gateways et tout ce qui les entoure, dans un ordre au hasard. Pendant ce temps, des clients
+vérifient chaque réponse. La version n'est publiée que s'ils voient ce qui est attendu.
+
+Chaque nuit, Soaig sert aussi une heure de trafic pendant que sa configuration change sans arrêt. Une requête perdue, ou une mémoire qui
+grossit, et le test échoue.
+
+[Voir les mesures](performance.md#endurance){ .soaig-more }
+
+</div>
+
+<!-- diagram: faults -->
+
+</div>
+
+<div class="soaig-facts" markdown>
+<div markdown="span">**Plus de 97 %** du code Go et Lua est exécuté par les tests</div>
+<div markdown="span">**[Les grands choix expliqués](https://github.com/soaig-org/soaig-core/tree/main/docs/adr)** en public, avec leurs raisons</div>
+<div markdown="span">**[Des limites écrites](security.md#limites-connues)** et pas prêt pour la production avant la 1.0</div>
 </div>
 
 <div class="soaig-section" markdown>
@@ -103,7 +178,7 @@ vous les réglez une fois, devant tous.
 Le cœur de Soaig reste petit : routes, répartition de charge, HTTPS. Le reste est un plugin, éteint tant que vous ne l'activez
 pas, pour une API ou pour tout un workspace. Ce que vous n'utilisez pas ne s'exécute pas sur vos requêtes.
 
-La gateway et le control plane pèsent environ 92 Mo à télécharger, à eux deux.
+La gateway et le control plane pèsent environ 55 Mo à télécharger, à eux deux.
 
 [Pourquoi Soaig reste léger](architecture.md#leger-par-choix){ .soaig-more }
 

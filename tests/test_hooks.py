@@ -10,6 +10,7 @@ import abaques
 import asset_versions
 import french_spacing
 import llms
+import markdown_copies
 import plugins
 import project_stats
 import pytest
@@ -206,7 +207,7 @@ def test_summary_for_assistants_lists_the_english_pages_by_section(tmp_path):
             ancestors=[SimpleNamespace(title=section)],
             is_homepage=section is None,
             canonical_url=f"https://example.org/{title}/",
-            meta={"description": f"About {title}."},
+            meta={"description": f"About {title}.", "copy": f"# {title}\n"},
         )
 
     site = SimpleNamespace(
@@ -218,9 +219,57 @@ def test_summary_for_assistants_lists_the_english_pages_by_section(tmp_path):
     llms.on_post_build(site)
 
     summary = (tmp_path / "llms.txt").read_text(encoding="utf-8")
-    assert "## Guides\n\n- [start](https://example.org/start/): About start.\n\n## Reference" in summary
+    assert "## Guides\n\n- [start](https://example.org/start/index.md): About start.\n\n## Reference" in summary
     assert "[home]" not in summary
     assert "accueil" not in summary
+    assert (tmp_path / "llms-full.txt").read_text(encoding="utf-8") == "# home\n\n# start\n\n# security\n"
+
+
+@pytest.mark.parametrize(
+    ("html", "expected"),
+    [
+        ('<h2 id="a">Title<a class="headerlink" href="#a">&para;</a></h2>', "## Title"),
+        ("<p>One <em>two</em>,<br><strong>three</strong>.</p>", "One *two*, **three**."),
+        ('<p><a href="../faq/#why"><code>waf</code></a></p>', "[`waf`](https://example.org/faq/#why)"),
+        ("<p><strong>API</strong><code>jwt</code></p>", "**API** `jwt`"),
+        ("<ol><li><p>One</p><ul><li>Two</li></ul></li><li>Three</li></ol>", "1. One\n\n   - Two\n2. Three"),
+        ("<table><tr><th>A</th></tr><tr><td><code>b|c</code></td></tr></table>", "| A |\n| --- |\n| `b\\|c` |"),
+        (
+            '<div class="language-yaml highlight"><pre><code>a:\n  <i>b</i>\n</code></pre></div>',
+            "```yaml\na:\n  b\n```",
+        ),
+        ('<div class="language-text highlight"><pre>a</pre></div>', "```\na\n```"),
+        ('<div class="admonition"><p class="admonition-title">Note</p><p>Text</p></div>', "> **Note**\n>\n> Text"),
+        ("<details><summary>Why?</summary><p>So.</p></details>", "**Why?**\n\nSo."),
+        ('<svg role="img" aria-label="A to B"><text>A</text></svg>', "*A to B*"),
+        (
+            '<p><svg><path/></svg> Icon <img src="i.png" alt="An image"></p>',
+            "Icon ![An image](https://example.org/page/i.png)",
+        ),
+        ("<dl><dt>GET</dt><dd>10</dd></dl>", "- GET:\n  - 10"),
+        ('<form hidden><p>No</p></form><div aria-hidden="true">No</div><p>Yes</p>', "Yes"),
+    ],
+)
+def test_a_page_is_copied_in_markdown(html, expected):
+    assert markdown_copies.convert(html, "https://example.org/page/") == expected
+
+
+def test_a_page_that_is_not_well_formed_is_refused():
+    with pytest.raises(ValueError, match="</div> closes <p>"):
+        markdown_copies.convert("<div><p></div>", "https://example.org/")
+
+
+def test_the_copy_is_next_to_the_page_with_its_address(tmp_path):
+    page = SimpleNamespace(
+        meta={"title": 'The "door"', "description": "About it."},
+        canonical_url="https://example.org/door/",
+        file=SimpleNamespace(abs_dest_path=str(tmp_path / "door/index.html")),
+    )
+    assert markdown_copies.on_page_content("<p>Open</p>", page) == "<p>Open</p>"
+    assert markdown_copies.on_post_page("html", page) == "html"
+    assert (tmp_path / "door/index.md").read_text(encoding="utf-8") == (
+        '---\ntitle: "The \\"door\\""\ndescription: "About it."\nurl: "https://example.org/door/"\n---\n\nOpen\n'
+    )
 
 
 def test_source_maps_are_not_published(tmp_path):

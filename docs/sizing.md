@@ -62,7 +62,7 @@ We have not measured how much CPU and memory they need, so the calculator says n
   need: it does not change the number of CPUs.
 - **Connections that stay open**, such as WebSocket or the answers of an LLM. Watch the memory and the connections.
 - **The small loss since 0.6.0 on small answers.** Over HTTP, 0.6.0 serves 4 to 7% fewer small answers than 0.5.0 on one CPU, and about 3% fewer
-  on four, and 0.7.0 is as fast as 0.6.0. The throughput without the WAF and without HTTPS comes from 0.5.0.
+  on four, and the versions since then are as fast. The throughput without the WAF and without HTTPS comes from 0.5.0.
 - **The other plugins**, the AI ones included. `geoip` and `data-mapper` are measured below, but not in the calculation: the cost of
   `data-mapper` depends on your filters. The test with nine plugins was not made to find the limit of the gateway: it may do better.
 - **The WAF on attacks and large bodies.** Its cost depends on the number of values to inspect.

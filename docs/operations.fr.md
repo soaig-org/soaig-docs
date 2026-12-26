@@ -46,10 +46,14 @@ de nouveau.
 | Variable | Ce qu'elle donne |
 | --- | --- |
 | `SOAIG_TLS_CERTIFICATE`, `SOAIG_TLS_KEY` | Fichiers du certificat par défaut. Ils ouvrent le port 8443 |
+| `SOAIG_HTTPS` | `on` ouvre le port 8443 sans certificat par défaut. Un hôte qui n'en a pas en reçoit alors un qu'aucun client n'accepte |
 | `SOAIG_CERTIFICATES_DIR` | Dossier des certificats par hôte : `<nom>/tls.crt` et `<nom>/tls.key` |
 
 Remplacez un fichier pour renouveler un certificat : la gateway l'applique en moins de 10 secondes, sans
-redémarrage. L'obtention automatique des certificats (ACME) n'est pas encore disponible.
+redémarrage.
+
+Le control plane peut aussi donner ses certificats à chaque workspace : [les vôtres](admin-api.md#votre-certificat), ou ceux qu'il
+obtient et renouvelle avec [Let's Encrypt](admin-api.md#lets-encrypt). Pour un même hôte, un fichier de la gateway l'emporte.
 
 ### Versions et chiffrements TLS
 
@@ -236,6 +240,23 @@ de version plus récente.
    [portail](portal.md#suivre-le-trafic) montre celles qui restent.
 4. N'utilisez les nouveaux plugins et réglages qu'une fois toutes les gateways à jour. Une gateway plus ancienne refuse
    une configuration qui en contient, et garde la précédente.
+
+!!! warning "De la 0.7.0 à la 0.8.0"
+    - Relancez [`soaigctl certs`](deployment.md#avec-des-fichiers-plutot-que-des-jetons) pour le control plane, avec les mêmes options qu'avant, puis copiez
+      son dossier et redémarrez-le. Cela ajoute `ca.key`, qui renouvelle les certificats des gateways, et `encryption.key`, qui protège les
+      clés privées des workspaces. Gardez une copie de ces deux fichiers, et protégez leur dossier : qui le lit peut créer des gateways.
+    - Attendez que toutes les gateways soient en 0.8.0 avant d'écrire une règle du WAF avec [plusieurs
+      conditions](plugins/security.md#combiner-plusieurs-conditions) : une plus ancienne ne peut pas inspecter les routes qui l'utilisent.
+    - Attendez aussi avant d'utiliser `path_type: exact` ou l'[Ingress Kubernetes](kubernetes-ingress.md) : une gateway plus ancienne lit un
+      chemin exact comme un préfixe.
+    - Si vous avez installé `response-cache`, `llm-cache` ou `waf` depuis la [marketplace](marketplace.md), mettez-les à jour une fois les
+      gateways en 0.8.0. Un plugin installé remplace celui de l'image, même quand il est plus ancien.
+    - `SOAIG_PUBLIC_URL` est maintenant vérifiée même sans fournisseur d'identité. Le control plane ne démarre pas avec une adresse en
+      `http://`, sauf si elle est locale.
+    - Une gateway ne démarre pas avec un `geoip` plus ancien que la 0.3.0 dans `/etc/soaig/plugins` : retirez-le, ou mettez-le à jour avant.
+    - Si vous avez écrit un plugin qui appelle `soaig.request.country()`, il ne reçoit un pays que sur les routes qui utilisent `geoip`.
+      `soaig.traffic.count_country` n'existe plus.
+    - Pour revenir à la 0.7.0, restaurez la base que vous avez sauvegardée avant la mise à jour.
 
 !!! warning "De la 0.6.0 à la 0.7.0"
     - Attendez que toutes les gateways soient en 0.7.0 avant de donner un `budget` à une API.

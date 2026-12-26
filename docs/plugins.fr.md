@@ -10,7 +10,7 @@ besoin, et les autres ne s'exécutent pas : c'est ainsi que Soaig [reste léger]
 
 <!-- diagram: request -->
 
-Vingt-neuf sont livrés avec la version 0.7.0. Ils sont tous dans l'image de la gateway : choisissez-en un pour lire ce qu'il fait,
+Vingt-neuf sont livrés avec la version 0.8.0. Ils sont tous dans l'image de la gateway : choisissez-en un pour lire ce qu'il fait,
 un exemple et tous ses réglages.
 
 ## Accès
@@ -55,7 +55,8 @@ Chaque plugin est sous licence Apache 2.0. Certains utilisent des composants d'a
 
 | Plugin | Prévu pour |
 | --- | --- |
-| OpenID Connect, mTLS, validation des requêtes, bascule de trafic | v1.0 |
+| OpenID Connect | Prévu |
+| mTLS, validation des requêtes, bascule de trafic | v1.0 |
 | [Proxy MCP, vos propres MCP Apps](ai-gateway.md) | Prévu |
 
 ## Où s'applique un plugin

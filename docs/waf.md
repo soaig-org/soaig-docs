@@ -18,7 +18,8 @@ in Rust, inside the image of the gateway. There is nothing else to install.
 - **SQL injections**, scripts, and commands hidden in a request.
 - **Paths that climb** to the files of the server, such as `../../etc/passwd`.
 - **Scanners**, and requests that do not respect HTTP.
-- **What you add**: your own rules, on a parameter, a header, a cookie or the body.
+- **What you add**: your own rules, on a parameter, a header, a cookie or the body, with
+  [several conditions](plugins/security.md#combine-several-conditions) if you need them.
 
 It reads the address, the headers, and the bodies in JSON, XML and forms.
 
@@ -36,7 +37,7 @@ routes:
 plugins:
   - { name: firewall, plugin: waf, route: httpbin, config: { mode: block } }
 EOF
-docker run --rm -p 8000:8000 -e SOAIG_CONFIG=/soaig.yaml -v "$PWD/soaig.yaml:/soaig.yaml:ro" ltoinel/soaig-gateway:0.7.0
+docker run --rm -p 8000:8000 -e SOAIG_CONFIG=/soaig.yaml -v "$PWD/soaig.yaml:/soaig.yaml:ro" ltoinel/soaig-gateway:0.8.0
 ```
 
 Then, in another terminal, a usual request and an attack. The second one gets a `403`:

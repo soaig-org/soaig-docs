@@ -45,7 +45,7 @@ belongs to an issue and has its number: `docs/123-shared-quotas`.
 | `data/` | Measurements of the performance tests, for the calculator |
 | `diagrams/` | Diagrams of the pages |
 | `data/` | The official plugins, written by `tools/plugins.py` from a release of soaig-core |
-| `hooks/` | MkDocs hooks: diagrams, plugins, screenshots, tables, counters, metadata for the search engines |
+| `hooks/` | MkDocs hooks: diagrams, plugins, screenshots, tables, counters, metadata for the search engines, copies of the pages in Markdown for AI assistants |
 | `overrides/` | Templates that extend the Material theme |
 | `tests/` | Tests of the hooks and of the built site |
 | `tools/` | Checks run by the Git hooks and by CI |

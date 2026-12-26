@@ -104,8 +104,21 @@ def test_internal_links_lead_somewhere(pages):
 
 def test_sources_of_the_theme_are_not_published():
     published = {path.suffix for path in SITE.rglob("*") if path.is_file()}
-    assert not published & {".py", ".md", ".map"}
+    assert not published & {".py", ".map"}
     assert not (SITE / "diagrams").exists()
+
+
+def test_every_page_has_its_copy_in_markdown():
+    assert sorted(SITE.rglob("*.md")) == [path.with_suffix(".md") for path in PAGES]
+    for path in PAGES:
+        article = path.read_text(encoding="utf-8").partition("<article")[2].partition("</article>")[0]
+        copy = path.with_suffix(".md").read_text(encoding="utf-8")
+        text = re.sub(r"^ *```.*?^ *```$|`[^`\n]*`", "", copy, flags=re.M | re.S)
+        assert not re.search(r"<!--|</?\w+[ >]", text), path
+        # Nothing is lost: titles, samples and tables are as many as in the page
+        assert len(re.findall(r"^#+ ", text, re.M)) == len(re.findall(r"<h[1-6]", article)), path
+        assert len(re.findall(r"^ *```", copy, re.M)) == 2 * article.count("<pre"), path
+        assert len(re.findall(r"^[ >]*\| ---", copy, re.M)) == article.count("<table"), path
 
 
 def test_every_language_shows_the_same_commands():

@@ -10,7 +10,7 @@ the others do not run: this is how Soaig [stays light](architecture.md#small-on-
 
 <!-- diagram: request -->
 
-Twenty-nine come with version 0.7.0. They are all in the image of the gateway: choose one to read what it does, an example and
+Twenty-nine come with version 0.8.0. They are all in the image of the gateway: choose one to read what it does, an example and
 all its settings.
 
 ## Access
@@ -55,7 +55,8 @@ Each plugin is under the Apache 2.0 license. Some use parts of other projects: s
 
 | Plugin | Planned for |
 | --- | --- |
-| OpenID Connect, mTLS, request validation, traffic split | v1.0 |
+| OpenID Connect | Planned |
+| mTLS, request validation, traffic split | v1.0 |
 | [MCP proxy, your own MCP Apps](ai-gateway.md) | Planned |
 
 ## Where a plugin applies

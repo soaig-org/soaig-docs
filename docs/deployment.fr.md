@@ -45,7 +45,7 @@ docker run -d --name soaig-control-plane --restart unless-stopped \
   -p 8005:8005 -p 127.0.0.1:8001:8001 \
   -e SOAIG_DATABASE_URL -e SOAIG_ADMIN_TOKEN \
   -v soaig-keys:/etc/soaig/tls \
-  ltoinel/soaig-control-plane:0.7.0
+  ltoinel/soaig-control-plane:0.8.0
 ```
 
 À son premier démarrage, il crée les clés de l'installation dans le volume `soaig-keys`. Sauvegardez ce volume avec la base, toujours
@@ -72,7 +72,7 @@ docker run -d --name soaig-gateway --restart unless-stopped -p 8000:8000 \
   -e SOAIG_CONTROL_PLANE=soaig.example.com:8005 \
   -e SOAIG_JOIN_TOKEN=soaig_join_... \
   -v soaig-state:/var/lib/soaig \
-  ltoinel/soaig-gateway:0.7.0
+  ltoinel/soaig-gateway:0.8.0
 ```
 
 La gateway obtient son certificat et le renouvelle seule. Le volume le garde avec la dernière configuration : la gateway peut redémarrer
@@ -145,6 +145,8 @@ soaigctl certs --dir certs --cluster payments
 - Ils durent un an, ou le nombre de jours donné par `--days`, et se renouvellent comme les autres. Le dossier du control plane a besoin
   de `ca.key` pour cela : qui le lit peut créer des gateways.
 - Les conteneurs tournent avec l'utilisateur 65532, qui doit pouvoir lire ces fichiers : `sudo chown -R 65532:65532 orders-1`.
+- Si votre installation est plus ancienne que la version 0.8.0, relancez la première commande, copiez le dossier du control plane et
+  redémarrez-le : il renouvelle ensuite les certificats.
 - Pour refuser un certificat que plusieurs gateways partagent, lancez `soaigctl certs --dir certs --revoke payments`, puis copiez
   `certs/control-plane/crl.pem` dans le dossier du control plane. Aucun redémarrage n'est nécessaire.
 - Avec votre propre autorité, mettez sa liste de certificats révoqués (CRL, en PEM) dans ce fichier.
@@ -162,7 +164,7 @@ nom dépend de l'endroit où ils tournent :
 
 | Le projet est | Ses gateways prouvent leur cluster avec |
 | --- | --- |
-| [Dans un autre Kubernetes](https://github.com/soaig-org/soaig-charts/tree/main/charts/soaig#a-project-in-another-kubernetes) | Un certificat que vous émettez. Il dure un an, et vous le renouvelez vous-même |
+| [Dans un autre Kubernetes](https://github.com/soaig-org/soaig-charts/tree/main/charts/soaig#a-project-in-another-kubernetes) | Un certificat que vous émettez. Il dure un an, sauf si vous choisissez une autre durée. Les pods le renouvellent, mais l'oublient quand ils sont remplacés : émettez-le de nouveau avant sa fin |
 | [Dans le même Kubernetes](https://github.com/soaig-org/soaig-charts/tree/main/charts/soaig#a-project-in-the-same-kubernetes), dans son propre namespace | Leur compte Kubernetes, sans certificat à émettre |
 
 ## Dans le cluster Kubernetes du projet

@@ -106,6 +106,50 @@ curl -X PUT http://localhost:8001/v1/groups/platform-team \
     Un secret écrit dans les réglages d'un plugin est gardé et renvoyé tel quel, voir
     [les limites connues](security.md#limites-connues).
 
+## Laisser chacun créer son compte
+
+Un administrateur peut ouvrir l'inscription aux adresses e-mail de certains domaines. Chaque personne crée alors un
+compte, et un workspace qu'elle modifie. L'inscription est fermée par défaut.
+
+1. Donnez `SOAIG_PUBLIC_URL` au control plane, et un moyen de savoir qui sont les personnes : `SOAIG_SMTP_SERVER` et
+   `SOAIG_SMTP_FROM` pour leur envoyer un lien par e-mail, ou votre
+   [fournisseur d'identité](#authentification-unique). Vous pouvez avoir les deux. Voir
+   [les réglages](settings.md#control-plane).
+
+2. Faites pointer `*.apis.example.com` vers les gateways, avec votre propre domaine.
+
+3. Ouvrez l'inscription, dans **Utilisateurs** sur le portail ou avec l'API :
+
+```bash
+curl -X PUT http://localhost:8001/v1/sign-up \
+  -H "Authorization: Bearer $SOAIG_ADMIN_TOKEN" \
+  -d '{"enabled": true, "email_domains": ["example.com"], "host_domain": "apis.example.com",
+       "plugins": ["key-auth", "rate-limiting"], "cluster": null}'
+```
+
+Sur la page de connexion, la personne choisit **Créer un compte** :
+
+- Avec un e-mail, elle reçoit un lien. Il fonctionne une fois, pendant une heure. Elle choisit un seul nom, pour son
+  compte et pour son workspace, et un mot de passe.
+- Avec le fournisseur d'identité, elle s'y connecte, puis choisit seulement le nom de son workspace. C'est pour les
+  personnes dont les groupes ne donnent aucun droit dans Soaig. Les autres sont connectées avec leurs droits.
+
+Le workspace `shop` ne sert que `shop.apis.example.com`. La personne n'en voit aucun autre, sauf si un groupe lui donne
+plus de droits.
+
+`plugins` liste ce que les nouveaux workspaces peuvent utiliser, et `null` permet tout. `cluster` nomme le cluster qui les
+sert. Avec `null`, seules les gateways sans cluster le font. Un changement ne vaut que pour les prochains workspaces.
+
+!!! warning "Ne l'ouvrez qu'à des personnes de confiance"
+    Qui modifie un workspace peut faire appeler aux gateways toute adresse qu'elles atteignent, y compris celles de votre
+    réseau privé.
+
+Les domaines e-mail valent aussi pour les personnes du fournisseur d'identité. Une adresse qu'il signale comme non
+vérifiée est refusée.
+
+Une personne qui s'en va garde un compte avec mot de passe jusqu'à ce qu'un administrateur le supprime. Un compte du
+fournisseur d'identité n'ouvre plus Soaig dès que le fournisseur refuse la personne.
+
 ## Réserver des hôtes à un workspace
 
 Les workspaces partagent les hôtes et les chemins des gateways. Sans limite, la route d'un `editor` peut prendre le trafic
@@ -131,6 +175,56 @@ curl -X PUT http://localhost:8001/v1/workspaces/default \
 !!! warning "Donnez une liste à chaque workspace"
     Un workspace sans liste peut avoir une route sans hôte. Elle reçoit alors les requêtes vers vos hôtes réservés qu'aucune
     autre route ne prend. Quand chaque workspace a sa liste, cela ne peut pas arriver.
+
+## Donner un certificat à un workspace
+
+Les gateways servent les [hôtes d'un workspace](#reserver-des-hotes-a-un-workspace) en HTTPS avec ses propres certificats. Sans
+liste d'hôtes, ce sont ceux que nomment ses routes. Les gateways ont besoin d'[HTTPS](operations.md#https), et seul un administrateur change
+les certificats.
+
+### Votre certificat
+
+Donnez le certificat en PEM, suivi de ceux de son autorité, et sa clé privée :
+
+```bash
+jq -n --rawfile certificate shop.crt --rawfile private_key shop.key '$ARGS.named' \
+  | curl -X PUT http://localhost:8001/v1/workspaces/default/certificates/main \
+      -H "Authorization: Bearer $SOAIG_ADMIN_TOKEN" -d @-
+```
+
+- Le certificat doit nommer un hôte du workspace. Il ne sert que pour ces hôtes, au plus tard 10 secondes après.
+- Un autre `PUT` sur le même nom le remplace, sans redémarrage.
+- `GET /v1/workspaces/default/certificates` dit quand chaque certificat expire. Aucune réponse ne donne de clé privée.
+
+!!! warning "Protégez les clés privées"
+    La base les garde chiffrées avec `encryption.key`, un fichier du dossier `SOAIG_TLS_DIR` du control plane. Une installation plus
+    ancienne le crée quand vous relancez [`soaigctl certs`](deployment.md#avec-des-fichiers-plutot-que-des-jetons) avec les mêmes options.
+    Gardez-en une copie : sans ce fichier, vous devrez redonner vos certificats.
+
+    L'Admin API refuse une clé privée qui arrive en clair d'une autre machine. Placez-la derrière un proxy en HTTPS qui envoie
+    `X-Forwarded-Proto`, et nommez ce proxy dans `SOAIG_ADMIN_TRUSTED_PROXIES`.
+
+### Let's Encrypt
+
+Le control plane peut aussi obtenir les certificats auprès de [Let's Encrypt](https://letsencrypt.org/fr/), et les renouveler à
+temps :
+
+```bash
+curl -X PUT http://localhost:8001/v1/workspaces/default \
+  -H "Authorization: Bearer $SOAIG_ADMIN_TOKEN" \
+  -d '{"automatic_certificates": true}'
+```
+
+Chaque hôte reçoit son propre certificat, sauf si vous en avez donné un valide. Le `GET` ci-dessus dit ce qui a été obtenu, ce qui
+a échoué et pourquoi, et quand le control plane réessaie.
+
+- Le workspace a besoin d'[une liste d'hôtes](#reserver-des-hotes-a-un-workspace) : ceux que nomment ses routes ne suffisent pas ici.
+- Le DNS doit mener chaque hôte aux gateways, et le port 80 d'Internet à leur port 8000 : Let's Encrypt y fait son contrôle.
+- Le control plane a besoin d'un accès à Internet et de `encryption.key`. Les gateways, non.
+- Un hôte comme `*.shop.example.com` est laissé de côté : donnez-lui votre propre certificat.
+- Quand un répartiteur de charge termine HTTPS devant les gateways, le certificat va sur le répartiteur.
+- Cet interrupteur accepte les [conditions de Let's Encrypt](https://letsencrypt.org/repository/), qui publie le nom de chaque hôte
+  qu'il signe.
 
 ## Choisir les plugins d'un workspace
 
@@ -182,6 +276,7 @@ gateways appliquent en quelques secondes.
 | `GET /v1/problems` | Les [problèmes](monitoring.md) que la surveillance a trouvés |
 | `GET /v1/cost-budgets` | Ce qui est dépensé ce mois-ci des [budgets de vos API](plugins/traffic.md#cost-budget) |
 | `GET /v1/traffic/countries` | Combien de requêtes sont venues de chaque pays depuis une heure, avec le plugin [geoip](plugins/security.md#geoip) |
+| `GET /v1/settings` | Les [réglages actifs](portal.md#voir-les-reglages-actifs), pour les administrateurs. Un secret n'est jamais montré |
 | `GET /v1/snapshot` | La version de la configuration active |
 | `GET /v1/plugins` | Les plugins disponibles et le schéma de leur configuration |
 | `GET /v1/marketplace`, `GET /v1/installed-plugins` | Les plugins de la [marketplace](marketplace.md), et ceux qui sont installés |

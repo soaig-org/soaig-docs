@@ -8,6 +8,47 @@ description: "Chaque version de Soaig, la gateway API et IA open source, avec sa
 Ce qu'apporte chaque version de Soaig, la plus récente en premier. Avant de mettre à jour, lisez
 [ce qu'il faut vérifier](operations.md#mettre-a-jour). Pour connaître la suite, voyez la [feuille de route](roadmap.md).
 
+## 0.8.0
+
+*26 décembre 2026.* Soaig donne à chaque workspace ses propres certificats, laisse vos équipes s'inscrire elles-mêmes, et apporte un
+contrôleur pour les objets `Ingress` de Kubernetes.
+
+**Nouveau**
+
+- **[Ingress Kubernetes](kubernetes-ingress.md)** : une équipe publie son API avec un objet standard, et vous ajoutez les plugins dans Soaig.
+  Il s'active avec la prochaine version du chart Helm, pas encore publiée.
+- **[Certificats d'un workspace](admin-api.md#donner-un-certificat-a-un-workspace)** : les vôtres, ou ceux que Soaig obtient auprès de Let's
+  Encrypt et renouvelle. Les clés privées sont chiffrées dans la base.
+- **[Libre-service](admin-api.md#laisser-chacun-creer-son-compte)** : les personnes des domaines e-mail que vous choisissez créent leur compte et
+  leur workspace. Fermé par défaut.
+- **[Des conditions dans les règles du WAF](plugins/security.md#combiner-plusieurs-conditions)** : sur le chemin, la méthode, l'adresse du
+  client et plus encore, dans une seule règle.
+- **[Cache d'une durée fixe](plugins/traffic.md#response-cache)** : `force_ttl` garde une réponse le temps que vous choisissez, quoi que dise
+  votre API.
+- **[Chemins exacts](configuration.md#quelle-route-prend-une-requete)** : avec `path_type: exact`, une route prend un seul chemin, et rien en
+  dessous.
+- **[Des adresses qui passent toujours](plugins/security.md#geoip)** : `geoip` laisse entrer vos partenaires, quel que soit leur pays.
+- **Portail** : les [réglages actifs](portal.md#voir-les-reglages-actifs) du control plane et de chaque gateway, la santé de chaque service dans
+  la liste, un menu qui se réduit et un mode plein écran.
+
+**Plus sûr**
+
+- Les certificats entre les gateways et le control plane [se renouvellent tout seuls](deployment.md#avec-des-fichiers-plutot-que-des-jetons), sans redémarrage.
+- La [surveillance](monitoring.md) vous prévient avant l'expiration de chaque certificat.
+- Le portail demande confirmation avant de désactiver un plugin qui protège une API.
+
+**Corrigé**
+
+- `response-cache` et `llm-cache` distinguent les personnes que `jwt` accepte sans consumer.
+- Un nouveau workspace ne montre plus les changements ni les problèmes d'un ancien qui portait le même nom.
+
+**À changer**
+
+- `soaigctl certs` est à relancer une fois, et quelques points sont [à vérifier avant la mise à jour](operations.md#mettre-a-jour).
+- Dans le portail, la page **Quotas** s'appelle maintenant **Budgets de tokens**.
+
+[Toutes les notes de la 0.8.0, en anglais](https://github.com/soaig-org/soaig-core/releases/tag/v0.8.0)
+
 ## 0.7.0
 
 *25 décembre 2026.* Vous donnez un budget mensuel à une API, vous dites qui contacter pour un workspace, et le portail a un nouveau thème clair.

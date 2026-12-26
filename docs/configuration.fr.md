@@ -34,13 +34,14 @@ Une route a au moins des hôtes ou des chemins. Elle prend une requête qui remp
 | --- | --- |
 | `hosts` | Un hôte exact, ou `*.example.com` pour tous les hôtes sous `example.com`, mais pas `example.com` lui-même. Sans aucun, tous les hôtes, ou ceux [réservés au workspace](admin-api.md#reserver-des-hotes-a-un-workspace) |
 | `paths` | Le début du chemin, par segments entiers : `/orders` prend `/orders` et `/orders/42`, pas `/orders-old` |
+| `path_type` | `prefix`, par défaut. Avec `exact`, `/orders` ne prend que `/orders`, pas `/orders/42` ni `/orders/`. Depuis la version 0.8.0 |
 | `methods` | Une des méthodes, comme `[GET, HEAD]`. Sans aucune, toutes |
 | `headers` | Chaque en-tête, avec une de ses valeurs : `{ X-Version: [beta, next] }` |
 
 Quand plusieurs routes correspondent, la plus précise gagne, dans cet ordre :
 
 1. Un hôte exact, puis l'hôte avec un `*` le plus long, puis une route sans hôte.
-2. Le chemin le plus long.
+2. Un chemin exact, puis le chemin le plus long.
 3. La plus grande `priority`, qui vaut `0` par défaut.
 4. Le plus de conditions sur les en-têtes, puis une condition sur la méthode.
 

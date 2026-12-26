@@ -17,14 +17,20 @@ quand deux passages de suite le voient, et se termine après trois minutes sans 
 | Gravité | Ce qu'il trouve |
 | --- | --- |
 | `critical` | Un cluster sans aucune gateway en ligne. Un service dont tous les contrôles de santé échouent, ou qui échoue à la moitié de ses requêtes |
+| `critical` | Un certificat qui a expiré : celui d'un [workspace](admin-api.md#donner-un-certificat-a-un-workspace), celui posé en fichier sur une gateway, ou celui qui la relie au control plane |
 | `warning` | Une gateway muette, [saturée](operations.md#surveiller-la-charge), ou qui refuse sa configuration |
 | `warning` | Une vague d'attaques, des attaques que le WAF ne fait que détecter, dix adresses bannies ou plus |
 | `warning` | Beaucoup de mauvais mots de passe sur le control plane, une gateway refusée |
+| `warning` | Un de ces certificats qui expire dans moins de 14 jours, celui du control plane, un certificat automatique impossible à obtenir |
 | `info` | Une gateway à mettre à jour, un nouvel administrateur, 90 % d'un budget de tokens consommé |
 
 `GET /v1/problems` en donne la liste, et `?state=all` ajoute ceux qui se sont terminés depuis sept jours. Chaque utilisateur voit
 les problèmes des workspaces qu'il lit. Les mauvais mots de passe, les gateways refusées et les nouveaux administrateurs sont
 réservés aux administrateurs.
+
+Les certificats entre les gateways et le control plane [se renouvellent tout seuls](deployment.md#avec-des-fichiers-plutot-que-des-jetons) :
+une alerte sur l'un d'eux signifie que cela a échoué. Quand un certificat dure moins de six semaines, l'alerte arrive dans
+le dernier tiers de sa vie.
 
 ## Créer un jeton qui ne fait que surveiller
 

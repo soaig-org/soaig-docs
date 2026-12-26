@@ -39,6 +39,27 @@ Dans les mêmes tours, chaque version passant en premier à son tour :
 Ces écarts restent dans la variation d'un tour à l'autre : le test ne montre pas de différence. Sous cette charge, une gateway en 0.5.0
 prend quelques mégaoctets de plus : 37 à 43 Mo au lieu de 33 à 38 Mo avec un CPU, 80 à 87 Mo au lieu de 75 à 81 Mo avec quatre.
 
+### La version 0.8.0 est aussi rapide que la 0.7.0
+
+Les deux versions dans les mêmes tours, sur la même machine. En requêtes par seconde :
+
+| Cas | 0.7.0, 1 CPU | 0.8.0, 1 CPU | 0.7.0, 4 CPU | 0.8.0, 4 CPU |
+| --- | --- | --- | --- | --- |
+| Réponse minuscule, en HTTP | 60 078 | 61 547 (+2 %) | 135 625 | 136 573 (+1 %) |
+| Journal d'accès actif | 53 540 | 52 585 (-2 %) | 118 565 | 118 406 (0 %) |
+| HTTPS, connexions gardées | 57 453 | 57 013 (-1 %) | 126 565 | 126 212 (0 %) |
+| Quota | 55 087 | 52 317 (-5 %) | 125 121 | 124 688 (0 %) |
+| Quota et clé d'API | 50 107 | 50 900 (+2 %) | 120 138 | 119 156 (-1 %) |
+| `jwt`, toujours le même jeton | 41 484 | 41 969 (+1 %) | 111 291 | 111 285 (0 %) |
+| `waf`, `GET` | 13 721 | 13 741 (0 %) | 50 163 | 50 049 (0 %) |
+| Réponses de 1 Mo | 2 374 | 2 408 (+1 %) | 10 407 | 10 746 (+3 %) |
+
+Le quota seul est 5 % plus bas sur un CPU. Mesuré de nouveau en 7 tours sur le code final, l'écart tombe à 1 % : c'était la variation d'un tour
+à l'autre. La mémoire est la même à quelques mégaoctets près. Les nouvelles conditions des règles du WAF ne coûtent rien à qui ne s'en sert pas.
+
+Médiane de 3 tours de 10 secondes, le 26 décembre 2026, avec des images construites sur le Mac peu avant la version finale. Aucune erreur. Le
+journal d'accès est coupé, sauf sur sa ligne. L'Ingress Kubernetes n'est pas mesuré.
+
 ### La version 0.7.0 est aussi rapide que la 0.6.0
 
 Les deux versions dans les mêmes tours, sur la même machine. En requêtes par seconde :
@@ -252,7 +273,7 @@ a servi 20 millions de requêtes en 10 minutes, sans erreur.
 | Changements de configuration | 189 |
 | Mémoire privée des workers | 62 Mo en début de test, 63 Mo à la fin |
 
-Le même test avec la 0.7.0 a donné 32 618 requêtes par seconde et aucune erreur, avec 63 Mo du début à la fin.
+Le même test avec la 0.7.0, puis avec la 0.8.0, a donné 32 618 puis 33 600 requêtes par seconde et aucune erreur, avec 63 Mo du début à la fin.
 
 La mémoire est restée stable. Dix minutes, c'est trop court pour exclure une fuite lente. Des tests plus longs suivront.
 

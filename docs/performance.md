@@ -39,6 +39,27 @@ In the same rounds, with the two versions in turn first:
 These gaps are within the variation between two rounds: the test shows no difference. Under this load, a gateway in 0.5.0 takes a few
 megabytes more: 37 to 43 MB instead of 33 to 38 MB with one CPU, 80 to 87 MB instead of 75 to 81 MB with four.
 
+### Version 0.8.0 is as fast as 0.7.0
+
+The two versions in the same rounds, on the same machine. Requests per second:
+
+| Case | 0.7.0, 1 CPU | 0.8.0, 1 CPU | 0.7.0, 4 CPUs | 0.8.0, 4 CPUs |
+| --- | --- | --- | --- | --- |
+| Tiny answer, over HTTP | 60,078 | 61,547 (+2%) | 135,625 | 136,573 (+1%) |
+| Access log on | 53,540 | 52,585 (-2%) | 118,565 | 118,406 (0%) |
+| HTTPS, connections kept | 57,453 | 57,013 (-1%) | 126,565 | 126,212 (0%) |
+| Quota | 55,087 | 52,317 (-5%) | 125,121 | 124,688 (0%) |
+| Quota and API key | 50,107 | 50,900 (+2%) | 120,138 | 119,156 (-1%) |
+| `jwt`, the same token each time | 41,484 | 41,969 (+1%) | 111,291 | 111,285 (0%) |
+| `waf`, `GET` | 13,721 | 13,741 (0%) | 50,163 | 50,049 (0%) |
+| Answers of 1 MB | 2,374 | 2,408 (+1%) | 10,407 | 10,746 (+3%) |
+
+The quota alone is 5% lower on one CPU. Measured again in 7 rounds on the final code, the gap falls to 1%: it was variation between two rounds.
+The memory is the same within a few megabytes. The new conditions of the WAF rules cost nothing to those who do not use them.
+
+Median of 3 rounds of 10 seconds, on December 26, 2026, with images built on the Mac shortly before the final version. No error. The access log is
+off, except on its line. The Kubernetes Ingress is not measured.
+
 ### Version 0.7.0 is as fast as 0.6.0
 
 The two versions in the same rounds, on the same machine. Requests per second:
@@ -249,7 +270,7 @@ requests in 10 minutes, without an error.
 | Changes of configuration | 189 |
 | Private memory of the workers | 62 MB early in the test, 63 MB at the end |
 
-The same test with 0.7.0 gave 32,618 requests per second and no error, with 63 MB from the start to the end.
+The same test with 0.7.0, then with 0.8.0, gave 32,618 and 33,600 requests per second and no error, with 63 MB from the start to the end.
 
 The memory was stable. Ten minutes are too short to rule out a slow leak. Longer tests will follow.
 

@@ -28,7 +28,7 @@ description: "Qu'est-ce que Soaig, une AI Gateway, quels fournisseurs de LLM, MC
     les bloque quand vous le décidez.
 
 ??? question "Soaig fonctionne-t-il sur Kubernetes ?"
-    Oui, avec un [chart Helm](deployment.md#installer-le-chart). Il fonctionne aussi avec Docker, à partir d'[un conteneur et d'un
+    Oui, avec un [chart Helm](deployment.md#installer-le-chart). Sa prochaine version servira les [objets `Ingress`](kubernetes-ingress.md) du cluster. Il fonctionne aussi avec Docker, à partir d'[un conteneur et d'un
     fichier](getting-started.md#sans-control-plane).
 
 ??? question "Puis-je utiliser Soaig en production ?"

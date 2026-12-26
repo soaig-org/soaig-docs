@@ -20,7 +20,15 @@ premier.
 | Gateway et Redis | TLS avec une adresse en `rediss://` | Redis, avec son certificat |
 | Control plane et PostgreSQL | TLS, avec `sslmode=verify-full` dans l'adresse | PostgreSQL, avec son certificat |
 
-L'Admin API et le portail parlent HTTP sans chiffrement : [placez un proxy TLS devant](deployment.md).
+L'Admin API et le portail parlent HTTP sans chiffrement : [placez un proxy TLS devant](deployment.md). Pour les programmes,
+[`SOAIG_ADMIN_TLS_LISTEN`](settings.md#pour-demarrer) ouvre un second port en HTTPS, avec le certificat que les gateways vérifient.
+
+### Des certificats qui se renouvellent tout seuls
+
+- **Entre les gateways et le control plane**, chaque certificat est [renouvelé à la moitié de sa vie](deployment.md#avec-des-fichiers-plutot-que-des-jetons),
+  sans redémarrage.
+- **Pour vos clients**, Soaig peut obtenir les certificats auprès de [Let's Encrypt](admin-api.md#lets-encrypt) et les renouveler à temps.
+- **Avant qu'un certificat expire**, la [surveillance](monitoring.md) vous prévient.
 
 ### Un échange de clés post-quantique
 
@@ -61,8 +69,11 @@ chiffrements](operations.md#versions-et-chiffrements-tls).
 
 ## Les secrets restent secrets
 
-- **Les clés privées restent sur la gateway** : le control plane ne voit jamais celles de vos certificats.
-- **Les clés des fournisseurs LLM et des comptes SaaS aussi** : ce sont des fichiers de la gateway, jamais dans la configuration.
+- **Les clés privées sont chiffrées** : celles des [certificats d'un workspace](admin-api.md#donner-un-certificat-a-un-workspace) sont dans la
+  base avec AES-256-GCM. La clé qui les ouvre est un fichier gardé à part : une copie volée de la base n'en révèle aucune. Aucune réponse de
+  l'Admin API ne les donne.
+- **Ou elles ne quittent jamais la gateway**, quand vous donnez vos certificats [en fichiers](operations.md#https).
+- **Les clés des fournisseurs LLM et des comptes SaaS y restent aussi** : ce sont des fichiers de la gateway, jamais dans la configuration.
 - **Seules des empreintes sont gardées** pour les clés d'API, les jetons et les mots de passe. Un jeton n'est montré qu'une fois, et son
   préfixe `soaig_` permet aux outils de le repérer dans un dépôt.
 
@@ -93,6 +104,9 @@ où ils agissent.
 **Les secrets dans la configuration.** Un secret écrit dans les réglages d'un plugin, comme un en-tête `Authorization`
 pour `http-log`, est gardé tel quel. Toute personne qui peut lire la configuration peut le lire. Donnez à ces secrets le
 moins de droits possible. Plus tard, une configuration pointera vers un coffre à la place.
+
+**Le dossier du control plane est précieux.** Il contient la clé qui crée des gateways et celle qui ouvre les clés privées des workspaces.
+Protégez-le, et gardez-en une copie en lieu sûr.
 
 **Les workspaces partagent les routes.** Tant qu'un administrateur n'a pas
 [réservé des hôtes à un workspace](admin-api.md#reserver-des-hotes-a-un-workspace), un `editor` peut créer une route qui

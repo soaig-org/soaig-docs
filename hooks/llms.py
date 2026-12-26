@@ -1,7 +1,8 @@
 """MkDocs hook: writes /llms.txt, the summary of the site for AI assistants (llmstxt.org).
 
-It lists the English pages in the order of the menu, with their descriptions; the French
-pages have the same addresses under /fr/.
+It lists the English pages in the order of the menu, with their descriptions and the address of
+their copy in Markdown (hooks/markdown_copies.py); the French pages have the same addresses
+under /fr/. /llms-full.txt holds all these copies.
 """
 
 from pathlib import Path
@@ -36,6 +37,8 @@ def on_post_build(config, **kwargs):
         "",
         *_FACTS,
         f"- Source code: {config.repo_url}, under the Apache 2.0 license, with no paid edition.",
+        "- The links below lead to the pages in Markdown. Without `index.md`, the address is the one of the web page.",
+        f"- The whole documentation in one file: {config.site_url}llms-full.txt",
         f"- Every page also exists in French under {config.site_url}fr/.",
     ]
     section = None
@@ -45,5 +48,7 @@ def on_post_build(config, **kwargs):
         if page.ancestors[-1].title != section:
             section = page.ancestors[-1].title
             lines += ["", f"## {section}", ""]
-        lines.append(f"- [{page.title}]({page.canonical_url}): {page.meta['description']}")
+        lines.append(f"- [{page.title}]({page.canonical_url}index.md): {page.meta['description']}")
     Path(config.site_dir, "llms.txt").write_text("\n".join(lines) + "\n", encoding="utf-8")
+    copies = "\n".join(page.meta["copy"] for page in _english["pages"])
+    Path(config.site_dir, "llms-full.txt").write_text(copies, encoding="utf-8")
