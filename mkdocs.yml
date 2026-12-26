@@ -108,6 +108,7 @@ plugins:
             Services and routes: Services et routes
             Admin API: Admin API
             Deployment: Déploiement
+            Kubernetes Ingress: Ingress Kubernetes
             Operating Soaig: Exploiter Soaig
             Settings: Réglages
             DDoS attacks: Attaques DDoS
@@ -219,6 +220,7 @@ nav:
       - Services and routes: configuration.md
       - Admin API: admin-api.md
       - Deployment: deployment.md
+      - Kubernetes Ingress: kubernetes-ingress.md
       - Operating Soaig: operations.md
       - Settings: settings.md
       - DDoS attacks: ddos.md

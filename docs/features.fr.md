@@ -14,7 +14,7 @@ Disponible ne veut pas dire prêt pour la production : Soaig ne le sera pas avan
 
 | Fonction | Ce qu'elle fait | État |
 | --- | --- | --- |
-| Services et routes | Routage par hôte, joker, préfixe de chemin, méthode et en-tête | Disponible |
+| Services et routes | Routage par hôte, joker, chemin exact ou préfixe, méthode et en-tête | Disponible |
 | Répartition de charge | Poids, [délais et nouvelles tentatives](operations.md#delais-et-nouvelles-tentatives) par service ou par route, réutilisation des connexions, flux et WebSocket | Disponible |
 | gRPC | [Services et méthodes](operations.md#services-grpc), flux dans les deux sens, erreurs au format gRPC | Disponible |
 | Configuration à chaud | Une nouvelle configuration s'applique en quelques secondes, sans requête perdue | Disponible |
@@ -22,6 +22,7 @@ Disponible ne veut pas dire prêt pour la production : Soaig ne le sera pas avan
 | Workspaces | Une configuration séparée pour chaque équipe, avec [les plugins que vous autorisez](admin-api.md#choisir-les-plugins-dun-workspace) et [une personne à contacter](portal.md#choisir-qui-contacter) | Disponible |
 | Clusters | Des gateways qui ne reçoivent que les [workspaces de leur projet](deployment.md#separer-les-projets) | Disponible |
 | Chart Helm | [Installation sur Kubernetes](deployment.md#installer-le-chart), 1.30 ou plus | Disponible |
+| Ingress Kubernetes | Les [objets `Ingress`](kubernetes-ingress.md) d'un cluster, avec leurs certificats et les plugins de Soaig | Disponible |
 | Mode autonome | Une gateway et un fichier, sans control plane ni base de données | Disponible |
 | Contrôles de santé | Une cible en panne ne reçoit plus de trafic avant son rétablissement | Disponible |
 | Disjoncteur, services TCP | | Prévu |

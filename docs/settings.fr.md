@@ -70,8 +70,10 @@ Donnez une des deux premières.
 | `SOAIG_ADMIN_TOKEN` | **obligatoire** | Premier jeton d'administrateur, 32 caractères ou plus. Il sert à [créer les utilisateurs](admin-api.md#utilisateurs-et-roles) |
 | `SOAIG_TLS_DIR` | `/etc/soaig/tls` | Dossier de ses certificats pour les gateways |
 | `SOAIG_ADMIN_LISTEN` | `:8001` | Adresse et port de l'Admin API et du portail |
+| `SOAIG_ADMIN_TLS_LISTEN` | aucun | Un second port de l'Admin API, en HTTPS, comme `:8443`, pour les programmes qui font confiance à l'autorité des gateways. Le chart Helm le règle pour les [objets `Ingress`](kubernetes-ingress.md) |
 | `SOAIG_SYNC_LISTEN` | `:8005` | Adresse et port pour les gateways |
 | `SOAIG_KUBERNETES_SERVICE_ACCOUNTS` | aucun | Comptes dont les pods se connectent sans certificat, comme `soaig:soaig-gateway`. Le chart Helm le règle |
+| `SOAIG_KUBERNETES_WORKSPACES` | aucun | Workspace qu'un compte Kubernetes remplit avec des [objets `Ingress`](kubernetes-ingress.md), comme `soaig:soaig-ingress=kubernetes`. Le chart Helm le règle |
 
 ### Qui peut se connecter
 
