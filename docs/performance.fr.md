@@ -54,8 +54,8 @@ Les deux versions dans les mêmes tours, sur la même machine. En requêtes par 
 | `waf`, `GET` | 13 721 | 13 741 (0 %) | 50 163 | 50 049 (0 %) |
 | Réponses de 1 Mo | 2 374 | 2 408 (+1 %) | 10 407 | 10 746 (+3 %) |
 
-Le quota seul est 5 % plus bas sur un CPU, mais ni sur quatre ni avec une clé d'API : nous voyons dans cet écart la variation d'un tour à
-l'autre. La mémoire est la même à quelques mégaoctets près. Les nouvelles conditions des règles du WAF ne coûtent rien à qui ne s'en sert pas.
+Le quota seul est 5 % plus bas sur un CPU. Mesuré de nouveau en 7 tours sur le code final, l'écart tombe à 1 % : c'était la variation d'un tour
+à l'autre. La mémoire est la même à quelques mégaoctets près. Les nouvelles conditions des règles du WAF ne coûtent rien à qui ne s'en sert pas.
 
 Médiane de 3 tours de 10 secondes, le 26 décembre 2026, avec des images construites sur le Mac peu avant la version finale. Aucune erreur. Le
 journal d'accès est coupé, sauf sur sa ligne. L'Ingress Kubernetes n'est pas mesuré.

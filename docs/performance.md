@@ -54,8 +54,8 @@ The two versions in the same rounds, on the same machine. Requests per second:
 | `waf`, `GET` | 13,721 | 13,741 (0%) | 50,163 | 50,049 (0%) |
 | Answers of 1 MB | 2,374 | 2,408 (+1%) | 10,407 | 10,746 (+3%) |
 
-The quota alone is 5% lower on one CPU, but neither on four nor with an API key: we read this gap as variation between two rounds. The memory
-is the same within a few megabytes. The new conditions of the WAF rules cost nothing to those who do not use them.
+The quota alone is 5% lower on one CPU. Measured again in 7 rounds on the final code, the gap falls to 1%: it was variation between two rounds.
+The memory is the same within a few megabytes. The new conditions of the WAF rules cost nothing to those who do not use them.
 
 Median of 3 rounds of 10 seconds, on December 26, 2026, with images built on the Mac shortly before the final version. No error. The access log is
 off, except on its line. The Kubernetes Ingress is not measured.
