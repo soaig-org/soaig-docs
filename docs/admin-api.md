@@ -212,6 +212,7 @@ curl -X PUT http://localhost:8001/v1/workspaces/default \
 Each host gets its own certificate, unless you gave a valid one. The `GET` above tells what was obtained, what failed and why, and
 when the control plane tries again.
 
+- The workspace needs [a list of hosts](#reserve-hosts-for-a-workspace): the ones that its routes name are not enough here.
 - The DNS must lead each host to the gateways, and port 80 of the Internet to their port 8000: Let's Encrypt checks it there.
 - The control plane needs an access to the Internet and `encryption.key`. The gateways do not.
 - A host such as `*.shop.example.com` is left out: give it your own certificate.

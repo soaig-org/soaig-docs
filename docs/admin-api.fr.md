@@ -218,6 +218,7 @@ curl -X PUT http://localhost:8001/v1/workspaces/default \
 Chaque hôte reçoit son propre certificat, sauf si vous en avez donné un valide. Le `GET` ci-dessus dit ce qui a été obtenu, ce qui
 a échoué et pourquoi, et quand le control plane réessaie.
 
+- Le workspace a besoin d'[une liste d'hôtes](#reserver-des-hotes-a-un-workspace) : ceux que nomment ses routes ne suffisent pas ici.
 - Le DNS doit mener chaque hôte aux gateways, et le port 80 d'Internet à leur port 8000 : Let's Encrypt y fait son contrôle.
 - Le control plane a besoin d'un accès à Internet et de `encryption.key`. Les gateways, non.
 - Un hôte comme `*.shop.example.com` est laissé de côté : donnez-lui votre propre certificat.
