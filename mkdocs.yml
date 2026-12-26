@@ -142,6 +142,8 @@ plugins:
 
 extra:
   generator: false
+  # Badge of the header
+  demo: https://demo.soaig.org/portal/
   # Repository and images behind the counters, read at build time by hooks/project_stats.py
   github_repo: soaig-org/soaig-core
   docker_images:
