@@ -184,7 +184,7 @@ or later, and a PostgreSQL database that already exists.
 
 ### Install the chart
 
-The chart 0.5.0 installs [version 0.7.0](changelog.md) of Soaig. Replace the address with the one of your database:
+The chart 0.6.0 installs [version 0.8.0](changelog.md) of Soaig. Replace the address with the one of your database:
 
 ```bash
 kubectl create namespace soaig

@@ -16,7 +16,7 @@ contrôleur pour les objets `Ingress` de Kubernetes.
 **Nouveau**
 
 - **[Ingress Kubernetes](kubernetes-ingress.md)** : une équipe publie son API avec un objet standard, et vous ajoutez les plugins dans Soaig.
-  Il s'active avec la prochaine version du chart Helm, pas encore publiée.
+  Il s'active avec le chart Helm 0.6.0.
 - **[Certificats d'un workspace](admin-api.md#donner-un-certificat-a-un-workspace)** : les vôtres, ou ceux que Soaig obtient auprès de Let's
   Encrypt et renouvelle. Les clés privées sont chiffrées dans la base.
 - **[Libre-service](admin-api.md#laisser-chacun-creer-son-compte)** : les personnes des domaines e-mail que vous choisissez créent leur compte et

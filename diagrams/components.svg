@@ -1,4 +1,4 @@
-<svg class="soaig-diagram soaig-diagram--large" viewBox="0 0 520 700" role="img" aria-label="{{The portal, soaigctl and scripts talk to the control plane, on port 8001. It holds the admin portal, the Admin API and the sync server, and only it reaches PostgreSQL. The agent of each gateway opens a gRPC connection to port 8005, receives the signed snapshot and keeps it on disk. In the gateway, a request goes through the router, the plugins and the balancer, from the clients to your APIs. Single sign-on, Redis, Prometheus, OpenTelemetry and a receiver of logs are optional.|Le portail, soaigctl et les scripts parlent au control plane, sur le port 8001. Il contient le portail d’admin, l’Admin API et le serveur de synchronisation, et lui seul joint PostgreSQL. L’agent de chaque gateway ouvre une connexion gRPC vers le port 8005, reçoit le snapshot signé et le garde sur disque. Dans la gateway, une requête passe par le routeur, les plugins et le répartiteur, des clients à vos API. L’authentification unique, Redis, Prometheus, OpenTelemetry et un récepteur de journaux sont optionnels.}}">
+<svg class="soaig-diagram soaig-diagram--large" viewBox="0 0 520 700" role="img" aria-label="{{The portal, soaigctl and scripts talk to the control plane, on port 8001. It holds the admin portal, the Admin API and the sync server, and only it reaches PostgreSQL. It can also download plugins from the marketplace and ask Let’s Encrypt for certificates. The agent of each gateway opens a gRPC connection to port 8005, receives the signed snapshot and keeps it on disk. In the gateway, a request goes through the router, the plugins and the balancer, from the clients to your APIs. Single sign-on, Redis, Prometheus, OpenTelemetry and a receiver of logs are optional.|Le portail, soaigctl et les scripts parlent au control plane, sur le port 8001. Il contient le portail d’admin, l’Admin API et le serveur de synchronisation, et lui seul joint PostgreSQL. L’agent de chaque gateway ouvre une connexion gRPC vers le port 8005, reçoit le snapshot signé et le garde sur disque. Dans la gateway, une requête passe par le routeur, les plugins et le répartiteur, des clients à vos API. L’authentification unique, Redis, Prometheus, OpenTelemetry et un récepteur de journaux sont optionnels.}}">
   <text class="sd-zone" x="4" y="16">Administration</text>
   <rect class="sd-box" x="12" y="28" width="114" height="50" rx="10"/>
   <text class="sd-t" x="69" y="50">{{Your team|Votre équipe}}</text>
@@ -23,6 +23,14 @@
   <rect class="sd-part" x="256" y="156" width="106" height="46" rx="8"/>
   <text x="309" y="184">{{Sync server|Synchro}}</text>
   <path class="sd-line" d="M374 163H400"/>
+  <path class="sd-line sd-next" d="M374 128C430 128 458 116 458 78"/>
+  <rect class="sd-box sd-next" x="400" y="28" width="116" height="50" rx="10"/>
+  <text class="sd-t" x="458" y="50">Marketplace</text>
+  <text class="sd-s" x="458" y="68">plugins</text>
+  <path class="sd-line sd-next" d="M366 212C366 232 380 236 400 236"/>
+  <rect class="sd-box sd-next" x="400" y="211" width="116" height="50" rx="10"/>
+  <text class="sd-t" x="458" y="233">Let’s Encrypt</text>
+  <text class="sd-s" x="458" y="251">{{certificates|certificats}}</text>
   <rect class="sd-box" x="400" y="135" width="116" height="56" rx="10"/>
   <text class="sd-t" x="458" y="160">PostgreSQL</text>
   <text class="sd-s" x="458" y="178">configuration</text>
@@ -42,8 +50,8 @@
   <text class="sd-light sd-start" x="138" y="420">OpenResty</text>
   <path class="sd-line sd-config" d="M309 202V322"/>
   <path class="sd-head" d="M302 322L309 332L316 322Z"/>
-  <text class="sd-s sd-start" x="321" y="240">{{Signed snapshot|Snapshot signé}}</text>
-  <text class="sd-s sd-start" x="321" y="258">gRPC, mTLS, port 8005</text>
+  <text class="sd-s" x="216" y="240">{{Signed snapshot|Snapshot signé}}</text>
+  <text class="sd-s" x="216" y="258">gRPC, mTLS, port 8005</text>
   <path class="sd-line sd-config" d="M309 366V382"/>
   <path class="sd-line sd-config" d="M309 416V432"/>
   <rect class="sd-frame" x="130" y="432" width="260" height="62" rx="10"/>
