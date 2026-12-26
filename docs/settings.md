@@ -45,7 +45,7 @@ Give one of the first two.
 | `SOAIG_SECRETS_DIR` | none | Folder of the [keys for other services](ai-gateway.md#your-first-model-behind-soaig): `<workspace>/<name>` |
 | `SOAIG_REDIS_URL` | none | Redis or Valkey, for what [several gateways share](operations.md#quotas-shared-between-gateways) |
 | `SOAIG_GEOIP_DATABASE` | the one of the installed plugin, else of the image | Countries of the addresses, for [`geoip`](plugins/security.md#geoip), in the MaxMind DB format |
-| `SOAIG_CACHE_SIZE` | `64m` | Memory for the answers that [`response-cache`](plugins/traffic.md#response-cache) and [`llm-cache`](plugins/ai.md#llm-cache) keep |
+| `SOAIG_CACHE_SIZE` | `64m` | Memory for the answers that [`response-cache`](plugins/traffic.md#response-cache), [`llm-cache`](plugins/ai.md#llm-cache) and [`semantic-cache`](plugins/ai.md#semantic-cache) keep |
 
 ### Load and logs
 

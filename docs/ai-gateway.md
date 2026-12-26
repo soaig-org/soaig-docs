@@ -145,11 +145,12 @@ An application that does not support MCP Apps still receives the text answer of 
 <!-- diagram: llm -->
 
 One address in front of your model providers. Your applications use a Soaig key, and the keys of the providers never
-leave the gateway. Four [plugins](plugins/ai.md), available today, do the work:
+leave the gateway. Five [plugins](plugins/ai.md), available today, do the work:
 
 - **[`llm-proxy`](plugins/ai.md#llm-proxy)** calls the provider with its key and counts the tokens, streams included.
 - **[`token-budget`](plugins/ai.md#token-budget)** gives each consumer an amount of tokens per day or per month.
 - **[`llm-cache`](plugins/ai.md#llm-cache)** gives again the answer to the same request, without paying for it twice.
+- **[`semantic-cache`](plugins/ai.md#semantic-cache)** gives an agent the answer to a question already asked in other words.
 - **[`agent-guard`](plugins/ai.md#agent-guard)** stops an agent that loops, or whose session is too long.
 
 ### Your first model behind Soaig

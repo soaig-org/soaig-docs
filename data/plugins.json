@@ -1838,6 +1838,201 @@
         }
       ]
     },
+    "semantic-cache": {
+      "category": "AI",
+      "priority": 764,
+      "scopes": [
+        "service",
+        "route",
+        "consumer"
+      ],
+      "protocols": [
+        "http"
+      ],
+      "summary": {
+        "en": "Gives again the final answer of an agent when the same question comes back in other words.",
+        "fr": "Redonne la réponse finale d'un agent quand la même question revient avec d'autres mots."
+      },
+      "logo": {
+        "tint": "M3 5h18v11h-8l-4 4v-4H3z",
+        "line": "M7.5 9.2c1.5-1.6 3-1.6 4.5 0s3 1.6 4.5 0M7.5 12.7c1.5-1.6 3-1.6 4.5 0s3 1.6 4.5 0"
+      },
+      "settings": [
+        {
+          "name": "mode",
+          "required": false,
+          "type": "string",
+          "values": [
+            "observe",
+            "serve"
+          ],
+          "default": "observe",
+          "description": {
+            "en": "`observe` looks for the answers and serves none: the logs and the metrics tell what it would have given. `serve` gives them.",
+            "fr": "`observe` cherche les réponses sans les donner : les logs et les métriques disent ce qu'il aurait donné. `serve` les donne."
+          }
+        },
+        {
+          "name": "ttl",
+          "required": true,
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 604800,
+          "description": {
+            "en": "Seconds to keep an answer, up to a week.",
+            "fr": "Secondes pendant lesquelles garder une réponse, une semaine au plus."
+          }
+        },
+        {
+          "name": "embeddings",
+          "required": true,
+          "type": "object",
+          "description": {
+            "en": "Model that turns the questions into vectors, to find the close ones.",
+            "fr": "Modèle qui transforme les questions en vecteurs, pour trouver celles qui sont proches."
+          }
+        },
+        {
+          "name": "embeddings.provider",
+          "required": true,
+          "type": "string",
+          "description": {
+            "en": "`openai`, `mistral`, `gemini` or `ollama`, whose address Soaig knows, or a service of the workspace that speaks the format of OpenAI.",
+            "fr": "`openai`, `mistral`, `gemini` ou `ollama`, dont Soaig connaît l'adresse, ou un service du workspace qui parle le format d'OpenAI."
+          }
+        },
+        {
+          "name": "embeddings.model",
+          "required": true,
+          "type": "string",
+          "description": {
+            "en": "Name of the model, as the provider knows it.",
+            "fr": "Nom du modèle, tel que le fournisseur le connaît."
+          }
+        },
+        {
+          "name": "embeddings.secret",
+          "required": false,
+          "type": "string",
+          "description": {
+            "en": "Name of the file that holds the key of the provider, in the folder of the workspace in `SOAIG_SECRETS_DIR`. Without it, the name of the provider. Ollama and your own services then have no key.",
+            "fr": "Nom du fichier qui contient la clé du fournisseur, dans le dossier du workspace sous `SOAIG_SECRETS_DIR`. Par défaut, le nom du fournisseur. Ollama et vos propres services n'ont alors pas de clé."
+          }
+        },
+        {
+          "name": "judge",
+          "required": true,
+          "type": "object",
+          "description": {
+            "en": "Small model that says whether two close questions want the same answer. Without its yes, the call goes on.",
+            "fr": "Petit modèle qui dit si deux questions proches attendent la même réponse. Sans son oui, l'appel continue."
+          }
+        },
+        {
+          "name": "judge.provider",
+          "required": true,
+          "type": "string",
+          "description": {
+            "en": "`openai`, `mistral`, `gemini` or `ollama`, whose address Soaig knows, or a service of the workspace that speaks the format of OpenAI.",
+            "fr": "`openai`, `mistral`, `gemini` ou `ollama`, dont Soaig connaît l'adresse, ou un service du workspace qui parle le format d'OpenAI."
+          }
+        },
+        {
+          "name": "judge.model",
+          "required": true,
+          "type": "string",
+          "description": {
+            "en": "Name of the model, as the provider knows it.",
+            "fr": "Nom du modèle, tel que le fournisseur le connaît."
+          }
+        },
+        {
+          "name": "judge.secret",
+          "required": false,
+          "type": "string",
+          "description": {
+            "en": "Name of the file that holds the key of the provider, in the folder of the workspace in `SOAIG_SECRETS_DIR`. Without it, the name of the provider. Ollama and your own services then have no key.",
+            "fr": "Nom du fichier qui contient la clé du fournisseur, dans le dossier du workspace sous `SOAIG_SECRETS_DIR`. Par défaut, le nom du fournisseur. Ollama et vos propres services n'ont alors pas de clé."
+          }
+        },
+        {
+          "name": "similarity",
+          "required": false,
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1,
+          "default": 0.8,
+          "description": {
+            "en": "How close two questions must be before `judge` compares them, from 0 to 1. The right value depends on the model of `embeddings`.",
+            "fr": "Ressemblance à partir de laquelle `judge` compare deux questions, de 0 à 1. La bonne valeur dépend du modèle d'`embeddings`."
+          }
+        },
+        {
+          "name": "tools",
+          "required": false,
+          "type": "array",
+          "description": {
+            "en": "Tools whose result is the same for everyone and changes nothing, such as a search in a documentation. The answer of an agent that called another tool is not kept.",
+            "fr": "Outils dont le résultat est le même pour tous et qui ne changent rien, comme une recherche dans une documentation. La réponse d'un agent qui a appelé un autre outil n'est pas gardée."
+          }
+        },
+        {
+          "name": "per_client",
+          "required": false,
+          "type": "boolean",
+          "default": true,
+          "description": {
+            "en": "Keep the answers of each client apart: by consumer, else by the token that `jwt` accepted, else by IP address. Turn it off to share them between everyone.",
+            "fr": "Sépare les réponses de chaque client : par consumer, sinon par le token que `jwt` a accepté, sinon par adresse IP. Désactivez pour les partager entre tous."
+          }
+        },
+        {
+          "name": "timeout",
+          "required": false,
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 30000,
+          "default": 2000,
+          "description": {
+            "en": "Milliseconds that `embeddings` and `judge` each have to answer. Past it, the call goes on without the cache.",
+            "fr": "Millisecondes laissées à `embeddings` et à `judge`, chacun, pour répondre. Au-delà, l'appel continue sans le cache."
+          }
+        },
+        {
+          "name": "max_bytes",
+          "required": false,
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 10485760,
+          "default": 1048576,
+          "description": {
+            "en": "Largest answer to keep, in bytes. The memory for all of them is set by `SOAIG_CACHE_SIZE`.",
+            "fr": "Taille maximale d'une réponse à garder, en octets. `SOAIG_CACHE_SIZE` règle la mémoire pour toutes les réponses."
+          }
+        },
+        {
+          "name": "log_questions",
+          "required": false,
+          "type": "boolean",
+          "default": false,
+          "description": {
+            "en": "Write in the logs the question and the close one that was found, to check what `observe` would give. Questions may hold personal data.",
+            "fr": "Écrit dans les logs la question et la question proche trouvée, pour vérifier ce que donnerait `observe`. Les questions peuvent contenir des données personnelles."
+          }
+        },
+        {
+          "name": "generation",
+          "required": false,
+          "type": "integer",
+          "minimum": 1,
+          "default": 1,
+          "description": {
+            "en": "Raise this number to forget everything kept until now, on every gateway.",
+            "fr": "Augmentez ce nombre pour oublier tout ce qui a été gardé jusqu'ici, sur toutes les gateways."
+          }
+        }
+      ]
+    },
     "token-budget": {
       "category": "AI",
       "priority": 760,
