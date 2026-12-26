@@ -1,4 +1,4 @@
-<svg class="soaig-diagram" viewBox="0 0 520 330" role="img" aria-label="{{The control plane and its gateways run in the Kubernetes cluster of the project, next to its APIs. Requests go from the clients to the gateways, then to the APIs. PostgreSQL stays where you run it.|Le control plane et ses gateways tournent dans le cluster Kubernetes du projet, à côté de ses API. Les requêtes vont des clients aux gateways, puis aux API. PostgreSQL reste là où vous l’exploitez.}}">
+<svg class="soaig-diagram" viewBox="0 0 520 330" role="img" aria-label="{{The control plane and its gateways run in the Kubernetes cluster of the project, next to its APIs. Requests go from the clients to the gateways, then to the APIs. PostgreSQL stays where you run it. The Ingress controller is optional: it gives the Ingress objects of the cluster to the control plane.|Le control plane et ses gateways tournent dans le cluster Kubernetes du projet, à côté de ses API. Les requêtes vont des clients aux gateways, puis aux API. PostgreSQL reste là où vous l’exploitez. Le contrôleur Ingress est optionnel : il transmet les objets Ingress du cluster au control plane.}}">
   <rect class="sd-fleet" x="136" y="30" width="380" height="294" rx="14"/>
   <text class="sd-zone" x="136" y="18">{{Kubernetes cluster of the project|Cluster Kubernetes du projet}}</text>
   <path class="sd-line sd-plain" d="M112 80H156"/>
@@ -12,6 +12,11 @@
   <path class="sd-dot" d="M112 236C134 236 134 292 156 292"/>
   <path class="sd-line" d="M296 292C330 292 330 236 366 236"/>
   <path class="sd-dot" d="M296 292C330 292 330 236 366 236"/>
+  <path class="sd-line sd-config" d="M356 79H308"/>
+  <path class="sd-head" d="M308 72L298 79L308 86Z"/>
+  <rect class="sd-box sd-next" x="356" y="48" width="154" height="62" rx="10"/>
+  <text class="sd-t" x="433" y="76">{{Ingress controller|Contrôleur Ingress}}</text>
+  <text class="sd-s" x="433" y="93">{{optional|optionnel}}</text>
   <text class="sd-s sd-start" x="240" y="148">{{Signed snapshot|Snapshot signé}}</text>
   <rect class="sd-box" x="4" y="53" width="108" height="54" rx="10"/>
   <text class="sd-t" x="58" y="85">PostgreSQL</text>

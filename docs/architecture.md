@@ -34,6 +34,7 @@ A gateway can also [run alone](integrations.md#what-soaig-really-needs), with a 
 | Agent of the gateway | Control plane | 8005 | gRPC over mTLS |
 | Control plane | PostgreSQL | 5432 | PostgreSQL |
 | Prometheus | Gateway | 8100 | HTTP |
+| Control plane | Marketplace, Let's Encrypt, if you use them | 443 | HTTPS |
 
 These are the default ports, and [settings](settings.md) change them. Only 8000 and 8443 are for the internet. Keep 8001 and 8100 private.
 The agent opens the connection to the control plane, which never calls a gateway: a gateway needs no open port for its administration.

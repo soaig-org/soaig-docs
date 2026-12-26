@@ -37,14 +37,16 @@
   <rect class="sd-gate" x="200" y="40" width="120" height="294" rx="18"/>
   <g class="sd-logo" transform="translate(214 52) scale(0.359375)">{{logo}}</g>
   <text class="sd-name" x="260" y="165">So<tspan>ai</tspan>g</text>
-  <rect class="sd-chip" x="212" y="182" width="96" height="28" rx="14"/>
-  <text class="sd-s" x="260" y="201">{{Identity|Identité}}</text>
-  <rect class="sd-chip" x="212" y="218" width="96" height="28" rx="14"/>
-  <text class="sd-s" x="260" y="237">{{Rights|Droits}}</text>
-  <rect class="sd-chip" x="212" y="254" width="96" height="28" rx="14"/>
-  <text class="sd-s" x="260" y="273">{{Quotas|Quotas}}</text>
-  <rect class="sd-chip" x="212" y="290" width="96" height="28" rx="14"/>
-  <text class="sd-s" x="260" y="309">{{Metrics|Métriques}}</text>
+  <rect class="sd-chip" x="212" y="178" width="96" height="25" rx="12.5"/>
+  <text class="sd-s" x="260" y="195">{{Identity|Identité}}</text>
+  <rect class="sd-chip" x="212" y="208" width="96" height="25" rx="12.5"/>
+  <text class="sd-s" x="260" y="225">{{Rights|Droits}}</text>
+  <rect class="sd-chip" x="212" y="238" width="96" height="25" rx="12.5"/>
+  <text class="sd-s" x="260" y="255">Quotas</text>
+  <rect class="sd-chip" x="212" y="268" width="96" height="25" rx="12.5"/>
+  <text class="sd-s" x="260" y="285">WAF</text>
+  <rect class="sd-chip" x="212" y="298" width="96" height="25" rx="12.5"/>
+  <text class="sd-s" x="260" y="315">{{Metrics|Métriques}}</text>
   <path class="sd-line sd-next" d="M130 394H164"/>
   <text class="sd-s sd-start" x="174" y="399">{{Coming next|À venir}}</text>
 </svg>
