@@ -107,6 +107,16 @@ def sign_in(name):
     return call("POST", "/v1/session", {"name": name, "password": PASSWORDS[name]})["token"]
 
 
+def make_certificate(host):
+    """A certificate that nobody trusts, for the page that lists the ones of a workspace."""
+    command = ["openssl", "req", "-x509", "-noenc", "-days", "90", "-keyout", "-"]
+    key = ["-newkey", "ec", "-pkeyopt", "ec_paramgen_curve:P-256"]
+    names = ["-subj", f"/CN={host}", "-addext", f"subjectAltName=DNS:{host}"]
+    output = subprocess.run([*command, *key, *names], capture_output=True, check=True, text=True).stdout
+    private_key, begin, certificate = output.partition("-----BEGIN CERTIFICATE-----")
+    return {"certificate": begin + certificate, "private_key": private_key}
+
+
 def fill():
     """Creates the shop as its team would do it, so that the audit log has a history.
 
@@ -124,7 +134,7 @@ def fill():
         call("POST", "/v1/users", {"name": name, "password": PASSWORDS[name], **profile, **person})
 
     camille, lucas = sign_in("camille"), sign_in("lucas")
-    call("PUT", f"/v1/workspaces/{WORKSPACE}", {"manager": "lucas"}, camille)
+    call("PUT", f"/v1/workspaces/{WORKSPACE}", {"manager": "lucas", "hosts": ["api.example.com"]}, camille)
     shop = f"/v1/workspaces/{WORKSPACE}"
     call("PUT", f"{shop}/config", (HERE / "shop.yaml").read_text(), camille)
     keys = {
@@ -143,6 +153,7 @@ def fill():
         call("POST", "/v1/me/tokens", {"name": name, "expires_at": expiry, **scope}, camille)
     call("PUT", "/v1/alerts", {"addresses": ["platform@example.com"], "min_severity": "warning"}, camille)
     services = [{"service": name.lower(), "name": name} for name in ("Orders", "Catalog", "Payments")]
+    call("PUT", f"{shop}/certificates/api", make_certificate("api.example.com"), camille)
     status_page = {"title": "Example shop", "time_zone": "Europe/Paris", "services": services}
     call("PUT", f"{shop}/status-page", status_page, camille)
     return camille, keys
@@ -321,6 +332,16 @@ def manager(page):
     page.locator("main select").wait_for()
 
 
+def certificates(page):
+    open_path(page, f"workspaces/{WORKSPACE}?tab=certificates")
+    page.locator(".certificates table").first.wait_for()
+
+
+def settings(page):
+    open_path(page, "settings")
+    page.locator("main table").wait_for()
+
+
 def mapper(page):
     open_path(page, f"w/{WORKSPACE}/plugins/+new?plugin=data-mapper")
     page.get_by_role("checkbox", name=re.compile("^(Request|Requête)")).check()
@@ -379,9 +400,11 @@ SCREENS = {
     "countries": countries,
     "workspace": workspace,
     "manager": manager,
+    "certificates": certificates,
     "status-page": status_page,
     "marketplace": marketplace,
     "alerts": alerts,
+    "settings": settings,
     "user": user,
     "account": account,
     "key": key,
@@ -407,9 +430,9 @@ def new_page(browser, token, language, scheme):
     context = browser.new_context(
         viewport=SCREEN, device_scale_factor=2, locale=language, timezone_id="Europe/Paris", color_scheme=scheme
     )
-    settings = {"soaig.language": language, "soaig.theme": scheme, "soaig.workspace": WORKSPACE}
+    preferences = {"soaig.language": language, "soaig.theme": scheme, "soaig.workspace": WORKSPACE}
     context.add_init_script(
-        f"for (const [key, value] of Object.entries({json.dumps(settings)})) localStorage.setItem(key, value);"
+        f"for (const [key, value] of Object.entries({json.dumps(preferences)})) localStorage.setItem(key, value);"
     )
     page = context.new_page()
     page.goto(PORTAL)
