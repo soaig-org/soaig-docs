@@ -44,8 +44,8 @@ sourcetype="soaig:access" status>=500 | stats count by route
 
 ### Envoyer moins d'entrées
 
-Splunk facture souvent le volume qu'il reçoit, et envoyer chaque requête coûte du débit. Cette option de `http-log` garde toutes les erreurs, et
-un succès sur dix :
+Splunk facture souvent le volume qu'il reçoit, et envoyer chaque requête coûte du débit. Cette option de `http-log` garde
+toutes les erreurs, et un succès sur dix :
 
 ```yaml
 sampling_ratio: 0.1
@@ -57,7 +57,6 @@ Ce qu'un plugin comme [`waf`](plugins/security.md#waf) a trouvé suspect est tou
 ```text
 sourcetype="soaig:access" | eval requests=1/coalesce(sampling_ratio, 1) | stats sum(requests) by route
 ```
-
 
 ## Métriques et traces
 
