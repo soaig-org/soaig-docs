@@ -8,7 +8,7 @@ description: "Utiliser le portail de Soaig : suivre le trafic, publier et proté
 Le portail est l'interface web de Soaig. Vous y suivez le trafic de vos gateways, et vous changez leur configuration sans
 écrire de fichier.
 
-<!-- screenshot: fleet | La page Flotte : requêtes par seconde, erreurs et état de trois gateways -->
+<!-- screenshot: fleet | La page Flotte : requêtes par seconde, erreurs et état de chaque workspace -->
 
 Les copies d'écran montrent la version 0.8.0, avec les API d'une boutique imaginaire. Cliquez sur l'une d'elles pour la
 voir en grand.
@@ -141,8 +141,8 @@ une adresse qui ne répond plus ne reçoit plus de trafic jusqu'à son retour.
 
 ### Arrêter un service ou une route
 
-La liste des services dit la santé de chacun. Cette liste et celle des routes ont un interrupteur. Coupez-le, et les requêtes reçoivent un 503 quelques secondes plus
-tard. Un service arrêté arrête toutes ses routes. Rien n'est perdu : rallumez-le, et le trafic revient.
+La liste des services dit la santé de chacun. Cette liste et celle des routes ont un interrupteur. Coupez-le, et les requêtes
+reçoivent un 503 quelques secondes plus tard. Un service arrêté arrête toutes ses routes. Rien n'est perdu : rallumez-le, et le trafic revient.
 
 ## Protéger une API
 

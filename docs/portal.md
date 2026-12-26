@@ -8,7 +8,7 @@ description: "How to use the Soaig portal: follow the traffic, publish and prote
 The portal is the web interface of Soaig. You follow the traffic of your gateways there, and you change their
 configuration without writing a file.
 
-<!-- screenshot: fleet | The fleet page: requests per second, errors, and the state of three gateways -->
+<!-- screenshot: fleet | The fleet page: requests per second, errors, and the state of each workspace -->
 
 The screenshots show version 0.8.0, with the APIs of an imaginary shop. Click one to see it in full size.
 
