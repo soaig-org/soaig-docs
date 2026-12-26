@@ -186,7 +186,7 @@ Le [chart Helm](https://github.com/soaig-org/soaig-charts/tree/main/charts/soaig
 
 ### Installer le chart
 
-Le chart 0.5.0 installe la [version 0.7.0](changelog.md) de Soaig. Remplacez l'adresse par celle de votre base :
+Le chart 0.6.0 installe la [version 0.8.0](changelog.md) de Soaig. Remplacez l'adresse par celle de votre base :
 
 ```bash
 kubectl create namespace soaig
