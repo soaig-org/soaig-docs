@@ -55,7 +55,8 @@ Chaque plugin est sous licence Apache 2.0. Certains utilisent des composants d'a
 
 | Plugin | Prévu pour |
 | --- | --- |
-| OpenID Connect, mTLS, validation des requêtes, bascule de trafic | v1.0 |
+| OpenID Connect | Prévu |
+| mTLS, validation des requêtes, bascule de trafic | v1.0 |
 | [Proxy MCP, vos propres MCP Apps](ai-gateway.md) | Prévu |
 
 ## Où s'applique un plugin

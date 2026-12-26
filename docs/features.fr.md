@@ -53,7 +53,8 @@ Disponible ne veut pas dire prêt pour la production : Soaig ne le sera pas avan
 | Utilisateurs, rôles et journal d'audit | [Qui peut lire ou changer chaque workspace](admin-api.md#utilisateurs-et-roles), et qui a changé quoi | Disponible |
 | Hôtes réservés | Un administrateur [choisit les hôtes d'un workspace](admin-api.md#reserver-des-hotes-a-un-workspace), fermés aux autres | Disponible |
 | Authentification unique | Le portail s'ouvre avec [les comptes de votre entreprise](admin-api.md#authentification-unique), en OpenID Connect, avec des rôles par groupe | Disponible |
-| OpenID Connect pour vos API, validation des requêtes | D'autres [plugins](plugins.md) | v1.0 |
+| OpenID Connect pour vos API | Un autre [plugin](plugins.md) | Prévu |
+| Validation des requêtes | Un autre [plugin](plugins.md) | v1.0 |
 
 ## Observabilité
 
