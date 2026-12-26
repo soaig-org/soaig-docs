@@ -1,105 +1,108 @@
 ---
 title: "Démarrage rapide : une API Gateway avec Docker"
-description: "Lancez Soaig sur votre ordinateur avec Docker en quelques minutes, publiez une API avec une clé et un quota, et suivez-la dans le portail."
+description: "Lancez Soaig avec Docker en trois commandes, sur un ordinateur ou un serveur, et publiez une première API avec une clé depuis le portail."
 ---
 
 # Démarrage rapide
 
-Lancez Soaig sur votre ordinateur, publiez une première API avec une clé et un quota, puis retrouvez-la dans le portail.
+Lancez Soaig sur votre ordinateur ou sur un serveur, créez votre compte, et publiez une première API protégée par une clé.
 
 !!! warning "Première version"
     La version 0.8 sert à essayer Soaig. Il ne sera pas prêt pour la production avant la version 1.0.
 
-Il vous faut Docker avec Compose v2, un terminal (sous Windows, celui de WSL), et les ports 8000 et 8001 libres.
+Il vous faut Docker avec Compose v2, un terminal (sous Windows, celui de WSL), et les ports 8000, 8001 et 8443 libres.
 
 ## 1. Lancer Soaig
 
 ```bash
 mkdir soaig && cd soaig
-curl -fsSLO https://soaig.org/assets/quick-start/compose.yaml
-echo "SOAIG_ADMIN_TOKEN=$(openssl rand -hex 32)" > .env
+curl -fsSLO https://soaig.org/compose.yaml
 docker compose up --detach --wait
 ```
 
-Le [fichier Compose](assets/quick-start/compose.yaml) lance les images publiées : une gateway, le control plane avec son portail,
-PostgreSQL, et `hello`, une petite API de test. La troisième ligne crée votre jeton d'administrateur, dans le fichier `.env`.
+Le [fichier Compose](compose.yaml) lance les images publiées : une gateway, le control plane avec son portail, et PostgreSQL. Il n'y a
+rien à remplir, et tout n'écoute que sur votre machine.
 
-## 2. Publier une API
-
-Ce fichier envoie `/hello` vers l'API de test, demande une clé, et accepte 5 requêtes par minute :
+## 2. Créer votre compte
 
 ```bash
-cat > hello.yaml <<'EOF'
-format: soaig/v1
+docker compose exec control-plane soaig-control-plane admin-link
+```
 
-services:
-  - { name: hello, host: hello, port: 80 }
+Ouvrez le lien que cette commande écrit, et choisissez votre nom et votre mot de passe : vous êtes le premier administrateur. Le lien
+marche une fois, pendant une heure. Si vous perdez un jour votre mot de passe, la même commande donne un nouveau lien.
 
-routes:
-  - { name: hello, service: hello, paths: [/hello] }
+## 3. Publier une API
 
-consumers:
-  - { name: my-app }
+Dans le portail, choisissez **Publier une API**. Donnez l'adresse de votre API, ou prenez l'exemple si vous n'en avez pas sous la main.
+Gardez le chemin `/hello` et la clé : Soaig crée tout d'un coup.
 
-keys:
-  # SHA-256 of "demo-key-do-not-use-in-production"
-  - name: my-app-key
-    consumer: my-app
-    sha256: 4c9c103750da7864e8841dded84364f347c3d247a4dd2c91398edcc980dbfd82
+Pour une API qui tourne sur la même machine, écrivez `host.docker.internal` au lieu de `localhost`, comme
+`http://host.docker.internal:3000`. Sous Linux, cette API doit écouter sur `0.0.0.0`, pas seulement sur `127.0.0.1`.
 
+## 4. L'appeler
+
+Le portail montre votre clé, une seule fois, et la commande `curl` à copier. Sans la clé, la gateway répond à la place de l'API, avec
+un statut `401`.
+
+## 5. Limiter les appels
+
+Ouvrez le service, puis son onglet **Plugins**, et ajoutez `rate-limiting` avec une limite de 5 appels par minute : le sixième reçoit
+un statut `429`. Le [catalogue](plugins.md) présente les autres plugins, et le [manuel](portal.md) montre chaque écran.
+
+La page **Configuration** montre tout le workspace dans un seul fichier, à garder dans Git ou à modifier. La même limite s'y trouve :
+
+```yaml
 plugins:
-  - { name: hello-key, plugin: key-auth, route: hello }
   - name: hello-quota
     plugin: rate-limiting
-    route: hello
+    service: hello
     config:
       limits:
         - { window: minute, limit: 5 }
+```
+
+[`soaigctl`](configuration.md#la-ligne-de-commande), la ligne de commande de Soaig, applique le même fichier.
+
+## Sur un serveur
+
+Le même fichier suffit. Ouvrez la gateway au réseau avec un fichier `.env` à côté de lui :
+
+```bash
+cat > .env <<'EOF'
+SOAIG_GATEWAY_ADDRESS=0.0.0.0
+SOAIG_GATEWAY_PORT=80
+SOAIG_GATEWAY_HTTPS_PORT=443
 EOF
-docker compose run --rm -T soaigctl apply - < hello.yaml
+docker compose up --detach --wait
 ```
 
-`soaigctl`, la ligne de commande de Soaig, l'envoie au control plane. La gateway l'applique en quelques secondes, sans redémarrage.
-
-## 3. L'appeler
+Le portail reste privé : il parle en HTTP simple. Joignez-le depuis votre ordinateur par un tunnel, puis ouvrez
+<http://localhost:8001/portal/> :
 
 ```bash
-curl -H 'X-API-Key: demo-key-do-not-use-in-production' http://localhost:8000/hello
+ssh -L 8001:localhost:8001 user@server.example.com
 ```
 
-L'API de test répond par une description de la requête reçue. La gateway répond à sa place :
-
-- sans la clé, avec un statut `401` ;
-- à partir de la sixième requête dans la même minute, avec un statut `429`.
-
-## 4. Ouvrir le portail
-
-Ouvrez <http://localhost:8001/portal/>, choisissez **Se connecter avec le jeton d'administrateur**, et collez la valeur qui est dans
-`.env`. Vous y retrouvez le service, la route et les plugins que vous venez de créer, et vous pouvez les modifier. Le
-[manuel](portal.md) montre chaque écran.
-
-## Placer votre propre API derrière
-
-Pour une API qui tourne sur votre ordinateur, la gateway l'appelle `host.docker.internal`. Changez le service dans `hello.yaml`,
-ici pour le port 3000 :
-
-```yaml
-services:
-  - { name: hello, host: host.docker.internal, port: 3000 }
-```
-
-Sous Linux, cette API doit écouter sur `0.0.0.0`, pas seulement sur `127.0.0.1`. Regardez ce qui changerait, puis appliquez :
+Pour le HTTPS de vos API, voyez [Exploiter Soaig](operations.md). Sauvegardez la base et les clés de l'installation, toujours
+ensemble, et gardez les deux fichiers en lieu sûr :
 
 ```bash
-docker compose run --rm -T soaigctl apply --dry-run - < hello.yaml
-docker compose run --rm -T soaigctl apply - < hello.yaml
+docker compose exec -T postgres pg_dump -U soaig soaig > database.sql
+docker compose cp control-plane:/etc/soaig/tls - > keys.tar
 ```
 
-!!! warning "Une section est complète"
-    Une section présente dans le fichier remplace l'existante : ce qu'elle ne liste pas est supprimé. Une
-    section absente n'est pas touchée. Regardez d'abord la simulation (`--dry-run`).
+Pour les restaurer dans une installation vide, avant son premier démarrage :
 
-Vous pouvez aussi changer un objet à la fois, dans le [portail](portal.md) ou avec l'[Admin API](admin-api.md).
+```bash
+docker compose create
+docker compose cp - control-plane:/etc/soaig < keys.tar
+docker compose up --detach --wait postgres
+docker compose exec -T postgres psql -qU soaig soaig < database.sql
+docker compose up --detach --wait
+```
+
+Pour des gateways sur plusieurs machines, voyez [où placer le control plane](deployment.md).
 
 ## Arrêter
 
@@ -154,7 +157,8 @@ tour du code.
 
 - `port is already allocated` ou `address already in use` : choisissez d'autres ports, par exemple avec
   `SOAIG_GATEWAY_PORT=9000 SOAIG_ADMIN_PORT=9001 docker compose up --detach --wait`.
-- `create the file .env first` : lancez les commandes dans le dossier de `compose.yaml`, après celle qui crée `.env`.
+- `Le lien est faux, a déjà servi ou a expiré` : relancez la commande de l'étape 2.
+- `holds no key` : les clés de cette base sont perdues. Restaurez-en votre copie, comme [sur un serveur](#sur-un-serveur).
 - Autre chose : `docker compose logs` dit pourquoi.
 
 Toujours bloqué ? Demandez sur [Discord](https://discord.gg/WNWESv4jex) ou ouvrez une

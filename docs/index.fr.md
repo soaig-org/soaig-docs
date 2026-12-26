@@ -224,8 +224,8 @@ Une adresse qui insiste peut être bannie, sur l'avis d'AbuseIPDB si vous le cho
 
 ## Une API protégée en quelques commandes
 
-Un fichier lance Soaig avec Docker, à côté d'une API de test. Quelques lignes de YAML publient ensuite cette API, avec
-sa clé et son quota.
+Un fichier lance Soaig avec Docker, et un lien crée votre compte. Trois réponses dans le portail publient ensuite votre
+API, avec sa clé.
 
 [Suivre le guide](getting-started.md){ .soaig-more }
 
@@ -233,9 +233,9 @@ sa clé et son quota.
 <div markdown>
 
 ```bash
-curl -fsSLO https://soaig.org/assets/quick-start/compose.yaml
-echo "SOAIG_ADMIN_TOKEN=$(openssl rand -hex 32)" > .env
+curl -fsSLO https://soaig.org/compose.yaml
 docker compose up --detach --wait
+docker compose exec control-plane soaig-control-plane admin-link
 ```
 
 </div>

@@ -24,7 +24,7 @@ The Admin API and the portal speak plain HTTP: [put a TLS proxy in front of them
 
 ### Certificates that renew themselves
 
-- **Between the gateways and the control plane**, each certificate is [renewed at half of its life](deployment.md#1-create-the-certificates),
+- **Between the gateways and the control plane**, each certificate is [renewed at half of its life](deployment.md#with-files-instead-of-tokens),
   without a restart.
 - **For your clients**, Soaig can obtain the certificates from [Let's Encrypt](admin-api.md#lets-encrypt) and renew them in time.
 - **Before any certificate expires**, the [monitoring](monitoring.md) warns you.

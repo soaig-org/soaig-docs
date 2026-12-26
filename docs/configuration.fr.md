@@ -112,7 +112,8 @@ Les [plugins](plugins.md) vont dans le même fichier, liés au workspace, à un 
 | `soaigctl apply soaig.yaml` | Amène le workspace à l'état du fichier |
 | `soaigctl key` | Crée une clé d'API et son empreinte |
 | `soaigctl tools orders openapi.yaml` | Transforme un document OpenAPI en [outils MCP](ai-gateway.md#exposer-une-api-en-un-clic) |
-| `soaigctl certs` | Émet ou refuse les [certificats des gateways](deployment.md#1-creer-les-certificats) |
+| `soaigctl join-token`, `soaigctl remove-gateway` | [Ajoute une gateway](deployment.md#2-lancer-une-gateway), ou [en refuse une](deployment.md#refuser-une-gateway-volee) |
+| `soaigctl certs` | Émet ou refuse les [certificats des gateways](deployment.md#avec-des-fichiers-plutot-que-des-jetons), sans jeton |
 | `soaigctl plugin install` | Installe un plugin de la [marketplace](marketplace.md) pour une gateway sans control plane |
 
 `apply` lit l'adresse du control plane dans `SOAIG_ADMIN_URL`, `http://localhost:8001` par défaut, et un jeton dans

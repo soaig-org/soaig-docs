@@ -1,0 +1,60 @@
+# Soaig on one machine, a computer or a server: https://soaig.org/getting-started/
+# Everything only listens on this machine, unless a file .env beside this one says otherwise.
+name: soaig
+
+services:
+  gateway:
+    image: ltoinel/soaig-gateway:0.8.0
+    restart: unless-stopped
+    ports:
+      - "${SOAIG_GATEWAY_ADDRESS:-127.0.0.1}:${SOAIG_GATEWAY_PORT:-8000}:8000"
+      - "${SOAIG_GATEWAY_ADDRESS:-127.0.0.1}:${SOAIG_GATEWAY_HTTPS_PORT:-8443}:8443"
+    environment:
+      SOAIG_CONTROL_PLANE: control-plane:8005
+      SOAIG_JOIN_TOKEN_FILE: /etc/soaig/join/token
+      # For the certificates of the workspaces, chosen in the portal.
+      SOAIG_HTTPS: "on"
+    volumes: ["join:/etc/soaig/join:ro", "gateway:/var/lib/soaig"]
+    # This machine has this name on Linux too, as with Docker Desktop.
+    extra_hosts: ["host.docker.internal:host-gateway"]
+    depends_on:
+      control-plane: { condition: service_healthy }
+
+  control-plane:
+    image: ltoinel/soaig-control-plane:0.8.0
+    restart: unless-stopped
+    ports: ["127.0.0.1:${SOAIG_ADMIN_PORT:-8001}:8001"]
+    environment:
+      SOAIG_DATABASE_URL: postgres://soaig@postgres:5432/soaig?sslmode=disable
+      # The gateway joins with the token that the control plane writes in this file.
+      SOAIG_JOIN_TOKEN_FILE: /etc/soaig/join/token
+      SOAIG_PUBLIC_URL: "${SOAIG_PUBLIC_URL:-http://localhost:${SOAIG_ADMIN_PORT:-8001}}"
+    # The keys of the installation, created at the first start: only the control plane sees them.
+    volumes: ["keys:/etc/soaig/tls", "join:/etc/soaig/join"]
+    networks: [default, database]
+    depends_on:
+      postgres: { condition: service_healthy }
+
+  postgres:
+    image: postgres:17-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: soaig
+      # Its network only holds the control plane: there is no password to keep.
+      POSTGRES_HOST_AUTH_METHOD: trust
+    volumes: ["database:/var/lib/postgresql/data"]
+    networks: [database]
+    healthcheck:
+      test: [CMD, pg_isready, -U, soaig, -h, 127.0.0.1]
+      interval: 2s
+      retries: 30
+
+networks:
+  database:
+    internal: true
+
+volumes:
+  keys:
+  join:
+  gateway:
+  database:

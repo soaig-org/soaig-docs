@@ -28,7 +28,7 @@ quand deux passages de suite le voient, et se termine après trois minutes sans 
 les problèmes des workspaces qu'il lit. Les mauvais mots de passe, les gateways refusées et les nouveaux administrateurs sont
 réservés aux administrateurs.
 
-Les certificats entre les gateways et le control plane [se renouvellent tout seuls](deployment.md#1-creer-les-certificats) :
+Les certificats entre les gateways et le control plane [se renouvellent tout seuls](deployment.md#avec-des-fichiers-plutot-que-des-jetons) :
 une alerte sur l'un d'eux signifie que cela a échoué. Quand un certificat dure moins de six semaines, l'alerte arrive dans
 le dernier tiers de sa vie.
 

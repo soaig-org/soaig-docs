@@ -21,16 +21,18 @@ Soaig, see [Quick start](getting-started.md).
 
 The first time, nobody has an account yet:
 
-1. Choose **Sign in with the administrator token**.
-2. Paste the value of `SOAIG_ADMIN_TOKEN`. With the [quick start](getting-started.md), it is in `.env`.
-3. Open **Users** and [create your own account](#users-and-roles), as an administrator.
-4. Sign out, then sign in with your name and your password.
+1. Run `soaig-control-plane admin-link` in the container of the control plane. The page gives the command for Docker Compose, and
+   Helm prints the one for Kubernetes.
+2. Open the link that it writes, and choose your name and your password.
+
+You are the first administrator. The link works once, for an hour. The same command gives a new password to someone who lost theirs:
+choose the name of the account that exists. It becomes an administrator.
 
 When the control plane knows [the provider of your company](admin-api.md#single-sign-on), the page also has a button to
 sign in with it.
 
-Keep the administrator token for emergencies: it belongs to nobody, so the audit log cannot tell who used it. A session
-ends after 12 hours, or when you close the tab.
+When the control plane has a token in `SOAIG_ADMIN_TOKEN`, the page also accepts it. Keep it for scripts: it belongs to nobody, so the
+audit log cannot tell who used it. A session ends after 12 hours, or when you close the tab.
 
 ## Find your way
 

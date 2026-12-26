@@ -32,7 +32,7 @@ What each version of Soaig brings, the newest first. Before you update, read
 
 **Safer**
 
-- The certificates between the gateways and the control plane [renew themselves](deployment.md#1-create-the-certificates), without a restart.
+- The certificates between the gateways and the control plane [renew themselves](deployment.md#with-files-instead-of-tokens), without a restart.
 - The [monitoring](monitoring.md) warns you before any certificate expires.
 - The portal asks before you turn off a plugin that protects an API.
 
