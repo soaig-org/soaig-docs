@@ -10,6 +10,9 @@ dans son namespace, sans accès au portail. Les gateways la servent, avec les pl
 
 Ce mode est éteint par défaut. Quand il est éteint, rien de plus ne tourne.
 
+!!! note "En attente du chart Helm"
+    Les images de la 0.8.0 contiennent le contrôleur, mais la version du chart Helm qui le démarre n'est pas encore publiée.
+
 ## L'activer
 
 Il faut le [chart Helm](deployment.md#installer-le-chart), avec son control plane. Mettez d'abord toutes les gateways en 0.8.0 : une plus

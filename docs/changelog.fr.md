@@ -10,13 +10,13 @@ Ce qu'apporte chaque version de Soaig, la plus récente en premier. Avant de met
 
 ## 0.8.0
 
-*26 décembre 2026.* Soaig sert les objets `Ingress` de Kubernetes, donne à chaque workspace ses propres certificats, et laisse vos équipes
-s'inscrire elles-mêmes.
+*26 décembre 2026.* Soaig donne à chaque workspace ses propres certificats, laisse vos équipes s'inscrire elles-mêmes, et apporte un
+contrôleur pour les objets `Ingress` de Kubernetes.
 
 **Nouveau**
 
 - **[Ingress Kubernetes](kubernetes-ingress.md)** : une équipe publie son API avec un objet standard, et vous ajoutez les plugins dans Soaig.
-  Éteint par défaut.
+  Il s'active avec la prochaine version du chart Helm, pas encore publiée.
 - **[Certificats d'un workspace](admin-api.md#donner-un-certificat-a-un-workspace)** : les vôtres, ou ceux que Soaig obtient auprès de Let's
   Encrypt et renouvelle. Les clés privées sont chiffrées dans la base.
 - **[Libre-service](admin-api.md#laisser-chacun-creer-son-compte)** : les personnes des domaines e-mail que vous choisissez créent leur compte et

@@ -10,13 +10,13 @@ What each version of Soaig brings, the newest first. Before you update, read
 
 ## 0.8.0
 
-*December 26, 2026.* Soaig serves the `Ingress` objects of Kubernetes, gives each workspace its own certificates, and lets your teams sign up by
-themselves.
+*December 26, 2026.* Soaig gives each workspace its own certificates, lets your teams sign up by themselves, and brings a controller for the
+`Ingress` objects of Kubernetes.
 
 **New**
 
-- **[Kubernetes Ingress](kubernetes-ingress.md)**: a team publishes its API with a standard object, and you add the plugins in Soaig. Off by
-  default.
+- **[Kubernetes Ingress](kubernetes-ingress.md)**: a team publishes its API with a standard object, and you add the plugins in Soaig. You
+  turn it on with the next version of the Helm chart, not published yet.
 - **[Certificates of a workspace](admin-api.md#give-a-certificate-to-a-workspace)**: yours, or the ones that Soaig obtains from Let's Encrypt
   and renews. The private keys are encrypted in the database.
 - **[Self-service](admin-api.md#let-people-create-their-own-account)**: the people of the email domains that you choose create their account and
