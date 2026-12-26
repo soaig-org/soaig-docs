@@ -330,6 +330,7 @@ curl -H "Authorization: Bearer $SOAIG_KEY" https://gateway.example.com/llm/token
 ```
 
 - Donnez à chaque utilisateur un consumer et une clé : chacun a alors son budget et sa consommation.
+- Pour limiter ce que chacun dépense plutôt que ses tokens, donnez [un prix à vos modèles](plugins/traffic.md#consumer-budget).
 - La liste a jusqu'à 10 secondes de retard, et ne montre que le jour et le mois en cours.
 - Un consumer apparaît après son premier appel du jour ou du mois.
 - Avec plusieurs gateways, réglez `shared: true` dans le plugin : elles

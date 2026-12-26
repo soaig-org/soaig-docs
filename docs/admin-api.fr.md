@@ -176,7 +176,7 @@ gateways appliquent en quelques secondes.
 | `GET /v1/clusters` | Les [clusters de gateways](deployment.md#separer-les-projets) et leurs workspaces |
 | `GET /v1/activity` | Quels services répondent, et quels consumers les utilisent |
 | `GET /v1/token-budgets` | Ce que chaque consumer a consommé de son [budget de tokens de LLM](ai-gateway.md#suivre-le-budget-de-chaque-consumer) |
-| `GET /v1/costs` | Ce que coûtent chaque mois les [appels qui ont un prix](plugins/traffic.md#pricing), en JSON ou en CSV |
+| `GET /v1/costs` | Ce que coûtent chaque mois les [appels et les tokens qui ont un prix](plugins/traffic.md#pricing), en JSON ou en CSV |
 | `GET /v1/findings` | Ce que le [pare-feu](waf.md) a trouvé depuis un jour |
 | `GET /v1/bans` | Les adresses que le plugin [`ban`](plugins/security.md#ban) refuse |
 | `GET /v1/problems` | Les [problèmes](monitoring.md) que la surveillance a trouvés |

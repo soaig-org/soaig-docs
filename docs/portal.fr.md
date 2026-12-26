@@ -239,6 +239,9 @@ dépensé, et si les appels sont refusés. Choisissez son nom pour le modifier.
 Regroupez les coûts par consumer, service, route ou workspace, et choisissez un nom pour voir chacune de ses routes et chacun de ses
 prix. **Exporter en CSV** donne le mois dans un fichier pour tableur. Les mois passés restent disponibles.
 
+Quand vos modèles ont [des prix](plugins/traffic.md#token-prices), le tableau **Modèles** montre les tokens que chacun a lus et écrits, et ce
+qu'ils ont coûté. Un budget donné à chaque utilisateur a une ligne pour chacun, le plus proche de sa fin en premier.
+
 ### Changer le JSON d'une API
 
 Le formulaire du plugin [`data-mapper`](plugins/transformation.md#data-mapper) essaie votre filtre pendant que vous l'écrivez. Collez un

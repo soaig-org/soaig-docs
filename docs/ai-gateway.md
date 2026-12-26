@@ -327,6 +327,7 @@ curl -H "Authorization: Bearer $SOAIG_KEY" https://gateway.example.com/llm/token
 ```
 
 - Give each user a consumer and a key: each one then has a budget and a consumption.
+- To limit what each user spends instead of its tokens, give [prices to your models](plugins/traffic.md#consumer-budget).
 - The list is up to 10 seconds late, and shows the current day and month only.
 - A consumer appears after its first call of the day or of the month.
 - With several gateways, set `shared: true` in the plugin: they [count together](operations.md#quotas-shared-between-gateways).
