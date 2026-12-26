@@ -30,8 +30,8 @@ curl -X PUT http://localhost:8001/v1/installed-plugins/mock \
   it again.
 - **The installed plugin replaces the one of the image** with the same name. It does nothing until a workspace, a service or a route uses
   it.
-- **A plugin can ask for a newer Soaig.** `waf`, `data-mapper` and `pricing` have a version for 0.7.0: update every gateway to 0.7.0 before
-  you install it.
+- **A plugin can ask for a newer Soaig.** `waf`, `data-mapper` and `pricing` ask for 0.7.0. `geoip` and the newest versions of
+  `response-cache` and `llm-cache` ask for 0.8.0. Update every gateway before you install one.
 - **`waf` and `data-mapper` bring their engine** in their package, for amd64 and arm64. You also update the engine without a new image.
 - **Nothing is updated without you.** After an update of Soaig, look at the versions of your plugins too.
 - **A change that would break a configuration is refused**, and nothing changes.
