@@ -28,9 +28,59 @@ Open source. Version 0.7 to try, not ready for production before 1.0.
 </div>
 
 <div class="soaig-facts" markdown>
-<div markdown="span">**1 container** and one file are enough to start</div>
-<div markdown="span">**0 database** on the path of a request</div>
-<div markdown="span">**100% open source** no paid edition</div>
+<div markdown="span">**[60,000 requests/s](#performance)** on a single CPU</div>
+<div markdown="span">**[A marketplace](#marketplace)** of signed plugins</div>
+<div markdown="span">**[100% open source](#open-source)** no paid edition</div>
+</div>
+
+<div class="soaig-section soaig-section--split" markdown>
+<div markdown>
+
+## Fast, on a single CPU { #performance }
+
+Soaig serves about 60,000 requests per second on one CPU, and more than 130,000 on four. HTTPS only costs 5 to 8% of them, when the
+connections stay open.
+
+Measured on a Mac mini M5 Pro, with tiny responses and no plugin. Your server will give other numbers: the commands to run the test
+again are published.
+
+[See all the measurements](performance.md){ .soaig-more } · [Size your infrastructure](sizing.md){ .soaig-more }
+
+</div>
+
+<!-- diagram: throughput -->
+
+</div>
+
+<div class="soaig-section soaig-section--split" markdown>
+<div markdown>
+
+## A marketplace of plugins { #marketplace }
+
+Choose a plugin in the portal: it is installed on all your gateways, without a restart and without building an image. Each package is
+signed, and each gateway checks its signature.
+
+The catalog has the official plugins. It opens to the community with v1.0.
+
+[Discover the marketplace](marketplace.md){ .soaig-more } · [See the plugins](plugins.md){ .soaig-more }
+
+</div>
+
+<!-- screenshot: marketplace | The marketplace in the portal: the plugins available, their version and the button to install them -->
+
+</div>
+
+<div class="soaig-section" markdown>
+
+## 100% open source { #open-source }
+
+The portal, the web application firewall, single sign-on, the AI plugins: everything is there, under the Apache 2.0 license. There is no
+paid edition, and no reserved feature.
+
+<!-- diagram: repositories -->
+
+[Take part in the project](https://github.com/soaig-org/.github/blob/main/CONTRIBUTING.md){ .soaig-more }
+
 </div>
 
 <div class="soaig-section" markdown>

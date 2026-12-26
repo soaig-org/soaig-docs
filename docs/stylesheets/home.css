@@ -383,6 +383,41 @@
   font-weight: 400;
 }
 
+/* What the project publishes (diagrams/repositories.html) */
+.md-typeset .soaig-repositories:not([hidden]) {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(15rem, 100%), 1fr));
+  gap: 0.8rem;
+  margin: 1.6rem 0;
+  padding: 0;
+  list-style: none;
+}
+
+.md-typeset .soaig-repositories li:nth-child(n) {
+  margin: 0;
+}
+
+.md-typeset .soaig-repositories a {
+  display: block;
+  height: 100%;
+  padding: 0.8rem 1rem;
+  border: 1px solid var(--md-default-fg-color--lightest);
+  border-radius: 0.8rem;
+  background-color: var(--soaig-tint);
+  color: var(--md-default-fg-color--light);
+  font-size: 0.7rem;
+}
+
+.md-typeset .soaig-repositories a:is(:hover, :focus-visible) {
+  border-color: var(--soaig-orange);
+}
+
+.soaig-repositories strong {
+  display: block;
+  color: var(--md-default-fg-color);
+  font-size: 0.8rem;
+}
+
 /* An exchange with an AI agent (diagrams/agent.html) */
 .md-typeset .soaig-chat {
   display: flex;
