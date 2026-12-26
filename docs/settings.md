@@ -71,8 +71,10 @@ Give one of the first two.
 | `SOAIG_ADMIN_TOKEN` | **required** | First administrator token, 32 characters or more. Use it to [create the users](admin-api.md#users-and-roles) |
 | `SOAIG_TLS_DIR` | `/etc/soaig/tls` | Folder of its certificates for the gateways |
 | `SOAIG_ADMIN_LISTEN` | `:8001` | Address and port of the Admin API and of the portal |
+| `SOAIG_ADMIN_TLS_LISTEN` | none | A second port of the Admin API, in HTTPS, such as `:8443`, for the programs that trust the authority of the gateways. The Helm chart sets it for the [`Ingress` objects](kubernetes-ingress.md) |
 | `SOAIG_SYNC_LISTEN` | `:8005` | Address and port for the gateways |
 | `SOAIG_KUBERNETES_SERVICE_ACCOUNTS` | none | Accounts whose pods connect without a certificate, such as `soaig:soaig-gateway`. The Helm chart sets it |
+| `SOAIG_KUBERNETES_WORKSPACES` | none | Workspace that a Kubernetes account fills with [`Ingress` objects](kubernetes-ingress.md), such as `soaig:soaig-ingress=kubernetes`. The Helm chart sets it |
 
 ### Who can sign in
 

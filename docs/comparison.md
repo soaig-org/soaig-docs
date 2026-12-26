@@ -45,7 +45,7 @@ Kong still corrects its version 3.9, but the versions from 3.10 only exist in it
 | Users with roles | Yes | Paid | No | No | Paid |
 | Single sign-on to the interface | Yes | Paid | No | No | Paid |
 | A separate space for each team | Yes | Paid | No | No | Paid |
-| Kubernetes | Helm chart | Ingress controller | Ingress controller | Ingress controller | Helm chart, paid operator |
+| Kubernetes | Ingress controller | Ingress controller | Ingress controller | Ingress controller | Helm chart, paid operator |
 
 ### Security and traffic
 

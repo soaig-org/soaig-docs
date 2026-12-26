@@ -27,7 +27,7 @@ description: "What is Soaig, what is an AI gateway, which LLM providers, MCP, WA
     blocks them when you decide so.
 
 ??? question "Does Soaig run on Kubernetes?"
-    Yes, with a [Helm chart](deployment.md#install-the-chart). It also runs with Docker, from [one container and one
+    Yes, with a [Helm chart](deployment.md#install-the-chart). It can serve the [`Ingress` objects](kubernetes-ingress.md) of the cluster. It also runs with Docker, from [one container and one
     file](getting-started.md#without-a-control-plane).
 
 ??? question "Can I use Soaig in production?"

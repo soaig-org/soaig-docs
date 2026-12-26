@@ -18,6 +18,7 @@ feature is only planned.
 - Open an API to AI agents: [AI gateway and MCP](ai-gateway.md)
 - Use it in a chat: [Connect ChatGPT, Claude and Gemini](connect-ai-apps.md)
 - Choose where to run the control plane: [Deployment](deployment.md)
+- Serve the `Ingress` objects of a cluster: [Kubernetes Ingress](kubernetes-ingress.md)
 - Set up health checks, HTTPS and shared quotas: [Operating Soaig](operations.md)
 - Find a variable of the containers: [Settings](settings.md)
 - Resist a flood of requests: [DDoS attacks](ddos.md)

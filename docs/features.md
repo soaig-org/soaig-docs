@@ -14,7 +14,7 @@ Available does not mean ready for production: Soaig will not be before version 1
 
 | Feature | What it does | Status |
 | --- | --- | --- |
-| Services and routes | Routing by host, wildcard, path prefix, method and header | Available |
+| Services and routes | Routing by host, wildcard, path, exact or prefix, method and header | Available |
 | Load balancing | Weights, [timeouts and retries](operations.md#timeouts-and-retries) by service or route, connection reuse, streams and WebSocket | Available |
 | gRPC | [Services and methods](operations.md#grpc-services), streams in both directions, errors of gRPC | Available |
 | Live configuration | A new configuration is applied within seconds, without dropping requests | Available |
@@ -22,6 +22,7 @@ Available does not mean ready for production: Soaig will not be before version 1
 | Workspaces | A separate configuration for each team, with [the plugins that you allow](admin-api.md#choose-the-plugins-of-a-workspace) and [someone to contact](portal.md#choose-who-to-contact) | Available |
 | Clusters | Gateways that only receive the [workspaces of their project](deployment.md#separate-the-projects) | Available |
 | Helm chart | [Installation on Kubernetes](deployment.md#install-the-chart), 1.30 or later | Available |
+| Kubernetes Ingress | The [`Ingress` objects](kubernetes-ingress.md) of a cluster, with their certificates and the plugins of Soaig | Available |
 | Standalone mode | A gateway and a file, without control plane or database | Available |
 | Health checks | Targets that fail get no traffic until they recover | Available |
 | Circuit breaker, TCP services | | Planned |

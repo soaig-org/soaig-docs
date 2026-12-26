@@ -47,7 +47,7 @@ Kong corrige encore sa version 3.9, mais les versions à partir de la 3.10 n'exi
 | Utilisateurs avec des rôles | Oui | Payant | Non | Non | Payant |
 | Connexion unique à l'interface | Oui | Payant | Non | Non | Payant |
 | Un espace séparé par équipe | Oui | Payant | Non | Non | Payant |
-| Kubernetes | Chart Helm | Contrôleur Ingress | Contrôleur Ingress | Contrôleur Ingress | Chart Helm, opérateur payant |
+| Kubernetes | Contrôleur Ingress | Contrôleur Ingress | Contrôleur Ingress | Contrôleur Ingress | Chart Helm, opérateur payant |
 
 ### Sécurité et trafic
 

@@ -18,6 +18,7 @@ quand une fonction est seulement prévue.
 - Ouvrir une API aux agents IA : [AI Gateway et MCP](ai-gateway.md)
 - L'utiliser dans un chat : [Connecter ChatGPT, Claude et Gemini](connect-ai-apps.md)
 - Choisir où placer le control plane : [Déploiement](deployment.md)
+- Servir les objets `Ingress` d'un cluster : [Ingress Kubernetes](kubernetes-ingress.md)
 - Régler les contrôles de santé, HTTPS et les quotas partagés : [Exploiter Soaig](operations.md)
 - Trouver une variable des conteneurs : [Réglages](settings.md)
 - Résister à un flot de requêtes : [Attaques DDoS](ddos.md)
