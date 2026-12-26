@@ -667,6 +667,200 @@
         }
       ]
     },
+    "oidc": {
+      "category": "authentication",
+      "priority": 1005,
+      "scopes": [
+        "global",
+        "service",
+        "route"
+      ],
+      "protocols": [
+        "http",
+        "grpc"
+      ],
+      "summary": {
+        "en": "Protects APIs and web applications with an OpenID Connect provider, from its address alone.",
+        "fr": "Protège les API et les applications web avec un fournisseur OpenID Connect, à partir de sa seule adresse."
+      },
+      "logo": {
+        "tint": "M8 10.5a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7zM2 20c.5-3.6 2.7-5.5 6-5.5s5.5 1.9 6 5.5z",
+        "line": "M14 4h6v16h-3M12.5 11H17M15 8.5l2.5 2.5-2.5 2.5"
+      },
+      "settings": [
+        {
+          "name": "issuer",
+          "required": true,
+          "type": "string",
+          "description": {
+            "en": "Address of the provider, exactly as it writes it, such as `https://id.example.com/realms/main`. The gateway reads its settings there.",
+            "fr": "Adresse du fournisseur, exactement comme il l'écrit, par exemple `https://id.example.com/realms/main`. La gateway y lit ses paramètres."
+          }
+        },
+        {
+          "name": "audiences",
+          "required": false,
+          "type": "array",
+          "description": {
+            "en": "Accept the requests that hold a token of the provider, when it was issued for one of these values, its `aud` claim.",
+            "fr": "Accepte les requêtes qui portent un jeton du fournisseur, quand il a été émis pour l'une de ces valeurs, son claim `aud`."
+          }
+        },
+        {
+          "name": "redirect_uri",
+          "required": false,
+          "type": "string",
+          "description": {
+            "en": "Sign people in. Public address where the provider sends them back, under a path of the route that the application does not use, such as `https://app.example.com/oidc/callback`. Register the same address at the provider.",
+            "fr": "Connecte les personnes. Adresse publique où le fournisseur les renvoie, sous un chemin de la route que l'application n'utilise pas, comme `https://app.example.com/oidc/callback`. Enregistrez la même adresse chez le fournisseur."
+          }
+        },
+        {
+          "name": "client_id",
+          "required": false,
+          "type": "string",
+          "description": {
+            "en": "Identifier of the gateway at the provider. Required by `redirect_uri` and by `introspection`.",
+            "fr": "Identifiant de la gateway chez le fournisseur. Obligatoire avec `redirect_uri` et avec `introspection`."
+          }
+        },
+        {
+          "name": "secret",
+          "required": false,
+          "type": "string",
+          "description": {
+            "en": "Name of the secret that holds the password of `client_id`, a file in `SOAIG_SECRETS_DIR`. It also encrypts the sessions: a new password closes them.",
+            "fr": "Nom du secret qui contient le mot de passe de `client_id`, un fichier de `SOAIG_SECRETS_DIR`. Il chiffre aussi les sessions : un nouveau mot de passe les ferme."
+          }
+        },
+        {
+          "name": "introspection",
+          "required": false,
+          "type": "boolean",
+          "default": false,
+          "description": {
+            "en": "Ask the provider about the tokens that the gateway cannot read. The answer is kept for a minute.",
+            "fr": "Interroge le fournisseur sur les jetons que la gateway ne sait pas lire. La réponse est gardée une minute."
+          }
+        },
+        {
+          "name": "scopes",
+          "required": false,
+          "type": "array",
+          "default": [
+            "profile",
+            "email"
+          ],
+          "description": {
+            "en": "What the gateway asks the provider for when it signs people in, beside `openid`.",
+            "fr": "Ce que la gateway demande au fournisseur quand elle connecte une personne, en plus de `openid`."
+          }
+        },
+        {
+          "name": "session_ttl",
+          "required": false,
+          "type": "integer",
+          "minimum": 60,
+          "maximum": 604800,
+          "default": 28800,
+          "description": {
+            "en": "Seconds before a person goes through the provider again. Someone who leaves the company keeps an open session until then.",
+            "fr": "Secondes avant qu'une personne repasse par le fournisseur. Quelqu'un qui quitte l'entreprise garde une session ouverte jusque-là."
+          }
+        },
+        {
+          "name": "logout_path",
+          "required": false,
+          "type": "string",
+          "description": {
+            "en": "Path that signs people out, such as `/oidc/logout`, under a path of the route.",
+            "fr": "Chemin qui déconnecte les personnes, comme `/oidc/logout`, sous un chemin de la route."
+          }
+        },
+        {
+          "name": "required_claims",
+          "required": false,
+          "type": "map",
+          "description": {
+            "en": "Only accept the people and the applications whose claims hold one of these values, such as `groups`: `finance`. All the claims listed here are needed. A dot leads into a claim: `realm_access.roles`.",
+            "fr": "N'accepte que les personnes et les applications dont les claims contiennent l'une de ces valeurs, comme `groups` : `finance`. Tous les claims listés ici sont nécessaires. Un point entre dans un claim : `realm_access.roles`."
+          }
+        },
+        {
+          "name": "claim_headers",
+          "required": false,
+          "type": "map",
+          "description": {
+            "en": "Claims that the service receives, by name of header, such as `X-User-Email`: `email`. The gateway removes these headers from what the client sends.",
+            "fr": "Claims que le service reçoit, par nom d'en-tête, comme `X-User-Email` : `email`. La gateway retire ces en-têtes de ce que le client envoie."
+          }
+        },
+        {
+          "name": "consumer_claim",
+          "required": false,
+          "type": "string",
+          "default": "sub",
+          "description": {
+            "en": "Claim compared with the `custom_id` of the consumers.",
+            "fr": "Claim comparé au `custom_id` des consumers."
+          }
+        },
+        {
+          "name": "consumer_required",
+          "required": false,
+          "type": "boolean",
+          "default": true,
+          "description": {
+            "en": "Refuse those who match no consumer.",
+            "fr": "Refuse ceux qui ne correspondent à aucun consumer."
+          }
+        },
+        {
+          "name": "algorithms",
+          "required": false,
+          "type": "array",
+          "values": [
+            "RS256",
+            "RS384",
+            "RS512",
+            "PS256",
+            "ES256",
+            "ES384",
+            "EdDSA"
+          ],
+          "default": [
+            "RS256",
+            "ES256"
+          ],
+          "description": {
+            "en": "Accepted signatures. Shared secrets are not supported.",
+            "fr": "Signatures acceptées. Les secrets partagés ne sont pas pris en charge."
+          }
+        },
+        {
+          "name": "leeway",
+          "required": false,
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 300,
+          "default": 10,
+          "description": {
+            "en": "Seconds of clock difference to accept.",
+            "fr": "Écart d'horloge accepté, en secondes."
+          }
+        },
+        {
+          "name": "hide_credentials",
+          "required": false,
+          "type": "boolean",
+          "default": false,
+          "description": {
+            "en": "Remove the token before calling the upstream. The cookie of a session never goes there.",
+            "fr": "Retire le jeton avant d'appeler l'upstream. Le cookie d'une session n'y va jamais."
+          }
+        }
+      ]
+    },
     "key-auth": {
       "category": "authentication",
       "priority": 1000,

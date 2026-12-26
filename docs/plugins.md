@@ -55,7 +55,6 @@ Each plugin is under the Apache 2.0 license. Some use parts of other projects: s
 
 | Plugin | Planned for |
 | --- | --- |
-| OpenID Connect | Planned |
 | mTLS, request validation, traffic split | v1.0 |
 | [MCP proxy, your own MCP Apps](ai-gateway.md) | Planned |
 

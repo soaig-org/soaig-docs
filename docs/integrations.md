@@ -186,7 +186,7 @@ plugins:
 ```
 
 The provider must publish its keys as a JSON Web Key Set, as OpenID Connect providers do. Copy both addresses from its
-documentation. Signing in with a browser is not part of this plugin:
+documentation. To sign people in with a browser, use the plugin [`oidc`](plugins/access.md#oidc).
 [AI applications](connect-ai-apps.md) do it by themselves with your provider.
 
 ## Shared quotas: Redis or Valkey
