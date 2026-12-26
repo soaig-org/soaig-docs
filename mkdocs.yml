@@ -126,6 +126,9 @@ plugins:
             AI: IA
             Observability: Observabilité
             Integrations: Intégrations
+            Splunk: Splunk
+            Datadog: Datadog
+            Security events for a SOC: Événements pour un SOC
             Marketplace: Marketplace
             Technical: Technique
             Architecture: Architecture
@@ -238,6 +241,9 @@ nav:
           - Observability: plugins/observability.md
       - Licenses of the plugins: plugins/licenses.md
       - Integrations: integrations.md
+      - Splunk: splunk.md
+      - Datadog: datadog.md
+      - Security events for a SOC: siem.md
       - Marketplace: marketplace.md
   - Technical:
       - Architecture: architecture.md

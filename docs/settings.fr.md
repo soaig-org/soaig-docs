@@ -105,6 +105,10 @@ Donnez une des deux premières.
 | `SOAIG_SMTP_FROM` | aucun | Adresse qui les envoie. Obligatoire avec un serveur |
 | `SOAIG_SMTP_USERNAME`, `SOAIG_SMTP_PASSWORD` | aucun | Compte sur ce serveur, s'il en demande un |
 | `SOAIG_SMTP_TLS` | `on` | `off` accepte un serveur sans TLS, et sans mot de passe |
+| `SOAIG_SIEM_URL` | aucune | Adresse qui reçoit les [événements de sécurité](siem.md#depuis-le-control-plane). Active aussi la surveillance |
+| `SOAIG_SIEM_FORMAT` | `json` | `json`, `splunk` ou `datadog` |
+| `SOAIG_SIEM_TOKEN` | aucun | Token du destinataire |
+| `SOAIG_SIEM_HEADER_NAME`, `SOAIG_SIEM_SCHEME` | ceux du format | En-tête du token, et mot placé avant lui |
 
 !!! warning "Deux ports à garder privés"
     L'Admin API et le portail (8001) et le port d'état de la gateway (8100) ne doivent pas être joignables depuis internet.
