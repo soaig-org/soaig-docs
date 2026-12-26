@@ -35,6 +35,7 @@ besoin de rien de la moitié haute.
 | Agent de la gateway | Control plane | 8005 | gRPC sur mTLS |
 | Control plane | PostgreSQL | 5432 | PostgreSQL |
 | Prometheus | Gateway | 8100 | HTTP |
+| Control plane | Marketplace, Let's Encrypt, si vous les utilisez | 443 | HTTPS |
 
 Ce sont les ports par défaut, et les [réglages](settings.md) les changent. Seuls 8000 et 8443 sont faits pour internet. Gardez 8001 et
 8100 privés. L'agent ouvre la connexion vers le control plane, qui n'appelle jamais une gateway : une gateway n'a pas de port à ouvrir

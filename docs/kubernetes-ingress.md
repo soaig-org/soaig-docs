@@ -10,12 +10,9 @@ own namespace, without an access to the portal. The gateways serve it, with the 
 
 This mode is off by default. When it is off, nothing more runs.
 
-!!! note "Waiting for the Helm chart"
-    The images of 0.8.0 contain the controller, but the version of the Helm chart that starts it is not published yet.
-
 ## Turn it on
 
-You need the [Helm chart](deployment.md#install-the-chart), with its control plane. Update every gateway to 0.8.0 first: an older one reads an
+You need the [Helm chart](deployment.md#install-the-chart) 0.6.0 or later, with its control plane. Update every gateway to 0.8.0 first: an older one reads an
 exact path as a prefix. Then add these values:
 
 ```yaml

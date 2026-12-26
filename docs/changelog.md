@@ -16,7 +16,7 @@ What each version of Soaig brings, the newest first. Before you update, read
 **New**
 
 - **[Kubernetes Ingress](kubernetes-ingress.md)**: a team publishes its API with a standard object, and you add the plugins in Soaig. You
-  turn it on with the next version of the Helm chart, not published yet.
+  turn it on with the Helm chart 0.6.0.
 - **[Certificates of a workspace](admin-api.md#give-a-certificate-to-a-workspace)**: yours, or the ones that Soaig obtains from Let's Encrypt
   and renews. The private keys are encrypted in the database.
 - **[Self-service](admin-api.md#let-people-create-their-own-account)**: the people of the email domains that you choose create their account and
