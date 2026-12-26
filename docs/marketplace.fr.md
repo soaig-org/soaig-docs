@@ -45,6 +45,38 @@ n'existerait plus est gardé tant qu'une configuration ou la liste d'un workspac
 Une gateway [sans control plane](deployment.md#sans-control-plane) utilise `soaigctl plugin install`, dans une image faite à partir de la
 nôtre ou dans un volume.
 
+## Essayer votre propre plugin
+
+Un administrateur peut aussi envoyer un plugin sous forme de fichier, sans catalogue :
+
+1. Écrivez-le à partir du [modèle](https://github.com/soaig-org/soaig-plugin-template), puis lancez `tools/pack.sh`. La commande fabrique
+   une archive `.tar.gz` avec un seul dossier, qui porte le nom du plugin.
+2. Sur les gateways qui l'essaient, ajoutez `uploaded` à `SOAIG_PLUGINS` : `bundled,installed,uploaded`. Les autres gateways le refusent.
+3. Sur la page **Marketplace** du portail, cliquez sur **Envoyer un plugin**. Choisissez le fichier, puis les workspaces qui peuvent
+   l'utiliser. La fenêtre dit quelles gateways l'acceptent.
+
+Après une modification, cliquez sur **Remplacer** et envoyez le nouveau fichier, même avec la même version. Les gateways le chargent sans
+redémarrer. L'[Admin API](admin-api.md) fait la même chose :
+
+```bash
+curl -X POST "http://localhost:8001/v1/installed-plugins?workspace=staging" \
+  -H "Authorization: Bearer $SOAIG_ADMIN_TOKEN" -H "Content-Type: application/gzip" \
+  --data-binary @translator-0.1.0.tar.gz
+```
+
+- **Une icône d'avertissement suit ce plugin** partout dans le portail, car personne ne l'a certifié. Le journal d'audit garde qui a envoyé
+  quel fichier.
+- **Il lui faut un nom à lui**, pas celui d'un plugin officiel ou installé.
+- **Il est écrit en Lua seulement** : une archive avec un programme est refusée.
+
+!!! warning "Personne n'a vérifié ce code"
+    Il voit tout le trafic de la gateway, et un plugin qui ne se termine jamais bloque toute la gateway, avec tous ses workspaces.
+    Essayez-le sur un [cluster](deployment.md#separer-les-projets) à part. Sur une gateway avec `uploaded`, toute personne qui prend le contrôle du
+    control plane peut exécuter du code : ne l'ajoutez pas là où personne n'essaie de plugins.
+
+    Une gateway qui refuse le plugin garde sa configuration précédente tant qu'une de ses routes l'utilise. Retirez le plugin des routes
+    avant d'enlever `uploaded`.
+
 ## Utiliser un autre catalogue
 
 | Réglage | Ce qu'il fait |

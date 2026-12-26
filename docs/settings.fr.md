@@ -39,7 +39,7 @@ Donnez une des deux premières.
 
 | Variable | Par défaut | Sens |
 | --- | --- | --- |
-| `SOAIG_PLUGINS` | `bundled,installed` | Plugins qui peuvent tourner : ceux de l'image, ceux de la [marketplace](marketplace.md), ou des [noms](architecture.md#leger-par-choix) |
+| `SOAIG_PLUGINS` | `bundled,installed` | Plugins qui peuvent tourner : ceux de l'image, ceux de la [marketplace](marketplace.md), ceux qu'un administrateur a [envoyés sous forme de fichier](marketplace.md#essayer-votre-propre-plugin) avec `uploaded`, ou des [noms](architecture.md#leger-par-choix) |
 | `SOAIG_MARKETPLACE_KEYS` | aucun | Clés publiques d'[autres marketplaces](marketplace.md#utiliser-un-autre-catalogue), séparées par des virgules |
 | `SOAIG_SECRETS_DIR` | aucun | Dossier des [clés pour d'autres services](ai-gateway.md#un-premier-modele-derriere-soaig) : `<workspace>/<nom>` |
 | `SOAIG_REDIS_URL` | aucun | Redis ou Valkey, pour ce que [plusieurs gateways partagent](operations.md#quotas-partages-entre-gateways) |

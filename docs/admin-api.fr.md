@@ -185,5 +185,6 @@ gateways appliquent en quelques secondes.
 | `GET /v1/snapshot` | La version de la configuration active |
 | `GET /v1/plugins` | Les plugins disponibles et le schéma de leur configuration |
 | `GET /v1/marketplace`, `GET /v1/installed-plugins` | Les plugins de la [marketplace](marketplace.md), et ceux qui sont installés |
+| `POST /v1/installed-plugins` | Envoie [votre propre plugin](marketplace.md#essayer-votre-propre-plugin). `PUT /v1/installed-plugins/{name}/workspaces` choisit qui peut l'utiliser |
 | `GET /metrics` | Les [métriques du control plane](integrations.md#savoir-quelles-gateways-sont-en-retard), pour Prometheus |
 | `GET /healthz`, `GET /readyz` | Si le processus tourne, si la base de données répond |
