@@ -208,6 +208,15 @@ def test_the_calculator_names_the_refused_field():
     assert _estimate(None, invalid=" Requests ")["message"] == "Requests"
 
 
+@pytest.mark.parametrize(("page", "label"), [("features", "Demo"), ("fr/features", "Démo")])
+def test_the_header_opens_the_live_demo(page, label):
+    header = re.search(r"<header.*?</header>", (SITE / page / "index.html").read_text(encoding="utf-8"), re.S)[0]
+
+    badge = re.search(r'<a href="https://demo\.soaig\.org/portal/"[^>]*>([^<]*)</a>', header)
+
+    assert badge[1] == label
+
+
 @pytest.mark.parametrize(("home", "search"), [("index.html", "Search"), ("fr/index.html", "Recherche")])
 def test_the_header_works_with_a_keyboard_and_a_screen_reader(home, search):
     header = re.search(r"<header.*?</header>", (SITE / home).read_text(encoding="utf-8"), re.S)[0]

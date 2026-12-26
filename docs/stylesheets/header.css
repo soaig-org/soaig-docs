@@ -128,10 +128,33 @@
   opacity: 0.75;
 }
 
+/* The live demo, one click away from every page */
+.soaig-demo {
+  flex-shrink: 0;
+  margin-left: 0.2rem;
+  padding: 0.3rem 0.5rem;
+  border-radius: 1rem;
+  font-size: 0.6rem;
+  font-weight: 700;
+  line-height: 1;
+  color: var(--soaig-ink);
+  background-color: var(--soaig-orange);
+  transition: background-color 0.2s;
+}
+
+.soaig-demo:hover {
+  background-color: #FFFFFF;
+}
+
 /* No room for the title of the page next to the name on a phone */
 @media screen and (max-width: 44.984375em) {
-  .md-header__title {
+  .md-header .md-header__title {
+    margin: 0;
     visibility: hidden;
+  }
+
+  .md-header__button {
+    margin-inline: 0.1rem;
   }
 }
 
@@ -142,8 +165,14 @@
 }
 
 /* The smallest screens keep the name of the site: Discord stays in the footer */
-@media screen and (max-width: 22.4em) {
+@media screen and (max-width: 24em) {
   .md-header .soaig-discord {
     display: none;
+  }
+}
+
+@media screen and (max-width: 22.4em) {
+  .md-header__button {
+    margin-inline: 0;
   }
 }
