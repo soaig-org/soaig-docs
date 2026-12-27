@@ -65,6 +65,7 @@ La même adresse donne celles-ci quand elles ont quelque chose à dire. La plupa
 | `soaig_llm_tokens_total` | Les tokens, par modèle et par type, avec le plugin `prometheus` |
 | `soaig_llm_first_chunk_seconds` | Le temps avant le premier morceau d'un flux de modèle, avec le plugin `prometheus` |
 | `soaig_llm_cache_requests_total` | Les appels à un modèle auxquels [`llm-cache`](plugins/ai.md#llm-cache) pouvait répondre, par résultat |
+| `soaig_semantic_cache_requests_total`, `soaig_semantic_cache_tokens_total` | Les questions auxquelles [`semantic-cache`](plugins/ai.md#semantic-cache) pouvait répondre, par résultat, et les tokens de ses deux modèles |
 | `soaig_mcp_tool_calls_total` | Les appels d'[outils MCP](plugins/ai.md#mcp), par résultat |
 | `soaig_cache_requests_total` | Les requêtes auxquelles [`response-cache`](plugins/traffic.md#response-cache) pouvait répondre, par résultat |
 | `soaig_waf_requests_total`, `soaig_waf_duration_seconds` | Ce que le [pare-feu](plugins/security.md#waf) a trouvé, et le temps qu'il a pris |
