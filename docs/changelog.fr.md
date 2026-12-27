@@ -33,7 +33,7 @@ contrôleur pour les objets `Ingress` de Kubernetes.
 
 **Plus sûr**
 
-- Les certificats entre les gateways et le control plane [se renouvellent tout seuls](deployment.md#1-creer-les-certificats), sans redémarrage.
+- Les certificats entre les gateways et le control plane [se renouvellent tout seuls](deployment.md#avec-des-fichiers-plutot-que-des-jetons), sans redémarrage.
 - La [surveillance](monitoring.md) vous prévient avant l'expiration de chaque certificat.
 - Le portail demande confirmation avant de désactiver un plugin qui protège une API.
 

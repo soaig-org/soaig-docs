@@ -242,7 +242,7 @@ de version plus récente.
    une configuration qui en contient, et garde la précédente.
 
 !!! warning "De la 0.7.0 à la 0.8.0"
-    - Relancez [`soaigctl certs`](deployment.md#1-creer-les-certificats) pour le control plane, avec les mêmes options qu'avant, puis copiez
+    - Relancez [`soaigctl certs`](deployment.md#avec-des-fichiers-plutot-que-des-jetons) pour le control plane, avec les mêmes options qu'avant, puis copiez
       son dossier et redémarrez-le. Cela ajoute `ca.key`, qui renouvelle les certificats des gateways, et `encryption.key`, qui protège les
       clés privées des workspaces. Gardez une copie de ces deux fichiers, et protégez leur dossier : qui le lit peut créer des gateways.
     - Attendez que toutes les gateways soient en 0.8.0 avant d'écrire une règle du WAF avec [plusieurs

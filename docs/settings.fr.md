@@ -16,8 +16,10 @@ défaut qui convient à la plupart des installations. Ce qui concerne vos API n'
 | --- | --- | --- |
 | `SOAIG_CONTROL_PLANE` | aucun | Adresse du [control plane](deployment.md#control-plane-centralise), comme `control-plane:8005` |
 | `SOAIG_CONFIG` | aucun | Un fichier, pour fonctionner [sans control plane](deployment.md#sans-control-plane) |
-| `SOAIG_CLUSTER` | aucun | [Cluster](deployment.md#separer-les-projets) de cette gateway. Son certificat ou son compte de service doit le prouver |
-| `SOAIG_TLS_DIR` | `/etc/soaig/tls` | Dossier de ses certificats pour le control plane |
+| `SOAIG_CLUSTER` | aucun | [Cluster](deployment.md#separer-les-projets) de cette gateway. Son certificat ou son compte de service doit le prouver. Inutile avec un jeton |
+| `SOAIG_JOIN_TOKEN` | aucun | [Jeton](deployment.md#2-lancer-une-gateway) qui donne son certificat à la gateway, quand elle n'en a pas |
+| `SOAIG_JOIN_TOKEN_FILE` | aucun | Fichier qui contient ce jeton, écrit par le control plane de la même machine |
+| `SOAIG_TLS_DIR` | `/etc/soaig/tls` | Dossier de ses certificats pour le control plane, sans jeton |
 | `SOAIG_TOKEN_FILE` | aucun | Jeton du pod Kubernetes, à la place d'un certificat. Le chart Helm le règle |
 
 Donnez une des deux premières.
@@ -68,8 +70,9 @@ Donnez une des deux premières.
 | Variable | Par défaut | Sens |
 | --- | --- | --- |
 | `SOAIG_DATABASE_URL` | **obligatoire** | Adresse de PostgreSQL |
-| `SOAIG_ADMIN_TOKEN` | **obligatoire** | Premier jeton d'administrateur, 32 caractères ou plus. Il sert à [créer les utilisateurs](admin-api.md#utilisateurs-et-roles) |
-| `SOAIG_TLS_DIR` | `/etc/soaig/tls` | Dossier de ses certificats pour les gateways |
+| `SOAIG_ADMIN_TOKEN` | aucun | Jeton avec tous les droits, 32 caractères ou plus, pour les scripts. Les personnes [créent leur compte avec un lien](getting-started.md#2-creer-votre-compte) |
+| `SOAIG_TLS_DIR` | `/etc/soaig/tls` | Dossier de ses clés, créées au premier démarrage. Sauvegardez-le avec la base |
+| `SOAIG_JOIN_TOKEN_FILE` | aucun | Fichier où il écrit un jeton pour les gateways de la même machine. Qui le lit peut ajouter une gateway |
 | `SOAIG_ADMIN_LISTEN` | `:8001` | Adresse et port de l'Admin API et du portail |
 | `SOAIG_ADMIN_TLS_LISTEN` | aucun | Un second port de l'Admin API, en HTTPS, comme `:8443`, pour les programmes qui font confiance à l'autorité des gateways. Le chart Helm le règle pour les [objets `Ingress`](kubernetes-ingress.md) |
 | `SOAIG_SYNC_LISTEN` | `:8005` | Adresse et port pour les gateways |

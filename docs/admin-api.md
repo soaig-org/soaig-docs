@@ -193,7 +193,7 @@ jq -n --rawfile certificate shop.crt --rawfile private_key shop.key '$ARGS.named
 
 !!! warning "Protect the private keys"
     The database holds them encrypted with `encryption.key`, a file of the folder `SOAIG_TLS_DIR` of the control plane. An older
-    installation creates it when you run [`soaigctl certs`](deployment.md#1-create-the-certificates) again with the same options.
+    installation creates it when you run [`soaigctl certs`](deployment.md#with-files-instead-of-tokens) again with the same options.
     Keep a copy of it: without this file, you add your certificates again.
 
     The Admin API refuses a private key that comes in clear from another machine. Put it behind a proxy with HTTPS that sends

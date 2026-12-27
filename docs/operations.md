@@ -233,7 +233,7 @@ and announces nothing. A development version or a pre-release does not look for 
    that contains them, and keeps the previous one.
 
 !!! warning "From 0.7.0 to 0.8.0"
-    - Run [`soaigctl certs`](deployment.md#1-create-the-certificates) again for the control plane, with the same options as before, then copy
+    - Run [`soaigctl certs`](deployment.md#with-files-instead-of-tokens) again for the control plane, with the same options as before, then copy
       its folder and restart it. This adds `ca.key`, which renews the certificates of the gateways, and `encryption.key`, which protects the
       private keys of the workspaces. Keep a copy of both files, and protect their folder: whoever reads it can create gateways.
     - Wait until every gateway runs 0.8.0 before you write a rule of the WAF with [several

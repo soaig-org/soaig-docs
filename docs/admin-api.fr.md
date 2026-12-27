@@ -198,7 +198,7 @@ jq -n --rawfile certificate shop.crt --rawfile private_key shop.key '$ARGS.named
 
 !!! warning "Protégez les clés privées"
     La base les garde chiffrées avec `encryption.key`, un fichier du dossier `SOAIG_TLS_DIR` du control plane. Une installation plus
-    ancienne le crée quand vous relancez [`soaigctl certs`](deployment.md#1-creer-les-certificats) avec les mêmes options.
+    ancienne le crée quand vous relancez [`soaigctl certs`](deployment.md#avec-des-fichiers-plutot-que-des-jetons) avec les mêmes options.
     Gardez-en une copie : sans ce fichier, vous devrez redonner vos certificats.
 
     L'Admin API refuse une clé privée qui arrive en clair d'une autre machine. Placez-la derrière un proxy en HTTPS qui envoie
