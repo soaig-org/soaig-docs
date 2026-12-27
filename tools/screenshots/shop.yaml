@@ -51,6 +51,10 @@ plugins:
   - { name: catalog-firewall, plugin: waf, route: catalog, config: { mode: detect } }
   - { name: assistant-key, plugin: key-auth, route: assistant }
   - { name: assistant-model, plugin: llm-proxy, route: assistant, config: { format: openai } }
+  - name: price-of-tokens
+    plugin: pricing
+    route: assistant
+    config: { currency: EUR, token_prices: [{ model: demo, input: 2, output: 8 }] }
   - name: daily-tokens
     plugin: token-budget
     route: assistant

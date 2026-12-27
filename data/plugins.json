@@ -1,5 +1,5 @@
 {
-  "version": "0.8.0",
+  "version": "0.9.0",
   "plugins": {
     "correlation-id": {
       "category": "observability",
@@ -2916,8 +2916,8 @@
         "grpc"
       ],
       "summary": {
-        "en": "Sends an entry for each request to an HTTP server, in batches.",
-        "fr": "Envoie une entrée par requête à un serveur HTTP, par lots."
+        "en": "Sends an entry for each request to Splunk, Datadog or any HTTP server, in batches.",
+        "fr": "Envoie une entrée par requête à Splunk, à Datadog ou à un serveur HTTP, par lots."
       },
       "logo": {
         "tint": "M5 3h14v18H5z",
@@ -2929,8 +2929,50 @@
           "required": true,
           "type": "string",
           "description": {
-            "en": "Address that receives the entries, as a JSON array in a POST request.",
-            "fr": "Adresse qui reçoit les entrées, en tableau JSON dans une requête POST."
+            "en": "Address that receives the entries in POST requests.",
+            "fr": "Adresse qui reçoit les entrées dans des requêtes POST."
+          }
+        },
+        {
+          "name": "format",
+          "required": false,
+          "type": "string",
+          "values": [
+            "json",
+            "splunk",
+            "datadog"
+          ],
+          "default": "json",
+          "description": {
+            "en": "How the entries are sent: `json` for a JSON array, `splunk` for the HTTP Event Collector of Splunk, or `datadog` for the logs API of Datadog.",
+            "fr": "Forme de l'envoi : `json` pour un tableau JSON, `splunk` pour le HTTP Event Collector de Splunk, ou `datadog` pour l'API de logs de Datadog."
+          }
+        },
+        {
+          "name": "secret",
+          "required": false,
+          "type": "string",
+          "description": {
+            "en": "Name of the file that holds the token of the receiver, in the folder of the workspace in `SOAIG_SECRETS_DIR`.",
+            "fr": "Nom du fichier qui contient le token du destinataire, dans le dossier du workspace sous `SOAIG_SECRETS_DIR`."
+          }
+        },
+        {
+          "name": "header_name",
+          "required": false,
+          "type": "string",
+          "description": {
+            "en": "Header that carries the token. By default `DD-API-KEY` with the format `datadog`, else `Authorization`.",
+            "fr": "En-tête qui porte le token. Par défaut `DD-API-KEY` avec le format `datadog`, sinon `Authorization`."
+          }
+        },
+        {
+          "name": "scheme",
+          "required": false,
+          "type": "string",
+          "description": {
+            "en": "Word before the token in the header Authorization. By default `Splunk` with the format `splunk`, else `Bearer`. `none` for the token alone.",
+            "fr": "Mot placé avant le token dans l'en-tête Authorization. Par défaut `Splunk` avec le format `splunk`, sinon `Bearer`. `none` pour le token seul."
           }
         },
         {
@@ -2938,8 +2980,20 @@
           "required": false,
           "type": "map",
           "description": {
-            "en": "Headers to send, such as Authorization.",
-            "fr": "En-têtes à envoyer, comme Authorization."
+            "en": "Other headers to send. Everyone who reads the configuration sees them: put a token in `secret`.",
+            "fr": "Autres en-têtes à envoyer. Tous ceux qui lisent la configuration les voient : mettez un token dans `secret`."
+          }
+        },
+        {
+          "name": "sampling_ratio",
+          "required": false,
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1,
+          "default": 1,
+          "description": {
+            "en": "Share of the successful requests to send, such as `0.1` for one in ten. The errors, with a status of 400 or more, and what a plugin such as waf found suspicious are always sent.",
+            "fr": "Part des requêtes réussies à envoyer, comme `0.1` pour une sur dix. Les erreurs, avec un statut de 400 ou plus, et ce qu'un plugin comme waf a trouvé suspect sont toujours envoyés."
           }
         },
         {
@@ -2964,6 +3018,126 @@
           "description": {
             "en": "Seconds to wait for more entries before sending.",
             "fr": "Secondes d'attente d'autres entrées avant l'envoi."
+          }
+        }
+      ]
+    },
+    "siem": {
+      "category": "security",
+      "priority": 15,
+      "scopes": [
+        "global",
+        "service",
+        "route"
+      ],
+      "protocols": [
+        "http",
+        "grpc"
+      ],
+      "summary": {
+        "en": "Sends the attacks and the refused accesses to a SIEM, such as Splunk or Elastic, in the format OCSF.",
+        "fr": "Envoie les attaques et les accès refusés à un SIEM, comme Splunk ou Elastic, au format OCSF."
+      },
+      "logo": {
+        "tint": "M12 3.5a6 6 0 0 0-6 6V13l-2 4h16l-2-4V9.5a6 6 0 0 0-6-6z",
+        "line": "M10 20.5h4M12 8v3M12 13.5h.01"
+      },
+      "settings": [
+        {
+          "name": "url",
+          "required": true,
+          "type": "string",
+          "description": {
+            "en": "Address that receives the events in POST requests.",
+            "fr": "Adresse qui reçoit les événements dans des requêtes POST."
+          }
+        },
+        {
+          "name": "format",
+          "required": false,
+          "type": "string",
+          "values": [
+            "json",
+            "splunk",
+            "datadog"
+          ],
+          "default": "json",
+          "description": {
+            "en": "How the events are sent: `json` for a JSON array, `splunk` for the HTTP Event Collector of Splunk, or `datadog` for the logs API of Datadog.",
+            "fr": "Forme de l'envoi : `json` pour un tableau JSON, `splunk` pour le HTTP Event Collector de Splunk, ou `datadog` pour l'API de logs de Datadog."
+          }
+        },
+        {
+          "name": "secret",
+          "required": false,
+          "type": "string",
+          "description": {
+            "en": "Name of the file that holds the token of the receiver, in the folder of the workspace in `SOAIG_SECRETS_DIR`.",
+            "fr": "Nom du fichier qui contient le token du destinataire, dans le dossier du workspace sous `SOAIG_SECRETS_DIR`."
+          }
+        },
+        {
+          "name": "header_name",
+          "required": false,
+          "type": "string",
+          "description": {
+            "en": "Header that carries the token. By default `DD-API-KEY` with the format `datadog`, else `Authorization`.",
+            "fr": "En-tête qui porte le token. Par défaut `DD-API-KEY` avec le format `datadog`, sinon `Authorization`."
+          }
+        },
+        {
+          "name": "scheme",
+          "required": false,
+          "type": "string",
+          "description": {
+            "en": "Word before the token in the header Authorization. By default `Splunk` with the format `splunk`, else `Bearer`. `none` for the token alone.",
+            "fr": "Mot placé avant le token dans l'en-tête Authorization. Par défaut `Splunk` avec le format `splunk`, sinon `Bearer`. `none` pour le token seul."
+          }
+        },
+        {
+          "name": "events",
+          "required": false,
+          "type": "array",
+          "values": [
+            "attack",
+            "unauthorized",
+            "forbidden",
+            "banned",
+            "over_limit",
+            "under_attack"
+          ],
+          "default": [
+            "attack",
+            "unauthorized",
+            "forbidden"
+          ],
+          "description": {
+            "en": "What is sent. `attack` is what a plugin such as waf found suspicious, refused or not. `unauthorized` and `forbidden` are the requests that the gateway refused with the status 401 or 403, for instance for a wrong key. `banned`, `over_limit` and `under_attack` are the requests refused by the plugins ban, rate-limiting, connection-limiting and under-attack: a flood makes a great many of them.",
+            "fr": "Ce qui est envoyé. `attack` est ce qu'un plugin comme waf a trouvé suspect, refusé ou non. `unauthorized` et `forbidden` sont les requêtes que la gateway a refusées avec le statut 401 ou 403, par exemple pour une mauvaise clé. `banned`, `over_limit` et `under_attack` sont les requêtes refusées par les plugins ban, rate-limiting, connection-limiting et under-attack : une inondation en produit un très grand nombre."
+          }
+        },
+        {
+          "name": "batch_size",
+          "required": false,
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 1000,
+          "default": 200,
+          "description": {
+            "en": "Largest number of events sent together.",
+            "fr": "Nombre maximal d'événements envoyés ensemble."
+          }
+        },
+        {
+          "name": "flush_interval",
+          "required": false,
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 60,
+          "default": 1,
+          "description": {
+            "en": "Seconds to wait for more events before sending.",
+            "fr": "Secondes d'attente d'autres événements avant l'envoi."
           }
         }
       ]
@@ -3015,8 +3189,8 @@
         "grpc"
       ],
       "summary": {
-        "en": "Gives a price to each call and a budget to each API, for a cost by month, consumer and service.",
-        "fr": "Donne un prix à chaque appel et un budget à chaque API, pour un coût par mois, par consumer et par service."
+        "en": "Gives a price to the calls and to the tokens of the models, and a budget to each API and consumer.",
+        "fr": "Donne un prix aux appels et aux tokens des modèles, et un budget à chaque API et à chaque consumer."
       },
       "logo": {
         "tint": "M12.5 3H20v7.5L11 20l-8-8z",
@@ -3025,13 +3199,86 @@
       "settings": [
         {
           "name": "price",
+          "required": false,
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1000000,
+          "default": 0,
+          "description": {
+            "en": "Price of one call, such as 0.002. A change applies to the next calls. With 0, calls are counted and only their tokens cost something.",
+            "fr": "Prix d'un appel, comme 0,002. Un changement s'applique aux appels suivants. Avec 0, les appels sont comptés et seuls leurs tokens coûtent quelque chose."
+          }
+        },
+        {
+          "name": "token_prices",
+          "required": false,
+          "type": "array",
+          "maxItems": 200,
+          "description": {
+            "en": "Prices of the tokens of the models that `llm-proxy` calls, for a million tokens, as the providers publish them. The first one that names the provider and the model applies.",
+            "fr": "Prix des tokens des modèles que `llm-proxy` appelle, pour un million de tokens, comme les fournisseurs les publient. Le premier qui désigne le fournisseur et le modèle s'applique."
+          }
+        },
+        {
+          "name": "token_prices[].model",
+          "required": false,
+          "type": "string",
+          "description": {
+            "en": "Name of the model, as the provider knows it. Without it, every model that has no price above.",
+            "fr": "Nom du modèle, tel que le fournisseur le connaît. Sans lui, tous les modèles sans prix plus haut."
+          }
+        },
+        {
+          "name": "token_prices[].provider",
+          "required": false,
+          "type": "string",
+          "description": {
+            "en": "Service that answers, such as `openai`, or another one of the workspace. Every provider without it.",
+            "fr": "Service qui répond, comme `openai`, ou un autre du workspace. Sans lui, tous les fournisseurs."
+          }
+        },
+        {
+          "name": "token_prices[].input",
           "required": true,
           "type": "number",
           "minimum": 0,
           "maximum": 1000000,
           "description": {
-            "en": "Price of one call, such as 0.002. A change applies to the next calls. With 0, calls are counted and cost nothing.",
-            "fr": "Prix d'un appel, comme 0,002. Un changement s'applique aux appels suivants. Avec 0, les appels sont comptés et ne coûtent rien."
+            "en": "Price of a million input tokens.",
+            "fr": "Prix d'un million de tokens en entrée."
+          }
+        },
+        {
+          "name": "token_prices[].cached_input",
+          "required": false,
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1000000,
+          "description": {
+            "en": "Price of a million input tokens read from the cache of the provider. The one of `input` without it.",
+            "fr": "Prix d'un million de tokens en entrée lus dans le cache du fournisseur. Sans lui, celui de `input`."
+          }
+        },
+        {
+          "name": "token_prices[].cache_write",
+          "required": false,
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1000000,
+          "description": {
+            "en": "Price of a million input tokens written to the cache of the provider. The one of `input` without it.",
+            "fr": "Prix d'un million de tokens en entrée écrits dans le cache du fournisseur. Sans lui, celui de `input`."
+          }
+        },
+        {
+          "name": "token_prices[].output",
+          "required": true,
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1000000,
+          "description": {
+            "en": "Price of a million output tokens.",
+            "fr": "Prix d'un million de tokens en sortie."
           }
         },
         {
@@ -3056,6 +3303,17 @@
           }
         },
         {
+          "name": "consumer_budget",
+          "required": false,
+          "type": "number",
+          "exclusiveMinimum": 0,
+          "maximum": 1000000000000,
+          "description": {
+            "en": "Most that the calls of each consumer may cost in a month, in the same currency. For another amount, give the consumer a `budget` with the same service and route. The calls without consumer share one.",
+            "fr": "Coût maximal des appels de chaque consumer sur un mois, dans la même devise. Pour un autre montant, donnez au consumer un `budget` avec le même service et la même route. Les appels sans consumer en partagent un."
+          }
+        },
+        {
           "name": "over_budget",
           "required": false,
           "type": "string",
@@ -3065,8 +3323,8 @@
           ],
           "default": "alert",
           "description": {
-            "en": "What happens once the budget is spent. `alert` only warns, and `block` also refuses the calls until the end of the month.",
-            "fr": "Ce qui se passe une fois le budget dépensé. `alert` prévient seulement, `block` refuse aussi les appels jusqu'à la fin du mois."
+            "en": "What happens once a budget is spent. `alert` only warns, and `block` also refuses the calls until the end of the month.",
+            "fr": "Ce qui se passe une fois un budget dépensé. `alert` prévient seulement, `block` refuse aussi les appels jusqu'à la fin du mois."
           }
         },
         {
@@ -3077,8 +3335,8 @@
           "maximum": 1,
           "default": 0.8,
           "description": {
-            "en": "Part of the budget that gives a first warning, such as 0.8.",
-            "fr": "Part du budget qui déclenche une première alerte, comme 0,8."
+            "en": "Part of a budget that gives a first warning, such as 0.8.",
+            "fr": "Part d'un budget qui déclenche une première alerte, comme 0,8."
           }
         }
       ]
