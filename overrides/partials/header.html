@@ -20,7 +20,7 @@
     <a href="{{ config.extra.homepage | d(nav.homepage.url, true) | url }}" class="soaig-name" aria-label="{{ config.site_name }}">So<b>ai</b>g</a>
     {% set demo = "Démo" if config.theme.language == "fr" else "Demo" %}
     {% set demo_title = "Démo en ligne de Soaig" if config.theme.language == "fr" else "Demo of Soaig, live" %}
-    <a href="{{ config.extra.demo }}" class="soaig-demo" title="{{ demo_title }}">{{ demo }}</a>
+    <a href="{{ config.extra.demo }}" class="soaig-demo" title="{{ demo_title }}">{% include ".icons/material/play.svg" %}{{ demo }}</a>
     <div class="md-header__title" data-md-component="header-title">
       <div class="md-header__ellipsis">
         <div class="md-header__topic">

@@ -130,9 +130,12 @@
 
 /* The live demo, one click away from every page */
 .soaig-demo {
+  display: inline-flex;
   flex-shrink: 0;
-  margin-left: 0.2rem;
-  padding: 0.3rem 0.5rem;
+  align-items: center;
+  gap: 0.1rem;
+  margin-left: 1.2rem;
+  padding: 0.25rem 0.55rem 0.25rem 0.35rem;
   border-radius: 1rem;
   font-size: 0.6rem;
   font-weight: 700;
@@ -140,6 +143,12 @@
   color: var(--soaig-ink);
   background-color: var(--soaig-orange);
   transition: background-color 0.2s;
+}
+
+.soaig-demo svg {
+  width: 0.9rem;
+  height: 0.9rem;
+  fill: currentColor;
 }
 
 .soaig-demo:hover {
@@ -154,7 +163,11 @@
   }
 
   .md-header__button {
-    margin-inline: 0.1rem;
+    margin-inline: 0;
+  }
+
+  .soaig-demo {
+    margin-left: 0.4rem;
   }
 }
 
@@ -172,7 +185,12 @@
 }
 
 @media screen and (max-width: 22.4em) {
-  .md-header__button {
-    margin-inline: 0;
+  .soaig-demo svg {
+    display: none;
+  }
+
+  .soaig-demo {
+    margin-left: 0;
+    padding-inline: 0.5rem;
   }
 }
