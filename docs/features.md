@@ -6,7 +6,7 @@ description: "What Soaig does today and what comes next: API management, securit
 # Features
 
 **Available** means that the feature works in
-[version 0.8.0](https://github.com/soaig-org/soaig-core/releases/tag/v0.8.0). For the others, the last
+[version 0.9.0](https://github.com/soaig-org/soaig-core/releases/tag/v0.9.0). For the others, the last
 column gives the planned step, see the [roadmap](roadmap.md).
 Available does not mean ready for production: Soaig will not be before version 1.0.
 
@@ -22,7 +22,8 @@ Available does not mean ready for production: Soaig will not be before version 1
 | Workspaces | A separate configuration for each team, with [the plugins that you allow](admin-api.md#choose-the-plugins-of-a-workspace) and [someone to contact](portal.md#choose-who-to-contact) | Available |
 | Clusters | Gateways that only receive the [workspaces of their project](deployment.md#separate-the-projects) | Available |
 | Helm chart | [Installation on Kubernetes](deployment.md#install-the-chart), 1.30 or later | Available |
-| Kubernetes Ingress | The [`Ingress` objects](kubernetes-ingress.md) of a cluster, with their certificates and the plugins of Soaig. | Available |
+| Kubernetes Ingress | The [`Ingress` objects](kubernetes-ingress.md) of a cluster, with their certificates and the plugins of Soaig | Available |
+| Simple installation | A gateway [joins with a token](deployment.md#2-start-a-gateway), without a certificate to copy, and a link creates the [first administrator](portal.md#sign-in) | Available |
 | Standalone mode | A gateway and a file, without control plane or database | Available |
 | Health checks | Targets that fail get no traffic until they recover | Available |
 | Circuit breaker, TCP services | | Planned |
@@ -56,6 +57,7 @@ Available does not mean ready for production: Soaig will not be before version 1
 | Self-service | People of the email domains that you choose [create their account and their workspace](admin-api.md#let-people-create-their-own-account). Closed by default | Available |
 | Reserved hosts | An administrator [chooses the hosts of a workspace](admin-api.md#reserve-hosts-for-a-workspace), closed to the others | Available |
 | Single sign-on | The portal opens with [the accounts of your company](admin-api.md#single-sign-on), over OpenID Connect, with roles by group | Available |
+| Second factor | [A code after the password](admin-api.md#two-factor-authentication) in the portal, from an application or by email. Off by default | Available |
 | Request validation | One more [plugin](plugins.md) | v1.0 |
 
 ## Observability
@@ -67,10 +69,12 @@ Available does not mean ready for production: Soaig will not be before version 1
 | State of the gateways | In the portal and the [Admin API](admin-api.md) | Available |
 | Monitoring | [Problems found](monitoring.md) by the control plane, for Prometheus, by email or for your AI agent over MCP. Off by default | Available |
 | Installation of plugins | An administrator installs a plugin, or changes its version, from the [marketplace](marketplace.md). The gateways do not restart | Available |
+| Your own plugins | Send [a plugin as a file](marketplace.md#try-your-own-plugin) and choose the workspaces that may use it. A gateway refuses it unless you allow it | Available |
 | Status page | A [public page](monitoring.md#publish-a-status-page) for the customers of your APIs: state, availability and incidents. Closed by default | Available |
 | Infrastructure map | [Gateways, services and active consumers](portal.md#see-the-whole-platform) on one page of the portal | Available |
 | OpenTelemetry | Traces sent to your collector | Available |
-| Log shipping | Access log sent in batches to an HTTP address | Available |
+| Log shipping | Access log sent in batches to an HTTP address, to [Splunk](splunk.md) or to [Datadog](datadog.md), with every error and only a share of the successes if you want | Available |
+| SIEM | Attacks, refused accesses, sign-ins and changes [sent to your security team](siem.md), in the OCSF format | Available |
 | Whole exchanges | Requests and responses, bodies included, sent to Fluent Bit | Available |
 
 ## AI gateway

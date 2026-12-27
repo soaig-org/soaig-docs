@@ -44,7 +44,7 @@ volume.
 
 ## Try your own plugin
 
-An administrator can also send a plugin as a file, without a catalog:
+Since version 0.9.0, an administrator can also send a plugin as a file, without a catalog:
 
 1. Write it from the [template](https://github.com/soaig-org/soaig-plugin-template), then run `tools/pack.sh`. It makes a `.tar.gz` archive
    with one folder, which has the name of the plugin.

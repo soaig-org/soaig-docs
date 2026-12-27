@@ -18,7 +18,7 @@ promesses, avec un pare-feu applicatif à l'intérieur, puis les mêmes règles 
 [Essayer Soaig](getting-started.md){ .md-button .md-button--primary }
 [Essayer la démo](https://demo.soaig.org/){ .md-button }
 
-[Open source](https://github.com/soaig-org/soaig-core). Version 0.8 à essayer, pas prête pour la production avant la 1.0.
+[Open source](https://github.com/soaig-org/soaig-core). Version 0.9 à essayer, pas prête pour la production avant la 1.0.
 { .soaig-hero__status }
 
 </div>

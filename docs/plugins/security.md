@@ -309,3 +309,24 @@ it off. Each gateway counts alone.
 
 Behind a load balancer, set [`SOAIG_TRUSTED_PROXIES`](../operations.md#behind-a-load-balancer) first. Without it, every client has
 the same address.
+
+## siem
+
+<!-- plugin: siem -->
+
+The attacks and the refused accesses reach the product that your security team watches.
+
+```yaml
+plugins:
+  - name: siem
+    plugin: siem
+    config:
+      url: https://splunk.example.com:8088/services/collector/event
+      format: splunk
+      secret: splunk
+```
+
+<!-- settings: siem -->
+
+Bodies, query parameters and keys are never sent. The guide [Security events for a SOC](../siem.md) tells what each event holds, and how
+the control plane sends the sign-ins and the changes.

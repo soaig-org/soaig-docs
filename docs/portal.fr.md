@@ -10,7 +10,7 @@ Le portail est l'interface web de Soaig. Vous y suivez le trafic de vos gateways
 
 <!-- screenshot: fleet | La page Flotte : requêtes par seconde, erreurs et état de chaque workspace -->
 
-Les copies d'écran montrent la version 0.8.0, avec les API d'une boutique imaginaire. Cliquez sur l'une d'elles pour la
+Les copies d'écran montrent la version 0.9.0, avec les API d'une boutique imaginaire. Cliquez sur l'une d'elles pour la
 voir en grand.
 
 ## Se connecter
@@ -18,7 +18,7 @@ voir en grand.
 Le control plane sert le portail à l'adresse `/portal/`. Sur votre ordinateur, il se trouve sur
 <http://localhost:8001/portal/>. Pour lancer Soaig, voyez [Démarrage rapide](getting-started.md).
 
-<!-- screenshot: sign-in | La page de connexion, avec le champ du jeton d'administrateur -->
+<!-- screenshot: sign-in | La page où le premier administrateur choisit son nom et son mot de passe -->
 
 La première fois, personne n'a encore de compte :
 
@@ -99,6 +99,11 @@ Choisissez une gateway pour voir son détail.
 **Santé des cibles** montre quelles adresses de vos API répondent. Ici, `catalog-2` est en panne : la gateway envoie son
 trafic à `catalog-1`.
 
+**Ajouter une gateway** écrit la commande qui en lance une nouvelle, avec un jeton qui marche une fois. Copiez-la avant de fermer la
+fenêtre : le jeton n'est plus montré ensuite. Voyez [Lancer une gateway](deployment.md#2-lancer-une-gateway).
+
+<!-- screenshot: new-gateway | La fenêtre qui ajoute une gateway, avec sa commande et son jeton -->
+
 ## Voir toute la plateforme
 
 **Infrastructure** dessine la plateforme sur une page : le control plane, les gateways, les services de chaque workspace et
@@ -115,6 +120,13 @@ cinq minutes après une requête faite avec sa clé ou son jeton. La liste, en h
 ## Publier une API
 
 Deux objets suffisent : un **service** dit où se trouve votre API, une **route** dit quelles requêtes y vont.
+
+**Publier une API**, sur la page **Services**, crée les deux à partir de quelques questions, et une clé pour le premier client si vous
+voulez.
+
+<!-- screenshot: publish | La page qui publie une API en quelques questions -->
+
+Pour choisir chaque réglage, créez-les un par un.
 
 ### 1. Créer le service
 
@@ -346,6 +358,9 @@ version plus ancienne.
 !!! warning "Mettez d'abord toutes les gateways à jour"
     Une gateway plus ancienne que la 0.6.0 ne connaît pas les plugins installés, et refuse une configuration qui en utilise.
 
+**Envoyer un plugin** installe [l'un des vôtres](marketplace.md#essayer-votre-propre-plugin), à partir d'un fichier. Une icône
+d'avertissement le suit dans tout le portail, car personne ne l'a certifié.
+
 ## Voir les réglages actifs
 
 La page **Paramètres** montre ce que le control plane et chaque gateway ont lu dans leurs [variables `SOAIG_`](settings.md) au démarrage.
@@ -417,8 +432,8 @@ Le bouton **Historique** de chaque objet ouvre le journal de cet objet seul.
 | Vous pouvez lire ce workspace, pas le modifier | Demandez le rôle d'éditeur à un administrateur |
 | La session est terminée | Reconnectez-vous |
 | Trop de mots de passe faux | Attendez une minute. Un administrateur peut donner un nouveau mot de passe sur la page de l'utilisateur |
-| Aucune gateway pour l'instant | [Connectez une gateway](deployment.md) au control plane |
-| Plus personne ne peut se connecter | Utilisez le jeton d'administrateur |
+| Aucune gateway pour l'instant | Choisissez **Ajouter une gateway**, sur la page **Flotte** |
+| Plus personne ne peut se connecter | Lancez `soaig-control-plane admin-link` dans le conteneur du control plane, comme [la première fois](#se-connecter) |
 
 Tout ce que fait le portail passe par l'[Admin API](admin-api.md). `SOAIG_PORTAL=off` sur le control plane désactive le
 portail.

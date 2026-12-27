@@ -20,13 +20,14 @@ The [features](features.md) page says what already works, and the [changelog](ch
 | 6. Marketplace | v0.6 | Plugins [installed from the portal](marketplace.md) on every gateway. Also the mode [under attack](plugins/security.md#under-attack), the [status page](monitoring.md#publish-a-status-page), and [chaos tests](https://github.com/soaig-org/soaig-core/tree/main/tests/chaos) before each version | Done |
 | 7. Teams and budgets | v0.7 | A [budget for each API](plugins/traffic.md#cost-budget), a [manager for each workspace](portal.md#choose-who-to-contact), the [rights of a user](portal.md#users-and-roles) in one tab, and a new light theme for the portal | Done |
 | 8. Certificates and Kubernetes | v0.8 | [Certificates for each workspace](admin-api.md#give-a-certificate-to-a-workspace), requested from Let's Encrypt and renewed by Soaig, and the [`Ingress` objects](kubernetes-ingress.md) of Kubernetes. Also the [sign-up of your teams](admin-api.md#let-people-create-their-own-account) and [WAF rules with conditions](plugins/security.md#combine-several-conditions) | Done |
-| 9. Integrations | | OpenID Connect for your APIs, security events sent to a SIEM, and the Gateway API of Kubernetes, after its [`Ingress` objects](kubernetes-ingress.md). A simpler installation and a second factor for the portal. For the AI, a price for the tokens with a monthly budget for each user, and a semantic cache for agents | Next |
-| 10. Version 1.0 | v1.0 | Soaig ready for production. mTLS, request validation, traffic split, a signing key replaced step by step, and the marketplace open to the plugins of the community | Planned |
+| 9. Integrations | v0.9 | [OpenID Connect for your APIs](plugins/access.md#oidc), security events sent to [a SIEM](siem.md), logs sent to [Splunk](splunk.md) and [Datadog](datadog.md). A [simpler installation](getting-started.md), a [second factor](admin-api.md#two-factor-authentication) for the portal, and [your own plugins](marketplace.md#try-your-own-plugin). For the AI, a [price for the tokens](plugins/traffic.md#token-prices) with a monthly budget for each user, and a [semantic cache](plugins/ai.md#semantic-cache) for agents | Done |
+| 10. Version 1.0 | v1.0 | Soaig ready for production. mTLS, request validation, traffic split, a signing key replaced step by step, and the marketplace open to the plugins of the community | Next |
 
 **Soaig is not ready for production before version 1.0**. The versions until then are there to try it.
 
 ## Also planned
 
+- The Gateway API of Kubernetes, after its [`Ingress` objects](kubernetes-ingress.md).
 - Calls to functions hosted elsewhere, such as AWS Lambda, signed by the gateway. Then small functions in WebAssembly.
 
 ## The AI gateway goes on

@@ -10,14 +10,14 @@ configuration without writing a file.
 
 <!-- screenshot: fleet | The fleet page: requests per second, errors, and the state of each workspace -->
 
-The screenshots show version 0.8.0, with the APIs of an imaginary shop. Click one to see it in full size.
+The screenshots show version 0.9.0, with the APIs of an imaginary shop. Click one to see it in full size.
 
 ## Sign in
 
 The control plane serves the portal at `/portal/`. On your computer, it is at <http://localhost:8001/portal/>. To start
 Soaig, see [Quick start](getting-started.md).
 
-<!-- screenshot: sign-in | The sign in page, with the field for the administrator token -->
+<!-- screenshot: sign-in | The page where the first administrator chooses a name and a password -->
 
 The first time, nobody has an account yet:
 
@@ -95,6 +95,11 @@ Choose a gateway to see its details.
 **Health of the targets** shows which addresses of your APIs answer. Here, `catalog-2` is down: the gateway sends its
 traffic to `catalog-1`.
 
+**Add a gateway** writes the command that starts a new one, with a token that works once. Copy it before you close the window: the token
+is not shown again. See [Start a gateway](deployment.md#2-start-a-gateway).
+
+<!-- screenshot: new-gateway | The window that adds a gateway, with its command and its token -->
+
 ## See the whole platform
 
 **Infrastructure** draws the platform on one page: the control plane, the gateways, the services of each workspace and the
@@ -111,6 +116,12 @@ minutes after a request with its key or its token. The list at the top keeps a s
 ## Publish an API
 
 Two objects are enough: a **service** says where your API is, a **route** says which requests go to it.
+
+**Publish an API**, on the page **Services**, creates both from a few questions, and a key for the first client if you want.
+
+<!-- screenshot: publish | The page that publishes an API in a few questions -->
+
+To choose every setting, create them one by one.
 
 ### 1. Create the service
 
@@ -336,6 +347,9 @@ version: the gateways load it within seconds, without a restart. **Change versio
 !!! warning "Update every gateway first"
     A gateway older than 0.6.0 does not know the installed plugins, and refuses a configuration that uses them.
 
+**Send a plugin** installs [one of yours](marketplace.md#try-your-own-plugin), from a file. A warning icon follows it in the whole portal,
+because nobody certified it.
+
 ## See the settings in use
 
 The page **System settings** shows what the control plane and each gateway read from their [`SOAIG_` variables](settings.md) when they started.
@@ -404,8 +418,8 @@ The **History** button of each object opens the log of that object only.
 | You may read this workspace, not change it | Ask an administrator for the editor role |
 | The session has ended | Sign in again |
 | Too many wrong passwords | Wait a minute. An administrator can set a new password on the page of the user |
-| No gateway yet | [Connect a gateway](deployment.md) to the control plane |
-| Nobody can sign in anymore | Use the administrator token |
+| No gateway yet | Choose **Add a gateway**, on the page **Fleet** |
+| Nobody can sign in anymore | Run `soaig-control-plane admin-link` in the container of the control plane, as [the first time](#sign-in) |
 
 Everything the portal does goes through the [Admin API](admin-api.md). `SOAIG_PORTAL=off` on the control plane turns the
 portal off.

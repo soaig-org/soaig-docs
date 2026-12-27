@@ -20,13 +20,14 @@ La page [Fonctionnalités](features.md) dit ce qui marche déjà, et le [changel
 | 6. Marketplace | v0.6 | Des plugins [installés depuis le portail](marketplace.md) sur toutes les gateways. Aussi le mode [sous attaque](plugins/security.md#under-attack), la [page de statut](monitoring.md#publier-une-page-de-statut), et des [tests de chaos](https://github.com/soaig-org/soaig-core/tree/main/tests/chaos) avant chaque version | Fait |
 | 7. Équipes et budgets | v0.7 | Un [budget pour chaque API](plugins/traffic.md#cost-budget), un [responsable pour chaque workspace](portal.md#choisir-qui-contacter), les [droits d'un utilisateur](portal.md#utilisateurs-et-roles) dans un seul onglet, et un nouveau thème clair pour le portail | Fait |
 | 8. Certificats et Kubernetes | v0.8 | Des [certificats pour chaque workspace](admin-api.md#donner-un-certificat-a-un-workspace), demandés à Let's Encrypt et renouvelés par Soaig, et les [objets `Ingress`](kubernetes-ingress.md) de Kubernetes. Aussi l'[inscription de vos équipes](admin-api.md#laisser-chacun-creer-son-compte) et des [règles WAF à plusieurs conditions](plugins/security.md#combiner-plusieurs-conditions) | Fait |
-| 9. Intégrations | | OpenID Connect pour vos API, événements de sécurité envoyés à un SIEM, et la Gateway API de Kubernetes, après ses [objets `Ingress`](kubernetes-ingress.md). Une installation plus simple et un second facteur pour le portail. Pour l'IA, un prix des tokens avec un budget mensuel pour chaque utilisateur, et un cache sémantique pour les agents | Prochaine étape |
-| 10. Version 1.0 | v1.0 | Soaig prêt pour la production. mTLS, validation des requêtes, partage du trafic, une clé de signature remplacée étape par étape, et la marketplace ouverte aux plugins de la communauté | Prévu |
+| 9. Intégrations | v0.9 | [OpenID Connect pour vos API](plugins/access.md#oidc), événements de sécurité envoyés à [un SIEM](siem.md), journaux envoyés à [Splunk](splunk.md) et [Datadog](datadog.md). Une [installation plus simple](getting-started.md), un [second facteur](admin-api.md#double-authentification) pour le portail, et [vos propres plugins](marketplace.md#essayer-votre-propre-plugin). Pour l'IA, un [prix des tokens](plugins/traffic.md#token-prices) avec un budget mensuel pour chaque utilisateur, et un [cache sémantique](plugins/ai.md#semantic-cache) pour les agents | Fait |
+| 10. Version 1.0 | v1.0 | Soaig prêt pour la production. mTLS, validation des requêtes, partage du trafic, une clé de signature remplacée étape par étape, et la marketplace ouverte aux plugins de la communauté | Prochaine étape |
 
 **Soaig ne sera pas prêt pour la production avant la version 1.0**. D'ici là, les versions servent à l'essayer.
 
 ## Aussi prévu
 
+- La Gateway API de Kubernetes, après ses [objets `Ingress`](kubernetes-ingress.md).
 - Des appels à des fonctions hébergées ailleurs, comme AWS Lambda, signés par la gateway. Ensuite, de petites fonctions en WebAssembly.
 
 ## La suite de l'AI Gateway

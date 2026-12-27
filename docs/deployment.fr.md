@@ -45,7 +45,7 @@ docker run -d --name soaig-control-plane --restart unless-stopped \
   -p 8005:8005 -p 127.0.0.1:8001:8001 \
   -e SOAIG_DATABASE_URL -e SOAIG_ADMIN_TOKEN \
   -v soaig-keys:/etc/soaig/tls \
-  ltoinel/soaig-control-plane:0.8.0
+  ltoinel/soaig-control-plane:0.9.0
 ```
 
 À son premier démarrage, il crée les clés de l'installation dans le volume `soaig-keys`. Sauvegardez ce volume avec la base, toujours
@@ -73,7 +73,7 @@ docker run -d --name soaig-gateway --restart unless-stopped -p 8000:8000 \
   -e SOAIG_CONTROL_PLANE=soaig.example.com:8005 \
   -e SOAIG_JOIN_TOKEN=soaig_join_... \
   -v soaig-state:/var/lib/soaig \
-  ltoinel/soaig-gateway:0.8.0
+  ltoinel/soaig-gateway:0.9.0
 ```
 
 La gateway obtient son certificat et le renouvelle seule. Le volume le garde avec la dernière configuration : la gateway peut redémarrer

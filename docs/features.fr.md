@@ -6,7 +6,7 @@ description: "Ce que Soaig fait aujourd'hui et ce qui vient ensuite : gestion d'
 # Fonctionnalités
 
 **Disponible** veut dire que la fonction marche dans la
-[version 0.8.0](https://github.com/soaig-org/soaig-core/releases/tag/v0.8.0). Pour les autres,
+[version 0.9.0](https://github.com/soaig-org/soaig-core/releases/tag/v0.9.0). Pour les autres,
 la dernière colonne donne l'étape prévue, voir la [feuille de route](roadmap.md).
 Disponible ne veut pas dire prêt pour la production : Soaig ne le sera pas avant la version 1.0.
 
@@ -22,7 +22,8 @@ Disponible ne veut pas dire prêt pour la production : Soaig ne le sera pas avan
 | Workspaces | Une configuration séparée pour chaque équipe, avec [les plugins que vous autorisez](admin-api.md#choisir-les-plugins-dun-workspace) et [une personne à contacter](portal.md#choisir-qui-contacter) | Disponible |
 | Clusters | Des gateways qui ne reçoivent que les [workspaces de leur projet](deployment.md#separer-les-projets) | Disponible |
 | Chart Helm | [Installation sur Kubernetes](deployment.md#installer-le-chart), 1.30 ou plus | Disponible |
-| Ingress Kubernetes | Les [objets `Ingress`](kubernetes-ingress.md) d'un cluster, avec leurs certificats et les plugins de Soaig. | Disponible |
+| Ingress Kubernetes | Les [objets `Ingress`](kubernetes-ingress.md) d'un cluster, avec leurs certificats et les plugins de Soaig | Disponible |
+| Installation simple | Une gateway [rejoint Soaig avec un jeton](deployment.md#2-lancer-une-gateway), sans certificat à copier, et un lien crée le [premier administrateur](portal.md#se-connecter) | Disponible |
 | Mode autonome | Une gateway et un fichier, sans control plane ni base de données | Disponible |
 | Contrôles de santé | Une cible en panne ne reçoit plus de trafic avant son rétablissement | Disponible |
 | Disjoncteur, services TCP | | Prévu |
@@ -56,6 +57,7 @@ Disponible ne veut pas dire prêt pour la production : Soaig ne le sera pas avan
 | Libre-service | Les personnes des domaines e-mail que vous choisissez [créent leur compte et leur workspace](admin-api.md#laisser-chacun-creer-son-compte). Fermé par défaut | Disponible |
 | Hôtes réservés | Un administrateur [choisit les hôtes d'un workspace](admin-api.md#reserver-des-hotes-a-un-workspace), fermés aux autres | Disponible |
 | Authentification unique | Le portail s'ouvre avec [les comptes de votre entreprise](admin-api.md#authentification-unique), en OpenID Connect, avec des rôles par groupe | Disponible |
+| Double authentification | [Un code après le mot de passe](admin-api.md#double-authentification) dans le portail, donné par une application ou par e-mail. Désactivée par défaut | Disponible |
 | Validation des requêtes | Un autre [plugin](plugins.md) | v1.0 |
 
 ## Observabilité
@@ -67,10 +69,12 @@ Disponible ne veut pas dire prêt pour la production : Soaig ne le sera pas avan
 | État des gateways | Dans le portail et l'[Admin API](admin-api.md) | Disponible |
 | Surveillance | [Problèmes trouvés](monitoring.md) par le control plane, pour Prometheus, par e-mail ou pour votre agent IA en MCP. Désactivée par défaut | Disponible |
 | Installation de plugins | Un administrateur installe un plugin, ou change sa version, depuis la [marketplace](marketplace.md). Les gateways ne redémarrent pas | Disponible |
+| Vos propres plugins | Envoyez [un plugin sous forme de fichier](marketplace.md#essayer-votre-propre-plugin) et choisissez les workspaces qui peuvent l'utiliser. Une gateway le refuse si vous ne l'autorisez pas | Disponible |
 | Page de statut | Une [page publique](monitoring.md#publier-une-page-de-statut) pour les clients de vos API : état, disponibilité et incidents. Fermée par défaut | Disponible |
 | Carte de l'infrastructure | [Gateways, services et consumers actifs](portal.md#voir-toute-la-plateforme) sur une page du portail | Disponible |
 | OpenTelemetry | Traces envoyées à votre collecteur | Disponible |
-| Envoi des journaux | Journal d'accès envoyé par lots à une adresse HTTP | Disponible |
+| Envoi des journaux | Journal d'accès envoyé par lots à une adresse HTTP, à [Splunk](splunk.md) ou à [Datadog](datadog.md), avec toutes les erreurs et seulement une part des succès si vous voulez | Disponible |
+| SIEM | Attaques, accès refusés, connexions et changements [envoyés à votre équipe de sécurité](siem.md), au format OCSF | Disponible |
 | Échanges complets | Requêtes et réponses, corps compris, envoyées à Fluent Bit | Disponible |
 
 ## AI Gateway

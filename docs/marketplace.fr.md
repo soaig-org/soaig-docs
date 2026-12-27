@@ -47,7 +47,7 @@ nôtre ou dans un volume.
 
 ## Essayer votre propre plugin
 
-Un administrateur peut aussi envoyer un plugin sous forme de fichier, sans catalogue :
+Depuis la version 0.9.0, un administrateur peut aussi envoyer un plugin sous forme de fichier, sans catalogue :
 
 1. Écrivez-le à partir du [modèle](https://github.com/soaig-org/soaig-plugin-template), puis lancez `tools/pack.sh`. La commande fabrique
    une archive `.tar.gz` avec un seul dossier, qui porte le nom du plugin.

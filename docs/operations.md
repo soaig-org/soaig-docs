@@ -232,6 +232,19 @@ and announces nothing. A development version or a pre-release does not look for 
 4. Use the new plugins and settings once every gateway runs the new version. An older gateway refuses a configuration
    that contains them, and keeps the previous one.
 
+!!! warning "From 0.8.0 to 0.9.0"
+    - Wait until every gateway runs 0.9.0 before you use `oidc`, `siem`, `semantic-cache`, or the new options of `http-log` and `pricing`.
+      An older gateway counts the calls but not the tokens, and does not stop a user over their own budget.
+    - Before you use [your own plugin](marketplace.md#try-your-own-plugin), add `uploaded` to the `SOAIG_PLUGINS` of the gateways that serve
+      it. Without it, a gateway refuses the whole configuration of its routes and keeps the previous one.
+    - If you installed `pricing`, `token-budget` or `llm-proxy` from the [marketplace](marketplace.md), update them once the gateways run
+      0.9.0 and the marketplace has their new versions. An installed plugin replaces the one of the image, even when it is older.
+    - Save the folder of the control plane with its database: it holds the keys of the installation. If it is empty while the database was
+      already used, the control plane does not start.
+    - Keep the port 8005 on your private network. When the control plane holds `ca.key`, a client without a certificate can open a
+      connection there. It can only ask to join, with a token.
+    - To go back to 0.8.0, restore the database that you saved before the update.
+
 !!! warning "From 0.7.0 to 0.8.0"
     - Run [`soaigctl certs`](deployment.md#with-files-instead-of-tokens) again for the control plane, with the same options as before, then copy
       its folder and restart it. This adds `ca.key`, which renews the certificates of the gateways, and `encryption.key`, which protects the
