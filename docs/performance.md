@@ -39,6 +39,30 @@ In the same rounds, with the two versions in turn first:
 These gaps are within the variation between two rounds: the test shows no difference. Under this load, a gateway in 0.5.0 takes a few
 megabytes more: 37 to 43 MB instead of 33 to 38 MB with one CPU, 80 to 87 MB instead of 75 to 81 MB with four.
 
+### Version 0.9.0 next to 0.8.0
+
+The two versions in the same rounds, on the same machine. Requests per second:
+
+| Case | 0.8.0, 1 CPU | 0.9.0, 1 CPU | 0.8.0, 4 CPUs | 0.9.0, 4 CPUs |
+| --- | --- | --- | --- | --- |
+| Tiny answer, over HTTP | 60,725 | 59,316 (-2%) | 136,750 | 135,745 (-1%) |
+| Access log on | 53,089 | 53,529 (+1%) | 119,104 | 117,556 (-1%) |
+| HTTPS, connections kept | 57,656 | 55,518 (-4%) | 127,083 | 125,332 (-1%) |
+| Quota | 52,883 | 53,771 (+2%) | 123,766 | 124,272 (0%) |
+| Quota and API key | 50,607 | 51,019 (+1%) | 119,652 | 118,743 (-1%) |
+| `jwt`, the same token each time | 43,156 | 42,650 (-1%) | 111,854 | 112,031 (0%) |
+| `pricing` with a budget | 54,632 | 54,260 (-1%) | 127,663 | 127,707 (0%) |
+| `waf`, `GET` | 13,838 | 13,521 (-2%) | 50,218 | 49,809 (-1%) |
+| `waf`, `POST` with 10 objects | 3,221 | 3,072 (-5%) | 12,007 | 11,480 (-4%) |
+| Answers of 1 MB | 2,340 | 2,312 (-1%) | 10,716 | 10,530 (-2%) |
+
+**The WAF inspects about 4% fewer JSON requests.** The rules and the engine are the same: the cause is the new version of the compiler, Rust
+1.99. The same code compiled with Rust 1.97 gives the throughput of 0.8.0 again. The rest stays within the usual variation between two
+rounds: measured again in 7 rounds, HTTPS on one CPU is 1% lower.
+
+Median of 3 rounds of 10 seconds, on December 27, 2026, with images built on the Mac for arm64. No error. The access log is off, except on its
+line. The new plugins and amd64 are not measured.
+
 ### Version 0.8.0 is as fast as 0.7.0
 
 The two versions in the same rounds, on the same machine. Requests per second:
@@ -271,6 +295,7 @@ requests in 10 minutes, without an error.
 | Private memory of the workers | 62 MB early in the test, 63 MB at the end |
 
 The same test with 0.7.0, then with 0.8.0, gave 32,618 and 33,600 requests per second and no error, with 63 MB from the start to the end.
+With 0.9.0, it gave 32,727 requests per second and no error, with 64 MB early in the test and 65 MB at the end.
 
 The memory was stable. Ten minutes are too short to rule out a slow leak. Longer tests will follow.
 
