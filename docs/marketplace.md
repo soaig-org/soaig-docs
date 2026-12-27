@@ -42,6 +42,37 @@ longer exist is kept while a configuration or the list of a workspace names it.
 A gateway [without control plane](deployment.md#without-control-plane) uses `soaigctl plugin install`, in an image made from ours or in a
 volume.
 
+## Try your own plugin
+
+An administrator can also send a plugin as a file, without a catalog:
+
+1. Write it from the [template](https://github.com/soaig-org/soaig-plugin-template), then run `tools/pack.sh`. It makes a `.tar.gz` archive
+   with one folder, which has the name of the plugin.
+2. On the gateways that try it, add `uploaded` to `SOAIG_PLUGINS`: `bundled,installed,uploaded`. The other gateways refuse it.
+3. On the page **Marketplace** of the portal, click **Send a plugin**. Choose the file, then the workspaces that may use it. The window says
+   which gateways accept it.
+
+After a change, click **Replace** and send the new file, even with the same version. The gateways load it without a restart. The same works
+with the [Admin API](admin-api.md):
+
+```bash
+curl -X POST "http://localhost:8001/v1/installed-plugins?workspace=staging" \
+  -H "Authorization: Bearer $SOAIG_ADMIN_TOKEN" -H "Content-Type: application/gzip" \
+  --data-binary @translator-0.1.0.tar.gz
+```
+
+- **A warning icon follows this plugin** everywhere in the portal, because nobody certified it. The audit log keeps who sent which file.
+- **It needs a name of its own**, not the one of an official or installed plugin.
+- **It is written in Lua only**: an archive with a program is refused.
+
+!!! warning "Nobody checked this code"
+    It sees all the traffic of the gateway, and a plugin that never ends blocks the whole gateway, with all its workspaces. Try it on a
+    [cluster](deployment.md#separate-the-projects) of its own. On a gateway with `uploaded`, whoever takes the control
+    plane can run code: do not add it where nobody tries plugins.
+
+    A gateway that refuses the plugin keeps its previous configuration as long as one of its routes uses it. Remove the plugin from the
+    routes before you take `uploaded` away.
+
 ## Use another catalog
 
 | Setting | What it does |
