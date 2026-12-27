@@ -16,8 +16,7 @@ source code, on December 24, 2026, and the [sources](#sources) are at the end. S
 
 - **Soaig includes the administration**: portal, users with roles, single sign-on and audit log are in the free version, next to a
   WAF, an LLM gateway and MCP. In the four API gateways below, the roles and the single sign-on of the interface are paid or missing.
-- **Apache APISIX is the closest** for the features of the gateway itself. It has more plugins than Soaig, OpenID Connect for your
-  APIs included.
+- **Apache APISIX is the closest** for the features of the gateway itself. It has more plugins than Soaig.
 - **Soaig is young.** It will not be ready for production before [version 1.0](roadmap.md). The others are used in production today.
 
 ## API gateways
@@ -53,7 +52,7 @@ Kong still corrects its version 3.9, but the versions from 3.10 only exist in it
 | --- | --- | --- | --- | --- | --- |
 | API keys | Yes | Yes | Yes | Paid | Yes |
 | JWT | Yes | Yes | Yes | Paid | Yes |
-| OpenID Connect for your APIs | No, planned | Paid | Yes | Paid | Yes, deprecated in favor of JWT |
+| OpenID Connect for your APIs | Yes | Paid | Yes | Paid | Yes, deprecated in favor of JWT |
 | Rate limiting shared between gateways | Yes | Yes | Yes | Yes | Yes |
 | WAF with the rules of OWASP | Yes | No | Yes | Paid | No |
 | Response cache | Yes | Yes | Yes | Paid | Yes |

@@ -34,6 +34,7 @@ Disponible ne veut pas dire prêt pour la production : Soaig ne le sera pas avan
 | --- | --- | --- |
 | Clés d'API | Plusieurs clés par consumer, avec une date d'expiration. Seul leur hash est gardé | Disponible |
 | JWT | Jetons vérifiés avec les clés publiques de leur émetteur | Disponible |
+| OpenID Connect | [Jetons vérifiés et personnes connectées](plugins/access.md#oidc) avec votre fournisseur, à partir de sa seule adresse | Disponible |
 | Restriction d'IP | Adresses autorisées ou refusées | Disponible |
 | Pays | Clients [autorisés ou refusés selon leur pays](plugins/security.md#geoip), sans appeler un autre service | Disponible |
 | Pare-feu applicatif (WAF) | Attaques [détectées, puis bloquées](waf.md), avec les règles de l'OWASP et [les vôtres](plugins/security.md#combiner-plusieurs-conditions) | Disponible |
@@ -55,7 +56,6 @@ Disponible ne veut pas dire prêt pour la production : Soaig ne le sera pas avan
 | Libre-service | Les personnes des domaines e-mail que vous choisissez [créent leur compte et leur workspace](admin-api.md#laisser-chacun-creer-son-compte). Fermé par défaut | Disponible |
 | Hôtes réservés | Un administrateur [choisit les hôtes d'un workspace](admin-api.md#reserver-des-hotes-a-un-workspace), fermés aux autres | Disponible |
 | Authentification unique | Le portail s'ouvre avec [les comptes de votre entreprise](admin-api.md#authentification-unique), en OpenID Connect, avec des rôles par groupe | Disponible |
-| OpenID Connect pour vos API | Un autre [plugin](plugins.md) | Prévu |
 | Validation des requêtes | Un autre [plugin](plugins.md) | v1.0 |
 
 ## Observabilité
