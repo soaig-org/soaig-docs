@@ -25,7 +25,7 @@ L'Admin API et le portail parlent HTTP sans chiffrement : [placez un proxy TLS d
 
 ### Des certificats qui se renouvellent tout seuls
 
-- **Entre les gateways et le control plane**, chaque certificat est [renouvelé à la moitié de sa vie](deployment.md#1-creer-les-certificats),
+- **Entre les gateways et le control plane**, chaque certificat est [renouvelé à la moitié de sa vie](deployment.md#avec-des-fichiers-plutot-que-des-jetons),
   sans redémarrage.
 - **Pour vos clients**, Soaig peut obtenir les certificats auprès de [Let's Encrypt](admin-api.md#lets-encrypt) et les renouveler à temps.
 - **Avant qu'un certificat expire**, la [surveillance](monitoring.md) vous prévient.
@@ -80,7 +80,8 @@ chiffrements](operations.md#versions-et-chiffrements-tls).
 ## Chacun à sa place
 
 - **Des rôles** : chacun lit ou change seulement [ses workspaces](admin-api.md). Un droit retiré l'est tout de suite.
-- **Vos comptes** : on peut se connecter avec [OpenID Connect](admin-api.md#authentification-unique).
+- **Vos comptes** : on peut se connecter avec [OpenID Connect](admin-api.md#authentification-unique), ou avec un mot de passe et
+  [un second facteur](admin-api.md#double-authentification).
 - **Journal d'audit** : chaque changement de configuration est gardé avec son auteur. L'API ne peut ni le modifier ni l'effacer.
 
 ## Les attaques s'arrêtent à la porte

@@ -77,6 +77,34 @@ belongs to one account only. The audit log tells that these details changed, wit
 
 A script uses a token with a name and an end date, which has the rights of its user.
 
+### Two-factor authentication
+
+An administrator can require a second factor after the password, for everyone at once. You choose what is accepted, in
+**Users** in the portal or with the API:
+
+```bash
+curl -X PUT http://localhost:8001/v1/second-factor \
+  -H "Authorization: Bearer $SOAIG_ADMIN_TOKEN" \
+  -d '{"methods": ["app", "email"]}'
+```
+
+| Method | What the person gives | What the control plane needs |
+| --- | --- | --- |
+| `app` | The code of an application such as Google Authenticator or Microsoft Authenticator | The file `encryption.key` in `SOAIG_TLS_DIR`, which `soaigctl certs` creates |
+| `email` | A code that they receive by email | [`SOAIG_SMTP_SERVER`](settings.md#monitoring-and-email), and an address for each user |
+
+With `app` alone, each person adds the application the next time that they sign in. With both, they receive a code by email,
+unless they add an application on the page of their account. An empty list goes back to the password alone.
+
+- **Requiring another method closes the sessions of the other users.** Tell them first.
+- **A lost phone**: one of the ten recovery codes replaces it. Without them, an administrator removes the application on the
+  page of the user, or with `DELETE /v1/users/{name}/authenticator`.
+- **Wrong codes**: after five, the account waits before the next one, up to an hour.
+
+!!! warning "What it does not cover"
+    The tokens, `SOAIG_ADMIN_TOKEN` included, open the Admin API without a second factor. The accounts of an identity
+    provider do not change either: require the second factor there.
+
 ### Single sign-on
 
 People can also open the portal with the account of their company, through its OpenID Connect provider:
@@ -193,7 +221,7 @@ jq -n --rawfile certificate shop.crt --rawfile private_key shop.key '$ARGS.named
 
 !!! warning "Protect the private keys"
     The database holds them encrypted with `encryption.key`, a file of the folder `SOAIG_TLS_DIR` of the control plane. An older
-    installation creates it when you run [`soaigctl certs`](deployment.md#1-create-the-certificates) again with the same options.
+    installation creates it when you run [`soaigctl certs`](deployment.md#with-files-instead-of-tokens) again with the same options.
     Keep a copy of it: without this file, you add your certificates again.
 
     The Admin API refuses a private key that comes in clear from another machine. Put it behind a proxy with HTTPS that sends
@@ -263,7 +291,7 @@ its problems. An accepted one publishes a new version, which the gateways apply 
 | `GET /v1/clusters` | The [clusters of gateways](deployment.md#separate-the-projects) and their workspaces |
 | `GET /v1/activity` | Which services answer, and which consumers use them |
 | `GET /v1/token-budgets` | What each consumer used of its [budget of LLM tokens](ai-gateway.md#follow-the-budget-of-each-consumer) |
-| `GET /v1/costs` | What the [calls that have a price](plugins/traffic.md#pricing) cost each month, in JSON or in CSV |
+| `GET /v1/costs` | What the [calls and the tokens that have a price](plugins/traffic.md#pricing) cost each month, in JSON or in CSV |
 | `GET /v1/findings` | What the [firewall](waf.md) found in the last day |
 | `GET /v1/bans` | The addresses that the plugin [`ban`](plugins/security.md#ban) refuses |
 | `GET /v1/problems` | The [problems](monitoring.md) that the monitoring found |
@@ -273,5 +301,6 @@ its problems. An accepted one publishes a new version, which the gateways apply 
 | `GET /v1/snapshot` | The version of the active configuration |
 | `GET /v1/plugins` | The available plugins and the schema of their configuration |
 | `GET /v1/marketplace`, `GET /v1/installed-plugins` | The plugins of the [marketplace](marketplace.md), and the ones that are installed |
+| `POST /v1/installed-plugins` | Sends [your own plugin](marketplace.md#try-your-own-plugin). `PUT /v1/installed-plugins/{name}/workspaces` chooses who may use it |
 | `GET /metrics` | The [metrics of the control plane](integrations.md#know-which-gateways-are-late), for Prometheus |
 | `GET /healthz`, `GET /readyz` | Whether the process runs, whether the database answers |

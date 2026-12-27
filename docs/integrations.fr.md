@@ -65,6 +65,7 @@ La même adresse donne celles-ci quand elles ont quelque chose à dire. La plupa
 | `soaig_llm_tokens_total` | Les tokens, par modèle et par type, avec le plugin `prometheus` |
 | `soaig_llm_first_chunk_seconds` | Le temps avant le premier morceau d'un flux de modèle, avec le plugin `prometheus` |
 | `soaig_llm_cache_requests_total` | Les appels à un modèle auxquels [`llm-cache`](plugins/ai.md#llm-cache) pouvait répondre, par résultat |
+| `soaig_semantic_cache_requests_total`, `soaig_semantic_cache_tokens_total` | Les questions auxquelles [`semantic-cache`](plugins/ai.md#semantic-cache) pouvait répondre, par résultat, et les tokens de ses deux modèles |
 | `soaig_mcp_tool_calls_total` | Les appels d'[outils MCP](plugins/ai.md#mcp), par résultat |
 | `soaig_cache_requests_total` | Les requêtes auxquelles [`response-cache`](plugins/traffic.md#response-cache) pouvait répondre, par résultat |
 | `soaig_waf_requests_total`, `soaig_waf_duration_seconds` | Ce que le [pare-feu](plugins/security.md#waf) a trouvé, et le temps qu'il a pris |
@@ -143,8 +144,16 @@ plugins:
     plugin: http-log
     config:
       url: https://logs.example.com/soaig
-      headers: { Authorization: Bearer my-token }
+      secret: logs
 ```
+
+`secret` est le nom du fichier qui contient le token, dans le dossier du workspace sous `SOAIG_SECRETS_DIR`. Deux produits ont leur
+propre guide : [Splunk](splunk.md) et [Datadog](datadog.md).
+
+## Événements de sécurité : votre SIEM
+
+Envoyez les attaques, les accès refusés, les connexions et les changements au produit de votre équipe sécurité :
+[Événements de sécurité pour un SOC](siem.md).
 
 ## Échanges complets : Fluent Bit
 
@@ -190,8 +199,8 @@ plugins:
 ```
 
 Le fournisseur doit publier ses clés sous forme de JSON Web Key Set, comme le font les fournisseurs OpenID Connect.
-Copiez les deux adresses depuis sa documentation. La connexion depuis un navigateur ne fait pas partie de ce plugin :
-les [applications IA](connect-ai-apps.md) la font elles-mêmes avec votre fournisseur.
+Copiez les deux adresses depuis sa documentation. Pour connecter les personnes depuis un navigateur, prenez le plugin
+[`oidc`](plugins/access.md#oidc). Les [applications IA](connect-ai-apps.md) le font elles-mêmes avec votre fournisseur.
 
 ## Quotas partagés : Redis ou Valkey
 

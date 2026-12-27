@@ -62,6 +62,7 @@ The same address gives these ones when they have something to say. Most of them 
 | `soaig_llm_tokens_total` | Tokens, by model and kind, with the plugin `prometheus` |
 | `soaig_llm_first_chunk_seconds` | Time before the first part of a stream of a model, with the plugin `prometheus` |
 | `soaig_llm_cache_requests_total` | Calls to a model that [`llm-cache`](plugins/ai.md#llm-cache) could answer, by result |
+| `soaig_semantic_cache_requests_total`, `soaig_semantic_cache_tokens_total` | Questions that [`semantic-cache`](plugins/ai.md#semantic-cache) could answer, by result, and the tokens of its two models |
 | `soaig_mcp_tool_calls_total` | Calls of [MCP tools](plugins/ai.md#mcp), by result |
 | `soaig_cache_requests_total` | Requests that [`response-cache`](plugins/traffic.md#response-cache) could answer, by result |
 | `soaig_waf_requests_total`, `soaig_waf_duration_seconds` | What the [firewall](plugins/security.md#waf) found, and the time that it took |
@@ -139,8 +140,16 @@ plugins:
     plugin: http-log
     config:
       url: https://logs.example.com/soaig
-      headers: { Authorization: Bearer my-token }
+      secret: logs
 ```
+
+`secret` is the name of the file that holds the token, in the folder of the workspace under `SOAIG_SECRETS_DIR`. Two products have
+their own guide: [Splunk](splunk.md) and [Datadog](datadog.md).
+
+## Security events: your SIEM
+
+Send the attacks, the refused accesses, the sign-ins and the changes to the product of your security team:
+[Security events for a SOC](siem.md).
 
 ## Whole exchanges: Fluent Bit
 
@@ -186,7 +195,7 @@ plugins:
 ```
 
 The provider must publish its keys as a JSON Web Key Set, as OpenID Connect providers do. Copy both addresses from its
-documentation. Signing in with a browser is not part of this plugin:
+documentation. To sign people in with a browser, use the plugin [`oidc`](plugins/access.md#oidc).
 [AI applications](connect-ai-apps.md) do it by themselves with your provider.
 
 ## Shared quotas: Redis or Valkey

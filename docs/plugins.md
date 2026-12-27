@@ -10,7 +10,7 @@ the others do not run: this is how Soaig [stays light](architecture.md#small-on-
 
 <!-- diagram: request -->
 
-Twenty-nine come with version 0.8.0. They are all in the image of the gateway: choose one to read what it does, an example and
+Thirty-two come with version 0.9.0. They are all in the image of the gateway: choose one to read what it does, an example and
 all its settings.
 
 ## Access
@@ -55,7 +55,6 @@ Each plugin is under the Apache 2.0 license. Some use parts of other projects: s
 
 | Plugin | Planned for |
 | --- | --- |
-| OpenID Connect | Planned |
 | mTLS, request validation, traffic split | v1.0 |
 | [MCP proxy, your own MCP Apps](ai-gateway.md) | Planned |
 
@@ -77,7 +76,8 @@ A plugin is a folder with three files. Start from
 | `schema.json` | The JSON Schema of its settings, checked by the Admin API and the command line |
 | `plugin.yaml` | Name, version, `author` (optional, shown in the portal), phases, priority, where it can be bound, `protocols` (`http` alone by default, add `grpc` if it needs no body), supported Soaig versions |
 
-Put it in `/etc/soaig/plugins/<name>` and allow it on the gateway with `SOAIG_PLUGINS=bundled,installed,<name>`: `bundled` for
+To try it, [send it from the portal](marketplace.md#try-your-own-plugin). To put it on the machines instead,
+put it in `/etc/soaig/plugins/<name>` and allow it on the gateway with `SOAIG_PLUGINS=bundled,installed,<name>`: `bundled` for
 the plugins of the image, `installed` for the ones of the [marketplace](marketplace.md). Give the
 control plane a folder with the same plugins in `SOAIG_PLUGINS_DIR`: it checks their settings.
 

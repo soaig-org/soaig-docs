@@ -39,6 +39,30 @@ Dans les mêmes tours, chaque version passant en premier à son tour :
 Ces écarts restent dans la variation d'un tour à l'autre : le test ne montre pas de différence. Sous cette charge, une gateway en 0.5.0
 prend quelques mégaoctets de plus : 37 à 43 Mo au lieu de 33 à 38 Mo avec un CPU, 80 à 87 Mo au lieu de 75 à 81 Mo avec quatre.
 
+### La version 0.9.0 face à la 0.8.0
+
+Les deux versions dans les mêmes tours, sur la même machine. En requêtes par seconde :
+
+| Cas | 0.8.0, 1 CPU | 0.9.0, 1 CPU | 0.8.0, 4 CPU | 0.9.0, 4 CPU |
+| --- | --- | --- | --- | --- |
+| Réponse minuscule, en HTTP | 60 725 | 59 316 (-2 %) | 136 750 | 135 745 (-1 %) |
+| Journal d'accès actif | 53 089 | 53 529 (+1 %) | 119 104 | 117 556 (-1 %) |
+| HTTPS, connexions gardées | 57 656 | 55 518 (-4 %) | 127 083 | 125 332 (-1 %) |
+| Quota | 52 883 | 53 771 (+2 %) | 123 766 | 124 272 (0 %) |
+| Quota et clé d'API | 50 607 | 51 019 (+1 %) | 119 652 | 118 743 (-1 %) |
+| `jwt`, toujours le même jeton | 43 156 | 42 650 (-1 %) | 111 854 | 112 031 (0 %) |
+| `pricing` avec un budget | 54 632 | 54 260 (-1 %) | 127 663 | 127 707 (0 %) |
+| `waf`, `GET` | 13 838 | 13 521 (-2 %) | 50 218 | 49 809 (-1 %) |
+| `waf`, `POST` de 10 objets | 3 221 | 3 072 (-5 %) | 12 007 | 11 480 (-4 %) |
+| Réponses de 1 Mo | 2 340 | 2 312 (-1 %) | 10 716 | 10 530 (-2 %) |
+
+**Le WAF inspecte environ 4 % de requêtes JSON en moins.** Les règles et le moteur sont les mêmes : la cause est la nouvelle version du
+compilateur, Rust 1.99. Le même code compilé avec Rust 1.97 retrouve le débit de la 0.8.0. Le reste ne dépasse pas la variation habituelle d'un
+tour à l'autre : mesuré de nouveau en 7 tours, le HTTPS sur un CPU est 1 % plus bas.
+
+Médiane de 3 tours de 10 secondes, le 27 décembre 2026, avec des images construites sur le Mac pour arm64. Aucune erreur. Le journal d'accès est
+coupé, sauf sur sa ligne. Les nouveaux plugins et amd64 ne sont pas mesurés.
+
 ### La version 0.8.0 est aussi rapide que la 0.7.0
 
 Les deux versions dans les mêmes tours, sur la même machine. En requêtes par seconde :
@@ -274,6 +298,7 @@ a servi 20 millions de requêtes en 10 minutes, sans erreur.
 | Mémoire privée des workers | 62 Mo en début de test, 63 Mo à la fin |
 
 Le même test avec la 0.7.0, puis avec la 0.8.0, a donné 32 618 puis 33 600 requêtes par seconde et aucune erreur, avec 63 Mo du début à la fin.
+Avec la 0.9.0, il a donné 32 727 requêtes par seconde et aucune erreur, avec 64 Mo en début de test et 65 Mo à la fin.
 
 La mémoire est restée stable. Dix minutes, c'est trop court pour exclure une fuite lente. Des tests plus longs suivront.
 

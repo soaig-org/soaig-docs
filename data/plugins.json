@@ -1,5 +1,5 @@
 {
-  "version": "0.8.0",
+  "version": "0.9.0",
   "plugins": {
     "correlation-id": {
       "category": "observability",
@@ -663,6 +663,200 @@
           "description": {
             "en": "Remove the token before calling the upstream.",
             "fr": "Retire le jeton avant d'appeler l'upstream."
+          }
+        }
+      ]
+    },
+    "oidc": {
+      "category": "authentication",
+      "priority": 1005,
+      "scopes": [
+        "global",
+        "service",
+        "route"
+      ],
+      "protocols": [
+        "http",
+        "grpc"
+      ],
+      "summary": {
+        "en": "Protects APIs and web applications with an OpenID Connect provider, from its address alone.",
+        "fr": "Protège les API et les applications web avec un fournisseur OpenID Connect, à partir de sa seule adresse."
+      },
+      "logo": {
+        "tint": "M8 10.5a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7zM2 20c.5-3.6 2.7-5.5 6-5.5s5.5 1.9 6 5.5z",
+        "line": "M14 4h6v16h-3M12.5 11H17M15 8.5l2.5 2.5-2.5 2.5"
+      },
+      "settings": [
+        {
+          "name": "issuer",
+          "required": true,
+          "type": "string",
+          "description": {
+            "en": "Address of the provider, exactly as it writes it, such as `https://id.example.com/realms/main`. The gateway reads its settings there.",
+            "fr": "Adresse du fournisseur, exactement comme il l'écrit, par exemple `https://id.example.com/realms/main`. La gateway y lit ses paramètres."
+          }
+        },
+        {
+          "name": "audiences",
+          "required": false,
+          "type": "array",
+          "description": {
+            "en": "Accept the requests that hold a token of the provider, when it was issued for one of these values, its `aud` claim.",
+            "fr": "Accepte les requêtes qui portent un jeton du fournisseur, quand il a été émis pour l'une de ces valeurs, son claim `aud`."
+          }
+        },
+        {
+          "name": "redirect_uri",
+          "required": false,
+          "type": "string",
+          "description": {
+            "en": "Sign people in. Public address where the provider sends them back, under a path of the route that the application does not use, such as `https://app.example.com/oidc/callback`. Register the same address at the provider.",
+            "fr": "Connecte les personnes. Adresse publique où le fournisseur les renvoie, sous un chemin de la route que l'application n'utilise pas, comme `https://app.example.com/oidc/callback`. Enregistrez la même adresse chez le fournisseur."
+          }
+        },
+        {
+          "name": "client_id",
+          "required": false,
+          "type": "string",
+          "description": {
+            "en": "Identifier of the gateway at the provider. Required by `redirect_uri` and by `introspection`.",
+            "fr": "Identifiant de la gateway chez le fournisseur. Obligatoire avec `redirect_uri` et avec `introspection`."
+          }
+        },
+        {
+          "name": "secret",
+          "required": false,
+          "type": "string",
+          "description": {
+            "en": "Name of the secret that holds the password of `client_id`, a file in `SOAIG_SECRETS_DIR`. It also encrypts the sessions: a new password closes them.",
+            "fr": "Nom du secret qui contient le mot de passe de `client_id`, un fichier de `SOAIG_SECRETS_DIR`. Il chiffre aussi les sessions : un nouveau mot de passe les ferme."
+          }
+        },
+        {
+          "name": "introspection",
+          "required": false,
+          "type": "boolean",
+          "default": false,
+          "description": {
+            "en": "Ask the provider about the tokens that the gateway cannot read. The answer is kept for a minute.",
+            "fr": "Interroge le fournisseur sur les jetons que la gateway ne sait pas lire. La réponse est gardée une minute."
+          }
+        },
+        {
+          "name": "scopes",
+          "required": false,
+          "type": "array",
+          "default": [
+            "profile",
+            "email"
+          ],
+          "description": {
+            "en": "What the gateway asks the provider for when it signs people in, beside `openid`.",
+            "fr": "Ce que la gateway demande au fournisseur quand elle connecte une personne, en plus de `openid`."
+          }
+        },
+        {
+          "name": "session_ttl",
+          "required": false,
+          "type": "integer",
+          "minimum": 60,
+          "maximum": 604800,
+          "default": 28800,
+          "description": {
+            "en": "Seconds before a person goes through the provider again. Someone who leaves the company keeps an open session until then.",
+            "fr": "Secondes avant qu'une personne repasse par le fournisseur. Quelqu'un qui quitte l'entreprise garde une session ouverte jusque-là."
+          }
+        },
+        {
+          "name": "logout_path",
+          "required": false,
+          "type": "string",
+          "description": {
+            "en": "Path that signs people out, such as `/oidc/logout`, under a path of the route.",
+            "fr": "Chemin qui déconnecte les personnes, comme `/oidc/logout`, sous un chemin de la route."
+          }
+        },
+        {
+          "name": "required_claims",
+          "required": false,
+          "type": "map",
+          "description": {
+            "en": "Only accept the people and the applications whose claims hold one of these values, such as `groups`: `finance`. All the claims listed here are needed. A dot leads into a claim: `realm_access.roles`.",
+            "fr": "N'accepte que les personnes et les applications dont les claims contiennent l'une de ces valeurs, comme `groups` : `finance`. Tous les claims listés ici sont nécessaires. Un point entre dans un claim : `realm_access.roles`."
+          }
+        },
+        {
+          "name": "claim_headers",
+          "required": false,
+          "type": "map",
+          "description": {
+            "en": "Claims that the service receives, by name of header, such as `X-User-Email`: `email`. The gateway removes these headers from what the client sends.",
+            "fr": "Claims que le service reçoit, par nom d'en-tête, comme `X-User-Email` : `email`. La gateway retire ces en-têtes de ce que le client envoie."
+          }
+        },
+        {
+          "name": "consumer_claim",
+          "required": false,
+          "type": "string",
+          "default": "sub",
+          "description": {
+            "en": "Claim compared with the `custom_id` of the consumers.",
+            "fr": "Claim comparé au `custom_id` des consumers."
+          }
+        },
+        {
+          "name": "consumer_required",
+          "required": false,
+          "type": "boolean",
+          "default": true,
+          "description": {
+            "en": "Refuse those who match no consumer.",
+            "fr": "Refuse ceux qui ne correspondent à aucun consumer."
+          }
+        },
+        {
+          "name": "algorithms",
+          "required": false,
+          "type": "array",
+          "values": [
+            "RS256",
+            "RS384",
+            "RS512",
+            "PS256",
+            "ES256",
+            "ES384",
+            "EdDSA"
+          ],
+          "default": [
+            "RS256",
+            "ES256"
+          ],
+          "description": {
+            "en": "Accepted signatures. Shared secrets are not supported.",
+            "fr": "Signatures acceptées. Les secrets partagés ne sont pas pris en charge."
+          }
+        },
+        {
+          "name": "leeway",
+          "required": false,
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 300,
+          "default": 10,
+          "description": {
+            "en": "Seconds of clock difference to accept.",
+            "fr": "Écart d'horloge accepté, en secondes."
+          }
+        },
+        {
+          "name": "hide_credentials",
+          "required": false,
+          "type": "boolean",
+          "default": false,
+          "description": {
+            "en": "Remove the token before calling the upstream. The cookie of a session never goes there.",
+            "fr": "Retire le jeton avant d'appeler l'upstream. Le cookie d'une session n'y va jamais."
           }
         }
       ]
@@ -1838,6 +2032,201 @@
         }
       ]
     },
+    "semantic-cache": {
+      "category": "AI",
+      "priority": 764,
+      "scopes": [
+        "service",
+        "route",
+        "consumer"
+      ],
+      "protocols": [
+        "http"
+      ],
+      "summary": {
+        "en": "Gives again the final answer of an agent when the same question comes back in other words.",
+        "fr": "Redonne la réponse finale d'un agent quand la même question revient avec d'autres mots."
+      },
+      "logo": {
+        "tint": "M3 5h18v11h-8l-4 4v-4H3z",
+        "line": "M7.5 9.2c1.5-1.6 3-1.6 4.5 0s3 1.6 4.5 0M7.5 12.7c1.5-1.6 3-1.6 4.5 0s3 1.6 4.5 0"
+      },
+      "settings": [
+        {
+          "name": "mode",
+          "required": false,
+          "type": "string",
+          "values": [
+            "observe",
+            "serve"
+          ],
+          "default": "observe",
+          "description": {
+            "en": "`observe` looks for the answers and serves none: the logs and the metrics tell what it would have given. `serve` gives them.",
+            "fr": "`observe` cherche les réponses sans les donner : les logs et les métriques disent ce qu'il aurait donné. `serve` les donne."
+          }
+        },
+        {
+          "name": "ttl",
+          "required": true,
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 604800,
+          "description": {
+            "en": "Seconds to keep an answer, up to a week.",
+            "fr": "Secondes pendant lesquelles garder une réponse, une semaine au plus."
+          }
+        },
+        {
+          "name": "embeddings",
+          "required": true,
+          "type": "object",
+          "description": {
+            "en": "Model that turns the questions into vectors, to find the close ones.",
+            "fr": "Modèle qui transforme les questions en vecteurs, pour trouver celles qui sont proches."
+          }
+        },
+        {
+          "name": "embeddings.provider",
+          "required": true,
+          "type": "string",
+          "description": {
+            "en": "`openai`, `mistral`, `gemini` or `ollama`, whose address Soaig knows, or a service of the workspace that speaks the format of OpenAI.",
+            "fr": "`openai`, `mistral`, `gemini` ou `ollama`, dont Soaig connaît l'adresse, ou un service du workspace qui parle le format d'OpenAI."
+          }
+        },
+        {
+          "name": "embeddings.model",
+          "required": true,
+          "type": "string",
+          "description": {
+            "en": "Name of the model, as the provider knows it.",
+            "fr": "Nom du modèle, tel que le fournisseur le connaît."
+          }
+        },
+        {
+          "name": "embeddings.secret",
+          "required": false,
+          "type": "string",
+          "description": {
+            "en": "Name of the file that holds the key of the provider, in the folder of the workspace in `SOAIG_SECRETS_DIR`. Without it, the name of the provider. Ollama and your own services then have no key.",
+            "fr": "Nom du fichier qui contient la clé du fournisseur, dans le dossier du workspace sous `SOAIG_SECRETS_DIR`. Par défaut, le nom du fournisseur. Ollama et vos propres services n'ont alors pas de clé."
+          }
+        },
+        {
+          "name": "judge",
+          "required": true,
+          "type": "object",
+          "description": {
+            "en": "Small model that says whether two close questions want the same answer. Without its yes, the call goes on.",
+            "fr": "Petit modèle qui dit si deux questions proches attendent la même réponse. Sans son oui, l'appel continue."
+          }
+        },
+        {
+          "name": "judge.provider",
+          "required": true,
+          "type": "string",
+          "description": {
+            "en": "`openai`, `mistral`, `gemini` or `ollama`, whose address Soaig knows, or a service of the workspace that speaks the format of OpenAI.",
+            "fr": "`openai`, `mistral`, `gemini` ou `ollama`, dont Soaig connaît l'adresse, ou un service du workspace qui parle le format d'OpenAI."
+          }
+        },
+        {
+          "name": "judge.model",
+          "required": true,
+          "type": "string",
+          "description": {
+            "en": "Name of the model, as the provider knows it.",
+            "fr": "Nom du modèle, tel que le fournisseur le connaît."
+          }
+        },
+        {
+          "name": "judge.secret",
+          "required": false,
+          "type": "string",
+          "description": {
+            "en": "Name of the file that holds the key of the provider, in the folder of the workspace in `SOAIG_SECRETS_DIR`. Without it, the name of the provider. Ollama and your own services then have no key.",
+            "fr": "Nom du fichier qui contient la clé du fournisseur, dans le dossier du workspace sous `SOAIG_SECRETS_DIR`. Par défaut, le nom du fournisseur. Ollama et vos propres services n'ont alors pas de clé."
+          }
+        },
+        {
+          "name": "similarity",
+          "required": false,
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1,
+          "default": 0.8,
+          "description": {
+            "en": "How close two questions must be before `judge` compares them, from 0 to 1. The right value depends on the model of `embeddings`.",
+            "fr": "Ressemblance à partir de laquelle `judge` compare deux questions, de 0 à 1. La bonne valeur dépend du modèle d'`embeddings`."
+          }
+        },
+        {
+          "name": "tools",
+          "required": false,
+          "type": "array",
+          "description": {
+            "en": "Tools whose result is the same for everyone and changes nothing, such as a search in a documentation. The answer of an agent that called another tool is not kept.",
+            "fr": "Outils dont le résultat est le même pour tous et qui ne changent rien, comme une recherche dans une documentation. La réponse d'un agent qui a appelé un autre outil n'est pas gardée."
+          }
+        },
+        {
+          "name": "per_client",
+          "required": false,
+          "type": "boolean",
+          "default": true,
+          "description": {
+            "en": "Keep the answers of each client apart: by consumer, else by the token that `jwt` accepted, else by IP address. Turn it off to share them between everyone.",
+            "fr": "Sépare les réponses de chaque client : par consumer, sinon par le token que `jwt` a accepté, sinon par adresse IP. Désactivez pour les partager entre tous."
+          }
+        },
+        {
+          "name": "timeout",
+          "required": false,
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 30000,
+          "default": 2000,
+          "description": {
+            "en": "Milliseconds that `embeddings` and `judge` each have to answer. Past it, the call goes on without the cache.",
+            "fr": "Millisecondes laissées à `embeddings` et à `judge`, chacun, pour répondre. Au-delà, l'appel continue sans le cache."
+          }
+        },
+        {
+          "name": "max_bytes",
+          "required": false,
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 10485760,
+          "default": 1048576,
+          "description": {
+            "en": "Largest answer to keep, in bytes. The memory for all of them is set by `SOAIG_CACHE_SIZE`.",
+            "fr": "Taille maximale d'une réponse à garder, en octets. `SOAIG_CACHE_SIZE` règle la mémoire pour toutes les réponses."
+          }
+        },
+        {
+          "name": "log_questions",
+          "required": false,
+          "type": "boolean",
+          "default": false,
+          "description": {
+            "en": "Write in the logs the question and the close one that was found, to check what `observe` would give. Questions may hold personal data.",
+            "fr": "Écrit dans les logs la question et la question proche trouvée, pour vérifier ce que donnerait `observe`. Les questions peuvent contenir des données personnelles."
+          }
+        },
+        {
+          "name": "generation",
+          "required": false,
+          "type": "integer",
+          "minimum": 1,
+          "default": 1,
+          "description": {
+            "en": "Raise this number to forget everything kept until now, on every gateway.",
+            "fr": "Augmentez ce nombre pour oublier tout ce qui a été gardé jusqu'ici, sur toutes les gateways."
+          }
+        }
+      ]
+    },
     "token-budget": {
       "category": "AI",
       "priority": 760,
@@ -2527,8 +2916,8 @@
         "grpc"
       ],
       "summary": {
-        "en": "Sends an entry for each request to an HTTP server, in batches.",
-        "fr": "Envoie une entrée par requête à un serveur HTTP, par lots."
+        "en": "Sends an entry for each request to Splunk, Datadog or any HTTP server, in batches.",
+        "fr": "Envoie une entrée par requête à Splunk, à Datadog ou à un serveur HTTP, par lots."
       },
       "logo": {
         "tint": "M5 3h14v18H5z",
@@ -2540,8 +2929,50 @@
           "required": true,
           "type": "string",
           "description": {
-            "en": "Address that receives the entries, as a JSON array in a POST request.",
-            "fr": "Adresse qui reçoit les entrées, en tableau JSON dans une requête POST."
+            "en": "Address that receives the entries in POST requests.",
+            "fr": "Adresse qui reçoit les entrées dans des requêtes POST."
+          }
+        },
+        {
+          "name": "format",
+          "required": false,
+          "type": "string",
+          "values": [
+            "json",
+            "splunk",
+            "datadog"
+          ],
+          "default": "json",
+          "description": {
+            "en": "How the entries are sent: `json` for a JSON array, `splunk` for the HTTP Event Collector of Splunk, or `datadog` for the logs API of Datadog.",
+            "fr": "Forme de l'envoi : `json` pour un tableau JSON, `splunk` pour le HTTP Event Collector de Splunk, ou `datadog` pour l'API de logs de Datadog."
+          }
+        },
+        {
+          "name": "secret",
+          "required": false,
+          "type": "string",
+          "description": {
+            "en": "Name of the file that holds the token of the receiver, in the folder of the workspace in `SOAIG_SECRETS_DIR`.",
+            "fr": "Nom du fichier qui contient le token du destinataire, dans le dossier du workspace sous `SOAIG_SECRETS_DIR`."
+          }
+        },
+        {
+          "name": "header_name",
+          "required": false,
+          "type": "string",
+          "description": {
+            "en": "Header that carries the token. By default `DD-API-KEY` with the format `datadog`, else `Authorization`.",
+            "fr": "En-tête qui porte le token. Par défaut `DD-API-KEY` avec le format `datadog`, sinon `Authorization`."
+          }
+        },
+        {
+          "name": "scheme",
+          "required": false,
+          "type": "string",
+          "description": {
+            "en": "Word before the token in the header Authorization. By default `Splunk` with the format `splunk`, else `Bearer`. `none` for the token alone.",
+            "fr": "Mot placé avant le token dans l'en-tête Authorization. Par défaut `Splunk` avec le format `splunk`, sinon `Bearer`. `none` pour le token seul."
           }
         },
         {
@@ -2549,8 +2980,20 @@
           "required": false,
           "type": "map",
           "description": {
-            "en": "Headers to send, such as Authorization.",
-            "fr": "En-têtes à envoyer, comme Authorization."
+            "en": "Other headers to send. Everyone who reads the configuration sees them: put a token in `secret`.",
+            "fr": "Autres en-têtes à envoyer. Tous ceux qui lisent la configuration les voient : mettez un token dans `secret`."
+          }
+        },
+        {
+          "name": "sampling_ratio",
+          "required": false,
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1,
+          "default": 1,
+          "description": {
+            "en": "Share of the successful requests to send, such as `0.1` for one in ten. The errors, with a status of 400 or more, and what a plugin such as waf found suspicious are always sent.",
+            "fr": "Part des requêtes réussies à envoyer, comme `0.1` pour une sur dix. Les erreurs, avec un statut de 400 ou plus, et ce qu'un plugin comme waf a trouvé suspect sont toujours envoyés."
           }
         },
         {
@@ -2575,6 +3018,126 @@
           "description": {
             "en": "Seconds to wait for more entries before sending.",
             "fr": "Secondes d'attente d'autres entrées avant l'envoi."
+          }
+        }
+      ]
+    },
+    "siem": {
+      "category": "security",
+      "priority": 15,
+      "scopes": [
+        "global",
+        "service",
+        "route"
+      ],
+      "protocols": [
+        "http",
+        "grpc"
+      ],
+      "summary": {
+        "en": "Sends the attacks and the refused accesses to a SIEM, such as Splunk or Elastic, in the format OCSF.",
+        "fr": "Envoie les attaques et les accès refusés à un SIEM, comme Splunk ou Elastic, au format OCSF."
+      },
+      "logo": {
+        "tint": "M12 3.5a6 6 0 0 0-6 6V13l-2 4h16l-2-4V9.5a6 6 0 0 0-6-6z",
+        "line": "M10 20.5h4M12 8v3M12 13.5h.01"
+      },
+      "settings": [
+        {
+          "name": "url",
+          "required": true,
+          "type": "string",
+          "description": {
+            "en": "Address that receives the events in POST requests.",
+            "fr": "Adresse qui reçoit les événements dans des requêtes POST."
+          }
+        },
+        {
+          "name": "format",
+          "required": false,
+          "type": "string",
+          "values": [
+            "json",
+            "splunk",
+            "datadog"
+          ],
+          "default": "json",
+          "description": {
+            "en": "How the events are sent: `json` for a JSON array, `splunk` for the HTTP Event Collector of Splunk, or `datadog` for the logs API of Datadog.",
+            "fr": "Forme de l'envoi : `json` pour un tableau JSON, `splunk` pour le HTTP Event Collector de Splunk, ou `datadog` pour l'API de logs de Datadog."
+          }
+        },
+        {
+          "name": "secret",
+          "required": false,
+          "type": "string",
+          "description": {
+            "en": "Name of the file that holds the token of the receiver, in the folder of the workspace in `SOAIG_SECRETS_DIR`.",
+            "fr": "Nom du fichier qui contient le token du destinataire, dans le dossier du workspace sous `SOAIG_SECRETS_DIR`."
+          }
+        },
+        {
+          "name": "header_name",
+          "required": false,
+          "type": "string",
+          "description": {
+            "en": "Header that carries the token. By default `DD-API-KEY` with the format `datadog`, else `Authorization`.",
+            "fr": "En-tête qui porte le token. Par défaut `DD-API-KEY` avec le format `datadog`, sinon `Authorization`."
+          }
+        },
+        {
+          "name": "scheme",
+          "required": false,
+          "type": "string",
+          "description": {
+            "en": "Word before the token in the header Authorization. By default `Splunk` with the format `splunk`, else `Bearer`. `none` for the token alone.",
+            "fr": "Mot placé avant le token dans l'en-tête Authorization. Par défaut `Splunk` avec le format `splunk`, sinon `Bearer`. `none` pour le token seul."
+          }
+        },
+        {
+          "name": "events",
+          "required": false,
+          "type": "array",
+          "values": [
+            "attack",
+            "unauthorized",
+            "forbidden",
+            "banned",
+            "over_limit",
+            "under_attack"
+          ],
+          "default": [
+            "attack",
+            "unauthorized",
+            "forbidden"
+          ],
+          "description": {
+            "en": "What is sent. `attack` is what a plugin such as waf found suspicious, refused or not. `unauthorized` and `forbidden` are the requests that the gateway refused with the status 401 or 403, for instance for a wrong key. `banned`, `over_limit` and `under_attack` are the requests refused by the plugins ban, rate-limiting, connection-limiting and under-attack: a flood makes a great many of them.",
+            "fr": "Ce qui est envoyé. `attack` est ce qu'un plugin comme waf a trouvé suspect, refusé ou non. `unauthorized` et `forbidden` sont les requêtes que la gateway a refusées avec le statut 401 ou 403, par exemple pour une mauvaise clé. `banned`, `over_limit` et `under_attack` sont les requêtes refusées par les plugins ban, rate-limiting, connection-limiting et under-attack : une inondation en produit un très grand nombre."
+          }
+        },
+        {
+          "name": "batch_size",
+          "required": false,
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 1000,
+          "default": 200,
+          "description": {
+            "en": "Largest number of events sent together.",
+            "fr": "Nombre maximal d'événements envoyés ensemble."
+          }
+        },
+        {
+          "name": "flush_interval",
+          "required": false,
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 60,
+          "default": 1,
+          "description": {
+            "en": "Seconds to wait for more events before sending.",
+            "fr": "Secondes d'attente d'autres événements avant l'envoi."
           }
         }
       ]
@@ -2626,8 +3189,8 @@
         "grpc"
       ],
       "summary": {
-        "en": "Gives a price to each call and a budget to each API, for a cost by month, consumer and service.",
-        "fr": "Donne un prix à chaque appel et un budget à chaque API, pour un coût par mois, par consumer et par service."
+        "en": "Gives a price to the calls and to the tokens of the models, and a budget to each API and consumer.",
+        "fr": "Donne un prix aux appels et aux tokens des modèles, et un budget à chaque API et à chaque consumer."
       },
       "logo": {
         "tint": "M12.5 3H20v7.5L11 20l-8-8z",
@@ -2636,13 +3199,86 @@
       "settings": [
         {
           "name": "price",
+          "required": false,
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1000000,
+          "default": 0,
+          "description": {
+            "en": "Price of one call, such as 0.002. A change applies to the next calls. With 0, calls are counted and only their tokens cost something.",
+            "fr": "Prix d'un appel, comme 0,002. Un changement s'applique aux appels suivants. Avec 0, les appels sont comptés et seuls leurs tokens coûtent quelque chose."
+          }
+        },
+        {
+          "name": "token_prices",
+          "required": false,
+          "type": "array",
+          "maxItems": 200,
+          "description": {
+            "en": "Prices of the tokens of the models that `llm-proxy` calls, for a million tokens, as the providers publish them. The first one that names the provider and the model applies.",
+            "fr": "Prix des tokens des modèles que `llm-proxy` appelle, pour un million de tokens, comme les fournisseurs les publient. Le premier qui désigne le fournisseur et le modèle s'applique."
+          }
+        },
+        {
+          "name": "token_prices[].model",
+          "required": false,
+          "type": "string",
+          "description": {
+            "en": "Name of the model, as the provider knows it. Without it, every model that has no price above.",
+            "fr": "Nom du modèle, tel que le fournisseur le connaît. Sans lui, tous les modèles sans prix plus haut."
+          }
+        },
+        {
+          "name": "token_prices[].provider",
+          "required": false,
+          "type": "string",
+          "description": {
+            "en": "Service that answers, such as `openai`, or another one of the workspace. Every provider without it.",
+            "fr": "Service qui répond, comme `openai`, ou un autre du workspace. Sans lui, tous les fournisseurs."
+          }
+        },
+        {
+          "name": "token_prices[].input",
           "required": true,
           "type": "number",
           "minimum": 0,
           "maximum": 1000000,
           "description": {
-            "en": "Price of one call, such as 0.002. A change applies to the next calls. With 0, calls are counted and cost nothing.",
-            "fr": "Prix d'un appel, comme 0,002. Un changement s'applique aux appels suivants. Avec 0, les appels sont comptés et ne coûtent rien."
+            "en": "Price of a million input tokens.",
+            "fr": "Prix d'un million de tokens en entrée."
+          }
+        },
+        {
+          "name": "token_prices[].cached_input",
+          "required": false,
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1000000,
+          "description": {
+            "en": "Price of a million input tokens read from the cache of the provider. The one of `input` without it.",
+            "fr": "Prix d'un million de tokens en entrée lus dans le cache du fournisseur. Sans lui, celui de `input`."
+          }
+        },
+        {
+          "name": "token_prices[].cache_write",
+          "required": false,
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1000000,
+          "description": {
+            "en": "Price of a million input tokens written to the cache of the provider. The one of `input` without it.",
+            "fr": "Prix d'un million de tokens en entrée écrits dans le cache du fournisseur. Sans lui, celui de `input`."
+          }
+        },
+        {
+          "name": "token_prices[].output",
+          "required": true,
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1000000,
+          "description": {
+            "en": "Price of a million output tokens.",
+            "fr": "Prix d'un million de tokens en sortie."
           }
         },
         {
@@ -2667,6 +3303,17 @@
           }
         },
         {
+          "name": "consumer_budget",
+          "required": false,
+          "type": "number",
+          "exclusiveMinimum": 0,
+          "maximum": 1000000000000,
+          "description": {
+            "en": "Most that the calls of each consumer may cost in a month, in the same currency. For another amount, give the consumer a `budget` with the same service and route. The calls without consumer share one.",
+            "fr": "Coût maximal des appels de chaque consumer sur un mois, dans la même devise. Pour un autre montant, donnez au consumer un `budget` avec le même service et la même route. Les appels sans consumer en partagent un."
+          }
+        },
+        {
           "name": "over_budget",
           "required": false,
           "type": "string",
@@ -2676,8 +3323,8 @@
           ],
           "default": "alert",
           "description": {
-            "en": "What happens once the budget is spent. `alert` only warns, and `block` also refuses the calls until the end of the month.",
-            "fr": "Ce qui se passe une fois le budget dépensé. `alert` prévient seulement, `block` refuse aussi les appels jusqu'à la fin du mois."
+            "en": "What happens once a budget is spent. `alert` only warns, and `block` also refuses the calls until the end of the month.",
+            "fr": "Ce qui se passe une fois un budget dépensé. `alert` prévient seulement, `block` refuse aussi les appels jusqu'à la fin du mois."
           }
         },
         {
@@ -2688,8 +3335,8 @@
           "maximum": 1,
           "default": 0.8,
           "description": {
-            "en": "Part of the budget that gives a first warning, such as 0.8.",
-            "fr": "Part du budget qui déclenche une première alerte, comme 0,8."
+            "en": "Part of a budget that gives a first warning, such as 0.8.",
+            "fr": "Part d'un budget qui déclenche une première alerte, comme 0,8."
           }
         }
       ]

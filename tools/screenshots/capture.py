@@ -32,7 +32,7 @@ from pathlib import Path
 from PIL import Image
 from playwright.sync_api import expect, sync_playwright
 
-VERSION = "0.8.0"
+VERSION = "0.9.0"
 HERE = Path(__file__).parent
 IMAGES = HERE.parents[1] / "docs/assets/portal"
 ADMIN_API = "http://localhost:18001"
@@ -82,13 +82,15 @@ PASSWORDS = {name: secrets.token_urlsafe(18) for name in ("camille", "lucas", "s
 # ===== Platform =====
 
 
-def compose(*arguments):
+def compose(*arguments, **options):
     environment = os.environ | {
         "SOAIG_VERSION": VERSION,
         "SOAIG_ADMIN_TOKEN": ADMIN_TOKEN,
         "SOAIG_POSTGRES_PASSWORD": secrets.token_hex(24),
     }
-    subprocess.run(["docker", "compose", "-f", HERE / "compose.yaml", *arguments], env=environment, check=True)
+    return subprocess.run(
+        ["docker", "compose", "-f", HERE / "compose.yaml", *arguments], env=environment, check=True, **options
+    )
 
 
 def call(method, path, body=None, token=ADMIN_TOKEN):
@@ -211,14 +213,30 @@ def open_path(page, path):
 
 def sign_in_page(page):
     page.evaluate("sessionStorage.clear()")
-    page.goto(PORTAL)
-    page.locator(".link").click()
+    command = ("exec", "-T", "control-plane", "soaig-control-plane", "admin-link")
+    link = compose(*command, capture_output=True, text=True).stdout
+    page.goto(PORTAL + re.search(r"#admin-link=\S+", link)[0])
+    page.locator("form input").nth(2).wait_for()
 
 
 def palette(page):
     open_path(page, f"w/{WORKSPACE}/routes")
     page.keyboard.press("Control+k")
     page.get_by_role("combobox").last.fill("orders")
+
+
+def new_gateway(page):
+    open_path(page, "gateways/+new")
+    page.locator("form input:not([type=radio])").first.fill("paris-3")
+    page.locator("form button[type=submit]").click()
+    page.get_by_role("dialog").locator("pre, code").first.wait_for()
+
+
+def publish(page):
+    open_path(page, f"w/{WORKSPACE}/+publish")
+    fields = page.locator("form input:not([type=radio])")
+    fields.nth(0).fill("https://invoices.example.com")
+    fields.nth(1).fill("/invoices")
 
 
 def new_service(page):
@@ -383,6 +401,8 @@ SCREENS = {
     "audit": audit,
     "change": change,
     "palette": palette,
+    "publish": publish,
+    "new-gateway": new_gateway,
     "service": new_service,
     "route": route,
     "code": code,

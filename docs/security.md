@@ -24,7 +24,7 @@ The Admin API and the portal speak plain HTTP: [put a TLS proxy in front of them
 
 ### Certificates that renew themselves
 
-- **Between the gateways and the control plane**, each certificate is [renewed at half of its life](deployment.md#1-create-the-certificates),
+- **Between the gateways and the control plane**, each certificate is [renewed at half of its life](deployment.md#with-files-instead-of-tokens),
   without a restart.
 - **For your clients**, Soaig can obtain the certificates from [Let's Encrypt](admin-api.md#lets-encrypt) and renew them in time.
 - **Before any certificate expires**, the [monitoring](monitoring.md) warns you.
@@ -78,7 +78,8 @@ not start with a weaker one. You can [accept TLS 1.3 only, or choose the ciphers
 ## Everyone at their place
 
 - **Roles**: each person reads or changes only [their workspaces](admin-api.md). Removing a right applies at once.
-- **Your accounts**: people can sign in with [OpenID Connect](admin-api.md#single-sign-on).
+- **Your accounts**: people can sign in with [OpenID Connect](admin-api.md#single-sign-on), or with a password and
+  [a second factor](admin-api.md#two-factor-authentication).
 - **Audit log**: each change of configuration is recorded with its author. The API can neither change it nor erase it.
 
 ## Attacks stopped at the door

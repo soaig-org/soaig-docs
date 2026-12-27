@@ -163,7 +163,8 @@ plugins:
 
 Il aide quand la même requête revient : tests d'un agent, embeddings de documents qui n'ont pas changé. Il n'aide pas une
 conversation, où chaque message fait une nouvelle requête. Une espace de plus fait aussi une nouvelle requête : Soaig ne compare
-jamais le sens de deux prompts, donc un client ne reçoit jamais la réponse à une autre question.
+jamais ici le sens de deux prompts, donc un client ne reçoit jamais la réponse à une autre question.
+[`semantic-cache`](#semantic-cache) le fait.
 
 Les flux sont gardés aussi, et reviennent en flux. Une réponse coupée n'est jamais gardée, ni un appel où le fournisseur lance
 ses propres outils, comme une recherche sur le web. Un client qui veut une nouvelle réponse envoie l'en-tête
@@ -171,3 +172,52 @@ ses propres outils, comme une recherche sur le web. Un client qui veut une nouve
 
 Avec `shared`, les réponses sont en clair dans Redis : protégez-le par un mot de passe et TLS. Si Redis s'arrête, les appels
 continuent vers le fournisseur.
+
+## semantic-cache
+
+<!-- plugin: semantic-cache -->
+
+Un agent, écrit avec LangChain par exemple, appelle le modèle plusieurs fois pour une question, et ses outils entre-temps. Soaig
+garde la réponse finale : quand la question revient avec d'autres mots, l'agent la reçoit tout de suite. Rien ne change dans son
+code. Il demande `llm-proxy`.
+
+```yaml
+plugins:
+  - name: support-questions
+    plugin: semantic-cache
+    service: openai
+    config:
+      mode: observe
+      ttl: 86400
+      embeddings: { provider: openai, model: the-name-of-an-embedding-model }
+      judge: { provider: openai, model: the-name-of-a-small-model }
+      tools: [search_docs]
+```
+
+<!-- settings: semantic-cache -->
+
+Il aide là où les questions reviennent : support, FAQ, recherche dans une documentation. Il ne sert presque à rien pour un agent
+qui agit, ou qui lit les données d'une personne. Pour des requêtes identiques, [`llm-cache`](#llm-cache) suffit. Les deux
+fonctionnent ensemble.
+
+**Commencez par observer.** Avec `mode: observe`, le réglage par défaut, rien n'est servi : les logs et la métrique
+`soaig_semantic_cache_requests_total` disent ce qui l'aurait été. Activez `log_questions` pour lire les paires de questions, puis
+choisissez `mode: serve` quand elles vous conviennent.
+
+Une question reçoit la réponse d'une autre quand tout ceci est vrai :
+
+1. Le reste de la requête est le même : modèle, instructions, outils, options et messages précédents.
+2. Ses mots sont les mêmes, ou le modèle d'`embeddings` trouve les deux questions proches.
+3. Les deux contiennent les mêmes nombres et les mêmes adresses : « ventes de 2025 » n'est pas « ventes de 2026 ».
+4. Si les mots diffèrent, le modèle de `judge` dit que les deux attendent la même réponse.
+
+**Ne mettez dans `tools` que les outils dont le résultat est le même pour tous et qui ne changent rien.** La réponse d'un agent qui a
+appelé un autre outil n'est jamais gardée, car la gateway connaît la clé de l'agent, pas la personne qui lui parle.
+
+- Un juge peut se tromper. Sur 20 paires de questions écrites pour l'essai, Qwen2.5 3B n'a accepté aucune des 10 mauvaises et a
+  refusé 5 des 10 bonnes.
+- Les fournisseurs d'`embeddings` et de `judge` reçoivent les questions. Choisissez `ollama` pour les garder sur vos machines.
+- Les tokens de ces deux modèles sont dans la métrique `soaig_semantic_cache_tokens_total`, et ne comptent dans aucun
+  [`token-budget`](#token-budget).
+- Chaque gateway garde jusqu'à 1 000 questions pour un agent et un client, dans sa mémoire. Un redémarrage la vide.
+- L'API Responses d'OpenAI passe sans le cache.

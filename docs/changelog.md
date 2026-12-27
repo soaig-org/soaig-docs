@@ -8,6 +8,46 @@ description: "Every version of Soaig, the open source API and AI gateway, with i
 What each version of Soaig brings, the newest first. Before you update, read
 [what to check](operations.md#update). To know what comes next, see the [roadmap](roadmap.md).
 
+## 0.9.0
+
+*December 27, 2026.* Soaig connects to the tools that you already have: your identity provider, your SIEM, Splunk and Datadog. It is also
+simpler to install.
+
+**New**
+
+- **[OpenID Connect for your APIs](plugins/access.md#oidc)**: the plugin `oidc` checks the tokens of an API, or lets people sign in to a web
+  application without any change in it.
+- **[Your SIEM](siem.md)**: the attacks, the refused accesses, the sign-ins and the changes go to your security team, in the OCSF format.
+- **[Splunk](splunk.md) and [Datadog](datadog.md)**: `http-log` sends them the access log without anything in between, with every error and
+  only a share of the successes if you want.
+- **[Semantic cache for agents](plugins/ai.md#semantic-cache)**: the final answer of an agent comes back when the same question is asked in
+  other words. By default, it only observes.
+- **[Prices for the tokens](plugins/traffic.md#token-prices)** of each model, and a [monthly budget for each
+  user](plugins/traffic.md#consumer-budget). You write the prices: Soaig ships none.
+- **[Two-factor authentication](admin-api.md#two-factor-authentication)** in the portal, with an application or by email. Off by default.
+- **[Your own plugins](marketplace.md#try-your-own-plugin)**: an administrator sends one as a file, and chooses the workspaces that may use it.
+  A gateway refuses it until you add `uploaded` to its `SOAIG_PLUGINS`.
+- **Simpler installation**: a link creates the [first administrator](portal.md#sign-in), and a gateway [joins with a
+  token](deployment.md#2-start-a-gateway), without a certificate to copy.
+- **Portal**: [publish a first API](portal.md#publish-an-api) in a few questions, and see what the tokens of each model cost.
+
+**Safer**
+
+- `soaigctl remove-gateway` [refuses the certificates of a gateway](deployment.md#refuse-a-stolen-gateway) that you no longer trust.
+- The control plane limits how many Kubernetes tokens it checks for one address.
+
+**Fixed**
+
+- In the portal, the large numbers have enough room in the forms.
+
+**To change**
+
+- Read [what to check before the update](operations.md#update): the gateways come before the new plugins and options.
+- `waf` inspects about 4% fewer JSON requests per second [than in 0.8.0](performance.md#version-090-next-to-080), because of a new version of the
+  compiler.
+
+[All the notes of 0.9.0](https://github.com/soaig-org/soaig-core/releases/tag/v0.9.0)
+
 ## 0.8.0
 
 *December 26, 2026.* Soaig gives each workspace its own certificates, lets your teams sign up by themselves, and brings a controller for the
@@ -32,7 +72,7 @@ What each version of Soaig brings, the newest first. Before you update, read
 
 **Safer**
 
-- The certificates between the gateways and the control plane [renew themselves](deployment.md#1-create-the-certificates), without a restart.
+- The certificates between the gateways and the control plane [renew themselves](deployment.md#with-files-instead-of-tokens), without a restart.
 - The [monitoring](monitoring.md) warns you before any certificate expires.
 - The portal asks before you turn off a plugin that protects an API.
 

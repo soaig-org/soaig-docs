@@ -8,6 +8,51 @@ description: "Chaque version de Soaig, la gateway API et IA open source, avec sa
 Ce qu'apporte chaque version de Soaig, la plus récente en premier. Avant de mettre à jour, lisez
 [ce qu'il faut vérifier](operations.md#mettre-a-jour). Pour connaître la suite, voyez la [feuille de route](roadmap.md).
 
+## 0.9.0
+
+*27 décembre 2026.* Soaig se branche aux outils que vous avez déjà : votre fournisseur d'identité, votre SIEM, Splunk et Datadog. Il est aussi
+plus simple à installer.
+
+**Nouveau**
+
+- **[OpenID Connect pour vos API](plugins/access.md#oidc)** : le plugin `oidc` vérifie les jetons d'une API, ou connecte les personnes à une
+  application web sans rien y changer.
+- **[Votre SIEM](siem.md)** : les attaques, les accès refusés, les connexions et les changements partent vers votre équipe de sécurité, au
+  format OCSF.
+- **[Splunk](splunk.md) et [Datadog](datadog.md)** : `http-log` leur envoie le journal d'accès sans intermédiaire, avec toutes les erreurs et
+  seulement une part des succès si vous voulez.
+- **[Cache sémantique pour les agents](plugins/ai.md#semantic-cache)** : la réponse finale d'un agent revient quand la même question est posée
+  avec d'autres mots. Par défaut, il observe seulement.
+- **[Des prix pour les tokens](plugins/traffic.md#token-prices)** de chaque modèle, et un [budget mensuel par
+  utilisateur](plugins/traffic.md#consumer-budget). Vous écrivez les prix : Soaig n'en fournit aucun.
+- **[Double authentification](admin-api.md#double-authentification)** dans le portail, avec une application ou par e-mail. Désactivée par
+  défaut.
+- **[Vos propres plugins](marketplace.md#essayer-votre-propre-plugin)** : un administrateur en envoie un sous forme de fichier, et choisit les
+  workspaces qui peuvent l'utiliser. Une gateway le refuse tant que vous n'ajoutez pas `uploaded` à son `SOAIG_PLUGINS`.
+- **Installation plus simple** : un lien crée le [premier administrateur](portal.md#se-connecter), et une gateway [rejoint Soaig avec un
+  jeton](deployment.md#2-lancer-une-gateway), sans certificat à copier.
+- **Portail** : [publiez une première API](portal.md#publier-une-api) en quelques questions, et voyez ce que coûtent les tokens de chaque
+  modèle.
+
+**Plus sûr**
+
+- `soaigctl remove-gateway` [refuse les certificats d'une gateway](deployment.md#refuser-une-gateway-volee) à laquelle vous ne faites plus
+  confiance.
+- Le control plane limite le nombre de jetons Kubernetes qu'il vérifie pour une même adresse.
+
+**Corrigé**
+
+- Dans le portail, les grands nombres ont assez de place dans les formulaires.
+
+**À changer**
+
+- Lisez [ce qu'il faut vérifier avant la mise à jour](operations.md#mettre-a-jour) : les gateways passent avant les nouveaux plugins et
+  réglages.
+- `waf` inspecte environ 4 % de requêtes JSON en moins par seconde [que dans la 0.8.0](performance.md#la-version-090-face-a-la-080), à cause d'une
+  nouvelle version du compilateur.
+
+[Toutes les notes de la 0.9.0, en anglais](https://github.com/soaig-org/soaig-core/releases/tag/v0.9.0)
+
 ## 0.8.0
 
 *26 décembre 2026.* Soaig donne à chaque workspace ses propres certificats, laisse vos équipes s'inscrire elles-mêmes, et apporte un
@@ -33,7 +78,7 @@ contrôleur pour les objets `Ingress` de Kubernetes.
 
 **Plus sûr**
 
-- Les certificats entre les gateways et le control plane [se renouvellent tout seuls](deployment.md#1-creer-les-certificats), sans redémarrage.
+- Les certificats entre les gateways et le control plane [se renouvellent tout seuls](deployment.md#avec-des-fichiers-plutot-que-des-jetons), sans redémarrage.
 - La [surveillance](monitoring.md) vous prévient avant l'expiration de chaque certificat.
 - Le portail demande confirmation avant de désactiver un plugin qui protège une API.
 

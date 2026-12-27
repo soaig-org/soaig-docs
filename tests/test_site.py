@@ -136,8 +136,12 @@ def test_every_language_shows_the_same_commands():
 
 def test_quick_start_names_a_single_version():
     page = (ROOT / "docs/getting-started.md").read_text(encoding="utf-8")
-    compose = (SITE / "assets/quick-start/compose.yaml").read_text(encoding="utf-8")
+    compose = (SITE / "compose.yaml").read_text(encoding="utf-8")
     assert len(set(re.findall(r"ltoinel/soaig-[a-z-]+:(\S+)", page + compose))) == 1
+
+
+def test_the_first_address_of_the_compose_file_still_answers():
+    assert (SITE / "assets/quick-start/compose.yaml").read_bytes() == (SITE / "compose.yaml").read_bytes()
 
 
 CALCULATOR = {

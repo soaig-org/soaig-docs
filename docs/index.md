@@ -18,7 +18,7 @@ application firewall inside, then the same rules for your AI agents.
 [Try Soaig](getting-started.md){ .md-button .md-button--primary }
 [Open the live demo](https://demo.soaig.org/){ .md-button }
 
-[Open source](https://github.com/soaig-org/soaig-core). Version 0.8 to try, not ready for production before 1.0.
+[Open source](https://github.com/soaig-org/soaig-core). Version 0.9 to try, not ready for production before 1.0.
 { .soaig-hero__status }
 
 </div>
@@ -224,8 +224,8 @@ An address that insists can be banned, on the advice of AbuseIPDB if you choose 
 
 ## A protected API in a few commands
 
-One file starts Soaig with Docker, next to a test API. Then a few lines of YAML publish this API, with its key and
-its quota.
+One file starts Soaig with Docker, and a link creates your account. Then three answers in the portal publish your API,
+with its key.
 
 [Follow the guide](getting-started.md){ .soaig-more }
 
@@ -233,9 +233,9 @@ its quota.
 <div markdown>
 
 ```bash
-curl -fsSLO https://soaig.org/assets/quick-start/compose.yaml
-echo "SOAIG_ADMIN_TOKEN=$(openssl rand -hex 32)" > .env
+curl -fsSLO https://soaig.org/compose.yaml
 docker compose up --detach --wait
+docker compose exec control-plane soaig-control-plane admin-link
 ```
 
 </div>

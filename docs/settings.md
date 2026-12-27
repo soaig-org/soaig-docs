@@ -16,8 +16,10 @@ installations. What concerns your APIs is not here, but in the [configuration](c
 | --- | --- | --- |
 | `SOAIG_CONTROL_PLANE` | none | Address of the [control plane](deployment.md#central-control-plane), such as `control-plane:8005` |
 | `SOAIG_CONFIG` | none | A file, to run [without control plane](deployment.md#without-control-plane) |
-| `SOAIG_CLUSTER` | none | [Cluster](deployment.md#separate-the-projects) of this gateway. Its certificate or its service account must prove it |
-| `SOAIG_TLS_DIR` | `/etc/soaig/tls` | Folder of its certificates for the control plane |
+| `SOAIG_CLUSTER` | none | [Cluster](deployment.md#separate-the-projects) of this gateway. Its certificate or its service account must prove it. Not needed with a token |
+| `SOAIG_JOIN_TOKEN` | none | [Token](deployment.md#2-start-a-gateway) that gives the gateway its certificate, when it has none |
+| `SOAIG_JOIN_TOKEN_FILE` | none | File that holds this token, written by the control plane of the same machine |
+| `SOAIG_TLS_DIR` | `/etc/soaig/tls` | Folder of its certificates for the control plane, without a token |
 | `SOAIG_TOKEN_FILE` | none | Token of the Kubernetes pod, in place of a certificate. The Helm chart sets it |
 
 Give one of the first two.
@@ -40,12 +42,12 @@ Give one of the first two.
 
 | Variable | Default | Meaning |
 | --- | --- | --- |
-| `SOAIG_PLUGINS` | `bundled,installed` | Plugins that may run: the ones of the image, the ones of the [marketplace](marketplace.md), or [names](architecture.md#small-on-purpose) |
+| `SOAIG_PLUGINS` | `bundled,installed` | Plugins that may run: the ones of the image, the ones of the [marketplace](marketplace.md), the ones that an administrator [sent as a file](marketplace.md#try-your-own-plugin) with `uploaded`, or [names](architecture.md#small-on-purpose) |
 | `SOAIG_MARKETPLACE_KEYS` | none | Public keys of [other marketplaces](marketplace.md#use-another-catalog), separated by commas |
 | `SOAIG_SECRETS_DIR` | none | Folder of the [keys for other services](ai-gateway.md#your-first-model-behind-soaig): `<workspace>/<name>` |
 | `SOAIG_REDIS_URL` | none | Redis or Valkey, for what [several gateways share](operations.md#quotas-shared-between-gateways) |
 | `SOAIG_GEOIP_DATABASE` | the one of the installed plugin, else of the image | Countries of the addresses, for [`geoip`](plugins/security.md#geoip), in the MaxMind DB format |
-| `SOAIG_CACHE_SIZE` | `64m` | Memory for the answers that [`response-cache`](plugins/traffic.md#response-cache) and [`llm-cache`](plugins/ai.md#llm-cache) keep |
+| `SOAIG_CACHE_SIZE` | `64m` | Memory for the answers that [`response-cache`](plugins/traffic.md#response-cache), [`llm-cache`](plugins/ai.md#llm-cache) and [`semantic-cache`](plugins/ai.md#semantic-cache) keep |
 
 ### Load and logs
 
@@ -68,8 +70,9 @@ Give one of the first two.
 | Variable | Default | Meaning |
 | --- | --- | --- |
 | `SOAIG_DATABASE_URL` | **required** | Address of PostgreSQL |
-| `SOAIG_ADMIN_TOKEN` | **required** | First administrator token, 32 characters or more. Use it to [create the users](admin-api.md#users-and-roles) |
-| `SOAIG_TLS_DIR` | `/etc/soaig/tls` | Folder of its certificates for the gateways |
+| `SOAIG_ADMIN_TOKEN` | none | A token with every right, 32 characters or more, for scripts. People [create their account with a link](getting-started.md#2-create-your-account) |
+| `SOAIG_TLS_DIR` | `/etc/soaig/tls` | Folder of its keys, created at the first start. Save it with the database |
+| `SOAIG_JOIN_TOKEN_FILE` | none | File where it writes a token for the gateways of the same machine. Whoever reads it can add a gateway |
 | `SOAIG_ADMIN_LISTEN` | `:8001` | Address and port of the Admin API and of the portal |
 | `SOAIG_ADMIN_TLS_LISTEN` | none | A second port of the Admin API, in HTTPS, such as `:8443`, for the programs that trust the authority of the gateways. The Helm chart sets it for the [`Ingress` objects](kubernetes-ingress.md) |
 | `SOAIG_SYNC_LISTEN` | `:8005` | Address and port for the gateways |
@@ -109,6 +112,10 @@ Give one of the first two.
 | `SOAIG_SMTP_FROM` | none | Address that sends them. Required with a server |
 | `SOAIG_SMTP_USERNAME`, `SOAIG_SMTP_PASSWORD` | none | Account on this server, if it asks for one |
 | `SOAIG_SMTP_TLS` | `on` | `off` accepts a server without TLS, and no password |
+| `SOAIG_SIEM_URL` | none | Address that receives the [security events](siem.md#from-the-control-plane). Also turns the monitoring on |
+| `SOAIG_SIEM_FORMAT` | `json` | `json`, `splunk` or `datadog` |
+| `SOAIG_SIEM_TOKEN` | none | Token of the receiver |
+| `SOAIG_SIEM_HEADER_NAME`, `SOAIG_SIEM_SCHEME` | the ones of the format | Header of the token, and word before it |
 
 !!! warning "Two ports to keep private"
     The Admin API and the portal (8001) and the status port of the gateway (8100) must not be reachable from the internet.

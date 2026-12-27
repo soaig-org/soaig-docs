@@ -317,3 +317,24 @@ vous le désactivez. Chaque gateway compte seule.
 
 Derrière un répartiteur de charge, réglez d'abord
 [`SOAIG_TRUSTED_PROXIES`](../operations.md#derriere-un-repartiteur-de-charge). Sans lui, tous les clients ont la même adresse.
+
+## siem
+
+<!-- plugin: siem -->
+
+Les attaques et les accès refusés arrivent dans le produit que votre équipe de sécurité surveille.
+
+```yaml
+plugins:
+  - name: siem
+    plugin: siem
+    config:
+      url: https://splunk.example.com:8088/services/collector/event
+      format: splunk
+      secret: splunk
+```
+
+<!-- settings: siem -->
+
+Les corps, les paramètres d'URL et les clés ne sont jamais envoyés. Le guide [Événements de sécurité pour un SOC](../siem.md) dit ce que
+contient chaque événement, et comment le control plane envoie les connexions et les changements.

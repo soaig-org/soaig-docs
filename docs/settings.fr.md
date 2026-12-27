@@ -16,8 +16,10 @@ défaut qui convient à la plupart des installations. Ce qui concerne vos API n'
 | --- | --- | --- |
 | `SOAIG_CONTROL_PLANE` | aucun | Adresse du [control plane](deployment.md#control-plane-centralise), comme `control-plane:8005` |
 | `SOAIG_CONFIG` | aucun | Un fichier, pour fonctionner [sans control plane](deployment.md#sans-control-plane) |
-| `SOAIG_CLUSTER` | aucun | [Cluster](deployment.md#separer-les-projets) de cette gateway. Son certificat ou son compte de service doit le prouver |
-| `SOAIG_TLS_DIR` | `/etc/soaig/tls` | Dossier de ses certificats pour le control plane |
+| `SOAIG_CLUSTER` | aucun | [Cluster](deployment.md#separer-les-projets) de cette gateway. Son certificat ou son compte de service doit le prouver. Inutile avec un jeton |
+| `SOAIG_JOIN_TOKEN` | aucun | [Jeton](deployment.md#2-lancer-une-gateway) qui donne son certificat à la gateway, quand elle n'en a pas |
+| `SOAIG_JOIN_TOKEN_FILE` | aucun | Fichier qui contient ce jeton, écrit par le control plane de la même machine |
+| `SOAIG_TLS_DIR` | `/etc/soaig/tls` | Dossier de ses certificats pour le control plane, sans jeton |
 | `SOAIG_TOKEN_FILE` | aucun | Jeton du pod Kubernetes, à la place d'un certificat. Le chart Helm le règle |
 
 Donnez une des deux premières.
@@ -40,12 +42,12 @@ Donnez une des deux premières.
 
 | Variable | Par défaut | Sens |
 | --- | --- | --- |
-| `SOAIG_PLUGINS` | `bundled,installed` | Plugins qui peuvent tourner : ceux de l'image, ceux de la [marketplace](marketplace.md), ou des [noms](architecture.md#leger-par-choix) |
+| `SOAIG_PLUGINS` | `bundled,installed` | Plugins qui peuvent tourner : ceux de l'image, ceux de la [marketplace](marketplace.md), ceux qu'un administrateur a [envoyés sous forme de fichier](marketplace.md#essayer-votre-propre-plugin) avec `uploaded`, ou des [noms](architecture.md#leger-par-choix) |
 | `SOAIG_MARKETPLACE_KEYS` | aucun | Clés publiques d'[autres marketplaces](marketplace.md#utiliser-un-autre-catalogue), séparées par des virgules |
 | `SOAIG_SECRETS_DIR` | aucun | Dossier des [clés pour d'autres services](ai-gateway.md#un-premier-modele-derriere-soaig) : `<workspace>/<nom>` |
 | `SOAIG_REDIS_URL` | aucun | Redis ou Valkey, pour ce que [plusieurs gateways partagent](operations.md#quotas-partages-entre-gateways) |
 | `SOAIG_GEOIP_DATABASE` | celle du plugin installé, sinon de l'image | Pays des adresses, pour [`geoip`](plugins/security.md#geoip), au format MaxMind DB |
-| `SOAIG_CACHE_SIZE` | `64m` | Mémoire des réponses que gardent [`response-cache`](plugins/traffic.md#response-cache) et [`llm-cache`](plugins/ai.md#llm-cache) |
+| `SOAIG_CACHE_SIZE` | `64m` | Mémoire des réponses que gardent [`response-cache`](plugins/traffic.md#response-cache), [`llm-cache`](plugins/ai.md#llm-cache) et [`semantic-cache`](plugins/ai.md#semantic-cache) |
 
 ### Charge et journaux
 
@@ -68,8 +70,9 @@ Donnez une des deux premières.
 | Variable | Par défaut | Sens |
 | --- | --- | --- |
 | `SOAIG_DATABASE_URL` | **obligatoire** | Adresse de PostgreSQL |
-| `SOAIG_ADMIN_TOKEN` | **obligatoire** | Premier jeton d'administrateur, 32 caractères ou plus. Il sert à [créer les utilisateurs](admin-api.md#utilisateurs-et-roles) |
-| `SOAIG_TLS_DIR` | `/etc/soaig/tls` | Dossier de ses certificats pour les gateways |
+| `SOAIG_ADMIN_TOKEN` | aucun | Jeton avec tous les droits, 32 caractères ou plus, pour les scripts. Les personnes [créent leur compte avec un lien](getting-started.md#2-creer-votre-compte) |
+| `SOAIG_TLS_DIR` | `/etc/soaig/tls` | Dossier de ses clés, créées au premier démarrage. Sauvegardez-le avec la base |
+| `SOAIG_JOIN_TOKEN_FILE` | aucun | Fichier où il écrit un jeton pour les gateways de la même machine. Qui le lit peut ajouter une gateway |
 | `SOAIG_ADMIN_LISTEN` | `:8001` | Adresse et port de l'Admin API et du portail |
 | `SOAIG_ADMIN_TLS_LISTEN` | aucun | Un second port de l'Admin API, en HTTPS, comme `:8443`, pour les programmes qui font confiance à l'autorité des gateways. Le chart Helm le règle pour les [objets `Ingress`](kubernetes-ingress.md) |
 | `SOAIG_SYNC_LISTEN` | `:8005` | Adresse et port pour les gateways |
@@ -109,6 +112,10 @@ Donnez une des deux premières.
 | `SOAIG_SMTP_FROM` | aucun | Adresse qui les envoie. Obligatoire avec un serveur |
 | `SOAIG_SMTP_USERNAME`, `SOAIG_SMTP_PASSWORD` | aucun | Compte sur ce serveur, s'il en demande un |
 | `SOAIG_SMTP_TLS` | `on` | `off` accepte un serveur sans TLS, et sans mot de passe |
+| `SOAIG_SIEM_URL` | aucune | Adresse qui reçoit les [événements de sécurité](siem.md#depuis-le-control-plane). Active aussi la surveillance |
+| `SOAIG_SIEM_FORMAT` | `json` | `json`, `splunk` ou `datadog` |
+| `SOAIG_SIEM_TOKEN` | aucun | Token du destinataire |
+| `SOAIG_SIEM_HEADER_NAME`, `SOAIG_SIEM_SCHEME` | ceux du format | En-tête du token, et mot placé avant lui |
 
 !!! warning "Deux ports à garder privés"
     L'Admin API et le portail (8001) et le port d'état de la gateway (8100) ne doivent pas être joignables depuis internet.
