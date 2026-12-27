@@ -32,8 +32,9 @@ curl -X PUT http://localhost:8001/v1/installed-plugins/mock \
   de nouveau.
 - **Le plugin installé remplace celui de l'image** qui porte le même nom. Il ne fait rien tant qu'un workspace, un service ou une route ne
   l'utilise pas.
-- **Un plugin peut demander un Soaig plus récent.** `waf`, `data-mapper` et `pricing` demandent la 0.7.0. `geoip` et les versions les plus
-  récentes de `response-cache` et `llm-cache` demandent la 0.8.0. Mettez toutes les gateways à jour avant d'en installer un.
+- **Un plugin peut demander un Soaig plus récent.** `waf` et `data-mapper` demandent la 0.7.0. `geoip` et les versions les plus
+  récentes de `response-cache` et `llm-cache` demandent la 0.8.0. `oidc`, `siem`, `semantic-cache` et les versions les plus récentes de
+  `pricing` et `token-budget` demandent la 0.9.0. Mettez toutes les gateways à jour avant d'en installer un.
 - **`waf` et `data-mapper` apportent leur moteur** dans leur paquet, pour amd64 et arm64. Vous mettez donc aussi le moteur à jour sans
   nouvelle image.
 - **Rien ne se met à jour sans vous.** Après une mise à jour de Soaig, regardez aussi les versions de vos plugins.

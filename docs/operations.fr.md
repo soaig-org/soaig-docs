@@ -248,8 +248,7 @@ de version plus récente.
     - Avant d'utiliser [votre propre plugin](marketplace.md#essayer-votre-propre-plugin), ajoutez `uploaded` au `SOAIG_PLUGINS` des gateways
       qui le servent. Sans cela, une gateway refuse toute la configuration de ses routes et garde la précédente.
     - Si vous avez installé `pricing`, `token-budget` ou `llm-proxy` depuis la [marketplace](marketplace.md), mettez-les à jour une fois les
-      gateways en 0.9.0 et leurs nouvelles versions dans la marketplace. Un plugin installé remplace celui de l'image, même quand il est plus
-      ancien.
+      gateways en 0.9.0. Un plugin installé remplace celui de l'image, même quand il est plus ancien.
     - Sauvegardez le dossier du control plane avec sa base : il contient les clés de l'installation. S'il est vide alors que la base a déjà
       servi, le control plane ne démarre pas.
     - Gardez le port 8005 sur votre réseau privé. Quand le control plane a `ca.key`, un client sans certificat peut y ouvrir une connexion. Il
