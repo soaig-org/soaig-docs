@@ -22,7 +22,8 @@ Le control plane sert le portail à l'adresse `/portal/`. Sur votre ordinateur, 
 
 La première fois, personne n'a encore de compte :
 
-1. Lancez `soaig-control-plane admin-link` dans le conteneur du control plane. La page donne la commande pour Docker Compose.
+1. Lancez `soaig-control-plane admin-link` dans le conteneur du control plane. La page donne la commande pour
+   Docker Compose, et Helm affiche celle pour Kubernetes.
 2. Ouvrez le lien qu'elle écrit, et choisissez votre nom et votre mot de passe.
 
 Vous êtes le premier administrateur. Le lien marche une fois, pendant une heure. La même commande donne un nouveau mot de passe à qui a

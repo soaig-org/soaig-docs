@@ -171,7 +171,7 @@ nom dépend de l'endroit où ils tournent :
 ## Dans le cluster Kubernetes du projet
 
 Le [chart Helm](https://github.com/soaig-org/soaig-charts/tree/main/charts/soaig) installe les deux. Il demande Kubernetes
-1.30 ou plus, et une base PostgreSQL qui existe déjà.
+1.30 ou plus, et une base PostgreSQL qui existe déjà, sauf pour un essai.
 
 <!-- diagram: cluster -->
 
@@ -181,9 +181,25 @@ Le [chart Helm](https://github.com/soaig-org/soaig-charts/tree/main/charts/soaig
 - **PostgreSQL reste le vôtre** : le chart utilise une base existante, dans le cluster ou en dehors.
 - **L'Admin API reste à l'intérieur** : c'est un service privé du cluster.
 
+### L'essayer
+
+Une commande installe Soaig avec un PostgreSQL qui a un disque, mais ni sauvegarde ni réplique :
+
+```bash
+helm install soaig oci://registry-1.docker.io/ltoinel/soaig --namespace soaig --create-namespace \
+  --set controlPlane.database.trial=true
+```
+
+Helm affiche ensuite comment ouvrir le portail, et la commande qui donne le lien du premier administrateur. Pour supprimer l'essai avec ses données :
+
+```bash
+helm uninstall soaig --namespace soaig
+kubectl delete namespace soaig
+```
+
 ### Installer le chart
 
-Le chart 0.6.0 installe la [version 0.8.0](changelog.md) de Soaig. Remplacez l'adresse par celle de votre base :
+Pour une vraie installation, utilisez votre propre base. Le chart 0.7.0 installe la [version 0.9.0](changelog.md) de Soaig. Remplacez l'adresse par celle de votre base :
 
 ```bash
 kubectl create namespace soaig
@@ -194,13 +210,12 @@ helm install soaig oci://registry-1.docker.io/ltoinel/soaig --namespace soaig \
   --set controlPlane.database.existingSecret=soaig-database
 ```
 
-Helm affiche ensuite comment joindre le portail et l'Admin API. Le chart a d'autres
-[exemples](https://github.com/soaig-org/soaig-charts/tree/main/examples) : HTTPS, quotas partagés et autoscaling, ou une base
-pour un essai.
+Helm affiche les mêmes commandes. Le chart a d'autres
+[exemples](https://github.com/soaig-org/soaig-charts/tree/main/examples) : HTTPS, quotas partagés et autoscaling.
 
 Pour passer à une nouvelle version, sauvegardez la base, puis suivez la [mise à jour du chart](https://github.com/soaig-org/soaig-charts/tree/main/charts/soaig#update), en anglais.
-Mettez à jour toutes les gateways, y compris celles hors du cluster, avant d'installer `waf`, `data-mapper` ou `pricing` depuis la
-[marketplace](marketplace.md#installer-un-plugin) : leurs versions demandent Soaig 0.7.0.
+Mettez à jour toutes les gateways, y compris celles hors du cluster, avant d'[utiliser les nouveautés](operations.md#mettre-a-jour)
+ou d'installer un plugin qui [demande une version plus récente](marketplace.md#installer-un-plugin).
 
 !!! warning "Gardez l'autorité des certificats"
     `helm uninstall` laisse le secret `soaig-authority`. Sauvegardez-le avec la base : une nouvelle installation sur la
