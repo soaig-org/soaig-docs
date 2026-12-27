@@ -158,15 +158,15 @@ soaigctl certs --dir certs --cluster payments
 
 Le même chart peut installer le control plane centralisé dans un cluster, et les gateways de chaque projet dans le leur.
 Suivez [Control plane of the company](https://github.com/soaig-org/soaig-charts/tree/main/charts/soaig#control-plane-of-the-company),
-en anglais, qui donne les commandes pour les certificats.
+en anglais, qui donne toutes les commandes.
 
-Chaque projet donne le nom de son [cluster](#separer-les-projets) dans `gateway.cluster`. La façon dont ses pods prouvent ce
-nom dépend de l'endroit où ils tournent :
+Chaque projet a son [cluster](#separer-les-projets). La façon dont ses gateways prouvent qu'elles en font partie dépend de l'endroit où
+elles tournent :
 
 | Le projet est | Ses gateways prouvent leur cluster avec |
 | --- | --- |
-| [Dans un autre Kubernetes](https://github.com/soaig-org/soaig-charts/tree/main/charts/soaig#a-project-in-another-kubernetes) | Un certificat que vous émettez. Il dure un an, sauf si vous choisissez une autre durée. Les pods le renouvellent, mais l'oublient quand ils sont remplacés : émettez-le de nouveau avant sa fin |
-| [Dans le même Kubernetes](https://github.com/soaig-org/soaig-charts/tree/main/charts/soaig#a-project-in-the-same-kubernetes), dans son propre namespace | Leur compte Kubernetes, sans certificat à émettre |
+| [Dans un autre Kubernetes](https://github.com/soaig-org/soaig-charts/tree/main/charts/soaig#a-project-in-another-kubernetes) | Un jeton, donné par le bouton **Ajouter une gateway** du portail ou par `soaigctl join-token --cluster`. Un nouveau pod en a aussi besoin : remplacez-le avant sa fin, un an au plus. Elles peuvent aussi partager [un certificat](https://github.com/soaig-org/soaig-charts/tree/main/charts/soaig#with-a-certificate-instead-of-a-token) |
+| [Dans le même Kubernetes](https://github.com/soaig-org/soaig-charts/tree/main/charts/soaig#a-project-in-the-same-kubernetes), dans son propre namespace | Leur compte Kubernetes, avec le nom du cluster dans `gateway.cluster`. Rien à émettre |
 
 ## Dans le cluster Kubernetes du projet
 
@@ -199,7 +199,7 @@ kubectl delete namespace soaig
 
 ### Installer le chart
 
-Pour une vraie installation, utilisez votre propre base. Le chart 0.7.0 installe la [version 0.9.0](changelog.md) de Soaig. Remplacez l'adresse par celle de votre base :
+Pour une vraie installation, utilisez votre propre base. Le chart 0.8.0 installe la [version 0.9.0](changelog.md) de Soaig. Remplacez l'adresse par celle de votre base :
 
 ```bash
 kubectl create namespace soaig
