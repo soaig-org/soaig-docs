@@ -207,6 +207,9 @@ Update every gateway, the ones outside the cluster too, before you install `waf`
     `helm uninstall` leaves the secret `soaig-authority`. Save it with the database: a later installation on the same
     database needs it.
 
+    Save it again after an update from a chart older than 0.6.0: it gains `encryption.key`, which protects the private keys
+    of the workspaces in the database.
+
 ### Sign in with the accounts of your company
 
 Put what your OpenID Connect provider gave you in a secret, then add these values. The rest is in

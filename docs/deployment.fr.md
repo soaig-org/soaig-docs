@@ -209,6 +209,9 @@ Mettez à jour toutes les gateways, y compris celles hors du cluster, avant d'in
     `helm uninstall` laisse le secret `soaig-authority`. Sauvegardez-le avec la base : une nouvelle installation sur la
     même base en a besoin.
 
+    Sauvegardez-le de nouveau après une mise à jour depuis un chart antérieur au 0.6.0 : il reçoit `encryption.key`, qui
+    protège les clés privées des workspaces dans la base.
+
 ### Se connecter avec les comptes de l'entreprise
 
 Mettez dans un secret ce que votre fournisseur OpenID Connect vous a donné, puis ajoutez ces valeurs. La suite est dans
