@@ -30,6 +30,10 @@ choose the name of the account that exists. It becomes an administrator.
 When the control plane knows [the provider of your company](admin-api.md#single-sign-on), the page also has a button to
 sign in with it.
 
+When an administrator requires [a second factor](admin-api.md#two-factor-authentication), the page then asks for a code. The
+first time, scan the QR code with your authenticator application, type the six digits, and save the ten recovery codes: they
+are shown only once.
+
 When the control plane has a token in `SOAIG_ADMIN_TOKEN`, the page also accepts it. Keep it for scripts: it belongs to nobody, so the
 audit log cannot tell who used it. A session ends after 12 hours, or when you close the tab.
 

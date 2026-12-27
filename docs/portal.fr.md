@@ -31,6 +31,10 @@ perdu le sien : choisissez le nom du compte existant. Il devient administrateur.
 Quand le control plane connaît [le fournisseur de votre entreprise](admin-api.md#authentification-unique), la page a aussi
 un bouton pour se connecter avec lui.
 
+Quand un administrateur impose [la double authentification](admin-api.md#double-authentification), la page demande ensuite un
+code. La première fois, scannez le code QR avec votre application d'authentification, saisissez les six chiffres, et gardez
+les dix codes de secours : ils ne sont montrés qu'une fois.
+
 Quand le control plane a un jeton dans `SOAIG_ADMIN_TOKEN`, la page l'accepte aussi. Gardez-le pour les scripts : il n'appartient à
 personne, et le journal d'audit ne peut donc pas dire qui s'en est servi. Une session se termine au bout de 12 heures, ou quand vous fermez l'onglet.
 
