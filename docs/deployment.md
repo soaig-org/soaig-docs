@@ -156,15 +156,14 @@ soaigctl certs --dir certs --cluster payments
 
 The same chart can install the central control plane in one cluster, and the gateways of each project in theirs. Follow
 [Control plane of the company](https://github.com/soaig-org/soaig-charts/tree/main/charts/soaig#control-plane-of-the-company),
-which has the commands for the certificates.
+which has every command.
 
-Each project gives the name of its [cluster](#separate-the-projects) in `gateway.cluster`. How its pods prove this name
-depends on where they run:
+Each project has its [cluster](#separate-the-projects). How its gateways prove that they belong to it depends on where they run:
 
 | The project is | Its gateways prove their cluster with |
 | --- | --- |
-| [In another Kubernetes](https://github.com/soaig-org/soaig-charts/tree/main/charts/soaig#a-project-in-another-kubernetes) | A certificate that you issue. It lasts one year, unless you choose otherwise. The pods renew it, but forget it when they are replaced: issue it again before its end |
-| [In the same Kubernetes](https://github.com/soaig-org/soaig-charts/tree/main/charts/soaig#a-project-in-the-same-kubernetes), in its own namespace | Their Kubernetes account, without any certificate to issue |
+| [In another Kubernetes](https://github.com/soaig-org/soaig-charts/tree/main/charts/soaig#a-project-in-another-kubernetes) | A token, from the button **Add a gateway** of the portal or from `soaigctl join-token --cluster`. A new pod needs it too: replace it before its end, a year at most. They can also share [a certificate](https://github.com/soaig-org/soaig-charts/tree/main/charts/soaig#with-a-certificate-instead-of-a-token) |
+| [In the same Kubernetes](https://github.com/soaig-org/soaig-charts/tree/main/charts/soaig#a-project-in-the-same-kubernetes), in its own namespace | Their Kubernetes account, with the name of the cluster in `gateway.cluster`. Nothing to issue |
 
 ## In the Kubernetes cluster of the project
 
@@ -196,7 +195,7 @@ kubectl delete namespace soaig
 
 ### Install the chart
 
-For a real installation, use your own database. The chart 0.7.0 installs [version 0.9.0](changelog.md) of Soaig. Replace the address with the one of your database:
+For a real installation, use your own database. The chart 0.8.0 installs [version 0.9.0](changelog.md) of Soaig. Replace the address with the one of your database:
 
 ```bash
 kubectl create namespace soaig
