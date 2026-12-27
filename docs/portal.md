@@ -21,7 +21,8 @@ Soaig, see [Quick start](getting-started.md).
 
 The first time, nobody has an account yet:
 
-1. Run `soaig-control-plane admin-link` in the container of the control plane. The page gives the command for Docker Compose.
+1. Run `soaig-control-plane admin-link` in the container of the control plane. The page gives the command for
+   Docker Compose, and Helm prints the one for Kubernetes.
 2. Open the link that it writes, and choose your name and your password.
 
 You are the first administrator. The link works once, for an hour. The same command gives a new password to someone who lost theirs:

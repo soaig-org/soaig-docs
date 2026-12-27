@@ -28,7 +28,8 @@ simpler to install.
 - **[Your own plugins](marketplace.md#try-your-own-plugin)**: an administrator sends one as a file, and chooses the workspaces that may use it.
   A gateway refuses it until you add `uploaded` to its `SOAIG_PLUGINS`.
 - **Simpler installation**: a link creates the [first administrator](portal.md#sign-in), and a gateway [joins with a
-  token](deployment.md#2-start-a-gateway), without a certificate to copy.
+  token](deployment.md#2-start-a-gateway), without a certificate to copy. On Kubernetes, the Helm chart 0.7.0 also
+  [installs a database for a trial](deployment.md#try-it).
 - **Portal**: [publish a first API](portal.md#publish-an-api) in a few questions, and see what the tokens of each model cost.
 
 **Safer**

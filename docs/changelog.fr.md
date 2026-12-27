@@ -30,7 +30,8 @@ plus simple à installer.
 - **[Vos propres plugins](marketplace.md#essayer-votre-propre-plugin)** : un administrateur en envoie un sous forme de fichier, et choisit les
   workspaces qui peuvent l'utiliser. Une gateway le refuse tant que vous n'ajoutez pas `uploaded` à son `SOAIG_PLUGINS`.
 - **Installation plus simple** : un lien crée le [premier administrateur](portal.md#se-connecter), et une gateway [rejoint Soaig avec un
-  jeton](deployment.md#2-lancer-une-gateway), sans certificat à copier.
+  jeton](deployment.md#2-lancer-une-gateway), sans certificat à copier. Sur Kubernetes, le chart Helm 0.7.0 [installe aussi une
+  base pour un essai](deployment.md#lessayer).
 - **Portail** : [publiez une première API](portal.md#publier-une-api) en quelques questions, et voyez ce que coûtent les tokens de chaque
   modèle.
 
