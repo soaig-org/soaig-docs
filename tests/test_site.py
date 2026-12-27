@@ -212,7 +212,7 @@ def test_the_calculator_names_the_refused_field():
 def test_the_header_opens_the_live_demo(page, label):
     header = re.search(r"<header.*?</header>", (SITE / page / "index.html").read_text(encoding="utf-8"), re.S)[0]
 
-    badge = re.search(r'<a href="https://demo\.soaig\.org/portal/"[^>]*>([^<]*)</a>', header)
+    badge = re.search(r'<a href="https://demo\.soaig\.org/portal/"[^>]*><svg.*?</svg>([^<]*)</a>', header)
 
     assert badge[1] == label
 
