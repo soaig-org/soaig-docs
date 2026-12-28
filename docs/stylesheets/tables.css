@@ -70,20 +70,29 @@
   white-space: nowrap;
 }
 
-/* Six columns, in docs/comparison.md: the same width for each product */
+/* Six or seven columns, in docs/comparison.md: the same width for each product */
 @media screen and (min-width: 45em) {
-  .md-typeset .soaig-table[data-columns="6"] {
+  .md-typeset .soaig-table:is([data-columns="6"], [data-columns="7"]) {
     table-layout: fixed;
   }
 
-  .md-typeset .soaig-table[data-columns="6"] :is(th, td) {
+  .md-typeset .soaig-table:is([data-columns="6"], [data-columns="7"]) :is(th, td) {
     padding-inline: 0.5rem;
     white-space: normal;
   }
 
-  .md-typeset .soaig-table[data-columns="6"] :is(th, td):first-child {
+  .md-typeset .soaig-table:is([data-columns="6"], [data-columns="7"]) :is(th, td):first-child {
     width: 25%;
     padding-left: 0.8rem;
+  }
+
+  .md-typeset .soaig-table[data-columns="7"] :is(th, td) {
+    padding-right: 0.2rem;
+    font-size: 0.65rem;
+  }
+
+  .md-typeset .soaig-table[data-columns="7"] :is(th, td):first-child {
+    width: 19%;
   }
 }
 
