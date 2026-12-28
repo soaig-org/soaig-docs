@@ -147,6 +147,7 @@ réglage est injuste pour l'une d'elles, [ouvrez une issue](https://github.com/s
 ```bash
 git clone https://github.com/soaig-org/soaig-core
 cd soaig-core
+git checkout c60ee9e
 docker build -f docker/bench.Dockerfile -t soaig-bench .
 export SOAIG_GATEWAY_IMAGE=ltoinel/soaig-gateway:0.9.0
 bench/compare.sh 10 3
