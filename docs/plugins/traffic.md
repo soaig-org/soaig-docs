@@ -6,7 +6,7 @@ description: "Control the traffic of your APIs with Soaig: requests per second o
 # Traffic plugins
 
 They keep your API available: not too many requests, not too large, and from the websites that you choose.
-Two more save its work and count its cost: `response-cache` and `pricing`.
+Two more save its work and count its cost: `response-cache` and `pricing`. `redirect` sends the clients elsewhere, such as to HTTPS.
 
 ## cors
 
@@ -154,6 +154,33 @@ A POST, PUT, PATCH or DELETE that your API accepts forgets the answers of the sa
 Each gateway has its own cache, which a restart empties. A change that goes through one gateway leaves the others with the old
 answer until it expires. `SOAIG_CACHE_SIZE` limits the memory for all the answers of a gateway, `64m` by default: once it is
 full, the ones that were not used for the longest time leave first.
+
+## redirect
+
+<!-- plugin: redirect -->
+
+Use it to move the clients to HTTPS, or to a new host. The path and the query stay the same. This one covers the whole workspace:
+
+```yaml
+plugins:
+  - name: https-only
+    plugin: redirect
+    config:
+      scheme: https
+```
+
+<!-- settings: redirect -->
+
+Give at least one of `scheme`, `host` and `port`. A request that is already at the right address goes on to your API. The plugin answers
+before the authentication: the client is redirected without its key being checked.
+
+A redirect protects the next request, not the first one: a key sent in HTTP has already crossed the network in clear.
+
+!!! warning "Behind a load balancer that ends HTTPS"
+    Set [`SOAIG_TRUSTED_PROXIES`](../operations.md#behind-a-load-balancer) first. Without it, the gateway sees every call as HTTP, and
+    `scheme: https` redirects without end.
+
+Every gateway must run version 0.10.0: an older one refuses a configuration that uses this plugin.
 
 ## mock
 

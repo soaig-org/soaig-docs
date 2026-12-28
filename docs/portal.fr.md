@@ -10,7 +10,7 @@ Le portail est l'interface web de Soaig. Vous y suivez le trafic de vos gateways
 
 <!-- screenshot: fleet | La page Flotte : requêtes par seconde, erreurs et état de chaque workspace -->
 
-Les copies d'écran montrent la version 0.9.0, avec les API d'une boutique imaginaire. Cliquez sur l'une d'elles pour la
+Les copies d'écran montrent la version 0.10.0, avec les API d'une boutique imaginaire. Cliquez sur l'une d'elles pour la
 voir en grand.
 
 ## Se connecter

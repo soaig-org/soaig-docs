@@ -35,6 +35,7 @@ Une route a au moins des hôtes ou des chemins. Elle prend une requête qui remp
 | `hosts` | Un hôte exact, ou `*.example.com` pour tous les hôtes sous `example.com`, mais pas `example.com` lui-même. Sans aucun, tous les hôtes, ou ceux [réservés au workspace](admin-api.md#reserver-des-hotes-a-un-workspace) |
 | `paths` | Le début du chemin, par segments entiers : `/orders` prend `/orders` et `/orders/42`, pas `/orders-old` |
 | `path_type` | `prefix`, par défaut. Avec `exact`, `/orders` ne prend que `/orders`, pas `/orders/42` ni `/orders/`. Depuis la version 0.8.0 |
+| `schemes` | `[http]` ou `[https]` : la façon dont le client appelle. Sans lui, les deux. Depuis la version 0.10.0 |
 | `methods` | Une des méthodes, comme `[GET, HEAD]`. Sans aucune, toutes |
 | `headers` | Chaque en-tête, avec une de ses valeurs : `{ X-Version: [beta, next] }` |
 

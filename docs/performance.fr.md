@@ -39,6 +39,35 @@ Dans les mêmes tours, chaque version passant en premier à son tour :
 Ces écarts restent dans la variation d'un tour à l'autre : le test ne montre pas de différence. Sous cette charge, une gateway en 0.5.0
 prend quelques mégaoctets de plus : 37 à 43 Mo au lieu de 33 à 38 Mo avec un CPU, 80 à 87 Mo au lieu de 75 à 81 Mo avec quatre.
 
+### La version 0.10.0 face à la 0.9.0
+
+Les deux versions dans les mêmes tours, sur la même machine. En requêtes par seconde :
+
+| Cas | 0.9.0, 1 CPU | 0.10.0, 1 CPU | 0.9.0, 4 CPU | 0.10.0, 4 CPU |
+| --- | --- | --- | --- | --- |
+| Réponse minuscule, en HTTP | 58 313 | 59 081 (+1 %) | 135 121 | 135 036 (0 %) |
+| Journal d'accès actif | 53 094 | 53 547 (+1 %) | 115 934 | 117 044 (+1 %) |
+| HTTPS, connexions gardées | 56 911 | 55 218 (-3 %) | 124 265 | 123 982 (0 %) |
+| Quota | 53 924 | 55 582 (+3 %) | 122 956 | 122 583 (0 %) |
+| Quota et clé d'API | 48 496 | 49 017 (+1 %) | 117 840 | 117 800 (0 %) |
+| `jwt`, toujours le même jeton | 43 375 | 41 919 (-3 %) | 110 432 | 110 800 (0 %) |
+| `pricing` avec un budget | 56 107 | 56 559 (+1 %) | 125 987 | 127 119 (+1 %) |
+| `waf`, `GET` | 13 249 | 13 285 (0 %) | 49 054 | 49 224 (0 %) |
+| `waf`, `POST` de 10 objets | 3 120 | 3 274 (+5 %) | 11 396 | 11 904 (+4 %) |
+| Réponses de 1 Mo | 2 386 | 2 285 (-4 %) | 10 617 | 10 590 (0 %) |
+
+**Le recul du WAF dans la 0.9.0 a disparu.** Son moteur est le même, compilé avec Rust 1.98 au lieu de 1.99. La version 0.10.0 était devant à
+chacun des 5 tours, sur un CPU et sur quatre.
+
+Les autres écarts restent dans la variation d'un tour à l'autre. Les trois plus grands reculs sur un CPU diminuent quand on les mesure de nouveau
+en 7 tours : 1 % pour HTTPS, 2 % pour `jwt` et 2 % pour les réponses de 1 Mo. La réponse minuscule en HTTP est alors 2 % plus bas sur un CPU : une
+petite perte y est possible. Sur quatre CPU, le test n'en montre pas.
+
+Sous charge pendant 10 minutes, avec 188 changements de configuration, la gateway n'a fait aucune erreur et sa mémoire n'a pas grandi.
+
+Médiane de 3 tours de 10 secondes, 5 pour le WAF, le 28 décembre 2026, avec des images construites sur le Mac pour arm64. Aucune erreur dans ce
+tableau. Le journal d'accès est coupé, sauf sur sa ligne. `redirect`, la Gateway API et amd64 ne sont pas mesurés.
+
 ### La version 0.9.0 face à la 0.8.0
 
 Les deux versions dans les mêmes tours, sur la même machine. En requêtes par seconde :

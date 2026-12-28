@@ -29,6 +29,9 @@ plugins:
 
 `headers` ou `query` est obligatoire. Les valeurs sont fixes : elles ne peuvent pas venir de la requête.
 
+Depuis la version 0.10.0, `headers.add` garde les valeurs envoyées par le client et ajoute les vôtres après une virgule, alors que `headers.set`
+les remplace. Une gateway plus ancienne l'ignore.
+
 ## response-transformer
 
 <!-- plugin: response-transformer -->

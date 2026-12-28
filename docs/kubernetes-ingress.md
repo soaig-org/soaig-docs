@@ -10,6 +10,10 @@ own namespace, without an access to the portal. The gateways serve it, with the 
 
 This mode is off by default. When it is off, nothing more runs.
 
+!!! warning "Stay on 0.9.0 to use it"
+    With version 0.10.0, the controller may fail to reach the control plane, depending on how this one started: your changes in Kubernetes then
+    do not reach the gateways. This is a [known defect](https://github.com/soaig-org/soaig-core/issues/243). The Helm chart 0.8.0 installs 0.9.0, which does not have it.
+
 ## Turn it on
 
 You need the [Helm chart](deployment.md#install-the-chart) 0.6.0 or later, with its control plane. Update every gateway to 0.8.0 first: an older one reads an
@@ -121,6 +125,30 @@ Then add the annotation `cert-manager.io/cluster-issuer: letsencrypt` to the `In
 - **Addresses**: if you use [`SOAIG_ADMIN_ALLOWED_IPS`](settings.md#who-can-sign-in), add the ones of the pods. The controller calls the Admin
   API.
 
+## Gateway API
+
+Version 0.10.0 brings a first version of the [Gateway API](https://gateway-api.sigs.k8s.io), the successor of `Ingress`: the
+operator of the cluster declares a `Gateway`, and each team its routes.
+
+**Do not rely on it yet**: it has the [defect of the controller in 0.10.0](https://github.com/soaig-org/soaig-core/issues/243), and the Helm chart 0.8.0 has no value to turn it on. It is
+off by default, behind the option `--gateway-controller` of the controller. Here is what it does.
+
+| Object | What Soaig does with it |
+| --- | --- |
+| `GatewayClass` | Serves the ones that carry its `controllerName` |
+| `Gateway` | Opens its listeners on the HTTP and HTTPS ports of the service of the gateways, with their certificates |
+| `HTTPRoute` | Makes the routes: hosts, paths, methods, headers, and weights between several services. Adds, replaces or removes headers of the request, and redirects to another scheme, host or port |
+| `ReferenceGrant` | Lets a route or a `Gateway` use a service or a secret of another namespace |
+
+- **All or nothing**: timeouts, rewritten paths, regular expressions and URL parameters are not supported. An `HTTPRoute` that asks for one of
+  them is refused as a whole, and its status says why.
+- **One fleet**: a `Gateway` does not create gateways. All of them share the same ones and the same address, and are not isolated from each other.
+- **A service that cannot work**: when a rule has several, the others take its share.
+- **Before an `Ingress`**: for the same host and path, the `HTTPRoute` wins.
+
+The conformance is partial. Of the official tests of the profile `GATEWAY-HTTP`, version 1.7.1, the 39 core ones that ran pass. One was skipped,
+`HTTPRouteMultipleGateways`, which a shared fleet cannot pass.
+
 ## When something stops
 
 The controller only writes the configuration: the traffic never goes through it. Without the controller or the control plane, the gateways keep
@@ -140,7 +168,6 @@ Soaig ignores the annotations `nginx.ingress.kubernetes.io/...`, and lists the o
 
 ## Limits
 
-- The Gateway API is not supported yet. It comes [next](roadmap.md).
 - An `Ingress` needs `ingressClassName: soaig`, or the class of Soaig made the default one of the cluster. The old annotation
   `kubernetes.io/ingress.class` is not read.
 - A wildcard such as `*.example.com` also serves `a.b.example.com`. Kubernetes only asks for the first level.

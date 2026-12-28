@@ -30,7 +30,7 @@ de son code source, entre le 24 et le 28 décembre 2026, et les [sources](#sourc
 | | Soaig | Kong | Apache APISIX | Traefik Proxy | Tyk Gateway | Higress |
 | --- | --- | --- | --- | --- | --- | --- |
 | Licence | Apache 2.0 | Apache 2.0 | Apache 2.0 | MIT | MPL 2.0 | Apache 2.0 |
-| Dernière version libre | 0.9.0 | 3.9.5 | 3.21.0 | 3.8.3 | 5.17.0 | 2.2.8 |
+| Dernière version libre | 0.10.0 | 3.9.5 | 3.21.0 | 3.8.3 | 5.17.0 | 2.2.8 |
 | Prêt pour la production | Non, à partir de la 1.0 | Oui | Oui | Oui | Oui | Oui |
 | Support commercial | Non | Avec la version payante | Par d'autres entreprises | Oui | Oui | Avec la version d'Alibaba Cloud |
 | Fonctionne avec un simple fichier | Oui | Oui | Oui | Oui | Non, il faut Redis | Oui, un fichier par objet |
