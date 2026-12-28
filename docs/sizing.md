@@ -61,8 +61,8 @@ We have not measured how much CPU and memory they need, so the calculator says n
 - **Large bodies and slow APIs.** Our test API sends a tiny answer at once. The size of the answers only gives the network that you
   need: it does not change the number of CPUs.
 - **Connections that stay open**, such as WebSocket or the answers of an LLM. Watch the memory and the connections.
-- **The WAF on short JSON bodies in 0.9.0.** The figure for one JSON object comes from 0.6.0. On ten objects, 0.9.0 inspects about [4% fewer
-  requests](performance.md#version-090-next-to-080) than 0.8.0, and the calculator counts it.
+- **The WAF on short JSON bodies since 0.6.0.** The figure for one JSON object comes from this version. The one for ten objects was measured on
+  [0.10.0](performance.md#version-0100-next-to-090).
 - **The other plugins**, the AI ones included. `jwt`, `pricing`, `geoip` and `data-mapper` are measured below, but not in the calculation: the
   cost of `data-mapper` depends on your filters. The test with nine plugins was not made to find the limit of the gateway: it may do better.
 - **The WAF on attacks and large bodies.** Its cost depends on the number of values to inspect.

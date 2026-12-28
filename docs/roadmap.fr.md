@@ -1,6 +1,6 @@
 ---
 title: "Feuille de route : de l'API Gateway à l'IA"
-description: "La feuille de route de Soaig : l'API Gateway, le portail, l'AI Gateway, WAF, marketplace et certificats sont là. Ensuite : intégrations, 1.0."
+description: "La feuille de route de Soaig : l'API Gateway, le portail, l'AI Gateway, WAF, marketplace et intégrations sont là. Ensuite : la 1.0."
 ---
 
 # Feuille de route
@@ -21,13 +21,14 @@ La page [Fonctionnalités](features.md) dit ce qui marche déjà, et le [changel
 | 7. Équipes et budgets | v0.7 | Un [budget pour chaque API](plugins/traffic.md#cost-budget), un [responsable pour chaque workspace](portal.md#choisir-qui-contacter), les [droits d'un utilisateur](portal.md#utilisateurs-et-roles) dans un seul onglet, et un nouveau thème clair pour le portail | Fait |
 | 8. Certificats et Kubernetes | v0.8 | Des [certificats pour chaque workspace](admin-api.md#donner-un-certificat-a-un-workspace), demandés à Let's Encrypt et renouvelés par Soaig, et les [objets `Ingress`](kubernetes-ingress.md) de Kubernetes. Aussi l'[inscription de vos équipes](admin-api.md#laisser-chacun-creer-son-compte) et des [règles WAF à plusieurs conditions](plugins/security.md#combiner-plusieurs-conditions) | Fait |
 | 9. Intégrations | v0.9 | [OpenID Connect pour vos API](plugins/access.md#oidc), événements de sécurité envoyés à [un SIEM](siem.md), journaux envoyés à [Splunk](splunk.md) et [Datadog](datadog.md). Une [installation plus simple](getting-started.md), un [second facteur](admin-api.md#double-authentification) pour le portail, et [vos propres plugins](marketplace.md#essayer-votre-propre-plugin). Pour l'IA, un [prix des tokens](plugins/traffic.md#token-prices) avec un budget mensuel pour chaque utilisateur, et un [cache sémantique](plugins/ai.md#semantic-cache) pour les agents | Fait |
-| 10. Version 1.0 | v1.0 | Soaig prêt pour la production. mTLS, validation des requêtes, partage du trafic, une clé de signature remplacée étape par étape, et la marketplace ouverte aux plugins de la communauté | Prochaine étape |
+| 10. Clés et HTTPS | v0.10 | Une [clé de signature](deployment.md#changer-la-cle-de-signature) qui change pendant que les gateways servent, des [redirections](plugins/traffic.md#redirect) vers HTTPS, et des [routes réservées à HTTPS](configuration.md#quelle-route-prend-une-requete) | Fait |
+| 11. Version 1.0 | v1.0 | Soaig prêt pour la production. mTLS, validation des requêtes, partage du trafic, et la marketplace ouverte aux plugins de la communauté | Prochaine étape |
 
 **Soaig ne sera pas prêt pour la production avant la version 1.0**. D'ici là, les versions servent à l'essayer.
 
 ## Aussi prévu
 
-- La Gateway API de Kubernetes, après ses [objets `Ingress`](kubernetes-ingress.md).
+- La [Gateway API](kubernetes-ingress.md#gateway-api) de Kubernetes, dont la première version, dans la 0.10.0, a un défaut connu.
 - Des appels à des fonctions hébergées ailleurs, comme AWS Lambda, signés par la gateway. Ensuite, de petites fonctions en WebAssembly.
 
 ## La suite de l'AI Gateway

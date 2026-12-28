@@ -45,7 +45,7 @@ docker run -d --name soaig-control-plane --restart unless-stopped \
   -p 8005:8005 -p 127.0.0.1:8001:8001 \
   -e SOAIG_DATABASE_URL -e SOAIG_ADMIN_TOKEN \
   -v soaig-keys:/etc/soaig/tls \
-  ltoinel/soaig-control-plane:0.9.0
+  ltoinel/soaig-control-plane:0.10.0
 ```
 
 At its first start, it creates the keys of the installation in the volume `soaig-keys`. Save this volume with the database, always
@@ -73,7 +73,7 @@ docker run -d --name soaig-gateway --restart unless-stopped -p 8000:8000 \
   -e SOAIG_CONTROL_PLANE=soaig.example.com:8005 \
   -e SOAIG_JOIN_TOKEN=soaig_join_... \
   -v soaig-state:/var/lib/soaig \
-  ltoinel/soaig-gateway:0.9.0
+  ltoinel/soaig-gateway:0.10.0
 ```
 
 The gateway obtains its certificate and renews it on its own. The volume keeps it with the last configuration: the gateway can restart
@@ -124,6 +124,38 @@ one.
 
 In Kubernetes, a gateway that proves its cluster with a service account has no certificate: delete its pod, or remove the account from
 the cluster.
+
+### Change the signing key
+
+The control plane signs every configuration with the key of `signing.key`, and a gateway refuses what no key that it trusts has signed. Since
+version 0.10.0, you can change this key while the gateways serve.
+
+!!! warning "Update every gateway to 0.10.0 first"
+    An older gateway does not learn the new key. It then refuses every new configuration, and keeps the one that it has.
+
+1. Save the volume `soaig-keys`. Then add a new key, and restart the control plane:
+
+    ```bash
+    docker run --rm -v soaig-keys:/keys --entrypoint soaigctl \
+      ltoinel/soaig-gateway:0.10.0 rotate-signing-key /keys/signing.key
+    docker restart soaig-control-plane
+    ```
+
+2. Wait until the [portal](portal.md#follow-the-traffic) shows every gateway online, without error. They learned the new key by themselves.
+
+3. Remove the previous key, and restart the control plane again:
+
+    ```bash
+    docker run --rm -v soaig-keys:/keys --entrypoint soaigctl \
+      ltoinel/soaig-gateway:0.10.0 rotate-signing-key --finish /keys/signing.key
+    docker restart soaig-control-plane
+    ```
+
+A gateway that is away at step 2 learns the key when it comes back, as long as the previous one is still there. After step 3, it needs an
+empty volume and a new token.
+
+With several control planes, with your own files or in Kubernetes, there is a file to copy: follow [the
+steps](https://github.com/soaig-org/soaig-core/blob/v0.10.0/docs/protocol.md#files).
 
 ### With files instead of tokens
 

@@ -6,7 +6,8 @@ description: "Maîtriser le trafic de vos API avec Soaig : requêtes par seconde
 # Plugins de trafic
 
 Ils gardent votre API disponible : pas trop de requêtes, pas trop grosses, et depuis les sites que vous choisissez.
-Deux autres épargnent son travail et comptent son coût : `response-cache` et `pricing`.
+Deux autres épargnent son travail et comptent son coût : `response-cache` et `pricing`. `redirect` envoie les clients ailleurs, par exemple en
+HTTPS.
 
 ## cors
 
@@ -158,6 +159,34 @@ route.
 Chaque gateway a son propre cache, qu'un redémarrage vide. Un changement qui passe par une gateway laisse l'ancienne réponse aux
 autres jusqu'à son expiration. `SOAIG_CACHE_SIZE` limite la mémoire pour toutes les réponses d'une gateway, `64m` par défaut :
 une fois pleine, les réponses qui n'ont pas servi depuis le plus longtemps partent en premier.
+
+## redirect
+
+<!-- plugin: redirect -->
+
+À utiliser pour passer les clients en HTTPS, ou vers un nouvel hôte. Le chemin et les paramètres restent les mêmes. Celui-ci couvre tout le
+workspace :
+
+```yaml
+plugins:
+  - name: https-only
+    plugin: redirect
+    config:
+      scheme: https
+```
+
+<!-- settings: redirect -->
+
+Donnez au moins `scheme`, `host` ou `port`. Une requête déjà à la bonne adresse continue vers votre API. Le plugin répond avant
+l'authentification : le client est redirigé sans que sa clé soit vérifiée.
+
+Une redirection protège la requête suivante, pas la première : une clé envoyée en HTTP a déjà traversé le réseau en clair.
+
+!!! warning "Derrière un répartiteur de charge qui termine HTTPS"
+    Réglez d'abord [`SOAIG_TRUSTED_PROXIES`](../operations.md#derriere-un-repartiteur-de-charge). Sans lui, la gateway voit chaque appel en
+    HTTP, et `scheme: https` redirige sans fin.
+
+Toutes les gateways doivent être en version 0.10.0 : une plus ancienne refuse une configuration qui utilise ce plugin.
 
 ## mock
 

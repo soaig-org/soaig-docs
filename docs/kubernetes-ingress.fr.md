@@ -10,6 +10,11 @@ dans son namespace, sans accès au portail. Les gateways la servent, avec les pl
 
 Ce mode est éteint par défaut. Quand il est éteint, rien de plus ne tourne.
 
+!!! warning "Restez en 0.9.0 pour l'utiliser"
+    Avec la version 0.10.0, le contrôleur peut ne pas réussir à joindre le control plane, selon la façon dont celui-ci a démarré : vos
+    changements dans Kubernetes n'arrivent alors pas aux gateways. C'est un [défaut connu](https://github.com/soaig-org/soaig-core/issues/243). Le chart Helm 0.8.0 installe la 0.9.0, qui ne
+    l'a pas.
+
 ## L'activer
 
 Il faut le [chart Helm](deployment.md#installer-le-chart) 0.6.0 ou plus récent, avec son control plane. Mettez d'abord toutes les gateways en 0.8.0 : une plus
@@ -122,6 +127,30 @@ Ajoutez ensuite l'annotation `cert-manager.io/cluster-issuer: letsencrypt` à l'
 - **Les adresses** : si vous utilisez [`SOAIG_ADMIN_ALLOWED_IPS`](settings.md#qui-peut-se-connecter), ajoutez celles des pods. Le contrôleur
   appelle l'Admin API.
 
+## Gateway API
+
+La version 0.10.0 apporte une première version de la [Gateway API](https://gateway-api.sigs.k8s.io), qui succède à `Ingress` : l'opérateur du
+cluster déclare une `Gateway`, et chaque équipe ses routes.
+
+**Ne comptez pas encore dessus** : elle a le [défaut du contrôleur de la 0.10.0](https://github.com/soaig-org/soaig-core/issues/243), et le chart Helm 0.8.0 n'a pas de valeur pour l'allumer.
+Elle est éteinte par défaut, derrière l'option `--gateway-controller` du contrôleur. Voici ce qu'elle fait.
+
+| Objet | Ce que Soaig en fait |
+| --- | --- |
+| `GatewayClass` | Sert celles qui portent son `controllerName` |
+| `Gateway` | Ouvre ses écoutes sur les ports HTTP et HTTPS du service des gateways, avec leurs certificats |
+| `HTTPRoute` | Crée les routes : hôtes, chemins, méthodes, en-têtes, et poids entre plusieurs services. Ajoute, remplace ou retire des en-têtes de la requête, et redirige vers un autre schéma, hôte ou port |
+| `ReferenceGrant` | Permet à une route ou à une `Gateway` d'utiliser un service ou un secret d'un autre namespace |
+
+- **Tout ou rien** : les délais, les chemins réécrits, les expressions régulières et les paramètres d'URL ne sont pas pris en charge. Un
+  `HTTPRoute` qui en demande un est refusé en entier, et son statut dit pourquoi.
+- **Une seule flotte** : une `Gateway` ne crée pas de gateways. Toutes partagent les mêmes et la même adresse, et ne sont pas isolées entre elles.
+- **Un service qui ne peut pas marcher** : quand une règle en a plusieurs, les autres prennent sa part.
+- **Avant un `Ingress`** : pour le même hôte et le même chemin, l'`HTTPRoute` gagne.
+
+La conformité est partielle. Parmi les tests officiels du profil `GATEWAY-HTTP`, version 1.7.1, les 39 tests de base lancés réussissent. Un a été
+sauté, `HTTPRouteMultipleGateways`, qu'une flotte partagée ne peut pas réussir.
+
 ## Quand quelque chose s'arrête
 
 Le contrôleur ne fait qu'écrire la configuration : le trafic ne passe jamais par lui. Sans le contrôleur ou le control plane, les gateways
@@ -141,7 +170,6 @@ Cherchez un [plugin](plugins.md) qui fait le même travail, ou un champ du [serv
 
 ## Les limites
 
-- La Gateway API n'est pas encore prise en charge. Elle vient [ensuite](roadmap.md).
 - Un `Ingress` a besoin de `ingressClassName: soaig`, ou que la classe de Soaig soit celle par défaut du cluster. L'ancienne annotation
   `kubernetes.io/ingress.class` n'est pas lue.
 - Un joker comme `*.example.com` sert aussi `a.b.example.com`. Kubernetes ne demande que le premier niveau.

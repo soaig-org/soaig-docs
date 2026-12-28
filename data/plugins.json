@@ -1,5 +1,5 @@
 {
-  "version": "0.9.0",
+  "version": "0.10.0",
   "plugins": {
     "correlation-id": {
       "category": "observability",
@@ -522,6 +522,78 @@
           "description": {
             "en": "Header that tells the country to the service, such as X-Country-Code. It replaces the one that the client sent. By default, the country is not sent.",
             "fr": "En-tête qui indique le pays au service, comme X-Country-Code. Il remplace celui envoyé par le client. Par défaut, le pays n'est pas envoyé."
+          }
+        }
+      ]
+    },
+    "redirect": {
+      "category": "traffic",
+      "priority": 1850,
+      "scopes": [
+        "global",
+        "service",
+        "route"
+      ],
+      "protocols": [
+        "http"
+      ],
+      "summary": {
+        "en": "Sends the clients to another scheme, host or port.",
+        "fr": "Envoie les clients vers un autre schéma, un autre hôte ou un autre port."
+      },
+      "logo": {
+        "tint": "M3 4h6v6H3z",
+        "line": "M9 7h5a4 4 0 0 1 4 4v8M14.5 15.5L18 19l3.5-3.5"
+      },
+      "settings": [
+        {
+          "name": "scheme",
+          "required": false,
+          "type": "string",
+          "values": [
+            "http",
+            "https"
+          ],
+          "description": {
+            "en": "Scheme of the new address. Without it, the one of the request. A request that is already at the new address goes on to the service.",
+            "fr": "Schéma de la nouvelle adresse. Sans lui, celui de la requête. Une requête déjà à la nouvelle adresse continue vers le service."
+          }
+        },
+        {
+          "name": "host",
+          "required": false,
+          "type": "string",
+          "description": {
+            "en": "Host of the new address. Without it, the one of the request.",
+            "fr": "Hôte de la nouvelle adresse. Sans lui, celui de la requête."
+          }
+        },
+        {
+          "name": "port",
+          "required": false,
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 65535,
+          "description": {
+            "en": "Port of the new address. Without it, the usual one when the scheme changes, otherwise the one of the request.",
+            "fr": "Port de la nouvelle adresse. Sans lui, le port habituel quand le schéma change, sinon celui de la requête."
+          }
+        },
+        {
+          "name": "status",
+          "required": false,
+          "type": "integer",
+          "values": [
+            301,
+            302,
+            303,
+            307,
+            308
+          ],
+          "default": 302,
+          "description": {
+            "en": "Status of the answer. Browsers remember `301` and `308` for a long time. With `307` and `308`, the client keeps its method and its body.",
+            "fr": "Statut de la réponse. Les navigateurs retiennent longtemps `301` et `308`. Avec `307` et `308`, le client garde sa méthode et son corps."
           }
         }
       ]
@@ -1682,6 +1754,15 @@
           "description": {
             "en": "Headers to add or replace. The gateway writes some of them itself, such as Host and X-Forwarded-For: those are refused.",
             "fr": "En-têtes à ajouter ou à remplacer. La gateway écrit elle-même certains d'entre eux, comme Host et X-Forwarded-For : ceux-là sont refusés."
+          }
+        },
+        {
+          "name": "headers.add",
+          "required": false,
+          "type": "map",
+          "description": {
+            "en": "Values to add to the ones that the request has, separated by commas. Without any, the header is created.",
+            "fr": "Valeurs à ajouter à celles de la requête, séparées par des virgules. Sans valeur dans la requête, l'en-tête est créé."
           }
         },
         {

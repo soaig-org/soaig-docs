@@ -37,7 +37,7 @@ routes:
 plugins:
   - { name: firewall, plugin: waf, route: httpbin, config: { mode: block } }
 EOF
-docker run --rm -p 8000:8000 -e SOAIG_CONFIG=/soaig.yaml -v "$PWD/soaig.yaml:/soaig.yaml:ro" ltoinel/soaig-gateway:0.9.0
+docker run --rm -p 8000:8000 -e SOAIG_CONFIG=/soaig.yaml -v "$PWD/soaig.yaml:/soaig.yaml:ro" ltoinel/soaig-gateway:0.10.0
 ```
 
 Puis, dans un autre terminal, une requête habituelle et une attaque. La seconde reçoit un `403` :

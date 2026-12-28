@@ -10,7 +10,7 @@ besoin, et les autres ne s'exécutent pas : c'est ainsi que Soaig [reste léger]
 
 <!-- diagram: request -->
 
-Trente-deux sont livrés avec la version 0.9.0. Ils sont tous dans l'image de la gateway : choisissez-en un pour lire ce qu'il fait,
+Trente-trois sont livrés avec la version 0.10.0. Ils sont tous dans l'image de la gateway : choisissez-en un pour lire ce qu'il fait,
 un exemple et tous ses réglages.
 
 ## Accès

@@ -58,8 +58,9 @@ chiffrements](operations.md#versions-et-chiffrements-tls).
 
 - **Des plans séparés** : les gateways exposées à Internet ne servent jamais l'Admin API.
 - **Les gateways appellent, on ne les appelle pas** : chacune ouvre sa connexion vers le control plane.
-- **Configuration signée** : une gateway refuse une configuration dont la signature n'est pas valide, même venue de son control plane. Les
-  plugins installés ont leur propre signature.
+- **Configuration signée** : une gateway refuse une configuration dont la signature n'est pas valide, même venue de son control plane.
+  Vous pouvez [changer la clé de signature](deployment.md#changer-la-cle-de-signature) pendant que les gateways servent. Les plugins installés
+  ont leur propre signature.
 - **Gateways volées refusées** : une fois son certificat [révoqué](deployment.md#refuser-une-gateway-volee), une gateway est coupée en moins
   de 20 secondes.
 - **Projets séparés** : les gateways d'un [cluster](deployment.md#separer-les-projets) ne reçoivent que ses workspaces. Un administrateur

@@ -18,19 +18,20 @@ moment whether you bind it to the service, to the route or to the consumer.
 | 1 | `correlation-id`, then `opentelemetry` | Follow every request, even a refused one |
 | 2 | `cors` | Answers the browsers, which ask without a key |
 | 3 | `ban`, `connection-limiting`, `ip-restriction`, then `geoip` | Refuse an address or a country before any other work |
-| 4 | `jwt`, `oidc`, then `key-auth` | Find who calls: the consumer is known from here |
-| 5 | `acl`, then `under-attack` | Check the rights of the consumer, then limit the clients that are not known |
-| 6 | `request-size-limiting`, then `rate-limiting` | Refuse what is too large, then what comes too often |
-| 7 | `waf` | Inspects what is left, because it costs the most |
-| 8 | `mcp` | Turns the call of a tool into a request |
-| 9 | `request-transformer` | Changes the request |
-| 10 | `llm-proxy`, `agent-guard`, `llm-cache`, `semantic-cache`, then `token-budget` | Prepare the call to a model, and check its budget |
-| 11 | `response-transformer` | Changes the headers of the response, on the way back |
-| 12 | `response-cache` | Gives again an answer already known, once every check has passed |
-| 13 | `data-mapper` | Changes the JSON, of the request and of the answer |
-| 14 | `upstream-auth` | Adds the account of the service, just before the call |
-| 15 | `mock` | Answers in place of your API |
-| 16 | `fluent-bit`, `http-log`, `siem`, `prometheus`, then `pricing` | Record the request once it is over |
+| 4 | `redirect` | Sends the client elsewhere before it looks at its key |
+| 5 | `jwt`, `oidc`, then `key-auth` | Find who calls: the consumer is known from here |
+| 6 | `acl`, then `under-attack` | Check the rights of the consumer, then limit the clients that are not known |
+| 7 | `request-size-limiting`, then `rate-limiting` | Refuse what is too large, then what comes too often |
+| 8 | `waf` | Inspects what is left, because it costs the most |
+| 9 | `mcp` | Turns the call of a tool into a request |
+| 10 | `request-transformer` | Changes the request |
+| 11 | `llm-proxy`, `agent-guard`, `llm-cache`, `semantic-cache`, then `token-budget` | Prepare the call to a model, and check its budget |
+| 12 | `response-transformer` | Changes the headers of the response, on the way back |
+| 13 | `response-cache` | Gives again an answer already known, once every check has passed |
+| 14 | `data-mapper` | Changes the JSON, of the request and of the answer |
+| 15 | `upstream-auth` | Adds the account of the service, just before the call |
+| 16 | `mock` | Answers in place of your API |
+| 17 | `fluent-bit`, `http-log`, `siem`, `prometheus`, then `pricing` | Record the request once it is over |
 
 A plugin that refuses a request stops the line: the next ones do not check it, but those that record still see it. This is also why a
 setting for a consumer can only change what comes after the authentication: before it, the gateway does not know who calls.
