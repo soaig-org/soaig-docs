@@ -23,7 +23,7 @@ from pathlib import Path
 
 import yaml
 
-VERSION = "0.9.0"
+VERSION = "0.10.0"
 OUTPUT = Path(__file__).parents[1] / "data/plugins.json"
 LIMITS = ("minimum", "exclusiveMinimum", "maximum", "maxItems")
 # Written as code in the descriptions: addresses, fields such as ARGS:comment, names with a _
@@ -87,7 +87,7 @@ def read_logos(portal):
 def to_markdown(text, values):
     """Writes as code the values of a setting, that the schemas put between quotes, and the technical words."""
     for value in values:
-        text = re.sub(rf'"{re.escape(value)}"|«\s{re.escape(value)}\s»', f"`{value}`", text)
+        text = re.sub(rf'"{re.escape(str(value))}"|«\s{re.escape(str(value))}\s»', f"`{value}`", text)
     parts = re.split(r"(`[^`]*`)", text)
     return "".join(part if part.startswith("`") else mark_words(part) for part in parts)
 
@@ -103,6 +103,11 @@ def describe(plugin, name, schema, french):
     return dict(zip(("en", "fr"), (to_markdown(text, values) for text in texts), strict=True))
 
 
+def type_of(values):
+    """Type of a setting whose schema only lists its values."""
+    return "integer" if values and all(isinstance(value, int) for value in values) else "string"
+
+
 def flatten(plugin, schema, french, prefix=""):
     """Lists the settings of an object, each one followed by the ones that it holds."""
     settings = []
@@ -111,7 +116,7 @@ def flatten(plugin, schema, french, prefix=""):
             continue
         name, items = prefix + key, value.get("items", {})
         setting = {"name": name, "required": key in schema.get("required", [])}
-        setting["type"] = value.get("type", "string")
+        setting["type"] = value.get("type") or type_of(value.get("enum", []))
         if setting["type"] == "object" and "additionalProperties" in value and "properties" not in value:
             setting["type"] = "map"
         if values := value.get("enum") or items.get("enum"):

@@ -232,6 +232,14 @@ and announces nothing. A development version or a pre-release does not look for 
 4. Use the new plugins and settings once every gateway runs the new version. An older gateway refuses a configuration
    that contains them, and keeps the previous one.
 
+!!! warning "From 0.9.0 to 0.10.0"
+    - Wait until every gateway runs 0.10.0 before you use [`redirect`](plugins/traffic.md#redirect): an older gateway refuses a configuration
+      that contains it, and keeps the previous one.
+    - Wait too before you use `schemes` on a route, or `headers.add` in `request-transformer`: an older gateway ignores them. A route made for
+      HTTPS only also answers in HTTP there.
+    - Do not [change the signing key](deployment.md#change-the-signing-key) before that either: an older gateway refuses what the new key signs.
+    - To go back to 0.9.0, restore the database that you saved before the update.
+
 !!! warning "From 0.8.0 to 0.9.0"
     - Wait until every gateway runs 0.9.0 before you use `oidc`, `siem`, `semantic-cache`, or the new options of `http-log` and `pricing`.
       An older gateway counts the calls but not the tokens, and does not stop a user over their own budget.

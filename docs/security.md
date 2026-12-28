@@ -56,8 +56,8 @@ not start with a weaker one. You can [accept TLS 1.3 only, or choose the ciphers
 
 - **Separated planes**: the gateways exposed to the internet never serve the Admin API.
 - **Gateways call, they are not called**: each one opens its connection to the control plane.
-- **Signed configuration**: a gateway refuses a configuration whose signature is not valid, even from its control plane. Installed plugins
-  have a signature of their own.
+- **Signed configuration**: a gateway refuses a configuration whose signature is not valid, even from its control plane. You can
+  [change the signing key](deployment.md#change-the-signing-key) while the gateways serve. Installed plugins have a signature of their own.
 - **Stolen gateways refused**: once its certificate is [revoked](deployment.md#refuse-a-stolen-gateway), a gateway is cut off within 20
   seconds.
 - **Projects kept apart**: the gateways of a [cluster](deployment.md#separate-the-projects) only receive its workspaces. An administrator

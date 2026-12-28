@@ -8,6 +8,38 @@ description: "Chaque version de Soaig, la gateway API et IA open source, avec sa
 Ce qu'apporte chaque version de Soaig, la plus récente en premier. Avant de mettre à jour, lisez
 [ce qu'il faut vérifier](operations.md#mettre-a-jour). Pour connaître la suite, voyez la [feuille de route](roadmap.md).
 
+## 0.10.0
+
+*28 décembre 2026.* Soaig sert la Gateway API de Kubernetes, fait passer vos clients en HTTPS, et change sa clé de signature pendant que les
+gateways servent.
+
+**Nouveau**
+
+- **[Gateway API de Kubernetes](kubernetes-ingress.md#gateway-api)** : le contrôleur sert aussi les objets `Gateway` et `HTTPRoute`. Éteinte par
+  défaut.
+- **[Redirections](plugins/traffic.md#redirect)** : le plugin `redirect` envoie les clients vers un autre schéma, hôte ou port. Un seul réglage
+  fait passer tout un workspace en HTTPS.
+- **[HTTP seul ou HTTPS seul](configuration.md#quelle-route-prend-une-requete)** : avec `schemes`, une route choisit comment les clients peuvent
+  l'appeler.
+- **[En-têtes ajoutés](plugins/transformation.md#request-transformer)** : `headers.add` garde les valeurs envoyées par le client, et ajoute les
+  vôtres.
+
+**Plus sûr**
+
+- **[Une nouvelle clé de signature](deployment.md#changer-la-cle-de-signature)** : `soaigctl rotate-signing-key` change la clé qui signe les
+  configurations. Les gateways l'apprennent toutes seules.
+
+**Corrigé**
+
+- `waf` retrouve son débit sur les requêtes JSON : environ 5 % de plus [que dans la 0.9.0](performance.md#la-version-0100-face-a-la-090).
+- Le contrôleur Kubernetes réessaie après quelques secondes quand un control plane a disparu, au lieu d'une minute.
+
+**À changer**
+
+- Lisez [ce qu'il faut vérifier avant la mise à jour](operations.md#mettre-a-jour) : les gateways passent avant les nouveautés.
+
+[Toutes les notes de la 0.10.0, en anglais](https://github.com/soaig-org/soaig-core/releases/tag/v0.10.0)
+
 ## 0.9.0
 
 *27 décembre 2026.* Soaig se branche aux outils que vous avez déjà : votre fournisseur d'identité, votre SIEM, Splunk et Datadog. Il est aussi

@@ -241,6 +241,15 @@ de version plus récente.
 4. N'utilisez les nouveaux plugins et réglages qu'une fois toutes les gateways à jour. Une gateway plus ancienne refuse
    une configuration qui en contient, et garde la précédente.
 
+!!! warning "De la 0.9.0 à la 0.10.0"
+    - Attendez que toutes les gateways soient en 0.10.0 avant d'utiliser [`redirect`](plugins/traffic.md#redirect) : une gateway plus ancienne
+      refuse une configuration qui le contient, et garde la précédente.
+    - Attendez aussi avant d'utiliser `schemes` sur une route, ou `headers.add` dans `request-transformer` : une gateway plus ancienne les
+      ignore. Une route réservée à HTTPS y répond aussi en HTTP.
+    - Ne [changez pas la clé de signature](deployment.md#changer-la-cle-de-signature) avant non plus : une gateway plus ancienne refuse ce que la
+      nouvelle clé signe.
+    - Pour revenir à la 0.9.0, restaurez la base que vous avez sauvegardée avant la mise à jour.
+
 !!! warning "De la 0.8.0 à la 0.9.0"
     - Attendez que toutes les gateways soient en 0.9.0 avant d'utiliser `oidc`, `siem`, `semantic-cache`, ou les nouveaux réglages de
       `http-log` et de `pricing`. Une gateway plus ancienne compte les appels mais pas les tokens, et n'arrête pas un utilisateur qui dépasse

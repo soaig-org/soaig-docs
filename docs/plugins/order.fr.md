@@ -18,19 +18,20 @@ au même moment, que vous le rattachiez au service, à la route ou au consumer.
 | 1 | `correlation-id`, puis `opentelemetry` | Suivent chaque requête, même refusée |
 | 2 | `cors` | Répond aux navigateurs, qui demandent sans clé |
 | 3 | `ban`, `connection-limiting`, `ip-restriction`, puis `geoip` | Refusent une adresse ou un pays avant tout autre travail |
-| 4 | `jwt`, `oidc`, puis `key-auth` | Trouvent qui appelle : le consumer est connu à partir d'ici |
-| 5 | `acl`, puis `under-attack` | Vérifient les droits du consumer, puis limitent les clients inconnus |
-| 6 | `request-size-limiting`, puis `rate-limiting` | Refusent ce qui est trop gros, puis ce qui vient trop souvent |
-| 7 | `waf` | Inspecte ce qui reste, car c'est lui qui coûte le plus |
-| 8 | `mcp` | Transforme l'appel d'un outil en requête |
-| 9 | `request-transformer` | Modifie la requête |
-| 10 | `llm-proxy`, `agent-guard`, `llm-cache`, `semantic-cache`, puis `token-budget` | Préparent l'appel à un modèle, et vérifient son budget |
-| 11 | `response-transformer` | Modifie les en-têtes de la réponse, au retour |
-| 12 | `response-cache` | Redonne une réponse déjà connue, une fois tous les contrôles passés |
-| 13 | `data-mapper` | Change le JSON, de la requête et de la réponse |
-| 14 | `upstream-auth` | Ajoute le compte du service, juste avant l'appel |
-| 15 | `mock` | Répond à la place de votre API |
-| 16 | `fluent-bit`, `http-log`, `siem`, `prometheus`, puis `pricing` | Enregistrent la requête une fois finie |
+| 4 | `redirect` | Envoie le client ailleurs avant de regarder sa clé |
+| 5 | `jwt`, `oidc`, puis `key-auth` | Trouvent qui appelle : le consumer est connu à partir d'ici |
+| 6 | `acl`, puis `under-attack` | Vérifient les droits du consumer, puis limitent les clients inconnus |
+| 7 | `request-size-limiting`, puis `rate-limiting` | Refusent ce qui est trop gros, puis ce qui vient trop souvent |
+| 8 | `waf` | Inspecte ce qui reste, car c'est lui qui coûte le plus |
+| 9 | `mcp` | Transforme l'appel d'un outil en requête |
+| 10 | `request-transformer` | Modifie la requête |
+| 11 | `llm-proxy`, `agent-guard`, `llm-cache`, `semantic-cache`, puis `token-budget` | Préparent l'appel à un modèle, et vérifient son budget |
+| 12 | `response-transformer` | Modifie les en-têtes de la réponse, au retour |
+| 13 | `response-cache` | Redonne une réponse déjà connue, une fois tous les contrôles passés |
+| 14 | `data-mapper` | Change le JSON, de la requête et de la réponse |
+| 15 | `upstream-auth` | Ajoute le compte du service, juste avant l'appel |
+| 16 | `mock` | Répond à la place de votre API |
+| 17 | `fluent-bit`, `http-log`, `siem`, `prometheus`, puis `pricing` | Enregistrent la requête une fois finie |
 
 Un plugin qui refuse une requête arrête la file : les suivants ne la contrôlent pas, mais ceux qui enregistrent la voient quand même.
 C'est aussi pourquoi un réglage de consumer ne peut changer que ce qui vient après l'authentification : avant elle, la gateway ne sait

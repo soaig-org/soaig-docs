@@ -1,6 +1,6 @@
 ---
 title: "Roadmap: from API gateway to AI gateway"
-description: "The Soaig roadmap: API gateway, admin portal, AI gateway, WAF, marketplace and certificates are here. The integrations come next, then 1.0."
+description: "The Soaig roadmap: API gateway, admin portal, AI gateway, WAF, marketplace, certificates and integrations are here. Version 1.0 comes next."
 ---
 
 # Roadmap
@@ -21,13 +21,13 @@ The [features](features.md) page says what already works, and the [changelog](ch
 | 7. Teams and budgets | v0.7 | A [budget for each API](plugins/traffic.md#cost-budget), a [manager for each workspace](portal.md#choose-who-to-contact), the [rights of a user](portal.md#users-and-roles) in one tab, and a new light theme for the portal | Done |
 | 8. Certificates and Kubernetes | v0.8 | [Certificates for each workspace](admin-api.md#give-a-certificate-to-a-workspace), requested from Let's Encrypt and renewed by Soaig, and the [`Ingress` objects](kubernetes-ingress.md) of Kubernetes. Also the [sign-up of your teams](admin-api.md#let-people-create-their-own-account) and [WAF rules with conditions](plugins/security.md#combine-several-conditions) | Done |
 | 9. Integrations | v0.9 | [OpenID Connect for your APIs](plugins/access.md#oidc), security events sent to [a SIEM](siem.md), logs sent to [Splunk](splunk.md) and [Datadog](datadog.md). A [simpler installation](getting-started.md), a [second factor](admin-api.md#two-factor-authentication) for the portal, and [your own plugins](marketplace.md#try-your-own-plugin). For the AI, a [price for the tokens](plugins/traffic.md#token-prices) with a monthly budget for each user, and a [semantic cache](plugins/ai.md#semantic-cache) for agents | Done |
-| 10. Version 1.0 | v1.0 | Soaig ready for production. mTLS, request validation, traffic split, a signing key replaced step by step, and the marketplace open to the plugins of the community | Next |
+| 10. Gateway API and keys | v0.10 | The [Gateway API](kubernetes-ingress.md#gateway-api) of Kubernetes, off by default, and a [signing key](deployment.md#change-the-signing-key) that you change while the gateways serve. Also [redirects](plugins/traffic.md#redirect), and [routes for HTTPS only](configuration.md#which-route-takes-a-request) | Done |
+| 11. Version 1.0 | v1.0 | Soaig ready for production. mTLS, request validation, traffic split, and the marketplace open to the plugins of the community | Next |
 
 **Soaig is not ready for production before version 1.0**. The versions until then are there to try it.
 
 ## Also planned
 
-- The Gateway API of Kubernetes, after its [`Ingress` objects](kubernetes-ingress.md).
 - Calls to functions hosted elsewhere, such as AWS Lambda, signed by the gateway. Then small functions in WebAssembly.
 
 ## The AI gateway goes on

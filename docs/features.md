@@ -6,7 +6,7 @@ description: "What Soaig does today and what comes next: API management, securit
 # Features
 
 **Available** means that the feature works in
-[version 0.9.0](https://github.com/soaig-org/soaig-core/releases/tag/v0.9.0). For the others, the last
+[version 0.10.0](https://github.com/soaig-org/soaig-core/releases/tag/v0.10.0). For the others, the last
 column gives the planned step, see the [roadmap](roadmap.md).
 Available does not mean ready for production: Soaig will not be before version 1.0.
 
@@ -14,7 +14,7 @@ Available does not mean ready for production: Soaig will not be before version 1
 
 | Feature | What it does | Status |
 | --- | --- | --- |
-| Services and routes | Routing by host, wildcard, path, exact or prefix, method and header | Available |
+| Services and routes | Routing by host, wildcard, path, exact or prefix, method, header, and [HTTP or HTTPS](configuration.md#which-route-takes-a-request) | Available |
 | Load balancing | Weights, [timeouts and retries](operations.md#timeouts-and-retries) by service or route, connection reuse, streams and WebSocket | Available |
 | gRPC | [Services and methods](operations.md#grpc-services), streams in both directions, errors of gRPC | Available |
 | Live configuration | A new configuration is applied within seconds, without dropping requests | Available |
@@ -23,6 +23,7 @@ Available does not mean ready for production: Soaig will not be before version 1
 | Clusters | Gateways that only receive the [workspaces of their project](deployment.md#separate-the-projects) | Available |
 | Helm chart | [Installation on Kubernetes](deployment.md#install-the-chart), 1.30 or later | Available |
 | Kubernetes Ingress | The [`Ingress` objects](kubernetes-ingress.md) of a cluster, with their certificates and the plugins of Soaig | Available |
+| Kubernetes Gateway API | The [`Gateway` and `HTTPRoute` objects](kubernetes-ingress.md#gateway-api) of a cluster. Off by default | Available |
 | Simple installation | A gateway [joins with a token](deployment.md#2-start-a-gateway), without a certificate to copy, and a link creates the [first administrator](portal.md#sign-in) | Available |
 | Standalone mode | A gateway and a file, without control plane or database | Available |
 | Health checks | Targets that fail get no traffic until they recover | Available |
@@ -50,9 +51,11 @@ Available does not mean ready for production: Soaig will not be before version 1
 | CORS | Calls from browsers on another origin | Available |
 | Request size | A [largest body](operations.md#largest-request-body) for each API | Available |
 | Transformations | Headers and URL parameters added, replaced or removed, and [JSON changed by filters of jq](plugins/transformation.md#data-mapper) | Available |
+| Redirects | Clients sent to [another scheme, host or port](plugins/traffic.md#redirect), such as HTTPS | Available |
 | Mock responses | A fixed answer in place of an API that does not exist yet | Available |
 | HTTPS | Certificates by host, from files or [given to a workspace](admin-api.md#give-a-certificate-to-a-workspace), renewed without restart | Available |
 | Automatic certificates (ACME) | Obtained from [Let's Encrypt](admin-api.md#lets-encrypt) and renewed by Soaig | Available |
+| Signing key | [Changed while the gateways serve](deployment.md#change-the-signing-key): they learn the new one by themselves | Available |
 | Users, roles and audit log | [Who can read or change each workspace](admin-api.md#users-and-roles), and who changed what | Available |
 | Self-service | People of the email domains that you choose [create their account and their workspace](admin-api.md#let-people-create-their-own-account). Closed by default | Available |
 | Reserved hosts | An administrator [chooses the hosts of a workspace](admin-api.md#reserve-hosts-for-a-workspace), closed to the others | Available |

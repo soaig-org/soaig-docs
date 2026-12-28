@@ -35,6 +35,7 @@ A route needs at least hosts or paths. It takes a request that matches **all** i
 | `hosts` | An exact host, or `*.example.com` for every host under `example.com`, but not `example.com` itself. Without any, every host, or the ones [reserved for the workspace](admin-api.md#reserve-hosts-for-a-workspace) |
 | `paths` | The start of the path, by whole segments: `/orders` takes `/orders` and `/orders/42`, not `/orders-old` |
 | `path_type` | `prefix`, by default. With `exact`, `/orders` only takes `/orders`, not `/orders/42` nor `/orders/`. Since version 0.8.0 |
+| `schemes` | `[http]` or `[https]`: how the client calls. Without it, both. Since version 0.10.0 |
 | `methods` | One of the methods, such as `[GET, HEAD]`. Without any, all of them |
 | `headers` | Each header, with one of its values: `{ X-Version: [beta, next] }` |
 

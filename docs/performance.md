@@ -39,6 +39,35 @@ In the same rounds, with the two versions in turn first:
 These gaps are within the variation between two rounds: the test shows no difference. Under this load, a gateway in 0.5.0 takes a few
 megabytes more: 37 to 43 MB instead of 33 to 38 MB with one CPU, 80 to 87 MB instead of 75 to 81 MB with four.
 
+### Version 0.10.0 next to 0.9.0
+
+The two versions in the same rounds, on the same machine. Requests per second:
+
+| Case | 0.9.0, 1 CPU | 0.10.0, 1 CPU | 0.9.0, 4 CPUs | 0.10.0, 4 CPUs |
+| --- | --- | --- | --- | --- |
+| Tiny answer, over HTTP | 58,313 | 59,081 (+1%) | 135,121 | 135,036 (0%) |
+| Access log on | 53,094 | 53,547 (+1%) | 115,934 | 117,044 (+1%) |
+| HTTPS, connections kept | 56,911 | 55,218 (-3%) | 124,265 | 123,982 (0%) |
+| Quota | 53,924 | 55,582 (+3%) | 122,956 | 122,583 (0%) |
+| Quota and API key | 48,496 | 49,017 (+1%) | 117,840 | 117,800 (0%) |
+| `jwt`, the same token each time | 43,375 | 41,919 (-3%) | 110,432 | 110,800 (0%) |
+| `pricing` with a budget | 56,107 | 56,559 (+1%) | 125,987 | 127,119 (+1%) |
+| `waf`, `GET` | 13,249 | 13,285 (0%) | 49,054 | 49,224 (0%) |
+| `waf`, `POST` with 10 objects | 3,120 | 3,274 (+5%) | 11,396 | 11,904 (+4%) |
+| Answers of 1 MB | 2,386 | 2,285 (-4%) | 10,617 | 10,590 (0%) |
+
+**The loss of the WAF in 0.9.0 is gone.** Its engine is the same, compiled with Rust 1.98 instead of 1.99. Version 0.10.0 was ahead in each of the
+5 rounds, on one CPU and on four.
+
+The other gaps are within the variation between two rounds. The three largest losses on one CPU shrink when they are measured again in 7
+rounds: 1% for HTTPS, 2% for `jwt` and 2% for the answers of 1 MB. The tiny answer over HTTP is then 2% lower on one CPU: a small loss is
+possible there. On four CPUs, the test shows none.
+
+Under load for 10 minutes, with 188 changes of the configuration, the gateway made no error and its memory did not grow.
+
+Median of 3 rounds of 10 seconds, 5 for the WAF, on December 28, 2026, with images built on the Mac for arm64. No error in this table. The access
+log is off, except on its line. `redirect`, the Gateway API and amd64 are not measured.
+
 ### Version 0.9.0 next to 0.8.0
 
 The two versions in the same rounds, on the same machine. Requests per second:

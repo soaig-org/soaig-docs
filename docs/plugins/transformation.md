@@ -29,6 +29,9 @@ plugins:
 
 `headers` or `query` is required. The values are fixed: they cannot come from the request.
 
+Since version 0.10.0, `headers.add` keeps the values that the client sent and adds yours after a comma, where `headers.set` replaces them. An
+older gateway ignores it.
+
 ## response-transformer
 
 <!-- plugin: response-transformer -->

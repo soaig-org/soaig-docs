@@ -6,7 +6,7 @@ description: "Ce que Soaig fait aujourd'hui et ce qui vient ensuite : gestion d'
 # Fonctionnalités
 
 **Disponible** veut dire que la fonction marche dans la
-[version 0.9.0](https://github.com/soaig-org/soaig-core/releases/tag/v0.9.0). Pour les autres,
+[version 0.10.0](https://github.com/soaig-org/soaig-core/releases/tag/v0.10.0). Pour les autres,
 la dernière colonne donne l'étape prévue, voir la [feuille de route](roadmap.md).
 Disponible ne veut pas dire prêt pour la production : Soaig ne le sera pas avant la version 1.0.
 
@@ -14,7 +14,7 @@ Disponible ne veut pas dire prêt pour la production : Soaig ne le sera pas avan
 
 | Fonction | Ce qu'elle fait | État |
 | --- | --- | --- |
-| Services et routes | Routage par hôte, joker, chemin exact ou préfixe, méthode et en-tête | Disponible |
+| Services et routes | Routage par hôte, joker, chemin exact ou préfixe, méthode, en-tête, et [HTTP ou HTTPS](configuration.md#quelle-route-prend-une-requete) | Disponible |
 | Répartition de charge | Poids, [délais et nouvelles tentatives](operations.md#delais-et-nouvelles-tentatives) par service ou par route, réutilisation des connexions, flux et WebSocket | Disponible |
 | gRPC | [Services et méthodes](operations.md#services-grpc), flux dans les deux sens, erreurs au format gRPC | Disponible |
 | Configuration à chaud | Une nouvelle configuration s'applique en quelques secondes, sans requête perdue | Disponible |
@@ -23,6 +23,7 @@ Disponible ne veut pas dire prêt pour la production : Soaig ne le sera pas avan
 | Clusters | Des gateways qui ne reçoivent que les [workspaces de leur projet](deployment.md#separer-les-projets) | Disponible |
 | Chart Helm | [Installation sur Kubernetes](deployment.md#installer-le-chart), 1.30 ou plus | Disponible |
 | Ingress Kubernetes | Les [objets `Ingress`](kubernetes-ingress.md) d'un cluster, avec leurs certificats et les plugins de Soaig | Disponible |
+| Gateway API de Kubernetes | Les [objets `Gateway` et `HTTPRoute`](kubernetes-ingress.md#gateway-api) d'un cluster. Éteinte par défaut | Disponible |
 | Installation simple | Une gateway [rejoint Soaig avec un jeton](deployment.md#2-lancer-une-gateway), sans certificat à copier, et un lien crée le [premier administrateur](portal.md#se-connecter) | Disponible |
 | Mode autonome | Une gateway et un fichier, sans control plane ni base de données | Disponible |
 | Contrôles de santé | Une cible en panne ne reçoit plus de trafic avant son rétablissement | Disponible |
@@ -50,9 +51,11 @@ Disponible ne veut pas dire prêt pour la production : Soaig ne le sera pas avan
 | CORS | Appels depuis un navigateur sur une autre origine | Disponible |
 | Taille des requêtes | Un [corps maximal](operations.md#taille-maximale-des-requetes) pour chaque API | Disponible |
 | Transformations | En-têtes et paramètres d'URL ajoutés, remplacés ou retirés, et [JSON changé par des filtres jq](plugins/transformation.md#data-mapper) | Disponible |
+| Redirections | Clients envoyés vers [un autre schéma, hôte ou port](plugins/traffic.md#redirect), comme HTTPS | Disponible |
 | Réponses simulées | Une réponse fixe à la place d'une API qui n'existe pas encore | Disponible |
 | HTTPS | Certificats par hôte, en fichiers ou [donnés à un workspace](admin-api.md#donner-un-certificat-a-un-workspace), renouvelés sans redémarrage | Disponible |
 | Certificats automatiques (ACME) | Obtenus auprès de [Let's Encrypt](admin-api.md#lets-encrypt) et renouvelés par Soaig | Disponible |
+| Clé de signature | [Changée pendant que les gateways servent](deployment.md#changer-la-cle-de-signature) : elles apprennent la nouvelle toutes seules | Disponible |
 | Utilisateurs, rôles et journal d'audit | [Qui peut lire ou changer chaque workspace](admin-api.md#utilisateurs-et-roles), et qui a changé quoi | Disponible |
 | Libre-service | Les personnes des domaines e-mail que vous choisissez [créent leur compte et leur workspace](admin-api.md#laisser-chacun-creer-son-compte). Fermé par défaut | Disponible |
 | Hôtes réservés | Un administrateur [choisit les hôtes d'un workspace](admin-api.md#reserver-des-hotes-a-un-workspace), fermés aux autres | Disponible |
