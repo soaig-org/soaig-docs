@@ -8,6 +8,7 @@
   background-color: var(--md-default-bg-color);
   color: var(--md-default-fg-color);
   text-align: center;
+  text-wrap: balance;
 }
 
 /* The title takes the focus when the dialog opens, so that a key pressed at that moment answers nothing */
