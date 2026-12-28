@@ -7,10 +7,10 @@
 <dialog class="soaig-star md-typeset" id="soaig-star" aria-labelledby="soaig-star-title" aria-describedby="soaig-star-text" closedby="any">
   <form method="dialog">
     <span class="soaig-star__icon">{% include ".icons/material/star-outline.svg" %}</span>
-    <h2 id="soaig-star-title" tabindex="-1" autofocus>{{ "Soaig vous plaît&nbsp;?" | safe if french else "Do you like Soaig?" }}</h2>
-    <p id="soaig-star-text">{{ "Ajoutez une étoile au projet sur GitHub&nbsp;: elle aide les autres à le trouver." | safe if french else "Give the project a star on GitHub: it helps others find it." }}</p>
+    <h2 id="soaig-star-title" tabindex="-1" autofocus>{{ "Notre seul tarif&nbsp;: une étoile" | safe if french else "Our only price: one star" }}</h2>
+    <p id="soaig-star-text">{{ "Soaig est 100&nbsp;% open source, sans édition payante. S'il vous plaît, offrez-lui une étoile sur GitHub." | safe if french else "Soaig is 100% open source, with no paid edition. If you like it, give it a star on GitHub." }}</p>
     <div class="soaig-star__actions">
-      <a class="md-button md-button--primary" href="{{ config.repo_url }}" target="_blank" rel="noopener">{{ "Ouvrir GitHub" if french else "Open GitHub" }}</a>
+      <a class="md-button md-button--primary" href="{{ config.repo_url }}" target="_blank" rel="noopener">{{ "Offrir une étoile" if french else "Give a star" }}</a>
       <button class="md-button">{{ "Non merci" if french else "No thanks" }}</button>
     </div>
   </form>
