@@ -232,6 +232,37 @@ def test_the_header_works_with_a_keyboard_and_a_screen_reader(home, search):
     assert f'role="dialog" aria-label="{search}"' in header
 
 
+def _star(page="index.html", **visit):
+    command = ["node", ROOT / "tests/star.js", SITE / page]
+    return json.loads(
+        subprocess.run(command, input=json.dumps(visit), text=True, capture_output=True, check=True).stdout
+    )
+
+
+@pytest.mark.parametrize("page", ["index.html", "fr/features/index.html"])
+def test_a_star_is_suggested_after_one_minute(page):
+    assert _star(page, seconds=59)["shown"] == 0
+    assert _star(page, seconds=300) == {"shown": 1, "reading": "60", "answered": "shown"}
+
+
+def test_the_minute_goes_on_from_page_to_page():
+    assert _star(seconds=10, reading="50")["shown"] == 1
+
+
+@pytest.mark.parametrize("reason", [{"answered": "shown"}, {"hidden": True}, {"typing": True}, {"menu": True}])
+def test_a_star_is_not_suggested(reason):
+    assert _star(seconds=300, **reason)["shown"] == 0
+
+
+def test_a_key_pressed_when_the_star_appears_does_not_open_github():
+    dialog = re.search(r"<dialog.*?</dialog>", (SITE / "index.html").read_text(encoding="utf-8"), re.S)[0]
+    assert re.findall(r"<(\w+)[^>]* autofocus", dialog) == ["h2"]
+
+
+def test_the_page_not_found_suggests_no_star():
+    assert "soaig-star" not in (SITE / "404.html").read_text(encoding="utf-8").partition("<body")[2]
+
+
 @pytest.mark.parametrize("name", ["performance-waf", "waf-engine"])
 def test_a_chart_does_not_rely_on_its_colors(name):
     chart = (ROOT / f"diagrams/{name}.html").read_text(encoding="utf-8")

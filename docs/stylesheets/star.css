@@ -1,0 +1,41 @@
+/* ===== The dialog that suggests a star on GitHub (overrides/partials/star.html) ===== */
+
+.soaig-star {
+  max-width: min(21rem, 100vw - 2rem);
+  padding: 1.4rem;
+  border: 1px solid var(--md-default-fg-color--lightest);
+  border-radius: 0.6rem;
+  background-color: var(--md-default-bg-color);
+  color: var(--md-default-fg-color);
+  text-align: center;
+}
+
+/* The title takes the focus when the dialog opens, so that a key pressed at that moment answers nothing */
+.soaig-star h2:focus {
+  outline: none;
+}
+
+.soaig-star::backdrop {
+  background-color: rgb(8 10 22 / 60%);
+}
+
+.soaig-star__icon svg {
+  width: 2rem;
+  height: 2rem;
+  fill: var(--md-typeset-a-color);
+}
+
+.md-typeset.soaig-star h2 {
+  margin: 0.2rem 0 0.4rem;
+}
+
+.md-typeset.soaig-star p {
+  margin: 0 0 1.2rem;
+}
+
+.soaig-star__actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.5rem;
+}

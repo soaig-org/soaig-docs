@@ -185,6 +185,7 @@ extra_css:
   - stylesheets/plugins.css
   - stylesheets/screenshots.css
   - stylesheets/sizing.css
+  - stylesheets/star.css
 
 validation:
   links:

@@ -187,4 +187,7 @@
       document.querySelector('.md-header__button[for="__drawer"]').focus();
     });
   </script>
+  {% if page %}
+    {% include "partials/star.html" %}
+  {% endif %}
 {% endblock %}

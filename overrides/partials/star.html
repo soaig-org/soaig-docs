@@ -1,0 +1,35 @@
+{#-
+  Suggests a star on GitHub, once for each browser, after one minute of reading over all the pages
+  of the visit. If the browser refuses to store that, the script stops: better no dialog than one that
+  always comes back.
+-#}
+{% set french = config.theme.language == "fr" %}
+<dialog class="soaig-star md-typeset" id="soaig-star" aria-labelledby="soaig-star-title" aria-describedby="soaig-star-text" closedby="any">
+  <form method="dialog">
+    <span class="soaig-star__icon">{% include ".icons/material/star-outline.svg" %}</span>
+    <h2 id="soaig-star-title" tabindex="-1" autofocus>{{ "Soaig vous plaît&nbsp;?" | safe if french else "Do you like Soaig?" }}</h2>
+    <p id="soaig-star-text">{{ "Ajoutez une étoile au projet sur GitHub&nbsp;: elle aide les autres à le trouver." | safe if french else "Give the project a star on GitHub: it helps others find it." }}</p>
+    <div class="soaig-star__actions">
+      <a class="md-button md-button--primary" href="{{ config.repo_url }}" target="_blank" rel="noopener">{{ "Ouvrir GitHub" if french else "Open GitHub" }}</a>
+      <button class="md-button">{{ "Non merci" if french else "No thanks" }}</button>
+    </div>
+  </form>
+</dialog>
+<script>
+  (() => {
+    const READING_SECONDS = 60;
+    const dialog = document.getElementById("soaig-star");
+    dialog.querySelector("a").addEventListener("click", () => dialog.close());
+    const isBusy = () => document.activeElement.matches("input, select, textarea") || document.querySelector("#__drawer:checked, #__search:checked");
+    const timer = setInterval(() => {
+      if (document.hidden) return;
+      if (localStorage.getItem("soaig-star")) return clearInterval(timer);
+      const seconds = Number(sessionStorage.getItem("soaig-reading")) + 1;
+      sessionStorage.setItem("soaig-reading", seconds);
+      if (seconds < READING_SECONDS || isBusy()) return;
+      localStorage.setItem("soaig-star", "shown");
+      clearInterval(timer);
+      dialog.showModal();
+    }, 1000);
+  })();
+</script>
