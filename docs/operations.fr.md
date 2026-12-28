@@ -242,6 +242,8 @@ de version plus récente.
    une configuration qui en contient, et garde la précédente.
 
 !!! warning "De la 0.9.0 à la 0.10.0"
+    - Si vous utilisez l'[Ingress Kubernetes](kubernetes-ingress.md), restez en 0.9.0 : avec la 0.10.0, son contrôleur peut ne pas réussir à
+      joindre le control plane. C'est un [défaut connu](https://github.com/soaig-org/soaig-core/issues/243).
     - Attendez que toutes les gateways soient en 0.10.0 avant d'utiliser [`redirect`](plugins/traffic.md#redirect) : une gateway plus ancienne
       refuse une configuration qui le contient, et garde la précédente.
     - Attendez aussi avant d'utiliser `schemes` sur une route, ou `headers.add` dans `request-transformer` : une gateway plus ancienne les

@@ -10,19 +10,18 @@ Ce qu'apporte chaque version de Soaig, la plus récente en premier. Avant de met
 
 ## 0.10.0
 
-*28 décembre 2026.* Soaig sert la Gateway API de Kubernetes, fait passer vos clients en HTTPS, et change sa clé de signature pendant que les
-gateways servent.
+*28 décembre 2026.* Soaig fait passer vos clients en HTTPS, et change sa clé de signature pendant que les gateways servent.
 
 **Nouveau**
 
-- **[Gateway API de Kubernetes](kubernetes-ingress.md#gateway-api)** : le contrôleur sert aussi les objets `Gateway` et `HTTPRoute`. Éteinte par
-  défaut.
 - **[Redirections](plugins/traffic.md#redirect)** : le plugin `redirect` envoie les clients vers un autre schéma, hôte ou port. Un seul réglage
   fait passer tout un workspace en HTTPS.
 - **[HTTP seul ou HTTPS seul](configuration.md#quelle-route-prend-une-requete)** : avec `schemes`, une route choisit comment les clients peuvent
   l'appeler.
 - **[En-têtes ajoutés](plugins/transformation.md#request-transformer)** : `headers.add` garde les valeurs envoyées par le client, et ajoute les
   vôtres.
+- **[Gateway API de Kubernetes](kubernetes-ingress.md#gateway-api)** : une première version, éteinte par défaut. Ne comptez pas dessus dans la
+  0.10.0 : voyez le défaut plus bas.
 
 **Plus sûr**
 
@@ -32,7 +31,11 @@ gateways servent.
 **Corrigé**
 
 - `waf` retrouve son débit sur les requêtes JSON : environ 5 % de plus [que dans la 0.9.0](performance.md#la-version-0100-face-a-la-090).
-- Le contrôleur Kubernetes réessaie après quelques secondes quand un control plane a disparu, au lieu d'une minute.
+
+**Défaut connu**
+
+- Le contrôleur Kubernetes peut [ne pas réussir à joindre le control plane](https://github.com/soaig-org/soaig-core/issues/243). Si vous utilisez l'[Ingress
+  Kubernetes](kubernetes-ingress.md), restez en 0.9.0.
 
 **À changer**
 

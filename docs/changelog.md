@@ -10,17 +10,16 @@ What each version of Soaig brings, the newest first. Before you update, read
 
 ## 0.10.0
 
-*December 28, 2026.* Soaig serves the Gateway API of Kubernetes, moves your clients to HTTPS, and changes its signing key while the gateways
-serve.
+*December 28, 2026.* Soaig moves your clients to HTTPS, and changes its signing key while the gateways serve.
 
 **New**
 
-- **[Gateway API of Kubernetes](kubernetes-ingress.md#gateway-api)**: the controller also serves the objects `Gateway` and `HTTPRoute`. Off by
-  default.
 - **[Redirects](plugins/traffic.md#redirect)**: the plugin `redirect` sends the clients to another scheme, host or port. One setting moves a whole
   workspace to HTTPS.
 - **[HTTP only or HTTPS only](configuration.md#which-route-takes-a-request)**: with `schemes`, a route chooses how the clients may call it.
 - **[Headers added](plugins/transformation.md#request-transformer)**: `headers.add` keeps the values that the client sent, and adds yours.
+- **[Gateway API of Kubernetes](kubernetes-ingress.md#gateway-api)**: a first version, off by default. Do not rely on it in 0.10.0: see the defect
+  below.
 
 **Safer**
 
@@ -30,7 +29,11 @@ serve.
 **Fixed**
 
 - `waf` has its throughput on JSON requests back: about 5% more [than in 0.9.0](performance.md#version-0100-next-to-090).
-- The Kubernetes controller tries again after a few seconds when a control plane is gone, instead of a minute.
+
+**Known defect**
+
+- The Kubernetes controller may [fail to reach the control plane](https://github.com/soaig-org/soaig-core/issues/243). If you use the [Kubernetes Ingress](kubernetes-ingress.md), stay on
+  0.9.0.
 
 **To change**
 

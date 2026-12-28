@@ -10,6 +10,10 @@ own namespace, without an access to the portal. The gateways serve it, with the 
 
 This mode is off by default. When it is off, nothing more runs.
 
+!!! warning "Stay on 0.9.0 to use it"
+    With version 0.10.0, the controller may fail to reach the control plane, depending on how this one started: your changes in Kubernetes then
+    do not reach the gateways. This is a [known defect](https://github.com/soaig-org/soaig-core/issues/243). The Helm chart 0.8.0 installs 0.9.0, which does not have it.
+
 ## Turn it on
 
 You need the [Helm chart](deployment.md#install-the-chart) 0.6.0 or later, with its control plane. Update every gateway to 0.8.0 first: an older one reads an
@@ -123,9 +127,11 @@ Then add the annotation `cert-manager.io/cluster-issuer: letsencrypt` to the `In
 
 ## Gateway API
 
-Since version 0.10.0, the same controller also serves the [Gateway API](https://gateway-api.sigs.k8s.io), the successor of `Ingress`: the
-operator of the cluster declares a `Gateway`, and each team its routes. It is off by default, and turned on by the option
-`--gateway-controller` of the controller. The Helm chart 0.8.0 does not give this option.
+Version 0.10.0 brings a first version of the [Gateway API](https://gateway-api.sigs.k8s.io), the successor of `Ingress`: the
+operator of the cluster declares a `Gateway`, and each team its routes.
+
+**Do not rely on it yet**: it has the [defect of the controller in 0.10.0](https://github.com/soaig-org/soaig-core/issues/243), and the Helm chart 0.8.0 has no value to turn it on. It is
+off by default, behind the option `--gateway-controller` of the controller. Here is what it does.
 
 | Object | What Soaig does with it |
 | --- | --- |

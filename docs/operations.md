@@ -233,6 +233,8 @@ and announces nothing. A development version or a pre-release does not look for 
    that contains them, and keeps the previous one.
 
 !!! warning "From 0.9.0 to 0.10.0"
+    - If you use the [Kubernetes Ingress](kubernetes-ingress.md), stay on 0.9.0: with 0.10.0, its controller may fail to reach the control plane.
+      This is a [known defect](https://github.com/soaig-org/soaig-core/issues/243).
     - Wait until every gateway runs 0.10.0 before you use [`redirect`](plugins/traffic.md#redirect): an older gateway refuses a configuration
       that contains it, and keeps the previous one.
     - Wait too before you use `schemes` on a route, or `headers.add` in `request-transformer`: an older gateway ignores them. A route made for
