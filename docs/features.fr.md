@@ -37,6 +37,7 @@ Disponible ne veut pas dire prêt pour la production : Soaig ne le sera pas avan
 | Clés d'API | Plusieurs clés par consumer, avec une date d'expiration. Seul leur hash est gardé | Disponible |
 | JWT | Jetons vérifiés avec les clés publiques de leur émetteur | Disponible |
 | OpenID Connect | [Jetons vérifiés et personnes connectées](plugins/access.md#oidc) avec votre fournisseur, à partir de sa seule adresse | Disponible |
+| Webhooks | Ceux de GitHub, de Stripe et de Slack [contrôlés grâce à leur signature](plugins/access.md#webhook-signature), avant que votre service ne les reçoive | Disponible |
 | Restriction d'IP | Adresses autorisées ou refusées | Disponible |
 | Pays | Clients [autorisés ou refusés selon leur pays](plugins/security.md#geoip), sans appeler un autre service | Disponible |
 | Pare-feu applicatif (WAF) | Attaques [détectées, puis bloquées](waf.md), avec les règles de l'OWASP et [les vôtres](plugins/security.md#combiner-plusieurs-conditions) | Disponible |

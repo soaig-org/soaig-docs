@@ -987,6 +987,62 @@
         }
       ]
     },
+    "webhook-signature": {
+      "category": "authentication",
+      "priority": 990,
+      "scopes": [
+        "service",
+        "route"
+      ],
+      "protocols": [
+        "http"
+      ],
+      "summary": {
+        "en": "Checks that a webhook comes from GitHub, Stripe or Slack, before the service receives it.",
+        "fr": "Vérifie qu'un webhook vient de GitHub, de Stripe ou de Slack, avant que le service ne le reçoive."
+      },
+      "logo": {
+        "tint": "M15.5 14.5a5.5 5.5 0 1 0 0-11 5.5 5.5 0 0 0 0 11z",
+        "line": "M13 9l1.8 1.8L18.2 7.4M12.5 13.7L11.5 21l4-2 4 2-1-7.3M2 6h5M2 9h4M2 12h5"
+      },
+      "settings": [
+        {
+          "name": "provider",
+          "required": true,
+          "type": "string",
+          "values": [
+            "github",
+            "stripe",
+            "slack"
+          ],
+          "description": {
+            "en": "Who sends the webhooks: `github`, `stripe` or `slack`.",
+            "fr": "Qui envoie les webhooks : `github`, `stripe` ou `slack`."
+          }
+        },
+        {
+          "name": "secret",
+          "required": true,
+          "type": "string",
+          "description": {
+            "en": "Name of the file that holds the signing secret given by the provider, in the folder of the workspace in `SOAIG_SECRETS_DIR`.",
+            "fr": "Nom du fichier qui contient le secret de signature donné par le fournisseur, dans le dossier du workspace sous `SOAIG_SECRETS_DIR`."
+          }
+        },
+        {
+          "name": "max_age",
+          "required": false,
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 86400,
+          "default": 300,
+          "description": {
+            "en": "Seconds during which a signature of `stripe` or `slack` is accepted. After that, nobody can send the same webhook again. `github` does not sign the time.",
+            "fr": "Durée en secondes pendant laquelle une signature de `stripe` ou de `slack` est acceptée. Ensuite, personne ne peut renvoyer le même webhook. `github` ne signe pas l'heure."
+          }
+        }
+      ]
+    },
     "acl": {
       "category": "authorization",
       "priority": 950,
