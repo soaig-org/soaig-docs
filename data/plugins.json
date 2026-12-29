@@ -1524,6 +1524,83 @@
         }
       ]
     },
+    "tool-acl": {
+      "category": "AI",
+      "priority": 860,
+      "scopes": [
+        "service",
+        "route"
+      ],
+      "protocols": [
+        "http"
+      ],
+      "summary": {
+        "en": "Chooses which MCP tools each consumer sees and calls.",
+        "fr": "Choisit les outils MCP que chaque consumer voit et appelle."
+      },
+      "logo": {
+        "tint": "M4 4h16v16H4z",
+        "line": "M7 9l1.5 1.5L11 8M14 9.5h3M7.5 13.5l3 3M10.5 13.5l-3 3M14 15h3"
+      },
+      "settings": [
+        {
+          "name": "path",
+          "required": false,
+          "type": "string",
+          "default": "/mcp",
+          "description": {
+            "en": "Where agents connect, after the path of the route: the same `path` as in the plugin `mcp`. Every other path is refused, because a direct call to the API would go around the rules.",
+            "fr": "Là où les agents se connectent, après le chemin de la route : le même `path` que dans le plugin `mcp`. Tout autre chemin est refusé, car un appel direct à l'API contournerait les règles."
+          }
+        },
+        {
+          "name": "everyone",
+          "required": false,
+          "type": "array",
+          "description": {
+            "en": "Tools for every client of the route, even without consumer. A `*` at the end stands for the rest of the name: `get_*`.",
+            "fr": "Outils de tous les clients de la route, même sans consumer. Un `*` à la fin remplace le reste du nom : `get_*`."
+          }
+        },
+        {
+          "name": "rules",
+          "required": false,
+          "type": "array",
+          "maxItems": 100,
+          "description": {
+            "en": "Tools for some consumers. A consumer has the tools of all its rules, and the ones of `everyone`. The other tools are hidden and refused.",
+            "fr": "Outils de certains consumers. Un consumer a les outils de toutes ses règles, et ceux de `everyone`. Les autres outils sont cachés et refusés."
+          }
+        },
+        {
+          "name": "rules[].groups",
+          "required": false,
+          "type": "array",
+          "description": {
+            "en": "The consumers in one of these groups.",
+            "fr": "Les consumers d'un de ces groupes."
+          }
+        },
+        {
+          "name": "rules[].consumers",
+          "required": false,
+          "type": "array",
+          "description": {
+            "en": "The consumers with one of these names.",
+            "fr": "Les consumers qui portent un de ces noms."
+          }
+        },
+        {
+          "name": "rules[].tools",
+          "required": true,
+          "type": "array",
+          "description": {
+            "en": "Names of the tools. `get_*` stands for those that start with `get_`, and `*` for all of them.",
+            "fr": "Noms des outils. `get_*` désigne ceux qui commencent par `get_`, et `*` les désigne tous."
+          }
+        }
+      ]
+    },
     "mcp": {
       "category": "AI",
       "priority": 850,

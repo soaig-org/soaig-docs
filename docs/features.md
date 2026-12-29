@@ -85,6 +85,7 @@ Available does not mean ready for production: Soaig will not be before version 1
 | Feature | What it does | Status |
 | --- | --- | --- |
 | REST to MCP | An API with an OpenAPI document [becomes an MCP server](ai-gateway.md#exposing-an-api-in-one-click) | Available |
+| Tools for each consumer | [`tool-acl`](plugins/ai.md#tool-acl) chooses the MCP tools that each consumer sees and calls | Available |
 | MCP proxy | Authentication, quotas and logs in front of existing MCP servers | Planned |
 | MCP Apps | The answer of a tool opens [as a table or as fields](ai-gateway.md#a-table-instead-of-json) in the conversation | Available |
 | Your own MCP Apps | The interfaces that you wrote open in the conversation, with the same checks | Planned |

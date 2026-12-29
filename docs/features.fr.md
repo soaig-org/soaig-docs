@@ -85,6 +85,7 @@ Disponible ne veut pas dire prêt pour la production : Soaig ne le sera pas avan
 | Fonction | Ce qu'elle fait | État |
 | --- | --- | --- |
 | REST vers MCP | Une API dotée d'un document OpenAPI [devient un serveur MCP](ai-gateway.md#exposer-une-api-en-un-clic) | Disponible |
+| Outils par consumer | [`tool-acl`](plugins/ai.md#tool-acl) choisit les outils MCP que chaque consumer voit et appelle | Disponible |
 | Proxy MCP | Authentification, quotas et journaux devant des serveurs MCP existants | Prévu |
 | MCP Apps | La réponse d'un outil s'ouvre [en tableau ou en fiche](ai-gateway.md#un-tableau-a-la-place-du-json) dans la conversation | Disponible |
 | Vos propres MCP Apps | Les interfaces que vous avez écrites s'ouvrent dans la conversation, avec les mêmes contrôles | Prévu |

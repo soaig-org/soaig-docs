@@ -5,7 +5,7 @@ description: "Ouvrir vos API aux agents IA par MCP, appeler les fournisseurs de 
 
 # Plugins d'IA
 
-`mcp` ouvre vos API aux agents IA. Les autres vont ensemble, devant un modèle :
+`mcp` ouvre vos API aux agents IA, et `tool-acl` choisit les outils de chacun. Les autres vont ensemble, devant un modèle :
 [AI Gateway](../ai-gateway.md#llm-gateway) montre un exemple complet. Aucun ne s'applique à tout un workspace.
 
 ## mcp
@@ -37,6 +37,38 @@ plugins:
 `view: data` montre la réponse d'un outil [en tableau ou en fiche](../ai-gateway.md#un-tableau-a-la-place-du-json).
 [Prometheus](observability.md#prometheus) compte les appels de chaque outil. Ajoutez [`jwt`](access.md#jwt) ou
 [`key-auth`](access.md#key-auth) : sans eux, les outils sont ouverts à tout agent qui atteint la gateway.
+
+## tool-acl
+
+<!-- plugin: tool-acl -->
+
+Il a besoin de `mcp` sur la même route ou le même service, et d'un plugin qui dit qui est le client, comme
+[`key-auth`](access.md#key-auth). Il n'est pas dans l'image de la gateway :
+[installez-le depuis la marketplace](../marketplace.md), avec la version 0.10.0 ou une plus récente.
+
+```yaml
+plugins:
+  - name: orders-rights
+    plugin: tool-acl
+    route: orders-tools
+    config:
+      everyone: [get_status]
+      rules:
+        - { groups: [support], tools: ["get_*", create_order] }
+        - { consumers: [back-office], tools: ["*"] }
+```
+
+<!-- settings: tool-acl -->
+
+Ici, les consumers du groupe `support` lisent et créent des commandes, `back-office` a tous les outils, et les autres seulement
+`get_status`.
+
+- Un outil qu'aucune règle ne donne est caché et refusé, comme s'il n'existait pas. Un nouvel outil reste fermé tant que vous ne
+  l'ouvrez pas.
+- **La route ne sert alors plus que les agents**, et refuse les appels directs à l'API avec un 403. Sinon, un client pourrait
+  contourner les règles avec la même clé. Pour les clients qui appellent l'API directement, ajoutez une autre route au service, avec
+  [`acl`](access.md#acl) au besoin.
+- Les logs donnent le nom de l'outil refusé, dans `refused_tool`.
 
 ## llm-proxy
 

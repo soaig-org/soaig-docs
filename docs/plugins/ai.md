@@ -5,8 +5,8 @@ description: "Open your APIs to AI agents over MCP, call LLM providers with a ke
 
 # AI plugins
 
-`mcp` opens your APIs to AI agents. The others work together, in front of a model: [AI
-gateway](../ai-gateway.md#llm-gateway) shows a complete example. None of them applies to a whole workspace.
+`mcp` opens your APIs to AI agents, and `tool-acl` chooses the tools of each one. The others work together, in front of a model:
+[AI gateway](../ai-gateway.md#llm-gateway) shows a complete example. None of them applies to a whole workspace.
 
 ## mcp
 
@@ -37,6 +37,35 @@ plugins:
 `view: data` shows the answer of a tool [as a table or as fields](../ai-gateway.md#a-table-instead-of-json).
 [Prometheus](observability.md#prometheus) counts the calls of each tool. Add [`jwt`](access.md#jwt) or
 [`key-auth`](access.md#key-auth): without them, the tools are open to every agent that reaches the gateway.
+
+## tool-acl
+
+<!-- plugin: tool-acl -->
+
+It needs `mcp` on the same route or service, and a plugin that tells who the client is, such as [`key-auth`](access.md#key-auth).
+It is not in the image of the gateway: [install it from the marketplace](../marketplace.md), with version 0.10.0 or a newer one.
+
+```yaml
+plugins:
+  - name: orders-rights
+    plugin: tool-acl
+    route: orders-tools
+    config:
+      everyone: [get_status]
+      rules:
+        - { groups: [support], tools: ["get_*", create_order] }
+        - { consumers: [back-office], tools: ["*"] }
+```
+
+<!-- settings: tool-acl -->
+
+Here the consumers of the group `support` read and create orders, `back-office` has every tool, and the others only `get_status`.
+
+- A tool that no rule gives is hidden and refused, as if it did not exist. A new tool stays closed until you open it.
+- **The route then only serves the agents**, and refuses the direct calls to the API with a 403. Otherwise, a client could go around
+  the rules with the same key. For the clients that call the API directly, add another route to the service, with
+  [`acl`](access.md#acl) if needed.
+- The logs name the tool that was refused, in `refused_tool`.
 
 ## llm-proxy
 
