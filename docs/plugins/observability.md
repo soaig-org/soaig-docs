@@ -65,6 +65,7 @@ plugins:
 
 !!! warning "Bodies are sent as they are"
     The usual secrets in the headers and the parameters are hidden, such as `Authorization`, `Cookie` or `X-API-Key`.
+    So are the ones where `key-auth` finds a key and where `upstream-auth` puts a secret, whatever their name.
     The bodies are not changed: they may hold passwords and personal data. Leave `request_body` and
     `response_body` out of `include` where it matters.
 

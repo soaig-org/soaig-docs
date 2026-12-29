@@ -66,6 +66,7 @@ plugins:
 
 !!! warning "Les corps partent tels quels"
     Les secrets courants des en-têtes et des paramètres sont masqués, comme `Authorization`, `Cookie` ou `X-API-Key`.
+    Ceux où `key-auth` trouve une clé et où `upstream-auth` place un secret le sont aussi, quel que soit leur nom.
     Les corps ne sont pas modifiés : ils peuvent contenir des mots de passe et des données personnelles. Retirez
     `request_body` et `response_body` de `include` là où cela compte.
 
