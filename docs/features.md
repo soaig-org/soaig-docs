@@ -40,6 +40,7 @@ Available does not mean ready for production: Soaig will not be before version 1
 | IP restriction | Addresses allowed or denied | Available |
 | Countries | Clients [allowed or denied by country](plugins/security.md#geoip), without calling another service | Available |
 | Web application firewall | Attacks [detected, then blocked](waf.md), with the rules of OWASP and [yours](plugins/security.md#combine-several-conditions) | Available |
+| Request validation | Requests [compared with the OpenAPI document](plugins/security.md#request-validator) of the API, and refused when they do not suit it | Available |
 | Bans | Addresses that attack, or pass their limits, again and again [refused for a while](plugins/security.md#ban), on the advice of AbuseIPDB if you want | Available |
 | Under attack | For the time of an attack, the clients with a key pass and the others are [slowed down or refused](plugins/security.md#under-attack). It stops by itself | Available |
 | Accounts of a SaaS | Your clients use [a service with an account](plugins/access.md#upstream-auth) that stays in the gateway: API token, password or OAuth | Available |

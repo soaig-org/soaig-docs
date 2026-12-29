@@ -1784,6 +1784,99 @@
         }
       ]
     },
+    "request-validator": {
+      "category": "security",
+      "priority": 840,
+      "scopes": [
+        "service",
+        "route"
+      ],
+      "protocols": [
+        "http"
+      ],
+      "summary": {
+        "en": "Refuses the requests that do not respect the OpenAPI document of the API.",
+        "fr": "Refuse les requêtes qui ne respectent pas le document OpenAPI de l'API."
+      },
+      "logo": {
+        "tint": "M5 3h9l5 5v13H5z",
+        "line": "M14 3v5h5M8.5 14.5l2.5 2.5 4.5-5"
+      },
+      "settings": [
+        {
+          "name": "mode",
+          "required": false,
+          "type": "string",
+          "values": [
+            "detect",
+            "block"
+          ],
+          "default": "detect",
+          "description": {
+            "en": "`detect` writes in the logs what does not respect the document, and lets it pass. `block` refuses it. Start with the first, to find what the document forgets.",
+            "fr": "`detect` écrit dans les logs ce qui ne respecte pas le document, et le laisse passer. `block` le refuse. Commencez par le premier, pour trouver ce que le document oublie."
+          }
+        },
+        {
+          "name": "document",
+          "required": true,
+          "type": "object",
+          "description": {
+            "en": "OpenAPI 3 document of the API, in JSON. Its references must stay inside it.",
+            "fr": "Document OpenAPI 3 de l'API, en JSON. Ses références doivent rester à l'intérieur."
+          }
+        },
+        {
+          "name": "base_path",
+          "required": false,
+          "type": "string",
+          "description": {
+            "en": "What clients write before the paths of the document: `/shop` when they call `/shop/orders` and the document says `/orders`. Without it, the path of the first server of the document.",
+            "fr": "Ce que les clients écrivent avant les chemins du document : `/shop` quand ils appellent `/shop/orders` et que le document dit `/orders`. Sans cette option, le chemin du premier serveur du document."
+          }
+        },
+        {
+          "name": "on_unknown_operation",
+          "required": false,
+          "type": "string",
+          "values": [
+            "refuse",
+            "pass"
+          ],
+          "default": "refuse",
+          "description": {
+            "en": "In the mode `block`, what happens to a path or a method that the document does not have.",
+            "fr": "Dans le mode `block`, ce que devient un chemin ou une méthode que le document n'a pas."
+          }
+        },
+        {
+          "name": "on_unknown_query",
+          "required": false,
+          "type": "string",
+          "values": [
+            "refuse",
+            "pass"
+          ],
+          "default": "pass",
+          "description": {
+            "en": "In the mode `block`, what happens to a query parameter that the document does not have.",
+            "fr": "Dans le mode `block`, ce que devient un paramètre de la requête que le document n'a pas."
+          }
+        },
+        {
+          "name": "max_body_size",
+          "required": false,
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 10485760,
+          "default": 1048576,
+          "description": {
+            "en": "Largest JSON body to check, in bytes. The mode `block` refuses a larger one.",
+            "fr": "Plus grand corps JSON à vérifier, en octets. Le mode `block` refuse un corps plus grand."
+          }
+        }
+      ]
+    },
     "request-transformer": {
       "category": "transformation",
       "priority": 800,

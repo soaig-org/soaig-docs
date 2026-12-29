@@ -23,7 +23,7 @@ au même moment, que vous le rattachiez au service, à la route ou au consumer.
 | 6 | `acl`, puis `under-attack` | Vérifient les droits du consumer, puis limitent les clients inconnus |
 | 7 | `request-size-limiting`, puis `rate-limiting` | Refusent ce qui est trop gros, puis ce qui vient trop souvent |
 | 8 | `waf` | Inspecte ce qui reste, car c'est lui qui coûte le plus |
-| 9 | `tool-acl`, puis `mcp` | Vérifient le droit à l'outil, puis transforment son appel en requête |
+| 9 | `tool-acl`, `mcp`, puis `request-validator` | Vérifient le droit à l'outil, transforment son appel en requête, puis comparent la requête au document OpenAPI |
 | 10 | `request-transformer` | Modifie la requête |
 | 11 | `llm-proxy`, `agent-guard`, `llm-cache`, `semantic-cache`, puis `token-budget` | Préparent l'appel à un modèle, et vérifient son budget |
 | 12 | `response-transformer` | Modifie les en-têtes de la réponse, au retour |

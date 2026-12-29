@@ -32,7 +32,7 @@ curl -X PUT http://localhost:8001/v1/installed-plugins/mock \
   it.
 - **A plugin can ask for a newer Soaig.** `waf` and `data-mapper` ask for 0.7.0. `geoip` and the newest versions of `response-cache`
   and `llm-cache` ask for 0.8.0. `oidc`, `siem`, `semantic-cache` and the newest versions of `pricing` and `token-budget` ask for 0.9.0.
-  `tool-acl` asks for 0.10.0. Update every gateway before you install one.
+  `tool-acl` and `request-validator` ask for 0.10.0. Update every gateway before you install one.
 - **`waf` and `data-mapper` bring their engine** in their package, for amd64 and arm64. You also update the engine without a new image.
 - **Nothing is updated without you.** After an update of Soaig, look at the versions of your plugins too.
 - **A change that would break a configuration is refused**, and nothing changes.
