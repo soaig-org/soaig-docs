@@ -25,6 +25,7 @@ quand une fonction est seulement prévue.
 - Savoir ce qui ne va pas, par une alerte ou par votre agent IA : [Surveillance](monitoring.md)
 - Estimer les serveurs pour votre trafic : [Dimensionner votre infrastructure](sizing.md)
 - Régler ou écrire un plugin : [Plugins](plugins.md)
+- Voir ce que chaque version doit réussir : [Qualité industrielle](quality.md)
 - Participer : [Contribuer](contributing.md)
 
 ## Vocabulaire

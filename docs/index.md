@@ -128,7 +128,7 @@ version is only published if they see what is expected.
 Every night, Soaig also serves an hour of traffic while its configuration keeps changing. One lost request, or a memory that grows, and
 the test fails.
 
-[See the measurements](performance.md#endurance){ .soaig-more }
+[See how each version is tested](quality.md){ .soaig-more }
 
 </div>
 
