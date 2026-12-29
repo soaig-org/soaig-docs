@@ -76,6 +76,48 @@ Donnez au moins un chiffrement pour chaque version acceptée. Pour TLS 1.2, pren
 `ECDSA` ou `RSA`. La gateway ne démarre pas avec un chiffrement inconnu ou sans confidentialité persistante, et ses journaux
 le nomment. Ces réglages sont lus au démarrage et valent pour tous ses hôtes.
 
+### TLS mutuel (mTLS)
+
+Avec le TLS mutuel, le client présente lui aussi un certificat. Soaig peut en demander un à vos clients, et en présenter un à une API qui
+en demande. Mettez d'abord toutes les gateways à jour en 0.11.0 : une plus ancienne garde sa dernière configuration dès que vous l'utilisez.
+
+**Le demander aux clients d'un workspace.** Le workspace doit avoir une [liste d'hôtes](admin-api.md#reserver-des-hotes-a-un-workspace).
+Donnez les certificats des autorités qui signent ceux de vos clients, jusqu'à la racine. Dans le portail, c'est dans l'onglet
+**Certificats** du workspace. Avec l'Admin API :
+
+```bash
+jq -n --rawfile client_authorities clients-ca.crt '$ARGS.named' \
+  | curl -X PUT http://localhost:8001/v1/workspaces/shop \
+      -H "Authorization: Bearer $SOAIG_ADMIN_TOKEN" -d @-
+```
+
+Les gateways refusent maintenant un client sans bon certificat avec un `403`, et un appel en HTTP aussi. `null` arrête ce contrôle. Vos
+plugins s'exécutent toujours ensuite, pour connaître le consumer par exemple.
+
+**Présenter un certificat à un service.** Ajoutez-le au workspace comme [les autres](admin-api.md#votre-certificat), avec
+`"purpose": "client"`, puis nommez-le dans le service :
+
+```yaml
+services:
+  - name: bank
+    protocol: https
+    host: api.bank.example
+    client_certificate: partner
+```
+
+Vous pouvez aussi le garder sur la gateway, sans le control plane : mettez le certificat et sa clé, en PEM, dans le fichier
+`<workspace>/partner` de [`SOAIG_SECRETS_DIR`](settings.md). Ce fichier gagne. Sans le certificat, l'appel échoue avec un `503`.
+
+Si l'API a un certificat d'une autorité privée, ajoutez cette autorité au service, dans `authorities`. Elle remplace alors les publiques.
+
+!!! note "Ce qu'il ne fait pas"
+    - Rien ne marche derrière un répartiteur qui termine le TLS : la gateway ne voit pas le certificat du client.
+    - Il n'y a pas de liste de certificats révoqués (CRL). Donnez une vie courte à ceux de vos clients.
+    - Un certificat client ne devient pas un consumer.
+    - `authorities` ne marche pas avec `grpcs`. `client_certificate` marche.
+    - Les [contrôles de santé](#controles-de-sante) en HTTPS ne présentent pas de certificat, et n'acceptent que les autorités publiques.
+      Contrôlez plutôt en HTTP.
+
 ## Quotas partagés entre gateways
 
 Par défaut, chaque gateway compte de son côté. Pour compter ensemble :

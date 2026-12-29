@@ -22,7 +22,7 @@ The [features](features.md) page says what already works, and the [changelog](ch
 | 8. Certificates and Kubernetes | v0.8 | [Certificates for each workspace](admin-api.md#give-a-certificate-to-a-workspace), requested from Let's Encrypt and renewed by Soaig, and the [`Ingress` objects](kubernetes-ingress.md) of Kubernetes. Also the [sign-up of your teams](admin-api.md#let-people-create-their-own-account) and [WAF rules with conditions](plugins/security.md#combine-several-conditions) | Done |
 | 9. Integrations | v0.9 | [OpenID Connect for your APIs](plugins/access.md#oidc), security events sent to [a SIEM](siem.md), logs sent to [Splunk](splunk.md) and [Datadog](datadog.md). A [simpler installation](getting-started.md), a [second factor](admin-api.md#two-factor-authentication) for the portal, and [your own plugins](marketplace.md#try-your-own-plugin). For the AI, a [price for the tokens](plugins/traffic.md#token-prices) with a monthly budget for each user, and a [semantic cache](plugins/ai.md#semantic-cache) for agents | Done |
 | 10. Keys and HTTPS | v0.10 | A [signing key](deployment.md#change-the-signing-key) that you change while the gateways serve, [redirects](plugins/traffic.md#redirect) to HTTPS, and [routes for HTTPS only](configuration.md#which-route-takes-a-request) | Done |
-| 11. Version 1.0 | v1.0 | Soaig ready for production. mTLS, request validation, traffic split, and the marketplace open to the plugins of the community | Next |
+| 11. Version 1.0 | v1.0 | Soaig ready for production. Request validation, traffic split, and the marketplace open to the plugins of the community | Next |
 
 **Soaig is not ready for production before version 1.0**. The versions until then are there to try it.
 

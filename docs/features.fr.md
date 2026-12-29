@@ -55,6 +55,7 @@ Disponible ne veut pas dire prêt pour la production : Soaig ne le sera pas avan
 | Réponses simulées | Une réponse fixe à la place d'une API qui n'existe pas encore | Disponible |
 | HTTPS | Certificats par hôte, en fichiers ou [donnés à un workspace](admin-api.md#donner-un-certificat-a-un-workspace), renouvelés sans redémarrage | Disponible |
 | Certificats automatiques (ACME) | Obtenus auprès de [Let's Encrypt](admin-api.md#lets-encrypt) et renouvelés par Soaig | Disponible |
+| TLS mutuel (mTLS) | Un certificat [demandé aux clients](operations.md#tls-mutuel-mtls) d'un workspace, ou présenté à une API | Disponible |
 | Clé de signature | [Changée pendant que les gateways servent](deployment.md#changer-la-cle-de-signature) : elles apprennent la nouvelle toutes seules | Disponible |
 | Utilisateurs, rôles et journal d'audit | [Qui peut lire ou changer chaque workspace](admin-api.md#utilisateurs-et-roles), et qui a changé quoi | Disponible |
 | Libre-service | Les personnes des domaines e-mail que vous choisissez [créent leur compte et leur workspace](admin-api.md#laisser-chacun-creer-son-compte). Fermé par défaut | Disponible |

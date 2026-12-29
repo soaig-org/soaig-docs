@@ -15,8 +15,8 @@ premier.
 | Liaison | Chiffrement | Qui prouve son identité |
 | --- | --- | --- |
 | Gateway et control plane | **Toujours actif** : TLS 1.3 seulement. Aucun réglage ne le désactive | Les deux, avec un certificat (mTLS). Dans Kubernetes, un pod peut utiliser son compte à la place |
-| Clients et gateway | TLS 1.3 ou 1.2, dès que vous [donnez un certificat](operations.md#https). 1.0 et 1.1 sont toujours refusés | La gateway, avec votre certificat |
-| Gateway et vos API | TLS 1.3 ou 1.2, avec `protocol: https` | Votre API. Un certificat non valide est refusé, et aucun réglage ne désactive ce contrôle |
+| Clients et gateway | TLS 1.3 ou 1.2, dès que vous [donnez un certificat](operations.md#https). 1.0 et 1.1 sont toujours refusés | La gateway, avec votre certificat. Vos clients aussi, avec le [TLS mutuel](operations.md#tls-mutuel-mtls) |
+| Gateway et vos API | TLS 1.3 ou 1.2, avec `protocol: https` | Votre API. Un certificat non valide est refusé, et aucun réglage ne désactive ce contrôle. La gateway aussi, avec le [TLS mutuel](operations.md#tls-mutuel-mtls) |
 | Gateway et Redis | TLS avec une adresse en `rediss://` | Redis, avec son certificat |
 | Control plane et PostgreSQL | TLS, avec `sslmode=verify-full` dans l'adresse | PostgreSQL, avec son certificat |
 
