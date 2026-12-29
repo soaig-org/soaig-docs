@@ -37,6 +37,7 @@ Disponible ne veut pas dire prêt pour la production : Soaig ne le sera pas avan
 | Clés d'API | Plusieurs clés par consumer, avec une date d'expiration. Seul leur hash est gardé | Disponible |
 | JWT | Jetons vérifiés avec les clés publiques de leur émetteur | Disponible |
 | OpenID Connect | [Jetons vérifiés et personnes connectées](plugins/access.md#oidc) avec votre fournisseur, à partir de sa seule adresse | Disponible |
+| Webhooks | Ceux de GitHub, de Stripe et de Slack [contrôlés grâce à leur signature](plugins/access.md#webhook-signature), avant que votre service ne les reçoive | Disponible |
 | Restriction d'IP | Adresses autorisées ou refusées | Disponible |
 | Pays | Clients [autorisés ou refusés selon leur pays](plugins/security.md#geoip), sans appeler un autre service | Disponible |
 | Pare-feu applicatif (WAF) | Attaques [détectées, puis bloquées](waf.md), avec les règles de l'OWASP et [les vôtres](plugins/security.md#combiner-plusieurs-conditions) | Disponible |
@@ -91,6 +92,7 @@ Disponible ne veut pas dire prêt pour la production : Soaig ne le sera pas avan
 | MCP Apps | La réponse d'un outil s'ouvre [en tableau ou en fiche](ai-gateway.md#un-tableau-a-la-place-du-json) dans la conversation | Disponible |
 | Vos propres MCP Apps | Les interfaces que vous avez écrites s'ouvrent dans la conversation, avec les mêmes contrôles | Prévu |
 | LLM Gateway | Des [fournisseurs de modèles](ai-gateway.md#llm-gateway) appelés avec une clé qui reste dans la gateway | Disponible |
+| Données sensibles | [`secret-mask`](plugins/ai.md#secret-mask) masque emails, clés et numéros de carte avant qu'un modèle ne les reçoive | Disponible |
 | Budgets de tokens | Un montant de tokens de LLM pour chaque consumer, par jour ou par mois, avec [sa consommation](ai-gateway.md#suivre-le-budget-de-chaque-consumer) | Disponible |
 | Garde des agents | Les agents qui tournent en boucle, ou dont la session est trop longue, sont arrêtés | Disponible |
 | Cache LLM | La réponse à [une requête identique](plugins/ai.md#llm-cache) redonnée, sans appeler le fournisseur | Disponible |

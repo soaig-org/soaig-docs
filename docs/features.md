@@ -37,6 +37,7 @@ Available does not mean ready for production: Soaig will not be before version 1
 | API keys | Several keys per consumer, with an expiry date. Only their hash is stored | Available |
 | JWT | Tokens checked with the public keys of their issuer | Available |
 | OpenID Connect | [Tokens checked and people signed in](plugins/access.md#oidc) with your provider, from its address alone | Available |
+| Webhooks | Webhooks from GitHub, Stripe and Slack [checked with their signature](plugins/access.md#webhook-signature), before your service receives them | Available |
 | IP restriction | Addresses allowed or denied | Available |
 | Countries | Clients [allowed or denied by country](plugins/security.md#geoip), without calling another service | Available |
 | Web application firewall | Attacks [detected, then blocked](waf.md), with the rules of OWASP and [yours](plugins/security.md#combine-several-conditions) | Available |
@@ -91,6 +92,7 @@ Available does not mean ready for production: Soaig will not be before version 1
 | MCP Apps | The answer of a tool opens [as a table or as fields](ai-gateway.md#a-table-instead-of-json) in the conversation | Available |
 | Your own MCP Apps | The interfaces that you wrote open in the conversation, with the same checks | Planned |
 | LLM gateway | [Model providers](ai-gateway.md#llm-gateway) called with a key that stays in the gateway | Available |
+| Sensitive data | [`secret-mask`](plugins/ai.md#secret-mask) masks emails, keys and card numbers before a model receives them | Available |
 | Token budgets | An amount of LLM tokens for each consumer, per day or per month, with [its consumption](ai-gateway.md#follow-the-budget-of-each-consumer) | Available |
 | Agent guard | Agents that loop, or whose session is too long, are stopped | Available |
 | LLM cache | The answer to [the same request](plugins/ai.md#llm-cache) given again, without calling the provider | Available |

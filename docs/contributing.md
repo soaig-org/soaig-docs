@@ -35,7 +35,7 @@ architecture.
 - **Join the conversation**: questions, ideas and progress are on [Discord](https://discord.gg/WNWESv4jex).
 - **Tell us about your use case**: which APIs, which agents, which constraints. Open an
   [issue](https://github.com/soaig-org/soaig-core/issues).
-- **Write code**: tests are part of each change, and coverage must stay above 95%.
+- **Write code**: tests are part of each change, and the [coverage](quality.md#a-high-test-coverage) has a minimum.
 - **Improve this site**: the pencil at the top of each page opens it on GitHub.
 - **Translate**: each page is a Markdown file per language. The
   [README of soaig-docs](https://github.com/soaig-org/soaig-docs#translations) explains how to add one.

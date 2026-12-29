@@ -98,6 +98,7 @@ plugins:
             Why Soaig: Pourquoi Soaig
             Features: Fonctionnalités
             Other gateways: Autres gateways
+            Industrial quality: Qualité industrielle
             Web application firewall: Pare-feu applicatif (WAF)
             Roadmap: Feuille de route
             Changelog: Changelog
@@ -216,6 +217,7 @@ nav:
       - Features: features.md
       - Other gateways: comparison.md
       - Security by design: security.md
+      - Industrial quality: quality.md
       - Web application firewall: waf.md
       - Roadmap: roadmap.md
       - Changelog: changelog.md
