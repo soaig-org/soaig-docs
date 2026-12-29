@@ -25,6 +25,7 @@ feature is only planned.
 - Learn what is wrong, by an alert or from your AI agent: [Monitoring](monitoring.md)
 - Estimate the servers for your traffic: [Size your infrastructure](sizing.md)
 - Set up or write a plugin: [Plugins](plugins.md)
+- See what each version must pass: [Industrial quality](quality.md)
 - Take part: [Contributing](contributing.md)
 
 ## Vocabulary
