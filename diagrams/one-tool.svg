@@ -1,0 +1,28 @@
+<svg class="soaig-diagram" viewBox="0 0 520 380" role="img" aria-label="{{Without Soaig, a WAF, an API manager and an LLM gateway are stacked, each with its own rules and its own console. Soaig holds all three in one free tool.|Sans Soaig, un WAF, un API Manager et une LLM Gateway s’empilent, chacun avec ses règles et sa console. Soaig réunit les trois dans un seul outil gratuit.}}">
+  <path class="sd-line" d="M206 91C252 91 252 190 298 190"/>
+  <path class="sd-dot" d="M206 91C252 91 252 190 298 190"/>
+  <path class="sd-line" d="M206 190H298"/>
+  <path class="sd-dot" d="M206 190H298"/>
+  <path class="sd-line" d="M206 289C252 289 252 190 298 190"/>
+  <path class="sd-dot" d="M206 289C252 289 252 190 298 190"/>
+  <text class="sd-s" x="105" y="30">{{Three tools to run|Trois outils à gérer}}</text>
+  <rect class="sd-box sd-next" x="4" y="50" width="202" height="82" rx="12"/>
+  <text class="sd-t" x="105" y="85">WAF</text>
+  <text class="sd-s" x="105" y="110">{{Its rules, its console|Ses règles, sa console}}</text>
+  <rect class="sd-box sd-next" x="4" y="149" width="202" height="82" rx="12"/>
+  <text class="sd-t" x="105" y="184">API Manager</text>
+  <text class="sd-s" x="105" y="209">{{Its rules, its console|Ses règles, sa console}}</text>
+  <rect class="sd-box sd-next" x="4" y="248" width="202" height="82" rx="12"/>
+  <text class="sd-t" x="105" y="283">LLM Gateway</text>
+  <text class="sd-s" x="105" y="308">{{Its rules, its console|Ses règles, sa console}}</text>
+  <text class="sd-s" x="407" y="30">{{One tool, free|Un seul outil, gratuit}}</text>
+  <rect class="sd-gate" x="298" y="50" width="218" height="280" rx="18"/>
+  <g class="sd-logo" transform="translate(361 62) scale(0.359375)">{{logo}}</g>
+  <text class="sd-name" x="407" y="175">So<tspan>ai</tspan>g</text>
+  <rect class="sd-chip" x="327" y="194" width="160" height="34" rx="17"/>
+  <text class="sd-t" x="407" y="216">WAF</text>
+  <rect class="sd-chip" x="327" y="236" width="160" height="34" rx="17"/>
+  <text class="sd-t" x="407" y="258">API Manager</text>
+  <rect class="sd-chip" x="327" y="278" width="160" height="34" rx="17"/>
+  <text class="sd-t" x="407" y="300">LLM Gateway</text>
+</svg>

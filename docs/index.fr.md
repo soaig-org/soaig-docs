@@ -1,6 +1,6 @@
 ---
 title: "Soaig : API Gateway, AI Gateway et WAF open source"
-description: "API Gateway + APP Gateway + AI Gateway + WAF : Soaig est la gateway minimaliste et open source, une seule porte pour vos API et vos agents IA."
+description: "N'empilez plus un WAF, un API Manager et une LLM Gateway : Soaig les réunit dans un seul outil, gratuit et open source."
 hide: [navigation, toc]
 ---
 
@@ -10,10 +10,9 @@ hide: [navigation, toc]
 **So** **AI** **G**ateway
 { .soaig-meaning }
 
-# Toutes vos API.<br><span class="soaig-glow">Une seule porte.</span>
+# N'empilez plus vos outils.<br><span class="soaig-glow">Un seul suffit.</span>
 
-Soaig est la gateway minimaliste : **API Gateway + APP Gateway + AI Gateway + WAF**. D'abord une API Gateway qui tient ses
-promesses, avec un pare-feu applicatif à l'intérieur, puis les mêmes règles pour vos agents IA.
+Un WAF, un API Manager, une LLM Gateway : avec Soaig, tout est là, **gratuitement, dans un seul et même outil**.
 
 [Essayer Soaig](getting-started.md){ .md-button .md-button--primary }
 [Essayer la démo](https://demo.soaig.org/){ .md-button }
@@ -23,7 +22,7 @@ promesses, avec un pare-feu applicatif à l'intérieur, puis les mêmes règles 
 
 </div>
 
-<!-- diagram: one-door -->
+<!-- diagram: one-tool -->
 
 </div>
 
@@ -31,6 +30,25 @@ promesses, avec un pare-feu applicatif à l'intérieur, puis les mêmes règles 
 <div markdown="span">**[60 000 requêtes/s](#performance)** sur un seul CPU</div>
 <div markdown="span">**[Une marketplace](#marketplace)** de plugins signés</div>
 <div markdown="span">**[100 % open source](#open-source)** sans édition payante</div>
+</div>
+
+<div class="soaig-section soaig-section--split" markdown>
+<div markdown>
+
+3A Gateway : API, APP, AI
+{ .soaig-tag }
+
+## Toutes vos API. Une seule porte.
+
+Soaig est la gateway minimaliste : **API Gateway + APP Gateway + AI Gateway + WAF**. D'abord une API Gateway qui tient ses
+promesses, avec un pare-feu applicatif à l'intérieur, puis les mêmes règles pour vos agents IA.
+
+[Voir les fonctionnalités](features.md){ .soaig-more }
+
+</div>
+
+<!-- diagram: one-door -->
+
 </div>
 
 <div class="soaig-section soaig-section--split" markdown>
