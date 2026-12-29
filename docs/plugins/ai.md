@@ -67,6 +67,39 @@ Here the consumers of the group `support` read and create orders, `back-office` 
   [`acl`](access.md#acl) if needed.
 - The logs name the tool that was refused, in `refused_tool`.
 
+## secret-mask
+
+<!-- plugin: secret-mask -->
+
+Your clients keep writing as before, and the provider reads `[EMAIL_1]` where they wrote an address. The plugin is not in the image
+of the gateway: [install it from the marketplace](../marketplace.md), with version 0.10.0 or a newer one.
+
+```yaml
+plugins:
+  - name: llm-mask
+    plugin: secret-mask
+    route: llm
+```
+
+<!-- settings: secret-mask -->
+
+| Sent by the client | Received by the model |
+| --- | --- |
+| `Refund bob@example.com on 4111 1111 1111 1111` | `Refund [EMAIL_1] on [CARD_1]` |
+
+- It reads the whole body: messages, instructions, tools and their results. A value keeps the same name in the whole request, so the
+  model can tell two people apart.
+- It runs before `llm-proxy`: the providers that take over and the caches only see the names too.
+- **The answer keeps the names.** An agent that needs the real address to call a tool does not have it.
+- **It does not recognize everything.** A password alone, a person's name, a phone number, the secret key of AWS or the text of an
+  image goes through.
+- The logs count the masked values by type, in `masked`, and never show them.
+
+| Answer | Reason |
+| --- | --- |
+| 400 `bad_request` | The plugin cannot read the request: its body is not JSON or is compressed, or it opens a WebSocket |
+| 413 `request_too_large` | The body is too large |
+
 ## llm-proxy
 
 <!-- plugin: llm-proxy -->

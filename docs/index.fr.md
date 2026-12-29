@@ -146,7 +146,7 @@ vérifient chaque réponse. La version n'est publiée que s'ils voient ce qui es
 Chaque nuit, Soaig sert aussi une heure de trafic pendant que sa configuration change sans arrêt. Une requête perdue, ou une mémoire qui
 grossit, et le test échoue.
 
-[Voir les mesures](performance.md#endurance){ .soaig-more }
+[Voir comment chaque version est testée](quality.md){ .soaig-more }
 
 </div>
 

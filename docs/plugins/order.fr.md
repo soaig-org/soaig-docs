@@ -25,7 +25,7 @@ au même moment, que vous le rattachiez au service, à la route ou au consumer.
 | 8 | `waf` | Inspecte ce qui reste, car c'est lui qui coûte le plus |
 | 9 | `tool-acl`, puis `mcp` | Vérifient le droit à l'outil, puis transforment son appel en requête |
 | 10 | `request-transformer` | Modifie la requête |
-| 11 | `llm-proxy`, `agent-guard`, `llm-cache`, `semantic-cache`, puis `token-budget` | Préparent l'appel à un modèle, et vérifient son budget |
+| 11 | `secret-mask`, `llm-proxy`, `agent-guard`, `llm-cache`, `semantic-cache`, puis `token-budget` | Masquent ce qu'un modèle ne doit pas lire, préparent l'appel à un modèle, et vérifient son budget |
 | 12 | `response-transformer` | Modifie les en-têtes de la réponse, au retour |
 | 13 | `response-cache` | Redonne une réponse déjà connue, une fois tous les contrôles passés |
 | 14 | `data-mapper` | Change le JSON, de la requête et de la réponse |

@@ -25,7 +25,7 @@ moment whether you bind it to the service, to the route or to the consumer.
 | 8 | `waf` | Inspects what is left, because it costs the most |
 | 9 | `tool-acl`, then `mcp` | Check the rights on the tool, then turn its call into a request |
 | 10 | `request-transformer` | Changes the request |
-| 11 | `llm-proxy`, `agent-guard`, `llm-cache`, `semantic-cache`, then `token-budget` | Prepare the call to a model, and check its budget |
+| 11 | `secret-mask`, `llm-proxy`, `agent-guard`, `llm-cache`, `semantic-cache`, then `token-budget` | Mask what a model must not read, prepare the call to a model, and check its budget |
 | 12 | `response-transformer` | Changes the headers of the response, on the way back |
 | 13 | `response-cache` | Gives again an answer already known, once every check has passed |
 | 14 | `data-mapper` | Changes the JSON, of the request and of the answer |

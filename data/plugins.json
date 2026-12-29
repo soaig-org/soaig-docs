@@ -1927,6 +1927,47 @@
         }
       ]
     },
+    "secret-mask": {
+      "category": "AI",
+      "priority": 790,
+      "scopes": [
+        "service",
+        "route",
+        "consumer"
+      ],
+      "protocols": [
+        "http"
+      ],
+      "summary": {
+        "en": "Masks the emails, keys and card numbers of a request before a model receives them.",
+        "fr": "Masque les emails, les clés et les numéros de carte d'une requête avant qu'un modèle ne les reçoive."
+      },
+      "logo": {
+        "tint": "M3 5h18v11h-8l-4 4v-4H3z",
+        "line": "M7.5 10.5h.01M10.5 10.5h.01M13.5 10.5h.01M16.5 10.5h.01"
+      },
+      "settings": [
+        {
+          "name": "types",
+          "required": false,
+          "type": "array",
+          "values": [
+            "email",
+            "key",
+            "card"
+          ],
+          "default": [
+            "email",
+            "key",
+            "card"
+          ],
+          "description": {
+            "en": "What to mask: `email` for email addresses, `key` for API keys, tokens, private keys and passwords in URLs, `card` for the numbers of payment cards.",
+            "fr": "Ce qu'il faut masquer : `email` pour les adresses email, `key` pour les clés d'API, les tokens, les clés privées et les mots de passe dans les URL, `card` pour les numéros de carte de paiement."
+          }
+        }
+      ]
+    },
     "llm-proxy": {
       "category": "AI",
       "priority": 780,
