@@ -1,6 +1,6 @@
 ---
 title: "Soaig: open source API gateway, AI gateway and WAF"
-description: "Soaig is the minimalist, open source API Gateway + APP Gateway + AI Gateway + WAF: one door for your APIs, and the same rules for your AI agents."
+description: "Stop stacking a WAF, an API manager and an LLM gateway: Soaig brings them together in one tool, free and open source."
 hide: [navigation, toc]
 ---
 
@@ -10,10 +10,9 @@ hide: [navigation, toc]
 **So** **AI** **G**ateway
 { .soaig-meaning }
 
-# All your APIs.<br><span class="soaig-glow">One door.</span>
+# Stop stacking tools.<br><span class="soaig-glow">One is enough.</span>
 
-Soaig is the minimalist **API Gateway + APP Gateway + AI Gateway + WAF**. First an API gateway that keeps its promises, with a web
-application firewall inside, then the same rules for your AI agents.
+A WAF, an API manager, an LLM gateway: with Soaig, all of it is there, **for free, in one single tool**.
 
 [Try Soaig](getting-started.md){ .md-button .md-button--primary }
 [Open the live demo](https://demo.soaig.org/){ .md-button }
@@ -23,7 +22,7 @@ application firewall inside, then the same rules for your AI agents.
 
 </div>
 
-<!-- diagram: one-door -->
+<!-- diagram: one-tool -->
 
 </div>
 
@@ -31,6 +30,25 @@ application firewall inside, then the same rules for your AI agents.
 <div markdown="span">**[60,000 requests/s](#performance)** on a single CPU</div>
 <div markdown="span">**[A marketplace](#marketplace)** of signed plugins</div>
 <div markdown="span">**[100% open source](#open-source)** no paid edition</div>
+</div>
+
+<div class="soaig-section soaig-section--split" markdown>
+<div markdown>
+
+3A gateway: API, APP, AI
+{ .soaig-tag }
+
+## All your APIs. One door.
+
+Soaig is the minimalist **API Gateway + APP Gateway + AI Gateway + WAF**. First an API gateway that keeps its promises, with a web
+application firewall inside, then the same rules for your AI agents.
+
+[See the features](features.md){ .soaig-more }
+
+</div>
+
+<!-- diagram: one-door -->
+
 </div>
 
 <div class="soaig-section soaig-section--split" markdown>
