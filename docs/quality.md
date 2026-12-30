@@ -9,7 +9,7 @@ A gateway stands in front of all your APIs: if it falls, everything falls. So ea
 is published. Here they are, with the results of 0.11.0 and where to check them.
 
 <div class="soaig-facts" markdown>
-<div markdown="span">**136,000 requests/s** on four CPUs, [measured without an error](performance.md#version-0110-next-to-0100)</div>
+<div markdown="span">**136,000 requests/s** on four CPUs, [measured without an error](performance.md#throughput-and-latency)</div>
 <div markdown="span">**45 faults** caused, twice each, before the publication</div>
 <div markdown="span">**More than 97%** of the code of the gateway and the control plane run by the tests</div>
 </div>

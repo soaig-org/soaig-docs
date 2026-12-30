@@ -42,7 +42,7 @@ Ce qu'apporte chaque version de Soaig, la plus récente en premier. Avant de met
 
 **À savoir**
 
-- Le HTTPS avec une nouvelle connexion pour chaque requête est [3,6 % plus lent sur un CPU](performance.md#la-version-0110-face-a-la-0100).
+- Le HTTPS avec une nouvelle connexion pour chaque requête est 3,6 % plus lent sur un CPU.
 
 **À changer**
 
@@ -73,7 +73,7 @@ Ce qu'apporte chaque version de Soaig, la plus récente en premier. Avant de met
 
 **Corrigé**
 
-- `waf` retrouve son débit sur les requêtes JSON : environ 5 % de plus [que dans la 0.9.0](performance.md#la-version-0100-face-a-la-090).
+- `waf` retrouve son débit sur les requêtes JSON : environ 5 % de plus que dans la 0.9.0.
 
 **Défaut connu**
 
@@ -126,7 +126,7 @@ plus simple à installer.
 
 - Lisez [ce qu'il faut vérifier avant la mise à jour](operations.md#mettre-a-jour) : les gateways passent avant les nouveaux plugins et
   réglages.
-- `waf` inspecte environ 4 % de requêtes JSON en moins par seconde [que dans la 0.8.0](performance.md#la-version-090-face-a-la-080), à cause d'une
+- `waf` inspecte environ 4 % de requêtes JSON en moins par seconde que dans la 0.8.0, à cause d'une
   nouvelle version du compilateur.
 
 [Toutes les notes de la 0.9.0, en anglais](https://github.com/soaig-org/soaig-core/releases/tag/v0.9.0)
@@ -219,7 +219,7 @@ clients.
 - Sur un CPU, les réponses de 64 Ko vont 2,3 fois plus vite et celles de 1 Mo 2,7 fois. Avec le journal d'accès, la gateway sert 30 % de
   requêtes en plus.
 - `jwt` vérifie une seule fois la signature d'un jeton : 50 à 60 % de requêtes en plus quand un client renvoie le même.
-- En échange, les petites réponses sont 4 à 7 % plus lentes. [Toutes les mesures](performance.md#ce-que-change-la-version-060).
+- En échange, les petites réponses sont 4 à 7 % plus lentes.
 
 **Corrigé**
 
