@@ -94,6 +94,9 @@ jq -n --rawfile client_authorities clients-ca.crt '$ARGS.named' \
 Les gateways refusent maintenant un client sans bon certificat avec un `403`, et un appel en HTTP aussi. `null` arrête ce contrôle. Vos
 plugins s'exécutent toujours ensuite, pour connaître le consumer par exemple.
 
+Un client qui appelait déjà le workspace en HTTPS peut recevoir un `421` tant qu'il reprend son ancienne session TLS. Redémarrez les
+gateways après avoir activé ce contrôle ou changé ses autorités.
+
 **Présenter un certificat à un service.** Ajoutez-le au workspace comme [les autres](admin-api.md#votre-certificat), avec
 `"purpose": "client"`, puis nommez-le dans le service :
 
