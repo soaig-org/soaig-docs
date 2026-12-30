@@ -94,8 +94,44 @@ jq -n --rawfile client_authorities clients-ca.crt '$ARGS.named' \
 Les gateways refusent maintenant un client sans bon certificat avec un `403`, et un appel en HTTP aussi. `null` arrête ce contrôle. Vos
 plugins s'exécutent toujours ensuite, pour connaître le consumer par exemple.
 
-Un client qui appelait déjà le workspace en HTTPS peut recevoir un `421` tant qu'il reprend son ancienne session TLS. Redémarrez les
-gateways après avoir activé ce contrôle ou changé ses autorités.
+**Laisser Soaig signer les certificats.** À partir de la version 0.12.0, vous n'avez pas besoin de votre propre autorité. Dans l'onglet
+**Certificats**, un administrateur crée l'autorité du workspace, puis ses éditeurs créent un certificat pour chaque client. Avec
+l'Admin API, en HTTPS ou sur localhost :
+
+```bash
+workspace=http://localhost:8001/v1/workspaces/shop
+curl -X POST $workspace/client-authority -H "Authorization: Bearer $SOAIG_ADMIN_TOKEN" -d '{}' \
+  | jq -r .certificate > clients-ca.crt
+curl -X POST $workspace/client-certificates -H "Authorization: Bearer $SOAIG_ADMIN_TOKEN" \
+  -d '{"name": "partner", "days": 90}' | jq -r '.certificate + .private_key' > partner.pem
+```
+
+Donnez `clients-ca.crt` dans `client_authorities`, comme ci-dessus, une fois que vos clients ont leur certificat : rien ne change pour eux
+avant. Vos propres autorités peuvent rester à côté. Le client appelle ensuite avec `curl --cert partner.pem https://...`.
+
+- Soaig montre la clé privée une seule fois et ne la garde pas. Un client qui veut garder sa clé envoie une demande de certificat (CSR),
+  dans le champ `request`.
+- Un certificat vit 90 jours, ou jusqu'à 365 avec `days`. Soaig ouvre un [problème](portal.md#recevoir-les-problemes-par-e-mail) avant la
+  fin. Pour le renouveler, créez-en un autre avec le même nom, puis révoquez l'ancien.
+- Pour révoquer un certificat, utilisez le bouton de sa ligne, ou `DELETE` sur `client-certificates/<serial>`. Les gateways le refusent en
+  quelques secondes. Mettez d'abord toutes les gateways à jour en 0.12.0.
+- Si la clé de l'autorité a pu être connue, ou si `encryption.key` est perdu, remplacez l'autorité : les gateways refusent tous les
+  certificats qu'elle a signés.
+- Une autorité remplacée ou supprimée ne peut pas revenir dans `client_authorities` : les clients qu'elle a révoqués reviendraient aussi.
+- Un autre workspace peut utiliser cette autorité. Les éditeurs du premier workspace peuvent alors ouvrir l'autre à des clients.
+
+**Refuser un client révoqué.** À partir de la version 0.12.0, donnez aussi la liste de révocation (CRL, version 2, en PEM) de votre autorité,
+dans le même onglet ou avec l'API d'administration. Les listes de plusieurs autorités vont dans le même fichier, jusqu'à 256 Kio :
+
+```bash
+jq -n --rawfile client_revocations clients-ca.crl '$ARGS.named' \
+  | curl -X PUT http://localhost:8001/v1/workspaces/shop \
+      -H "Authorization: Bearer $SOAIG_ADMIN_TOKEN" -d @-
+```
+
+Les gateways refusent aussitôt ces clients avec un `403`, même sur une connexion déjà ouverte. Mettez d'abord toutes les gateways à jour
+en 0.12.0. Envoyez la nouvelle liste chaque fois que votre autorité révoque un certificat : Soaig ne la télécharge pas, et garde la
+dernière jusqu'à ce que vous la remplaciez.
 
 **Présenter un certificat à un service.** Ajoutez-le au workspace comme [les autres](admin-api.md#votre-certificat), avec
 `"purpose": "client"`, puis nommez-le dans le service :
@@ -115,7 +151,8 @@ Si l'API a un certificat d'une autorité privée, ajoutez cette autorité au ser
 
 !!! note "Ce qu'il ne fait pas"
     - Rien ne marche derrière un répartiteur qui termine le TLS : la gateway ne voit pas le certificat du client.
-    - Il n'y a pas de liste de certificats révoqués (CRL). Donnez une vie courte à ceux de vos clients.
+    - Soaig n'interroge pas l'autorité pour chaque certificat (OCSP), et rien ne vous prévient quand une liste de révocation est en retard.
+    - Les listes de révocation concernent vos clients, pas les certificats des services.
     - Un certificat client ne devient pas un consumer.
     - `authorities` ne marche pas avec `grpcs`. `client_certificate` marche.
     - Les [contrôles de santé](#controles-de-sante) en HTTPS ne présentent pas de certificat, et n'acceptent que les autorités publiques.
