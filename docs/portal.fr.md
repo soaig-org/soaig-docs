@@ -295,6 +295,14 @@ Git, ou modifiez-le sur place.
 
 Un objet retiré d'une section est supprimé. Une section retirée en entier reste telle quelle.
 
+### Comparer deux workspaces
+
+Pour voir ce qui diffère entre la production et la préproduction, ouvrez **Configuration**, choisissez **Comparer**, puis
+l'autre workspace. La page montre ce qui n'existe que dans l'un des deux, et chaque réglage qui diffère. Elle ne change
+rien. Envoyez son adresse à une personne qui peut lire les deux workspaces : elle voit la même comparaison.
+
+Le type, le responsable, les certificats ajoutés, les alertes et la page de statut ne sont pas comparés.
+
 ## Workspaces
 
 Un workspace a ses propres services, routes, consumers et plugins, pour une équipe ou un environnement. Choisissez

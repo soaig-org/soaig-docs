@@ -286,6 +286,14 @@ edit it there.
 
 An object that you remove from a section is deleted. A section that you remove whole is left alone.
 
+### Compare two workspaces
+
+To see what differs between production and staging, open **Configuration**, choose **Compare**, then the other workspace.
+The page shows what exists in only one of them, and each setting that differs. It changes nothing. Send its address to
+someone who may read both workspaces: they see the same comparison.
+
+The type, the manager, the certificates that you added, the alerts and the status page are not compared.
+
 ## Workspaces
 
 A workspace holds its own services, routes, consumers and plugins, for a team or an environment. Choose the gear next to
