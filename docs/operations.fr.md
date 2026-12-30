@@ -297,9 +297,9 @@ de version plus récente.
     - `rate-limiting` et `token-budget` comptent un client IPv6 sans consumer avec tout son réseau /64, et non plus par son adresse.
     - Si vous construisez votre image à partir de celle de la gateway, elle ne contient plus `luajit`, ni les modules NGINX `image_filter`,
       `xslt_filter` et `geoip` avec leurs bibliothèques. Le plugin `geoip` ne change pas.
-    - Si vous avez installé `llm-proxy`, `fluent-bit` ou `agent-guard` depuis la [marketplace](marketplace.md), ils remplacent ceux de l'image,
-      qui sont corrigés. Désinstallez-les une fois toutes les gateways en 0.11.0, ou mettez-les à jour quand la marketplace a une version plus
-      récente.
+    - Si vous avez installé `llm-proxy`, `fluent-bit`, `agent-guard`, `token-budget` ou `upstream-auth` depuis la [marketplace](marketplace.md),
+      ils remplacent ceux de l'image, qui sont corrigés. Mettez-les à jour depuis la marketplace, ou désinstallez-les une fois toutes les
+      gateways en 0.11.0.
     - Pour revenir à la 0.10.0, restaurez la base que vous avez sauvegardée avant la mise à jour.
 
 !!! warning "De la 0.9.0 à la 0.10.0"
