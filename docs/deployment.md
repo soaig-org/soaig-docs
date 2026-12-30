@@ -151,8 +151,8 @@ version 0.10.0, you can change this key while the gateways serve.
     docker restart soaig-control-plane
     ```
 
-A gateway that is away at step 2 learns the key when it comes back, as long as the previous one is still there. After step 3, it needs an
-empty volume and a new token.
+A gateway that is away at step 2 learns the key when it comes back, as long as the previous one is still there. After step 3, stop it for a
+minute, then start it with an empty volume and a new token.
 
 With several control planes, with your own files or in Kubernetes, there is a file to copy: follow [the
 steps](https://github.com/soaig-org/soaig-core/blob/v0.11.0/docs/protocol.md#files).

@@ -153,8 +153,8 @@ Depuis la version 0.10.0, vous pouvez changer cette clé pendant que les gateway
     docker restart soaig-control-plane
     ```
 
-Une gateway absente à l'étape 2 apprend la clé à son retour, tant que la précédente est encore là. Après l'étape 3, il lui faut un volume vide
-et un nouveau jeton.
+Une gateway absente à l'étape 2 apprend la clé à son retour, tant que la précédente est encore là. Après l'étape 3, arrêtez-la
+une minute, puis relancez-la avec un volume vide et un nouveau jeton.
 
 Avec plusieurs control planes, avec vos propres fichiers ou dans Kubernetes, il y a un fichier à copier : suivez [les
 étapes](https://github.com/soaig-org/soaig-core/blob/v0.11.0/docs/protocol.md#files), en anglais.
