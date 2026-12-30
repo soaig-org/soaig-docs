@@ -302,7 +302,7 @@ est surchargé. Votre application ne change rien.
   répondent vite.
 - **Vos données.** Les prompts partent vers chaque fournisseur essayé. Ne citez que ceux qui ont le droit de les recevoir.
 
-La [page du plugin](https://github.com/soaig-org/soaig-core/blob/main/plugins/llm-proxy/README.md#when-a-provider-fails) donne les
+La [page du plugin](https://github.com/soaig-org/soaig-marketplace/blob/main/plugins/llm-proxy/README.md#when-a-provider-fails) donne les
 appels qui restent chez le premier fournisseur, comme les embeddings. Seuls de faux fournisseurs ont servi aux essais.
 
 !!! warning "Le réglage `fallbacks` est dépassé"

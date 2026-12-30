@@ -299,7 +299,7 @@ that it is overloaded. Your application changes nothing.
   fast.
 - **Your data.** Prompts go to each provider that is tried. Only list the ones that may receive them.
 
-The [page of the plugin](https://github.com/soaig-org/soaig-core/blob/main/plugins/llm-proxy/README.md#when-a-provider-fails)
+The [page of the plugin](https://github.com/soaig-org/soaig-marketplace/blob/main/plugins/llm-proxy/README.md#when-a-provider-fails)
 gives the calls that stay with the first provider, such as embeddings. This was tried with false providers only.
 
 !!! warning "The setting `fallbacks` is deprecated"

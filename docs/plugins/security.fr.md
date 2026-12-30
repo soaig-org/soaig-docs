@@ -37,7 +37,7 @@ clients ont l'adresse du répartiteur.
 
 <!-- plugin: geoip -->
 
-La base est dans l'image de la gateway : il n'y a rien à télécharger, et personne d'autre n'apprend les adresses
+La base vient avec le plugin : les gateways ne téléchargent rien, et personne d'autre n'apprend les adresses
 de vos clients.
 
 ```yaml
@@ -65,10 +65,10 @@ propres services appellent la route depuis un réseau privé.
 Derrière un répartiteur de charge, réglez d'abord `SOAIG_TRUSTED_PROXIES`, voir
 [Exploiter Soaig](../operations.md#derriere-un-repartiteur-de-charge). Sinon, tous les clients ont l'adresse du répartiteur.
 
-La base, [user-country](https://github.com/sapics/ip-location-db), date du jour où l'image a été construite. Pour en utiliser
+La base, [user-country](https://github.com/sapics/ip-location-db), date du jour où cette version du plugin a été construite. Pour en utiliser
 une plus récente, ou celle de MaxMind, DB-IP ou IPinfo, donnez son fichier à la gateway dans `SOAIG_GEOIP_DATABASE`. La
 gateway applique un nouveau fichier en moins d'une minute, sans redémarrage. La
-[page du plugin](https://github.com/soaig-org/soaig-core/blob/main/plugins/geoip/README.md) donne les commandes.
+[page du plugin](https://github.com/soaig-org/soaig-marketplace/blob/main/plugins/geoip/README.md) donne les commandes.
 
 !!! note "À savoir"
     Le pays d'une adresse est une estimation, et un VPN le change. Ne comptez pas sur lui seul pour protéger quelque chose.
@@ -79,7 +79,7 @@ gateway applique un nouveau fichier en moins d'une minute, sans redémarrage. La
 
 Il reconnaît des attaques comme les injections SQL et les scripts. Les règles sont celles de
 l'[OWASP Core Rule Set](https://coreruleset.org), exécutées par [zentinel-modsec](https://crates.io/crates/zentinel-modsec), un
-moteur en Rust, dans l'image de la gateway. Il n'y a rien d'autre à installer.
+moteur en Rust. Les deux viennent avec le plugin.
 
 ```yaml
 plugins:
@@ -120,7 +120,7 @@ plugins:
 
 ### Ajouter vos propres règles
 
-Les règles de l'OWASP ne changent qu'avec l'image de la gateway. Ajoutez les vôtres à côté, dans le portail ou en YAML :
+Les règles de l'OWASP ne changent qu'avec la version du plugin. Ajoutez les vôtres à côté, dans le portail ou en YAML :
 
 ```yaml
 plugins:
@@ -209,8 +209,7 @@ la route, et `on_failure` dit ce que deviennent les requêtes.
 
 <!-- plugin: request-validator -->
 
-[`waf`](#waf) cherche les attaques. Ce plugin ne laisse passer que ce que l'API attend, d'après son document OpenAPI 3. Il est dans l'image
-de la gateway à partir de la version 0.11.0. Avec la 0.10.0, [installez-le depuis la marketplace](../marketplace.md).
+[`waf`](#waf) cherche les attaques. Ce plugin ne laisse passer que ce que l'API attend, d'après son document OpenAPI 3.
 
 ```yaml
 plugins:

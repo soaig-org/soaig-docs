@@ -75,6 +75,7 @@ PLUGIN = {
     "protocols": ["http", "grpc"],
     "summary": {"en": "Checks <keys>.", "fr": "Vérifie les <clés>."},
     "logo": {"tint": "M1 1z", "line": "M2 2z"},
+    "bundled": True,
     "settings": [],
 }
 
@@ -99,6 +100,13 @@ def test_plugins_of_a_chapter_lead_to_their_page(known_plugins):
 def test_plugin_tells_what_it_does_and_where_it_applies(known_plugins):
     text = plugins.on_page_markdown("<!-- plugin: keys -->", None, config("en"))
     assert text.startswith("Checks <keys>.\n\nApplies to: workspace, consumer. Protocols: HTTP, gRPC.")
+    assert "In the image of the gateway." in text
+
+
+def test_plugin_out_of_the_image_leads_to_the_marketplace(known_plugins):
+    known_plugins["keys"]["bundled"] = False
+    text = plugins.on_page_markdown("<!-- plugin: keys -->", None, config("fr"))
+    assert "À [installer depuis la marketplace](../marketplace.md#installer-un-plugin)." in text
 
 
 def test_settings_are_a_table_in_the_language_of_the_page(known_plugins):

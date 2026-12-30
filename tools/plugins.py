@@ -5,10 +5,11 @@
 # ///
 """Writes data/plugins.json: what hooks/plugins.py shows of each official plugin.
 
-The manifests and the JSON Schemas come from the release VERSION of soaig-core. The logos and the
-French texts come from the commit of soaig-portal that this release serves.
+The manifests and the JSON Schemas come from the release VERSION of soaig-core, for the plugins of the
+image, and from soaig-marketplace for the others, with the logos. The French texts come from the commit of
+soaig-portal that this release serves.
 
-Usage: tools/plugins.py [revision of soaig-core [revision of soaig-portal]]
+Usage: tools/plugins.py [revision of soaig-core [of soaig-marketplace [of soaig-portal]]]
 Give revisions, such as main, to prepare the pages of a version that is not released yet.
 """
 
@@ -20,11 +21,13 @@ import tarfile
 import tempfile
 import urllib.request
 from pathlib import Path
+from xml.etree import ElementTree
 
 import yaml
 
-VERSION = "0.11.0"
+VERSION = "0.12.0"
 OUTPUT = Path(__file__).parents[1] / "data/plugins.json"
+SVG = "{http://www.w3.org/2000/svg}"
 LIMITS = ("minimum", "exclusiveMinimum", "maximum", "maxItems")
 # Written as code in the descriptions: addresses, fields such as ARGS:comment, names with a _
 TECHNICAL = re.compile(
@@ -74,14 +77,10 @@ def read_french(portal):
     }
 
 
-def read_logos(portal):
-    source = (portal / "src/ui/pluginDrawings.ts").read_text(encoding="utf-8")
-    constants = dict(re.findall(r'^const (\w+) = "([^"]*)"', source, re.M))
-    logos = {}
-    for name, body in re.findall(r'\[\s*"([\w-]+)",\s*\{(.*?)\}', source, re.S):
-        paths = re.findall(r'(tint|line): (?:"([^"]*)"|(\w+))', body)
-        logos[name] = {part: path or constants[constant] for part, path, constant in paths}
-    return logos
+def read_logo(folder):
+    """Paths of a logo: the site draws them with its own light. The first one is tinted."""
+    paths = [path.attrib["d"] for path in ElementTree.parse(folder / "logo.svg").iter(f"{SVG}path")]
+    return dict(zip(("tint", "line"), paths, strict=False))
 
 
 def to_markdown(text, values):
@@ -133,7 +132,12 @@ def flatten(plugin, schema, french, prefix=""):
     return settings
 
 
-def read_plugin(folder, french, logos):
+def read_plugins(repository, bundled, french):
+    folders = [path.parent for path in repository.glob("plugins/*/plugin.yaml")]
+    return {path.name: read_plugin(path, french) | {"bundled": bundled} for path in folders}
+
+
+def read_plugin(folder, french):
     manifest = yaml.safe_load((folder / "plugin.yaml").read_text(encoding="utf-8"))
     schema = json.loads((folder / "schema.json").read_text(encoding="utf-8"))
     name, summary = manifest["name"], manifest["summary"]
@@ -143,18 +147,18 @@ def read_plugin(folder, french, logos):
         "scopes": manifest["scopes"],
         "protocols": manifest.get("protocols", ["http"]),
         "summary": {"en": summary, "fr": french[summary]},
-        "logo": logos[name],
+        "logo": read_logo(folder),
         "settings": flatten(name, schema, french),
     }
 
 
-def main(core_revision=f"refs/tags/v{VERSION}", portal_revision=None):
+def main(core_revision=f"refs/tags/v{VERSION}", marketplace_revision="main", portal_revision=None):
     with tempfile.TemporaryDirectory() as folder:
         core = download("soaig-core", core_revision, Path(folder))
+        marketplace = download("soaig-marketplace", marketplace_revision, Path(folder))
         portal = download("soaig-portal", portal_revision or served_portal(core), Path(folder))
-        french, logos = read_french(portal), read_logos(portal)
-        folders = [path.parent for path in core.glob("plugins/*/plugin.yaml")]
-        plugins = {path.name: read_plugin(path, french, logos) for path in folders}
+        french = read_french(portal)
+        plugins = read_plugins(marketplace, False, french) | read_plugins(core, True, french)
     # In the order that the gateway runs them
     ordered = dict(sorted(plugins.items(), key=lambda item: (-item[1]["priority"], item[0])))
     content = json.dumps({"version": VERSION, "plugins": ordered}, ensure_ascii=False, indent=2)

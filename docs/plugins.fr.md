@@ -10,8 +10,8 @@ besoin, et les autres ne s'exécutent pas : c'est ainsi que Soaig [reste léger]
 
 <!-- diagram: request -->
 
-Trente-sept sont livrés avec la version 0.11.0. Ils sont tous dans l'image de la gateway : choisissez-en un pour lire ce qu'il fait,
-un exemple et tous ses réglages.
+Quatorze sont dans l'image de la gateway. Un administrateur [installe les autres](marketplace.md#installer-un-plugin) depuis la
+marketplace, sur toutes les gateways à la fois. Choisissez-en un pour lire ce qu'il fait, où le trouver, un exemple et tous ses réglages.
 
 ## Accès
 
@@ -67,14 +67,23 @@ Quand plusieurs niveaux ont le même plugin, le plus précis l'emporte : voyez [
 
 ## Écrire un plugin
 
-Un plugin est un dossier de trois fichiers. Partez de
+Un plugin est un dossier de quatre fichiers. Partez de
 [soaig-plugin-template](https://github.com/soaig-org/soaig-plugin-template).
 
 | Fichier | Rôle |
 | --- | --- |
 | `handler.lua` | Le code, qui n'utilise que le module `soaig` |
 | `schema.json` | Le JSON Schema de ses réglages, vérifié par l'Admin API et la ligne de commande |
-| `plugin.yaml` | Nom, version, `author` (facultatif, montré dans le portail), phases, priorité, rattachements possibles, `protocols` (`http` seul par défaut, ajoutez `grpc` s'il n'a pas besoin du corps), versions de Soaig compatibles |
+| `plugin.yaml` | Nom, version, `author` et `summary` (facultatifs, montrés dans le portail), phases, priorité, rattachements possibles, `protocols` (`http` seul par défaut, ajoutez `grpc` s'il n'a pas besoin du corps), versions de Soaig compatibles |
+| `logo.svg` | Son logo, facultatif : une image SVG de 16 Kio au plus, qui contient tout ce qu'elle dessine |
+
+Le portail présente le plugin avec deux autres champs de `plugin.yaml`, à partir de la version 0.12.0. Ils sont facultatifs, et une version plus
+ancienne les ignore.
+
+| Champ | Contenu |
+| --- | --- |
+| `description` | À qui il sert et ce qu'il faut savoir avant de l'utiliser, en 1000 caractères au plus |
+| `issues` | L'adresse où signaler un problème. Elle commence par `https://` |
 
 Pour l'essayer, [envoyez-le depuis le portail](marketplace.md#essayer-votre-propre-plugin). Pour le mettre plutôt sur les machines,
 placez-le dans `/etc/soaig/plugins/<nom>` et autorisez-le sur la gateway avec

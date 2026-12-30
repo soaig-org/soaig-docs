@@ -125,6 +125,9 @@ The [plugins](plugins.md) come in the same file, bound to the workspace, a servi
     A section that is present in the file replaces the existing one: what it does not list is deleted. A section that is missing is
     left alone. Look at the dry run first.
 
+`validate` only knows the plugins of the image. For a file with plugins of the [marketplace](marketplace.md), use
+`apply --dry-run`: the control plane checks the file with the plugins that it installed.
+
 In a pipeline, `validate` on each change and `apply` once it is merged are enough. A command that fails ends with a status that is not
 zero, and says what is wrong:
 

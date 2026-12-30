@@ -32,6 +32,7 @@ moment whether you bind it to the service, to the route or to the consumer.
 | 15 | `upstream-auth` | Adds the account of the service, just before the call |
 | 16 | `mock` | Answers in place of your API |
 | 17 | `fluent-bit`, `http-log`, `siem`, `prometheus`, then `pricing` | Record the request once it is over |
+| 18 | `compression` | Compresses the answer that all the others have read or changed |
 
 A plugin that refuses a request stops the line: the next ones do not check it, but those that record still see it. This is also why a
 setting for a consumer can only change what comes after the authentication: before it, the gateway does not know who calls.

@@ -286,6 +286,14 @@ de version plus récente.
 4. N'utilisez les nouveaux plugins et réglages qu'une fois toutes les gateways à jour. Une gateway plus ancienne refuse
    une configuration qui en contient, et garde la précédente.
 
+!!! warning "De la 0.11.0 à la 0.12.0"
+    - L'image de la gateway n'a que 14 plugins. Si vous en utilisez un autre, comme `waf`, `oidc` ou `llm-proxy`,
+      [installez-le avant la mise à jour](marketplace.md#installer-les-plugins-manquants) : sans lui, une nouvelle gateway n'a pas de
+      configuration et répond 503.
+    - Une gateway [sans control plane](deployment.md#sans-control-plane) a besoin de ces plugins dans `/etc/soaig/plugins`, et de leurs noms
+      dans `SOAIG_PLUGINS`.
+    - Pour revenir à la 0.11.0, restaurez la base que vous avez sauvegardée avant la mise à jour.
+
 !!! warning "De la 0.10.0 à la 0.11.0"
     - Attendez que toutes les gateways soient en 0.11.0 avant d'utiliser le [TLS mutuel](#tls-mutuel-mtls) ou un des nouveaux plugins :
       `request-validator`, `webhook-signature`, `tool-acl` et `secret-mask`. Une gateway plus ancienne refuse une configuration qui en

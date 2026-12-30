@@ -342,6 +342,8 @@ The server that sends the emails is set [on the control plane](monitoring.md#rec
 
 The page **Marketplace** lists the plugins of the [marketplace](marketplace.md) and the ones that you installed. Choose **Install**, then a
 version: the gateways load it within seconds, without a restart. **Change version** also goes back to an older one.
+When a newer version works with your Soaig, the button becomes **Update**.
+The buttons above the list keep one category. **More about** opens the description of a plugin, with the address where to report a problem.
 
 <!-- screenshot: marketplace | The marketplace: the plugins to install, with their version and their publisher -->
 

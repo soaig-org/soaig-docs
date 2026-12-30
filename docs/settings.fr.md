@@ -46,7 +46,7 @@ Donnez une des deux premières.
 | `SOAIG_MARKETPLACE_KEYS` | aucun | Clés publiques d'[autres marketplaces](marketplace.md#utiliser-un-autre-catalogue), séparées par des virgules |
 | `SOAIG_SECRETS_DIR` | aucun | Dossier des [clés pour d'autres services](ai-gateway.md#un-premier-modele-derriere-soaig) : `<workspace>/<nom>`. Aussi les certificats du [TLS mutuel](operations.md#tls-mutuel-mtls) |
 | `SOAIG_REDIS_URL` | aucun | Redis ou Valkey, pour ce que [plusieurs gateways partagent](operations.md#quotas-partages-entre-gateways) |
-| `SOAIG_GEOIP_DATABASE` | celle du plugin installé, sinon de l'image | Pays des adresses, pour [`geoip`](plugins/security.md#geoip), au format MaxMind DB |
+| `SOAIG_GEOIP_DATABASE` | celle du plugin installé | Pays des adresses, pour [`geoip`](plugins/security.md#geoip), au format MaxMind DB |
 | `SOAIG_CACHE_SIZE` | `64m` | Mémoire des réponses que gardent [`response-cache`](plugins/traffic.md#response-cache), [`llm-cache`](plugins/ai.md#llm-cache) et [`semantic-cache`](plugins/ai.md#semantic-cache) |
 
 ### Charge et journaux
