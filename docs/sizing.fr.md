@@ -59,14 +59,14 @@ Le calculateur ne compte que les gateways. Nous n'avons pas mesuré ce qu'il fau
 ### Combien de gateways pour un control plane
 
 Un seul control plane a servi **9 000 gateways simulées** dans notre test, sans erreur. C'est un ordre de grandeur, pas une garantie : nous
-n'avons pas cherché la limite.
+n'avons pas cherché la limite. Les services sont ceux qui sont actifs sur chaque gateway.
 
-| Gateways | Services actifs sur chacune | CPU du control plane | CPU de PostgreSQL | Mémoire du control plane |
+| Gateways | Services | CPU control plane | Sa mémoire | CPU PostgreSQL |
 | --- | --- | --- | --- | --- |
-| 1 000 | 20 | 0,12 | 0,17 | 0,2 Go |
-| 5 000 | 20 | 0,40 | 0,55 | 0,8 Go |
-| 9 000 | 20 | 0,63 | 0,91 | 1,5 à 1,9 Go |
-| 1 000 | 500 | 0,38 | 0,94 | 0,8 Go |
+| 1 000 | 20 | 0,12 | 0,2 Go | 0,17 |
+| 5 000 | 20 | 0,40 | 0,8 Go | 0,55 |
+| 9 000 | 20 | 0,63 | 1,5 à 1,9 Go | 0,91 |
+| 1 000 | 500 | 0,38 | 0,8 Go | 0,94 |
 
 - **Le portail ralentit en premier.** Ce que lit la carte de l'infrastructure a pris 1,1 seconde avec 9 000 gateways, et 3,4 secondes avec
   1 000 gateways de 500 services actifs.

@@ -59,14 +59,14 @@ The calculator only counts the gateways. We have not measured what Redis or Valk
 ### How many gateways for one control plane
 
 One control plane served **9,000 simulated gateways** in our test, without an error. This is an order of magnitude, not a guarantee: we did not
-look for the limit.
+look for the limit. The services are the active ones of each gateway.
 
-| Gateways | Active services on each | CPUs of the control plane | CPUs of PostgreSQL | Memory of the control plane |
+| Gateways | Services | Control plane CPUs | Its memory | PostgreSQL CPUs |
 | --- | --- | --- | --- | --- |
-| 1,000 | 20 | 0.12 | 0.17 | 0.2 GB |
-| 5,000 | 20 | 0.40 | 0.55 | 0.8 GB |
-| 9,000 | 20 | 0.63 | 0.91 | 1.5 to 1.9 GB |
-| 1,000 | 500 | 0.38 | 0.94 | 0.8 GB |
+| 1,000 | 20 | 0.12 | 0.2 GB | 0.17 |
+| 5,000 | 20 | 0.40 | 0.8 GB | 0.55 |
+| 9,000 | 20 | 0.63 | 1.5 to 1.9 GB | 0.91 |
+| 1,000 | 500 | 0.38 | 0.8 GB | 0.94 |
 
 - **The portal slows down first.** What the map of the infrastructure reads took 1.1 seconds with 9,000 gateways, and 3.4 seconds with 1,000
   gateways of 500 active services.
