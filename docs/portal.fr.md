@@ -325,6 +325,15 @@ Un plugin utilisé ne peut pas quitter la liste : supprimez-le d'abord du worksp
 
 <!-- screenshot: workspace | Les plugins qu'un workspace peut utiliser -->
 
+### Distinguer la production du reste
+
+Un nouveau workspace a un type : **Production** ou **Hors production**. Le menu montre le type du workspace ouvert, et les listes
+mettent la production à part. Pour le changer, ou pour en donner un à un workspace plus ancien, un administrateur ouvre son onglet
+**Type**.
+
+C'est une étiquette : elle ne change ni le trafic ni les droits. Pour séparer les gateways de production, donnez-leur
+[leur propre cluster](deployment.md#separer-les-projets).
+
 ### Choisir qui contacter
 
 Dans l'onglet **Responsable**, un administrateur choisit un des utilisateurs. Toutes les personnes qui lisent le workspace voient alors son

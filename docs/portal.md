@@ -316,6 +316,14 @@ A plugin in use cannot leave the list: delete it from the workspace first.
 
 <!-- screenshot: workspace | The plugins that a workspace may use -->
 
+### Tell production from the rest
+
+A new workspace has a type: **Production** or **Non-production**. The menu shows the type of the open workspace, and the lists show
+production apart. To change it, or to give one to an older workspace, an administrator opens its tab **Type**.
+
+It is a label: it changes neither the traffic nor the rights. To keep the gateways of production apart, give them
+[their own cluster](deployment.md#separate-the-projects).
+
 ### Choose who to contact
 
 In the tab **Manager**, an administrator chooses one of the users. Everyone who reads the workspace then sees their name, with a button
