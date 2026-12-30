@@ -92,6 +92,9 @@ jq -n --rawfile client_authorities clients-ca.crt '$ARGS.named' \
 The gateways now refuse a client without a good certificate with a `403`, and a call in HTTP too. `null` stops it. Your plugins still
 run after this check, to know the consumer for instance.
 
+A client that already called the workspace in HTTPS may get a `421` as long as it resumes its former TLS session. Restart the gateways
+after you turn the check on, or change its authorities.
+
 **Show a certificate to a service.** Add it to the workspace like [any other](admin-api.md#your-certificate), with `"purpose": "client"`, then
 name it in the service:
 
