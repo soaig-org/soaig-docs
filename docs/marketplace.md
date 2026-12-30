@@ -8,9 +8,9 @@ description: "Install a plugin of Soaig on every gateway from the admin portal, 
 The marketplace is a catalog of plugins, in a [Git repository](https://github.com/soaig-org/soaig-marketplace). From version 0.6.0, an
 administrator installs a plugin from there on every gateway, without a restart and without building an image.
 
-From version 0.12.0, the image of the gateway only has these 14 plugins, and the marketplace has all the others: `acl`, `correlation-id`,
-`cors`, `http-log`, `ip-restriction`, `jwt`, `key-auth`, `mock`, `prometheus`, `rate-limiting`, `redirect`, `request-size-limiting`,
-`request-transformer` and `response-transformer`. The image stays light, and you only install what you use.
+From version 0.12.0, the image of the gateway only has 14 plugins: `acl`, `correlation-id`, `cors`, `http-log`, `ip-restriction`, `jwt`,
+`key-auth`, `mock`, `prometheus`, `rate-limiting`, `redirect`, `request-size-limiting`, `request-transformer` and `response-transformer`. All the
+others come from the marketplace. The image stays light, and you only install what you use.
 
 !!! note "Planned: open to the community with v1.0"
     The catalog only has official plugins for now. It waits for a stable plugin interface, so that an update of Soaig does not break the

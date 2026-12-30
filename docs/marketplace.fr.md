@@ -8,9 +8,9 @@ description: "Installez un plugin de Soaig sur toutes les gateways depuis le por
 La marketplace est un catalogue de plugins, dans un [dépôt Git](https://github.com/soaig-org/soaig-marketplace). Depuis la version 0.6.0, un
 administrateur installe un plugin depuis ce catalogue sur toutes les gateways, sans redémarrage et sans construire d'image.
 
-À partir de la version 0.12.0, l'image de la gateway n'a que ces 14 plugins, et la marketplace a tous les autres : `acl`, `correlation-id`,
-`cors`, `http-log`, `ip-restriction`, `jwt`, `key-auth`, `mock`, `prometheus`, `rate-limiting`, `redirect`, `request-size-limiting`,
-`request-transformer` et `response-transformer`. L'image reste légère, et vous n'installez que ce que vous utilisez.
+À partir de la version 0.12.0, l'image de la gateway n'a que 14 plugins : `acl`, `correlation-id`, `cors`, `http-log`, `ip-restriction`, `jwt`,
+`key-auth`, `mock`, `prometheus`, `rate-limiting`, `redirect`, `request-size-limiting`, `request-transformer` et `response-transformer`. Tous les
+autres viennent de la marketplace. L'image reste légère, et vous n'installez que ce que vous utilisez.
 
 !!! note "Prévu : ouverture à la communauté avec la v1.0"
     Le catalogue n'a que des plugins officiels pour l'instant. Il attend que l'interface des plugins soit stable, pour qu'une mise à jour de
