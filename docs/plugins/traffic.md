@@ -191,37 +191,39 @@ The streams of events are only compressed when you add `text/event-stream` to `t
 
 Every gateway must run version 0.12.0: an older one refuses a configuration that uses this plugin.
 
-### Processor time { #compression-cpu }
+### Compression ratio and processor { #compression-cpu }
 
-Compressing takes processor time from the gateway, so from the other requests. Here is what three JSON answers become, and the time that
-each takes on one core:
+Compressing takes processor time from the gateway, so from the other requests. For three JSON answers, here is the part of the size that
+disappears, and the time that each answer takes on one core:
 
 | Encoding | Level | Answer of 2 KB | Answer of 32 KB | Answer of 723 KB | Memory for each answer in progress |
 | --- | --- | --- | --- | --- | --- |
-| `zstd` | `fast` | 492 bytes in 0.04 ms | 2.9 KB in 0.08 ms | 41 KB in 0.7 ms | 0.3 MB |
-| `zstd` | `balanced` | 492 bytes in 0.05 ms | 2.9 KB in 0.11 ms | 41 KB in 0.8 ms | 0.5 MB |
-| `zstd` | `small` | 481 bytes in 0.07 ms | 2.7 KB in 0.5 ms | 36 KB in 3.0 ms | 2.8 MB |
-| `br` | `fast` | 525 bytes in 0.02 ms | 4.9 KB in 0.13 ms | 121 KB in 3.3 ms | 0.1 MB |
-| `br` | `balanced` | 469 bytes in 0.15 ms | 2.7 KB in 0.26 ms | 37 KB in 3.3 ms | 0.8 MB |
-| `br` | `small` | 453 bytes in 0.38 ms | 2.5 KB in 0.8 ms | 35 KB in 5.9 ms | 1.6 MB |
-| `gzip` | `fast` | 531 bytes in 0.05 ms | 3.8 KB in 0.14 ms | 71 KB in 3.3 ms | 0.2 MB |
-| `gzip` | `balanced` | 508 bytes in 0.05 ms | 3.1 KB in 0.25 ms | 49 KB in 5.4 ms | 0.2 MB |
-| `gzip` | `small` | 492 bytes in 0.05 ms | 2.9 KB in 0.4 ms | 45 KB in 8.3 ms | 0.2 MB |
+| `zstd` | `fast` | −76%, 0.022 ms | −91%, 0.043 ms | −94%, 0.54 ms | 0.3 MB |
+| `zstd` | `balanced` | −76%, 0.025 ms | −91%, 0.048 ms | −94%, 0.56 ms | 0.5 MB |
+| `zstd` | `small` | −77%, 0.032 ms | −92%, 0.23 ms | −95%, 2.4 ms | 2.8 MB |
+| `br` | `fast` | −75%, 0.010 ms | −85%, 0.078 ms | −83%, 2.5 ms | 0.1 MB |
+| `br` | `balanced` | −77%, 0.032 ms | −92%, 0.16 ms | −95%, 2.9 ms | 0.8 MB |
+| `br` | `small` | −78%, 0.037 ms | −92%, 0.26 ms | −95%, 5.0 ms | 1.6 MB |
+| `gzip` | `fast` | −74%, 0.013 ms | −88%, 0.071 ms | −90%, 2.9 ms | 0.2 MB |
+| `gzip` | `balanced` | −76%, 0.018 ms | −90%, 0.18 ms | −93%, 4.8 ms | 0.2 MB |
+| `gzip` | `small` | −76%, 0.020 ms | −91%, 0.29 ms | −94%, 7.9 ms | 0.2 MB |
 
-These times only count the compression. They were measured on a development machine (Intel Xeon at 2.1 GHz): they change with your
-processor and with your answers. Compare the lines with each other above all.
+−91% means that an answer of 32 KB becomes 2.9 KB. These documents repeat the same fields, as many lists in JSON do: a more varied text
+compresses less. The times only count the compression.
 
-In the gateway, count what surrounds the compression too. On the same machine, with a single worker, answers of 32 KB and the level
-`balanced`:
+In the gateway, count what surrounds it too. With a single worker on one core, answers of 32 KB and the level `balanced`:
 
-| Encoding | Answers per second | More time for each answer | For 1,000 answers per second |
-| --- | --- | --- | --- |
-| Without the plugin | 20,800 | | |
-| `zstd` | 4,800 | 0.16 ms | 0.16 core |
-| `gzip` | 2,560 | 0.34 ms | 0.34 core |
-| `br` | 2,270 | 0.39 ms | 0.39 core |
+| Encoding | Size removed | Answers per second | More processor for each answer | For 1,000 answers per second |
+| --- | --- | --- | --- | --- |
+| Without the plugin | | 20,900 | | |
+| `zstd` | 91% | 6,900 | 0.10 ms | 0.10 core |
+| `br` | 92% | 3,200 | 0.27 ms | 0.27 core |
+| `gzip` | 90% | 3,000 | 0.29 ms | 0.29 core |
 
 To estimate what you need, multiply this extra time by the number of compressed answers per second.
+
+All these measurements come from a development machine (Intel Xeon at 2.1 GHz). They change with your processor and with your answers: compare
+the lines with each other above all.
 
 To spend less:
 

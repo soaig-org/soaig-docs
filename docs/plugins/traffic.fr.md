@@ -196,37 +196,39 @@ Les flux d'événements ne sont compressés que si vous ajoutez `text/event-stre
 
 Toutes les gateways doivent être en version 0.12.0 : une plus ancienne refuse une configuration qui utilise ce plugin.
 
-### Temps de processeur { #compression-cpu }
+### Taux de compression et processeur { #compression-cpu }
 
-Compresser prend du temps de processeur à la gateway, donc aux autres requêtes. Voici ce que deviennent trois réponses JSON, et le temps
-que chacune prend à un cœur :
+Compresser prend du temps de processeur à la gateway, donc aux autres requêtes. Pour trois réponses JSON, voici la part de la taille qui
+disparaît, et le temps que chaque réponse prend à un cœur :
 
 | Encodage | Niveau | Réponse de 2 Ko | Réponse de 32 Ko | Réponse de 723 Ko | Mémoire par réponse en cours |
 | --- | --- | --- | --- | --- | --- |
-| `zstd` | `fast` | 492 octets en 0,04 ms | 2,9 Ko en 0,08 ms | 41 Ko en 0,7 ms | 0,3 Mo |
-| `zstd` | `balanced` | 492 octets en 0,05 ms | 2,9 Ko en 0,11 ms | 41 Ko en 0,8 ms | 0,5 Mo |
-| `zstd` | `small` | 481 octets en 0,07 ms | 2,7 Ko en 0,5 ms | 36 Ko en 3,0 ms | 2,8 Mo |
-| `br` | `fast` | 525 octets en 0,02 ms | 4,9 Ko en 0,13 ms | 121 Ko en 3,3 ms | 0,1 Mo |
-| `br` | `balanced` | 469 octets en 0,15 ms | 2,7 Ko en 0,26 ms | 37 Ko en 3,3 ms | 0,8 Mo |
-| `br` | `small` | 453 octets en 0,38 ms | 2,5 Ko en 0,8 ms | 35 Ko en 5,9 ms | 1,6 Mo |
-| `gzip` | `fast` | 531 octets en 0,05 ms | 3,8 Ko en 0,14 ms | 71 Ko en 3,3 ms | 0,2 Mo |
-| `gzip` | `balanced` | 508 octets en 0,05 ms | 3,1 Ko en 0,25 ms | 49 Ko en 5,4 ms | 0,2 Mo |
-| `gzip` | `small` | 492 octets en 0,05 ms | 2,9 Ko en 0,4 ms | 45 Ko en 8,3 ms | 0,2 Mo |
+| `zstd` | `fast` | −76 %, 0,022 ms | −91 %, 0,043 ms | −94 %, 0,54 ms | 0,3 Mo |
+| `zstd` | `balanced` | −76 %, 0,025 ms | −91 %, 0,048 ms | −94 %, 0,56 ms | 0,5 Mo |
+| `zstd` | `small` | −77 %, 0,032 ms | −92 %, 0,23 ms | −95 %, 2,4 ms | 2,8 Mo |
+| `br` | `fast` | −75 %, 0,010 ms | −85 %, 0,078 ms | −83 %, 2,5 ms | 0,1 Mo |
+| `br` | `balanced` | −77 %, 0,032 ms | −92 %, 0,16 ms | −95 %, 2,9 ms | 0,8 Mo |
+| `br` | `small` | −78 %, 0,037 ms | −92 %, 0,26 ms | −95 %, 5,0 ms | 1,6 Mo |
+| `gzip` | `fast` | −74 %, 0,013 ms | −88 %, 0,071 ms | −90 %, 2,9 ms | 0,2 Mo |
+| `gzip` | `balanced` | −76 %, 0,018 ms | −90 %, 0,18 ms | −93 %, 4,8 ms | 0,2 Mo |
+| `gzip` | `small` | −76 %, 0,020 ms | −91 %, 0,29 ms | −94 %, 7,9 ms | 0,2 Mo |
 
-Ces temps ne comptent que la compression. Ils ont été mesurés sur une machine de développement (Intel Xeon à 2,1 GHz) : ils changent avec
-votre processeur et avec vos réponses. Comparez surtout les lignes entre elles.
+−91 % veut dire qu'une réponse de 32 Ko n'en fait plus que 2,9. Ces documents répètent les mêmes champs, comme beaucoup de listes en JSON :
+un texte plus varié se compresse moins. Les temps ne comptent que la compression.
 
-Dans la gateway, comptez aussi ce qui entoure la compression. Sur la même machine, avec un seul worker, des réponses de 32 Ko et le niveau
-`balanced` :
+Dans la gateway, comptez aussi ce qui l'entoure. Avec un seul worker sur un cœur, des réponses de 32 Ko et le niveau `balanced` :
 
-| Encodage | Réponses par seconde | Temps en plus par réponse | Pour 1 000 réponses par seconde |
-| --- | --- | --- | --- |
-| Sans le plugin | 20 800 | | |
-| `zstd` | 4 800 | 0,16 ms | 0,16 cœur |
-| `gzip` | 2 560 | 0,34 ms | 0,34 cœur |
-| `br` | 2 270 | 0,39 ms | 0,39 cœur |
+| Encodage | Taille en moins | Réponses par seconde | Processeur en plus par réponse | Pour 1 000 réponses par seconde |
+| --- | --- | --- | --- | --- |
+| Sans le plugin | | 20 900 | | |
+| `zstd` | 91 % | 6 900 | 0,10 ms | 0,10 cœur |
+| `br` | 92 % | 3 200 | 0,27 ms | 0,27 cœur |
+| `gzip` | 90 % | 3 000 | 0,29 ms | 0,29 cœur |
 
 Pour estimer ce qu'il vous faut, multipliez le temps en plus par le nombre de réponses compressées par seconde.
+
+Toutes ces mesures viennent d'une machine de développement (Intel Xeon à 2,1 GHz). Elles changent avec votre processeur et avec vos réponses :
+comparez surtout les lignes entre elles.
 
 Pour en dépenser moins :
 
