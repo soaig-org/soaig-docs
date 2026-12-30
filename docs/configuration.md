@@ -65,6 +65,8 @@ The `path` of the service is then added in front. Your API also gets `X-Forwarde
 | `name` | required | Unique in the workspace. It never changes |
 | `host` | required | Name of your API. It is also the `Host` header and the name checked in its certificate |
 | `protocol` | `http` | `http`, `https`, `grpc` or `grpcs`. WebSocket works with the first two |
+| `client_certificate` | none | Certificate that the gateway shows to the API, for [mutual TLS](operations.md#mutual-tls) |
+| `authorities` | public ones | Who signs the certificate of the API, in PEM. With `https` |
 | `port` | 80, or 443 with TLS | Port of your API |
 | `path` | `/` | Added in front of every path |
 | `upstream` | none | [Several addresses](operations.md#health-checks) that share the traffic, in place of `host` |

@@ -10,10 +10,9 @@ dans son namespace, sans accès au portail. Les gateways la servent, avec les pl
 
 Ce mode est éteint par défaut. Quand il est éteint, rien de plus ne tourne.
 
-!!! warning "Restez en 0.9.0 pour l'utiliser"
-    Avec la version 0.10.0, le contrôleur peut ne pas réussir à joindre le control plane, selon la façon dont celui-ci a démarré : vos
-    changements dans Kubernetes n'arrivent alors pas aux gateways. C'est un [défaut connu](https://github.com/soaig-org/soaig-core/issues/243). Le chart Helm 0.8.0 installe la 0.9.0, qui ne
-    l'a pas.
+!!! warning "Ne l'utilisez pas avec la version 0.10.0"
+    Dans cette version seulement, le contrôleur peut ne pas réussir à joindre le control plane : vos changements dans Kubernetes n'arrivent
+    alors pas aux gateways. La version 0.11.0 [le corrige](https://github.com/soaig-org/soaig-core/issues/243). Le chart Helm 0.9.0 l'installe.
 
 ## L'activer
 
@@ -129,11 +128,76 @@ Ajoutez ensuite l'annotation `cert-manager.io/cluster-issuer: letsencrypt` à l'
 
 ## Gateway API
 
-La version 0.10.0 apporte une première version de la [Gateway API](https://gateway-api.sigs.k8s.io), qui succède à `Ingress` : l'opérateur du
-cluster déclare une `Gateway`, et chaque équipe ses routes.
+La [Gateway API](https://gateway-api.sigs.k8s.io) succède à `Ingress` : l'opérateur du cluster déclare une `Gateway`, et chaque équipe ses
+routes. Soaig en sert une première version, éteinte par défaut. Il vous faut le chart Helm 0.9.0, avec Soaig 0.11.0.
 
-**Ne comptez pas encore dessus** : elle a le [défaut du contrôleur de la 0.10.0](https://github.com/soaig-org/soaig-core/issues/243), et le chart Helm 0.8.0 n'a pas de valeur pour l'allumer.
-Elle est éteinte par défaut, derrière l'option `--gateway-controller` du contrôleur. Voici ce qu'elle fait.
+Installez d'abord les définitions de son canal standard dans le cluster :
+
+```bash
+kubectl apply --server-side \
+  -f https://github.com/kubernetes-sigs/gateway-api/releases/download/v1.7.1/standard-install.yaml
+```
+
+Donnez ensuite un nom à la classe, dans les valeurs du chart :
+
+```yaml
+gateway:
+  ingress:
+    enabled: true
+    gatewayClassName: soaig
+```
+
+Cette `Gateway` reçoit le HTTPS du cluster, avec le certificat du secret `public-tls`. L'`HTTPRoute` envoie
+`https://shop.example.com/orders` vers le service `orders` :
+
+```yaml
+apiVersion: gateway.networking.k8s.io/v1
+kind: Gateway
+metadata:
+  name: public
+  namespace: soaig
+spec:
+  gatewayClassName: soaig
+  listeners:
+    - name: https
+      port: 443
+      protocol: HTTPS
+      tls:
+        certificateRefs:
+          - name: public-tls
+      allowedRoutes:
+        namespaces: { from: All }
+---
+apiVersion: gateway.networking.k8s.io/v1
+kind: HTTPRoute
+metadata:
+  name: orders
+  namespace: shop
+spec:
+  parentRefs:
+    - name: public
+      namespace: soaig
+  hostnames: [shop.example.com]
+  rules:
+    - matches:
+        - path: { type: PathPrefix, value: /orders }
+      backendRefs:
+        - name: orders
+          port: 80
+```
+
+Le statut de chaque objet dit ce que Soaig n'a pas pu servir, et pourquoi :
+
+```bash
+kubectl --namespace soaig describe gateway public
+kubectl --namespace shop describe httproute orders
+```
+
+!!! warning "Vérifiez le certificat en version 0.11.0"
+    Une `Gateway` peut se dire `Programmed` alors que le control plane a refusé son certificat. Appelez votre API en HTTPS pour en être sûr.
+    La [correction](https://github.com/soaig-org/soaig-core/issues/234) arrive avec la prochaine version.
+
+Voici ce que Soaig fait de chaque objet :
 
 | Objet | Ce que Soaig en fait |
 | --- | --- |
@@ -147,6 +211,7 @@ Elle est éteinte par défaut, derrière l'option `--gateway-controller` du cont
 - **Une seule flotte** : une `Gateway` ne crée pas de gateways. Toutes partagent les mêmes et la même adresse, et ne sont pas isolées entre elles.
 - **Un service qui ne peut pas marcher** : quand une règle en a plusieurs, les autres prennent sa part.
 - **Avant un `Ingress`** : pour le même hôte et le même chemin, l'`HTTPRoute` gagne.
+- **Les plugins** : ajoutez-les dans Soaig, sur la route ou sur tout le workspace, [comme pour un `Ingress`](#ajouter-un-plugin).
 
 La conformité est partielle. Parmi les tests officiels du profil `GATEWAY-HTTP`, version 1.7.1, les 39 tests de base lancés réussissent. Un a été
 sauté, `HTTPRouteMultipleGateways`, qu'une flotte partagée ne peut pas réussir.

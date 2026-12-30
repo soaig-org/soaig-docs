@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
 """Adds a performance test to data/abaques.json, which feeds the calculator of docs/sizing.md.
 
-The scripts of bench/ in soaig-core print one line per result: `MEASURE {"cpus": 1, ...}`. The
+The scripts of soaig-bench print one line per result: `MEASURE {"cpus": 1, ...}`. The
 fields are the ones that hooks/abaques.py checks. The rest of their output is ignored.
 
-  bench/run.sh 20 3 | tee result.txt
+  ./run.sh 20 3 | tee result.txt
   tools/abaques.py --version 0.4.0 --commit 897628a --machine "Mac mini, Apple M5 Pro" --arch arm64 < result.txt
 """
 

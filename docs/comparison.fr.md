@@ -30,7 +30,7 @@ de son code source, entre le 24 et le 28 décembre 2026, et les [sources](#sourc
 | | Soaig | Kong | Apache APISIX | Traefik Proxy | Tyk Gateway | Higress |
 | --- | --- | --- | --- | --- | --- | --- |
 | Licence | Apache 2.0 | Apache 2.0 | Apache 2.0 | MIT | MPL 2.0 | Apache 2.0 |
-| Dernière version libre | 0.10.0 | 3.9.5 | 3.21.0 | 3.8.3 | 5.17.0 | 2.2.8 |
+| Dernière version libre | 0.11.0 | 3.9.5 | 3.21.0 | 3.8.3 | 5.17.0 | 2.2.8 |
 | Prêt pour la production | Non, à partir de la 1.0 | Oui | Oui | Oui | Oui | Oui |
 | Support commercial | Non | Avec la version payante | Par d'autres entreprises | Oui | Oui | Avec la version d'Alibaba Cloud |
 | Fonctionne avec un simple fichier | Oui | Oui | Oui | Oui | Non, il faut Redis | Oui, un fichier par objet |
@@ -141,17 +141,15 @@ coupés, quotas comptés sur le nœud.
 
 ### Refaites-le
 
-Docker suffit. Les [scripts](https://github.com/soaig-org/soaig-core/tree/main/bench) écrivent la configuration de chaque gateway. Si un
-réglage est injuste pour l'une d'elles, [ouvrez une issue](https://github.com/soaig-org/soaig-core/issues).
+Docker suffit. Les [scripts](https://github.com/soaig-org/soaig-bench) écrivent la configuration de chaque gateway. Si un
+réglage est injuste pour l'une d'elles, [ouvrez une issue](https://github.com/soaig-org/soaig-bench/issues).
 
 ```bash
-git clone https://github.com/soaig-org/soaig-core
-cd soaig-core
-git checkout c60ee9e
-docker build -f docker/bench.Dockerfile -t soaig-bench .
+git clone https://github.com/soaig-org/soaig-bench
+cd soaig-bench
 export SOAIG_GATEWAY_IMAGE=ltoinel/soaig-gateway:0.9.0
-bench/compare.sh 10 3
-GATEWAY_CPUS=0-3 UPSTREAM_CPUS=4-7 LOAD_CPUS=8-14 CONNECTIONS=256 bench/compare.sh 10 3
+./compare.sh 10 3
+GATEWAY_CPUS=0-3 UPSTREAM_CPUS=4-7 LOAD_CPUS=8-14 CONNECTIONS=256 ./compare.sh 10 3
 ```
 
 ## Laquelle choisir

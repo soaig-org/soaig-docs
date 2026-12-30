@@ -199,6 +199,82 @@ Update all your gateways before you write conditions. An older one cannot read t
 - [`http-log`](observability.md#http-log) and [`fluent-bit`](observability.md#fluent-bit) send what was found with the request.
   The metrics `soaig_waf_requests_total` and `soaig_waf_duration_seconds` count the requests and their inspection time.
 
+## request-validator
+
+<!-- plugin: request-validator -->
+
+[`waf`](#waf) looks for attacks. This plugin only lets through what the API expects, from its OpenAPI 3 document. It is in the image of the
+gateway from version 0.11.0. With 0.10.0, [install it from the marketplace](../marketplace.md).
+
+```yaml
+plugins:
+  - name: orders-validator
+    plugin: request-validator
+    service: orders
+    config:
+      mode: block
+      document:
+        openapi: 3.1.0
+        paths:
+          /orders:
+            post:
+              requestBody:
+                required: true
+                content:
+                  application/json:
+                    schema:
+                      type: object
+                      required: [quantity]
+                      additionalProperties: false
+                      properties:
+                        quantity: { type: integer, minimum: 1 }
+```
+
+<!-- settings: request-validator -->
+
+Here `POST /orders` with `{"quantity": 0}` never reaches the service. The client receives:
+
+```json
+{"error": {"code": "invalid_request", "message": "body.quantity must be at least 1."}}
+```
+
+### Give your document
+
+The portal takes the document in JSON, and a configuration file can hold it in YAML. With the Admin API and [jq](https://jqlang.org/):
+
+```bash
+jq '{name: "orders-validator", plugin: "request-validator", service: "orders", config: {document: .}}' openapi.json \
+  | curl -X POST http://localhost:8001/v1/workspaces/default/plugins -H "Authorization: Bearer $SOAIG_ADMIN_TOKEN" -d @-
+```
+
+Clients call the paths of the document after the path of its first server: `/v1` for `https://api.example.com/v1`. If your route adds
+another prefix, give it in `base_path`. When the API changes, give the new document.
+
+### Start without refusing
+
+By default, in the mode `detect`, everything passes. The logs of [`http-log`](observability.md#http-log) and
+[`fluent-bit`](observability.md#fluent-bit) have a field `validation` for each request that does not suit the document. It never holds a value
+sent by the client. Correct the document or the clients, then choose the mode `block`.
+
+| Answer in the mode `block` | Reason |
+| --- | --- |
+| 404 `unknown_operation` | The path is not in the document |
+| 405 `method_not_allowed` | The path does not have this method |
+| 400 `invalid_request` | A parameter or the JSON body does not suit the document, or needs too much work to be checked |
+| 415 `unsupported_media_type` | The operation does not take this type of body |
+| 413 `request_too_large` | The JSON body is over `max_body_size` |
+| 500 `request_not_checked` | The plugin does not understand this part of the document. The error log of the gateway says why |
+
+### What it does not check
+
+- The answers of the service, and the credentials that the document asks for: use [`key-auth`](access.md#key-auth), [`jwt`](access.md#jwt)
+  or [`oidc`](access.md#oidc).
+- The content of a form, of a file or of XML: only the type of the body is checked.
+- Formats such as `email`. It checks `date`, `date-time`, `uuid`, `ipv4`, `ipv6` and `int32`.
+- A document in several files: put them together first.
+
+Browsers send `OPTIONS` before some calls: add [`cors`](traffic.md#cors), which answers first, or describe this method.
+
 ## ban
 
 <!-- plugin: ban -->

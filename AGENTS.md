@@ -61,7 +61,8 @@ in `docs/compose.yaml`, the version in `features`, the state in `roadmap` and in
 `diagrams/roadmap.html`, the figures of `quality`, then the pages of the features that changed. For the plugins, set `VERSION` in
 `tools/plugins.py`, run it, and give a new plugin its part in the page of its chapter, in `docs/plugins/`. For the portal, set `VERSION` in
 `tools/screenshots/capture.py`, run it, and read `docs/portal.md` again next to the new images.
-After the performance test, add its output to `data/abaques.json` with `tools/abaques.py`.
+After the performance test, add its output to `data/abaques.json` with `tools/abaques.py`, and replace the numbers of `performance`:
+the page only shows the last version measured.
 
 A new variable of the containers goes in `settings`, a new field of a service or of a route in `configuration`, a new metric in
 `integrations`.
@@ -74,6 +75,7 @@ A new variable of the containers goes in `settings`, a new field of a service or
 - **Hooks**: run `lefthook install` once. Do not bypass them with `--no-verify`.
 - **Clean code**: small functions with one purpose, names that explain, no dead code. A comment says why, not what.
 - **Tests** come with the code, and a bug fix comes with a test that fails without it.
+- **Original work**: never start from the code, the schemas or the documentation of a competing product. Start from the need, from a standard or from the documentation of the tools that we use. A table or an algorithm that comes from a standard names it in a comment.
 - **Minimalism**: prefer less code, and add a dependency only when there is no reasonable way without it.
 - **Security**: never commit a secret, not even for tests. Certificates and development tokens are generated on the machine, and [gitleaks](https://github.com/gitleaks/gitleaks) checks every commit. GitHub Actions are pinned by commit SHA, with the smallest permissions.
 - **Documentation** is in simple English, changes with the code, and never announces what does not exist or a number that was not measured.

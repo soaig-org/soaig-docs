@@ -14,8 +14,8 @@ A gateway sees all the traffic of your APIs. Its protection is part of the archi
 | Link | Encryption | Who proves who they are |
 | --- | --- | --- |
 | Gateway and control plane | **Always on**: TLS 1.3 only. No setting turns it off | Both, with a certificate (mTLS). In Kubernetes, a pod can use its account instead |
-| Clients and gateway | TLS 1.3 or 1.2, once you [give a certificate](operations.md#https). 1.0 and 1.1 are always refused | The gateway, with your certificate |
-| Gateway and your APIs | TLS 1.3 or 1.2, with `protocol: https` | Your API. A certificate that is not valid is refused, and no setting turns this off |
+| Clients and gateway | TLS 1.3 or 1.2, once you [give a certificate](operations.md#https). 1.0 and 1.1 are always refused | The gateway, with your certificate. Your clients too, with [mutual TLS](operations.md#mutual-tls) |
+| Gateway and your APIs | TLS 1.3 or 1.2, with `protocol: https` | Your API. A certificate that is not valid is refused, and no setting turns this off. The gateway too, with [mutual TLS](operations.md#mutual-tls) |
 | Gateway and Redis | TLS with an address in `rediss://` | Redis, with its certificate |
 | Control plane and PostgreSQL | TLS, with `sslmode=verify-full` in the address | PostgreSQL, with its certificate |
 
