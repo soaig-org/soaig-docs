@@ -117,7 +117,8 @@ avant. Vos propres autorités peuvent rester à côté. Le client appelle ensuit
   quelques secondes. Mettez d'abord toutes les gateways à jour en 0.12.0.
 - Si la clé de l'autorité a pu être connue, ou si `encryption.key` est perdu, remplacez l'autorité : les gateways refusent tous les
   certificats qu'elle a signés.
-- Si vous supprimez l'autorité, ne remettez jamais son certificat dans `client_authorities` : Soaig a oublié lesquels étaient révoqués.
+- Une autorité remplacée ou supprimée ne peut pas revenir dans `client_authorities` : les clients qu'elle a révoqués reviendraient aussi.
+- Un autre workspace peut utiliser cette autorité. Les éditeurs du premier workspace peuvent alors ouvrir l'autre à des clients.
 
 **Refuser un client révoqué.** À partir de la version 0.12.0, donnez aussi la liste de révocation (CRL, version 2, en PEM) de votre autorité,
 dans le même onglet ou avec l'API d'administration. Les listes de plusieurs autorités vont dans le même fichier, jusqu'à 256 Kio :

@@ -115,7 +115,8 @@ Your own authorities can stay next to it. The client then calls with `curl --cer
   seconds. Update every gateway to 0.12.0 first.
 - If the key of the authority may be known, or `encryption.key` is lost, replace the authority: the gateways refuse every certificate that
   it signed.
-- If you delete the authority, never put its certificate back in `client_authorities`: Soaig forgot which ones were revoked.
+- An authority that you replaced or deleted cannot come back in `client_authorities`: the clients that it revoked would come back too.
+- Another workspace may use this authority. Whoever edits the first workspace can then let clients in the other one.
 
 **Refuse a revoked client.** From version 0.12.0, give the revocation list (CRL, version 2, in PEM) of your authority too, in the same tab or with
 the Admin API. The lists of several authorities go in the same file, up to 256 KiB:
