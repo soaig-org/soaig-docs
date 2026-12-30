@@ -164,6 +164,9 @@ une fois pleine, les réponses qui n'ont pas servi depuis le plus longtemps part
 
 <!-- plugin: compression -->
 
+Ce plugin n'est pas dans l'image de la gateway, qui reste ainsi légère. Un administrateur l'installe depuis la
+[marketplace](../marketplace.md). Son paquet apporte les bibliothèques de Brotli et de Zstandard.
+
 Un document JSON devient souvent 5 à 20 fois plus petit, et arrive plus vite sur un réseau lent.
 
 ```yaml
@@ -180,16 +183,6 @@ plugins:
 
 Le client dit dans `Accept-Encoding` ce qu'il sait lire. La gateway prend l'encodage qu'il préfère, puis le premier de votre liste.
 
-Ce que devient un document JSON de 723 Ko au niveau `balanced`, sur un cœur d'une machine de développement :
-
-| Encodage | Taille | Temps de processeur |
-| --- | --- | --- |
-| `zstd` | 41 Ko | 0,8 ms |
-| `br` | 37 Ko | 3,3 ms |
-| `gzip` | 49 Ko | 5,4 ms |
-
-Ce temps est pris aux autres requêtes. Sur un réseau rapide entre vos propres services, passez-vous du plugin.
-
 Une réponse déjà compressée par votre API passe sans changement, comme les erreurs et les réponses avec `Cache-Control: no-transform`.
 Les flux d'événements ne sont compressés que si vous ajoutez `text/event-stream` à `types` : chaque événement part toujours aussitôt.
 
@@ -201,6 +194,47 @@ Les flux d'événements ne sont compressés que si vous ajoutez `text/event-stre
     compressées. Activez `with_cookies` seulement si aucune réponse ne contient les deux.
 
 Toutes les gateways doivent être en version 0.12.0 : une plus ancienne refuse une configuration qui utilise ce plugin.
+
+### Temps de processeur { #compression-cpu }
+
+Compresser prend du temps de processeur à la gateway, donc aux autres requêtes. Voici ce que deviennent trois réponses JSON, et le temps
+que chacune prend à un cœur :
+
+| Encodage | Niveau | Réponse de 2 Ko | Réponse de 32 Ko | Réponse de 723 Ko | Mémoire par réponse en cours |
+| --- | --- | --- | --- | --- | --- |
+| `zstd` | `fast` | 492 octets en 0,04 ms | 2,9 Ko en 0,08 ms | 41 Ko en 0,7 ms | 0,3 Mo |
+| `zstd` | `balanced` | 492 octets en 0,05 ms | 2,9 Ko en 0,11 ms | 41 Ko en 0,8 ms | 0,5 Mo |
+| `zstd` | `small` | 481 octets en 0,07 ms | 2,7 Ko en 0,5 ms | 36 Ko en 3,0 ms | 2,8 Mo |
+| `br` | `fast` | 525 octets en 0,02 ms | 4,9 Ko en 0,13 ms | 121 Ko en 3,3 ms | 0,1 Mo |
+| `br` | `balanced` | 469 octets en 0,15 ms | 2,7 Ko en 0,26 ms | 37 Ko en 3,3 ms | 0,8 Mo |
+| `br` | `small` | 453 octets en 0,38 ms | 2,5 Ko en 0,8 ms | 35 Ko en 5,9 ms | 1,6 Mo |
+| `gzip` | `fast` | 531 octets en 0,05 ms | 3,8 Ko en 0,14 ms | 71 Ko en 3,3 ms | 0,2 Mo |
+| `gzip` | `balanced` | 508 octets en 0,05 ms | 3,1 Ko en 0,25 ms | 49 Ko en 5,4 ms | 0,2 Mo |
+| `gzip` | `small` | 492 octets en 0,05 ms | 2,9 Ko en 0,4 ms | 45 Ko en 8,3 ms | 0,2 Mo |
+
+Ces temps ne comptent que la compression. Ils ont été mesurés sur une machine de développement (Intel Xeon à 2,1 GHz) : ils changent avec
+votre processeur et avec vos réponses. Comparez surtout les lignes entre elles.
+
+Dans la gateway, comptez aussi ce qui entoure la compression. Sur la même machine, avec un seul worker, des réponses de 32 Ko et le niveau
+`balanced` :
+
+| Encodage | Réponses par seconde | Temps en plus par réponse | Pour 1 000 réponses par seconde |
+| --- | --- | --- | --- |
+| Sans le plugin | 20 800 | | |
+| `zstd` | 4 800 | 0,16 ms | 0,16 cœur |
+| `gzip` | 2 560 | 0,34 ms | 0,34 cœur |
+| `br` | 2 270 | 0,39 ms | 0,39 cœur |
+
+Pour estimer ce qu'il vous faut, multipliez le temps en plus par le nombre de réponses compressées par seconde.
+
+Pour en dépenser moins :
+
+- laissez `zstd` en premier dans `encodings` : à taille proche, il prend le moins de temps sur les réponses de 32 Ko et plus ;
+- gardez le niveau `balanced`. `small` prend jusqu'à 5 fois plus de temps, pour des réponses au mieux 12 % plus petites ;
+- rattachez le plugin aux routes dont les réponses sont grandes, et montez `min_bytes` pour laisser passer les petites ;
+- laissez-le de côté sur un réseau rapide, entre vos propres services.
+
+Une réponse donnée par `response-cache` est compressée à chaque fois. Une route sans ce plugin ne paie rien.
 
 ## redirect
 

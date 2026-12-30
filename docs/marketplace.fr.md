@@ -9,7 +9,7 @@ La marketplace est un catalogue de plugins, dans un [dépôt Git](https://github
 administrateur installe un plugin depuis ce catalogue sur toutes les gateways, sans redémarrage et sans construire d'image.
 
 Les plugins officiels sont aussi dans l'image de la gateway : la marketplace sert à changer la version de l'un d'eux sans attendre la
-prochaine version de Soaig.
+prochaine version de Soaig. [`compression`](plugins/traffic.md#compression) fait exception : seule la marketplace le donne.
 
 !!! note "Prévu : ouverture à la communauté avec la v1.0"
     Le catalogue n'a que des plugins officiels pour l'instant. Il attend que l'interface des plugins soit stable, pour qu'une mise à jour de

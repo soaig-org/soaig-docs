@@ -9,7 +9,7 @@ The marketplace is a catalog of plugins, in a [Git repository](https://github.co
 administrator installs a plugin from there on every gateway, without a restart and without building an image.
 
 The official plugins are also in the image of the gateway: you need the marketplace to change the version of one without waiting for the
-next version of Soaig.
+next version of Soaig. [`compression`](plugins/traffic.md#compression) is an exception: only the marketplace gives it.
 
 !!! note "Planned: open to the community with v1.0"
     The catalog only has official plugins for now. It waits for a stable plugin interface, so that an update of Soaig does not break the

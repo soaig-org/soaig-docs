@@ -151,7 +151,8 @@ def main(core_revision=f"refs/tags/v{VERSION}", portal_revision=None):
         core = download("soaig-core", core_revision, Path(folder))
         portal = download("soaig-portal", portal_revision or served_portal(core), Path(folder))
         french, logos = read_french(portal), read_logos(portal)
-        folders = [path.parent for path in core.glob("plugins/*/plugin.yaml")]
+        # Those of the image, and those that only the marketplace gives.
+        folders = [path.parent for path in core.glob("**/plugins/*/plugin.yaml")]
         plugins = {path.name: read_plugin(path, french, logos) for path in folders}
     # In the order that the gateway runs them
     ordered = dict(sorted(plugins.items(), key=lambda item: (-item[1]["priority"], item[0])))

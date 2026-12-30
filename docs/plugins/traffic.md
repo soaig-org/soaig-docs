@@ -159,6 +159,9 @@ full, the ones that were not used for the longest time leave first.
 
 <!-- plugin: compression -->
 
+This plugin is not in the image of the gateway, which stays small. An administrator installs it from the [marketplace](../marketplace.md).
+Its package brings the libraries of Brotli and Zstandard.
+
 A JSON document often becomes 5 to 20 times smaller, and arrives sooner on a slow network.
 
 ```yaml
@@ -175,16 +178,6 @@ plugins:
 
 The client says in `Accept-Encoding` what it can read. The gateway takes the encoding that it prefers, then the first one of your list.
 
-What a JSON document of 723 KB becomes at the level `balanced`, on one core of a development machine:
-
-| Encoding | Size | Processor time |
-| --- | --- | --- |
-| `zstd` | 41 KB | 0.8 ms |
-| `br` | 37 KB | 3.3 ms |
-| `gzip` | 49 KB | 5.4 ms |
-
-This time is taken from the other requests. On a fast network between your own services, leave the plugin out.
-
 An answer that your API already compressed goes through unchanged, and so do the errors and the answers with `Cache-Control: no-transform`.
 The streams of events are only compressed when you add `text/event-stream` to `types`: each event still leaves at once.
 
@@ -196,6 +189,47 @@ The streams of events are only compressed when you add `text/event-stream` to `t
     `with_cookies` only when no answer holds both.
 
 Every gateway must run version 0.12.0: an older one refuses a configuration that uses this plugin.
+
+### Processor time { #compression-cpu }
+
+Compressing takes processor time from the gateway, so from the other requests. Here is what three JSON answers become, and the time that
+each takes on one core:
+
+| Encoding | Level | Answer of 2 KB | Answer of 32 KB | Answer of 723 KB | Memory for each answer in progress |
+| --- | --- | --- | --- | --- | --- |
+| `zstd` | `fast` | 492 bytes in 0.04 ms | 2.9 KB in 0.08 ms | 41 KB in 0.7 ms | 0.3 MB |
+| `zstd` | `balanced` | 492 bytes in 0.05 ms | 2.9 KB in 0.11 ms | 41 KB in 0.8 ms | 0.5 MB |
+| `zstd` | `small` | 481 bytes in 0.07 ms | 2.7 KB in 0.5 ms | 36 KB in 3.0 ms | 2.8 MB |
+| `br` | `fast` | 525 bytes in 0.02 ms | 4.9 KB in 0.13 ms | 121 KB in 3.3 ms | 0.1 MB |
+| `br` | `balanced` | 469 bytes in 0.15 ms | 2.7 KB in 0.26 ms | 37 KB in 3.3 ms | 0.8 MB |
+| `br` | `small` | 453 bytes in 0.38 ms | 2.5 KB in 0.8 ms | 35 KB in 5.9 ms | 1.6 MB |
+| `gzip` | `fast` | 531 bytes in 0.05 ms | 3.8 KB in 0.14 ms | 71 KB in 3.3 ms | 0.2 MB |
+| `gzip` | `balanced` | 508 bytes in 0.05 ms | 3.1 KB in 0.25 ms | 49 KB in 5.4 ms | 0.2 MB |
+| `gzip` | `small` | 492 bytes in 0.05 ms | 2.9 KB in 0.4 ms | 45 KB in 8.3 ms | 0.2 MB |
+
+These times only count the compression. They were measured on a development machine (Intel Xeon at 2.1 GHz): they change with your
+processor and with your answers. Compare the lines with each other above all.
+
+In the gateway, count what surrounds the compression too. On the same machine, with a single worker, answers of 32 KB and the level
+`balanced`:
+
+| Encoding | Answers per second | More time for each answer | For 1,000 answers per second |
+| --- | --- | --- | --- |
+| Without the plugin | 20,800 | | |
+| `zstd` | 4,800 | 0.16 ms | 0.16 core |
+| `gzip` | 2,560 | 0.34 ms | 0.34 core |
+| `br` | 2,270 | 0.39 ms | 0.39 core |
+
+To estimate what you need, multiply this extra time by the number of compressed answers per second.
+
+To spend less:
+
+- leave `zstd` first in `encodings`: for a similar size, it takes the least time on the answers of 32 KB and more;
+- keep the level `balanced`. `small` takes up to 5 times more time, for answers that are 12% smaller at best;
+- bind the plugin to the routes with large answers, and raise `min_bytes` to let the small ones through;
+- leave it out on a fast network, between your own services.
+
+An answer that `response-cache` gives is compressed each time. A route without this plugin pays nothing.
 
 ## redirect
 
