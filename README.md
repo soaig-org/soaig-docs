@@ -81,8 +81,9 @@ Soaig in Docker, fills them with an example, and takes all of them again. Give i
 
 ## Measurements of the calculator
 
-`docs/sizing.md` estimates the gateways from `data/abaques.json`. The scripts of `bench/` in soaig-core print each result on a line
-that starts with `MEASURE`. At the end of a performance test, add its output to the file:
+`docs/sizing.md` estimates the gateways from `data/abaques.json`. The scripts of
+[soaig-bench](https://github.com/soaig-org/soaig-bench), except `compare.sh`, print each result on a line that starts
+with `MEASURE`. At the end of a performance test, add its output to the file:
 
 ```bash
 tools/abaques.py --version 0.4.0 --commit 897628a --machine "Mac mini, Apple M5 Pro" --arch arm64 < result.txt

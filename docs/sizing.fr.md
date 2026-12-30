@@ -83,7 +83,7 @@ les gateways simulées partageaient une machine virtuelle de 4 CPU, et la config
   réseau nécessaire : elle ne change pas le nombre de CPU.
 - **Les connexions qui restent ouvertes**, comme WebSocket ou les réponses d'un LLM. Surveillez la mémoire et les connexions.
 - **Le WAF sur les petits corps JSON depuis la 0.6.0.** Le chiffre pour un objet JSON vient de cette version. Celui pour dix objets a été
-  mesuré sur la [0.10.0](performance.md#la-version-0100-face-a-la-090).
+  mesuré sur la [0.11.0](performance.md#debit-et-latence).
 - **Les autres plugins**, y compris ceux de l'IA. `jwt`, `pricing`, `geoip` et `data-mapper` sont mesurés plus bas, mais pas dans le calcul : le
   coût de `data-mapper` dépend de vos filtres. Le test à neuf plugins ne cherchait pas la limite de la gateway : elle peut faire mieux.
 - **Le WAF face aux attaques et aux gros corps.** Son coût dépend du nombre de valeurs à inspecter.

@@ -82,7 +82,7 @@ neither a real network, nor a large configuration, nor a restart of the control 
   need: it does not change the number of CPUs.
 - **Connections that stay open**, such as WebSocket or the answers of an LLM. Watch the memory and the connections.
 - **The WAF on short JSON bodies since 0.6.0.** The figure for one JSON object comes from this version. The one for ten objects was measured on
-  [0.10.0](performance.md#version-0100-next-to-090).
+  [0.11.0](performance.md#throughput-and-latency).
 - **The other plugins**, the AI ones included. `jwt`, `pricing`, `geoip` and `data-mapper` are measured below, but not in the calculation: the
   cost of `data-mapper` depends on your filters. The test with nine plugins was not made to find the limit of the gateway: it may do better.
 - **The WAF on attacks and large bodies.** Its cost depends on the number of values to inspect.

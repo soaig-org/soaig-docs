@@ -8,7 +8,7 @@ description: "Start Soaig with Docker in three commands, on a computer or a serv
 Start Soaig on your computer or on a server, create your account, and publish a first API protected by a key.
 
 !!! warning "Early version"
-    Version 0.10 is there to try Soaig. It is not ready for production before version 1.0.
+    Version 0.11 is there to try Soaig. It is not ready for production before version 1.0.
 
 To look around first without installing anything, open the [live demo](https://demo.soaig.org/): a real gateway in front of
 a sample API, that you can only read.
@@ -127,7 +127,7 @@ routes:
   - { name: httpbin, service: httpbin, paths: [/httpbin] }
 EOF
 docker run --rm -p 8000:8000 -e SOAIG_CONFIG=/soaig.yaml \
-  -v "$PWD/soaig.yaml:/soaig.yaml:ro" ltoinel/soaig-gateway:0.10.0
+  -v "$PWD/soaig.yaml:/soaig.yaml:ro" ltoinel/soaig-gateway:0.11.0
 ```
 
 Then, in another terminal:

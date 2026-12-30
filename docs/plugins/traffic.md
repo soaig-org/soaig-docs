@@ -27,7 +27,7 @@ plugins:
 
 <!-- settings: cors -->
 
-The gateway does not refuse the other origins: it leaves the CORS headers out, and the browser blocks the page. To refuse a
+The plugin alone decides which origins are allowed: it replaces the CORS headers that your API may send. The gateway does not refuse the other origins: it leaves the CORS headers out, and the browser blocks the page. To refuse a
 client, use [`key-auth`](access.md#key-auth) or [`jwt`](access.md#jwt).
 
 ## request-size-limiting
@@ -76,6 +76,7 @@ plugins:
 
 - `header_name` is required when `by` is `header`.
 - A quota set on a service is common to all of its routes.
+- A client without consumer is counted by its address, and an IPv6 address with its whole /64.
 - `shared` needs a Redis, see [Operating Soaig](../operations.md#quotas-shared-between-gateways).
 - The answers carry `RateLimit-Limit`, `RateLimit-Remaining` and `RateLimit-Reset`, for the limit with the fewest requests left.
 
@@ -289,7 +290,7 @@ when another setting gives it another price. To limit an API and one of its cons
 
 To let the calls pass before the end of the month, raise the budget or choose `alert`. The gateways follow within seconds.
 
-- Counting takes [5 to 6% of the throughput](../performance.md#version-070-is-as-fast-as-060) of the gateway, for the calls that a budget covers.
+- Counting takes [5 to 6% of the throughput](../performance.md#the-cost-of-three-other-plugins) of the gateway, for the calls that a budget covers.
 - One gateway goes over the budget by the price of one call at most. Several gateways tell each other what they spent every 10
   seconds, and may go over it by what they spend meanwhile.
 - When the control plane is down, each gateway goes on with the last total that it received and its own calls.

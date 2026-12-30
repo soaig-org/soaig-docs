@@ -32,6 +32,7 @@ plugins:
 <!-- settings: jwt -->
 
 - Donnez `jwks_uri` ou `public_key`, pas les deux.
+- Donnez `audiences`, sauf si vous donnez `resource`. Sans eux, un jeton que l'émetteur a fait pour une autre application ouvre cette API.
 - `scopes` demande `resource`. Ensemble, ils permettent aux [applications IA de connecter les personnes](../connect-ai-apps.md).
 - Le jeton arrive dans `Authorization: Bearer <jeton>`. Il doit avoir une date d'expiration.
 
@@ -149,15 +150,15 @@ plugins:
 - La gateway lit le premier en-tête de la liste qui est présent. Si sa clé est fausse, elle n'essaie pas le suivant.
 - Avec `Authorization`, `Bearer <clé>` et la clé seule sont acceptés.
 - Le plugin s'applique à un service, à une route ou à tout le workspace : chaque API peut donc avoir son en-tête.
-- Si vous utilisez [`fluent-bit`](observability.md#fluent-bit), ajoutez votre en-tête à son réglage `hide`.
+- [`fluent-bit`](observability.md#fluent-bit) masque la clé, quel que soit le nom de l'en-tête.
 
 ## webhook-signature
 
 <!-- plugin: webhook-signature -->
 
 Tout le monde peut appeler l'adresse d'un webhook. Seul le fournisseur peut signer son corps, avec le secret qu'il partage avec vous. Le
-plugin n'est pas dans l'image de la gateway : [installez-le depuis la marketplace](../marketplace.md), avec la version 0.10.0 ou une plus
-récente.
+plugin est dans l'image de la gateway à partir de la version 0.11.0. Avec la 0.10.0, [installez-le depuis la
+marketplace](../marketplace.md).
 
 ```yaml
 plugins:

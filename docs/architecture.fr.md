@@ -55,11 +55,11 @@ La légèreté est la première règle de Soaig, et elle décide de ce qui entre
   qui en utilise un autre. Un administrateur peut aussi [choisir les plugins de chaque
   workspace](admin-api.md#choisir-les-plugins-dun-workspace).
 
-| Mesuré sur la version 0.10.0 | |
+| Mesuré sur la version 0.11.0 | |
 | --- | --- |
-| Image de la gateway, à télécharger | 44 Mo, environ la moitié de la version 0.4.0 |
+| Image de la gateway, à télécharger | 25 Mo, au lieu de 44 Mo dans la version 0.10.0 |
 | Image du control plane avec le portail, à télécharger | 11 Mo |
-| Mémoire d'une gateway au repos | Environ 27 Mo |
+| Mémoire d'une gateway au repos | Environ 28 Mo |
 
 Les images sont celles pour amd64, compressées. La mémoire est celle du conteneur avec un worker et une route, sans trafic : elle
 augmente avec les workers, la configuration et la charge.
