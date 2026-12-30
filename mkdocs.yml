@@ -148,11 +148,8 @@ extra:
   generator: false
   # Badge of the header
   demo: https://demo.soaig.org/
-  # Repository and images behind the counters, read at build time by hooks/project_stats.py
+  # Repository behind the counters, read at build time by hooks/project_stats.py
   github_repo: soaig-org/soaig-core
-  docker_images:
-    - ltoinel/soaig-gateway
-    - ltoinel/soaig-control-plane
   social:
     - icon: fontawesome/brands/github
       link: https://github.com/soaig-org

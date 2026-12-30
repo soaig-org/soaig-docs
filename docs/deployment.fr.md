@@ -45,7 +45,7 @@ docker run -d --name soaig-control-plane --restart unless-stopped \
   -p 8005:8005 -p 127.0.0.1:8001:8001 \
   -e SOAIG_DATABASE_URL -e SOAIG_ADMIN_TOKEN \
   -v soaig-keys:/etc/soaig/tls \
-  ltoinel/soaig-control-plane:0.11.0
+  ghcr.io/soaig-org/soaig-control-plane:0.11.0
 ```
 
 À son premier démarrage, il crée les clés de l'installation dans le volume `soaig-keys`. Sauvegardez ce volume avec la base, toujours
@@ -73,7 +73,7 @@ docker run -d --name soaig-gateway --restart unless-stopped -p 8000:8000 \
   -e SOAIG_CONTROL_PLANE=soaig.example.com:8005 \
   -e SOAIG_JOIN_TOKEN=soaig_join_... \
   -v soaig-state:/var/lib/soaig \
-  ltoinel/soaig-gateway:0.11.0
+  ghcr.io/soaig-org/soaig-gateway:0.11.0
 ```
 
 La gateway obtient son certificat et le renouvelle seule. Le volume le garde avec la dernière configuration : la gateway peut redémarrer
@@ -138,7 +138,7 @@ Depuis la version 0.10.0, vous pouvez changer cette clé pendant que les gateway
 
     ```bash
     docker run --rm -v soaig-keys:/keys --entrypoint soaigctl \
-      ltoinel/soaig-gateway:0.11.0 rotate-signing-key /keys/signing.key
+      ghcr.io/soaig-org/soaig-gateway:0.11.0 rotate-signing-key /keys/signing.key
     docker restart soaig-control-plane
     ```
 
@@ -149,7 +149,7 @@ Depuis la version 0.10.0, vous pouvez changer cette clé pendant que les gateway
 
     ```bash
     docker run --rm -v soaig-keys:/keys --entrypoint soaigctl \
-      ltoinel/soaig-gateway:0.11.0 rotate-signing-key --finish /keys/signing.key
+      ghcr.io/soaig-org/soaig-gateway:0.11.0 rotate-signing-key --finish /keys/signing.key
     docker restart soaig-control-plane
     ```
 
@@ -219,7 +219,7 @@ Le [chart Helm](https://github.com/soaig-org/soaig-charts/tree/main/charts/soaig
 Une commande installe Soaig avec un PostgreSQL qui a un disque, mais ni sauvegarde ni réplique :
 
 ```bash
-helm install soaig oci://registry-1.docker.io/ltoinel/soaig --namespace soaig --create-namespace \
+helm install soaig oci://ghcr.io/soaig-org/charts/soaig --namespace soaig --create-namespace \
   --set controlPlane.database.trial=true
 ```
 
@@ -239,7 +239,7 @@ kubectl create namespace soaig
 kubectl --namespace soaig create secret generic soaig-database \
   --from-literal=uri='postgres://user:password@host:5432/soaig'
 
-helm install soaig oci://registry-1.docker.io/ltoinel/soaig --namespace soaig \
+helm install soaig oci://ghcr.io/soaig-org/charts/soaig --namespace soaig \
   --set controlPlane.database.existingSecret=soaig-database
 ```
 
