@@ -295,8 +295,8 @@ de version plus récente.
 
 !!! warning "Vers la 0.13.0"
     - Mettez à jour toutes les gateways avant de créer de nouvelles clés avec `soaigctl rotate-signing-key` : une gateway plus ancienne ne connaît pas
-      ce nouveau type de clés, et garde sa dernière configuration. Une gateway antérieure à la 0.13.0 ne peut pas rejoindre une installation
-      créée avec la 0.13.0.
+      ce nouveau type de clés, et garde sa dernière configuration. Si l'une d'elles a été oubliée, donnez-lui un volume
+      vide et un nouveau jeton une fois à jour. Une gateway antérieure à la 0.13.0 ne peut pas rejoindre une installation créée avec la 0.13.0.
     - Chacun se connecte de nouveau au portail.
     - Un nouveau mot de passe doit suivre les [nouvelles règles](admin-api.md#utilisateurs-et-roles). Ceux qui existent continuent de marcher.
     - Pour revenir à une version plus ancienne, restaurez la base sauvegardée avant la mise à jour : elle ne sait pas lire les mots de passe

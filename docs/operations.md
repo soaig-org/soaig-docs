@@ -284,7 +284,8 @@ and announces nothing. A development version or a pre-release does not look for 
 
 !!! warning "To 0.13.0"
     - Update every gateway before you create new keys with `soaigctl rotate-signing-key`: an older gateway does not know the new kind of keys, and keeps
-      its last configuration. A gateway older than 0.13.0 cannot join an installation created with 0.13.0.
+      its last configuration. If one was forgotten, give it an empty volume and a new token once it is
+      updated. A gateway older than 0.13.0 cannot join an installation created with 0.13.0.
     - People sign in to the portal again.
     - A new password must follow the [new rules](admin-api.md#users-and-roles). The ones that exist keep working.
     - To go back to an older version, restore the database that you saved before the update: it cannot read the passwords that 0.13.0 stored.

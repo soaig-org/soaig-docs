@@ -131,7 +131,7 @@ compte du cluster.
 Le control plane signe chaque configuration avec la clé de `signing.key`, et une gateway refuse ce qu'aucune clé connue d'elle n'a signé.
 Depuis la version 0.10.0, vous pouvez changer cette clé pendant que les gateways servent.
 
-!!! warning "Mettez d'abord toutes les gateways en 0.10.0"
+!!! warning "Mettez d'abord toutes les gateways en 0.13.0"
     Une gateway plus ancienne n'apprend pas la nouvelle clé. Elle refuse alors toute nouvelle configuration, et garde celle qu'elle a.
 
 1. Sauvegardez le volume `soaig-keys`. Ajoutez ensuite une nouvelle clé, et redémarrez le control plane :

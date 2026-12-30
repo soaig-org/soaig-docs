@@ -130,7 +130,7 @@ the cluster.
 The control plane signs every configuration with the key of `signing.key`, and a gateway refuses what no key that it trusts has signed. Since
 version 0.10.0, you can change this key while the gateways serve.
 
-!!! warning "Update every gateway to 0.10.0 first"
+!!! warning "Update every gateway to 0.13.0 first"
     An older gateway does not learn the new key. It then refuses every new configuration, and keeps the one that it has.
 
 1. Save the volume `soaig-keys`. Then add a new key, and restart the control plane:
