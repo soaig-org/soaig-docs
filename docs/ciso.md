@@ -12,12 +12,12 @@ You have to say yes or no to Soaig. Here is what someone in charge of security u
     Until then, try Soaig and tell us what is missing. No third party has audited it, and it has no security certification.
 
 <div class="soaig-facts" markdown>
-<div markdown="span">**On your servers**, [no service of Soaig](#keep-control-of-your-data) between your clients and your APIs</div>
+<div markdown="span">**On your servers** [no service of Soaig](#keep-control-of-your-data) between your clients and your APIs</div>
 <div markdown="span">**An SBOM** in each image, [read with one command](#know-what-the-software-is-made-of)</div>
-<div markdown="span">**Without Internet**, [a closed network](#work-in-a-closed-network) is enough, firewall included</div>
-<div markdown="span">**A WAF**, [rules of OWASP and your own](#stop-the-attacks)</div>
-<div markdown="span">**OpenSSF badge**, [best practices, level "passing"](#judge-how-it-is-developed)</div>
-<div markdown="span">**Open source**, under the Apache 2.0 license, [without a paid edition](#be-able-to-leave)</div>
+<div markdown="span">**Without Internet** [a closed network](#work-in-a-closed-network) is enough, firewall included</div>
+<div markdown="span">**A WAF** [rules of OWASP and your own](#stop-the-attacks)</div>
+<div markdown="span">**OpenSSF badge** [best practices, level "passing"](#judge-how-it-is-developed)</div>
+<div markdown="span">**Open source** under the Apache 2.0 license, [without a paid edition](#be-able-to-leave)</div>
 </div>
 
 ## Keep control of your data
@@ -152,7 +152,10 @@ plugins:
         - name: admin-outside-the-office
           conditions:
             - { field: REQUEST_FILENAME, operator: starts_with, values: [/admin] }
-            - { field: CLIENT_IP, operator: in_range, values: [10.0.0.0/8], not: true }
+            - field: CLIENT_IP
+              operator: in_range
+              values: [10.0.0.0/8]
+              not: true
 ```
 
 An address outside `10.0.0.0/8` then gets a `403` on `/admin`. Each attack found goes to the logs, to the page Security of the portal, and to

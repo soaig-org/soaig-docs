@@ -12,12 +12,12 @@ ce qui est en place **par défaut**, ce qui est **à régler** par vous, et ce q
     D'ici là, essayez Soaig et dites-nous ce qui manque. Aucun tiers ne l'a audité, et il n'a ni certification ni qualification de sécurité.
 
 <div class="soaig-facts" markdown>
-<div markdown="span">**Chez vous**, [aucun service de Soaig](#garder-la-maitrise-de-ses-donnees) entre vos clients et vos API</div>
+<div markdown="span">**Chez vous** [aucun service de Soaig](#garder-la-maitrise-de-ses-donnees) entre vos clients et vos API</div>
 <div markdown="span">**Un SBOM** dans chaque image, [à lire en une commande](#savoir-de-quoi-le-logiciel-est-fait)</div>
-<div markdown="span">**Sans Internet**, [un réseau fermé](#travailler-dans-un-reseau-ferme) suffit, pare-feu compris</div>
-<div markdown="span">**Un WAF**, [règles de l'OWASP et les vôtres](#arreter-les-attaques)</div>
-<div markdown="span">**Badge OpenSSF**, [bonnes pratiques, niveau « passing »](#juger-la-facon-de-developper)</div>
-<div markdown="span">**Open source**, sous licence Apache 2.0, [sans édition payante](#pouvoir-partir)</div>
+<div markdown="span">**Sans Internet** [un réseau fermé](#travailler-dans-un-reseau-ferme) suffit, pare-feu compris</div>
+<div markdown="span">**Un WAF** [règles de l'OWASP et les vôtres](#arreter-les-attaques)</div>
+<div markdown="span">**Badge OpenSSF** [bonnes pratiques, niveau « passing »](#juger-la-facon-de-developper)</div>
+<div markdown="span">**Open source** sous licence Apache 2.0, [sans édition payante](#pouvoir-partir)</div>
 </div>
 
 ## Garder la maîtrise de ses données
@@ -153,7 +153,10 @@ plugins:
         - name: admin-outside-the-office
           conditions:
             - { field: REQUEST_FILENAME, operator: starts_with, values: [/admin] }
-            - { field: CLIENT_IP, operator: in_range, values: [10.0.0.0/8], not: true }
+            - field: CLIENT_IP
+              operator: in_range
+              values: [10.0.0.0/8]
+              not: true
 ```
 
 Une adresse hors de `10.0.0.0/8` reçoit alors un `403` sur `/admin`. Chaque attaque trouvée va dans les journaux, dans la page Sécurité du
