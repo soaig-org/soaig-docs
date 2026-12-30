@@ -164,8 +164,7 @@ config:
 The first rule whose conditions are all true decides, so their order counts. A rule without `conditions` is for every request:
 put it last, with `cache: false`, to keep only what the rules before it choose.
 
-The conditions are written as [the ones of `waf`](security.md#combine-several-conditions). One of the `values` is enough, and
-`not: true` reverses the condition.
+The conditions are written as [the ones of `waf`](security.md#combine-several-conditions). One of the `values` is enough.
 
 | Field | What it holds |
 | --- | --- |
@@ -175,7 +174,7 @@ The conditions are written as [the ones of `waf`](security.md#combine-several-co
 | `REQUEST_COOKIES:session` | A cookie |
 
 The operators are `equals`, `contains`, `starts_with`, `ends_with` and `wildcard`, where `*` stands for any text. Capital letters
-count.
+count. Each one has its opposite, such as `not_equals`, which is also true when the field is absent.
 
 A rule never keeps an answer that your API forbids to keep. The duration that your API gives comes before the `ttl` of a rule,
 unless `force_ttl` is on. When a rule goes around the cache, `Cache-Status` says `Soaig; fwd=bypass`.

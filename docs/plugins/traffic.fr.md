@@ -168,8 +168,7 @@ config:
 La première règle dont toutes les conditions sont vraies décide : leur ordre compte. Une règle sans `conditions` concerne toutes
 les requêtes : placez-la en dernier, avec `cache: false`, pour ne garder que ce que les règles précédentes choisissent.
 
-Les conditions s'écrivent comme [celles de `waf`](security.md#combiner-plusieurs-conditions). Une seule des `values` suffit, et
-`not: true` inverse la condition.
+Les conditions s'écrivent comme [celles de `waf`](security.md#combiner-plusieurs-conditions). Une seule des `values` suffit.
 
 | Champ | Ce qu'il contient |
 | --- | --- |
@@ -179,7 +178,7 @@ Les conditions s'écrivent comme [celles de `waf`](security.md#combiner-plusieur
 | `REQUEST_COOKIES:session` | Un cookie |
 
 Les opérateurs sont `equals`, `contains`, `starts_with`, `ends_with` et `wildcard`, où `*` remplace n'importe quel texte. Les
-majuscules comptent.
+majuscules comptent. Chacun a son contraire, comme `not_equals`, vrai aussi quand le champ est absent.
 
 Une règle ne garde jamais une réponse que votre API interdit de garder. La durée donnée par votre API passe avant le `ttl` d'une
 règle, sauf avec `force_ttl`. Quand une règle contourne le cache, `Cache-Status` dit `Soaig; fwd=bypass`.
