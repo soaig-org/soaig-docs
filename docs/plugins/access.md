@@ -30,6 +30,7 @@ plugins:
 <!-- settings: jwt -->
 
 - Give `jwks_uri` or `public_key`, not both.
+- Set `audiences`, unless you set `resource`. Without them, a token that the issuer made for another application opens this API.
 - `scopes` needs `resource`. Together, they let [AI applications sign people in](../connect-ai-apps.md).
 - The token comes in `Authorization: Bearer <token>`. It must have an expiration date.
 
@@ -146,7 +147,7 @@ plugins:
 - The gateway reads the first header of the list that is present. If its key is wrong, it does not try the next one.
 - With `Authorization`, both `Bearer <key>` and the key alone are accepted.
 - The plugin applies to a service, a route or the whole workspace, so each API can have its own header.
-- If you use [`fluent-bit`](observability.md#fluent-bit), add your header to its `hide` setting.
+- [`fluent-bit`](observability.md#fluent-bit) hides the key, whatever the name of the header.
 
 ## webhook-signature
 
