@@ -6,7 +6,8 @@ description: "Le pare-feu applicatif de Soaig : les règles de l'OWASP, un moteu
 # Pare-feu applicatif (WAF)
 
 Les attaques s'arrêtent avant d'atteindre vos API. Soaig lit chaque requête avec l'[OWASP Core Rule Set](https://coreruleset.org), exécuté
-par un moteur en Rust, dans l'image de la gateway. Il n'y a rien d'autre à installer.
+par un moteur en Rust. Les deux viennent avec le plugin `waf`, que vous installez une fois depuis la
+[marketplace](marketplace.md#installer-un-plugin).
 
 <!-- diagram: waf-engine -->
 

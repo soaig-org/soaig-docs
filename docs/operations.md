@@ -276,6 +276,14 @@ and announces nothing. A development version or a pre-release does not look for 
 4. Use the new plugins and settings once every gateway runs the new version. An older gateway refuses a configuration
    that contains them, and keeps the previous one.
 
+!!! warning "From 0.11.0 to 0.12.0"
+    - The image of the gateway only has 14 plugins. If you use another one, such as `waf`, `oidc` or `llm-proxy`,
+      [install it before you update](marketplace.md#install-the-plugins-that-an-update-takes-away): without it, a new gateway has no
+      configuration and answers 503.
+    - A gateway [without control plane](deployment.md#without-control-plane) needs these plugins in `/etc/soaig/plugins`, and their names in
+      `SOAIG_PLUGINS`.
+    - To go back to 0.11.0, restore the database that you saved before the update.
+
 !!! warning "From 0.10.0 to 0.11.0"
     - Wait until every gateway runs 0.11.0 before you use [mutual TLS](#mutual-tls) or one of the new plugins: `request-validator`,
       `webhook-signature`, `tool-acl` and `secret-mask`. An older gateway refuses a configuration that contains them, and keeps the previous

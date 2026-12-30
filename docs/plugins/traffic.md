@@ -160,8 +160,7 @@ full, the ones that were not used for the longest time leave first.
 
 <!-- plugin: compression -->
 
-This plugin is not in the image of the gateway, which stays small. An administrator installs it from the [marketplace](../marketplace.md).
-Its package brings the libraries of Brotli and Zstandard.
+The package of this plugin brings the libraries of Brotli and Zstandard.
 
 A JSON document often becomes 5 to 20 times smaller, and arrives sooner on a slow network.
 

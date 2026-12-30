@@ -8,8 +8,9 @@ description: "Installez un plugin de Soaig sur toutes les gateways depuis le por
 La marketplace est un catalogue de plugins, dans un [dépôt Git](https://github.com/soaig-org/soaig-marketplace). Depuis la version 0.6.0, un
 administrateur installe un plugin depuis ce catalogue sur toutes les gateways, sans redémarrage et sans construire d'image.
 
-Les plugins officiels sont aussi dans l'image de la gateway : la marketplace sert à changer la version de l'un d'eux sans attendre la
-prochaine version de Soaig. [`compression`](plugins/traffic.md#compression) fait exception : seule la marketplace le donne.
+À partir de la version 0.12.0, l'image de la gateway n'a que ces 14 plugins, et la marketplace a tous les autres : `acl`, `correlation-id`,
+`cors`, `http-log`, `ip-restriction`, `jwt`, `key-auth`, `mock`, `prometheus`, `rate-limiting`, `redirect`, `request-size-limiting`,
+`request-transformer` et `response-transformer`. L'image reste légère, et vous n'installez que ce que vous utilisez.
 
 !!! note "Prévu : ouverture à la communauté avec la v1.0"
     Le catalogue n'a que des plugins officiels pour l'instant. Il attend que l'interface des plugins soit stable, pour qu'une mise à jour de
@@ -44,8 +45,39 @@ curl -X PUT http://localhost:8001/v1/installed-plugins/mock \
 `DELETE` sur la même adresse désinstalle le plugin : les gateways reprennent celui de leur image, si elle en a un. Un plugin qui
 n'existerait plus est gardé tant qu'une configuration ou la liste d'un workspace le nomme.
 
-Une gateway [sans control plane](deployment.md#sans-control-plane) utilise `soaigctl plugin install`, dans une image faite à partir de la
-nôtre ou dans un volume.
+## Installer les plugins qu'une mise à jour retire { #installer-les-plugins-manquants }
+
+La mise à jour vers la 0.12.0 retire 23 plugins de l'image. Si vous en utilisez un, installez-le **avant** la mise à jour : les gateways
+gardent alors les mêmes plugins, quelle que soit leur image.
+
+Avec le `soaigctl` de la nouvelle version, listez les plugins que vous utilisez et que son image n'a pas, puis installez-les :
+
+```bash
+export SOAIG_ADMIN_URL=https://soaig.example.com SOAIG_ADMIN_TOKEN=…
+soaigctl plugin missing
+soaigctl plugin missing --install
+```
+
+Si vous avez commencé par la mise à jour, rien n'est perdu. La page **Marketplace** du portail liste ce qui manque, avec un bouton qui
+installe tout, et la même commande fonctionne. D'ici là, une gateway en place garde sa configuration précédente, mais une nouvelle n'en a
+pas et répond 503.
+
+## Sans accès à Internet
+
+Sur une machine qui a accès à Internet, copiez les plugins qu'il vous faut, ou tous si vous n'en nommez aucun. Les signatures sont
+vérifiées :
+
+```bash
+soaigctl plugin download --output marketplace waf geoip
+```
+
+Portez ensuite le dossier dans votre réseau :
+
+- **Avec un control plane**, montez-le sur lui et donnez son chemin dans `SOAIG_MARKETPLACE`. Vous installez les plugins depuis le portail,
+  comme d'habitude.
+- **[Sans control plane](deployment.md#sans-control-plane)**, `soaigctl plugin install --from marketplace waf` met un plugin dans
+  `/etc/soaig/plugins`, ou dans le dossier de `--dir`. Faites-le dans une image construite à partir de la nôtre ou dans un volume, puis
+  nommez le plugin sur la gateway : `SOAIG_PLUGINS=bundled,waf`. Avec un accès à Internet, retirez `--from`.
 
 ## Essayer votre propre plugin
 

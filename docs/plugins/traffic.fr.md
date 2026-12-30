@@ -165,8 +165,7 @@ une fois pleine, les réponses qui n'ont pas servi depuis le plus longtemps part
 
 <!-- plugin: compression -->
 
-Ce plugin n'est pas dans l'image de la gateway, qui reste ainsi légère. Un administrateur l'installe depuis la
-[marketplace](../marketplace.md). Son paquet apporte les bibliothèques de Brotli et de Zstandard.
+Le paquet de ce plugin apporte les bibliothèques de Brotli et de Zstandard.
 
 Un document JSON devient souvent 5 à 20 fois plus petit, et arrive plus vite sur un réseau lent.
 

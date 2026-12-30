@@ -1,5 +1,5 @@
 {
-  "version": "0.11.0",
+  "version": "0.12.0",
   "plugins": {
     "correlation-id": {
       "category": "observability",
@@ -52,7 +52,8 @@
             "fr": "Renvoie l'identifiant au client."
           }
         }
-      ]
+      ],
+      "bundled": true
     },
     "opentelemetry": {
       "category": "observability",
@@ -138,11 +139,12 @@
             "fr": "Secondes d'attente d'autres entrées avant l'envoi."
           }
         }
-      ]
+      ],
+      "bundled": false
     },
     "cors": {
       "category": "traffic",
-      "priority": 2000,
+      "priority": 2010,
       "scopes": [
         "global",
         "service",
@@ -226,7 +228,8 @@
             "fr": "Secondes pendant lesquelles un navigateur peut garder la réponse de pré-vérification."
           }
         }
-      ]
+      ],
+      "bundled": true
     },
     "ban": {
       "category": "security",
@@ -368,7 +371,8 @@
             "fr": "Signale l'adresse à AbuseIPDB, où tout le monde peut le lire, avec le nombre d'attaques et leurs types. Une adresse qui ne fait que dépasser ses limites n'est jamais signalée. Rien de la requête ni de votre service n'est envoyé."
           }
         }
-      ]
+      ],
+      "bundled": false
     },
     "connection-limiting": {
       "category": "traffic",
@@ -423,7 +427,8 @@
             "fr": "Limite aussi les adresses privées, comme 10.0.0.7. L'une d'elles peut être votre répartiteur de charge, qui parle pour tout le monde : réglez d'abord `SOAIG_TRUSTED_PROXIES`."
           }
         }
-      ]
+      ],
+      "bundled": false
     },
     "ip-restriction": {
       "category": "security",
@@ -464,7 +469,8 @@
             "fr": "Ces adresses sont refusées, même si elles sont autorisées au-dessus."
           }
         }
-      ]
+      ],
+      "bundled": true
     },
     "geoip": {
       "category": "security",
@@ -524,7 +530,8 @@
             "fr": "En-tête qui indique le pays au service, comme X-Country-Code. Il remplace celui envoyé par le client. Par défaut, le pays n'est pas envoyé."
           }
         }
-      ]
+      ],
+      "bundled": false
     },
     "redirect": {
       "category": "traffic",
@@ -596,7 +603,8 @@
             "fr": "Statut de la réponse. Les navigateurs retiennent longtemps `301` et `308`. Avec `307` et `308`, le client garde sa méthode et son corps."
           }
         }
-      ]
+      ],
+      "bundled": true
     },
     "jwt": {
       "category": "authentication",
@@ -737,7 +745,8 @@
             "fr": "Retire le jeton avant d'appeler l'upstream."
           }
         }
-      ]
+      ],
+      "bundled": true
     },
     "oidc": {
       "category": "authentication",
@@ -931,11 +940,12 @@
             "fr": "Retire le jeton avant d'appeler l'upstream. Le cookie d'une session n'y va jamais."
           }
         }
-      ]
+      ],
+      "bundled": false
     },
     "key-auth": {
       "category": "authentication",
-      "priority": 1000,
+      "priority": 998,
       "scopes": [
         "global",
         "service",
@@ -985,7 +995,8 @@
             "fr": "Retire la clé avant d'appeler l'upstream."
           }
         }
-      ]
+      ],
+      "bundled": true
     },
     "webhook-signature": {
       "category": "authentication",
@@ -1041,11 +1052,12 @@
             "fr": "Durée en secondes pendant laquelle une signature de `stripe` ou de `slack` est acceptée. Ensuite, personne ne peut renvoyer le même webhook. `github` ne signe pas l'heure."
           }
         }
-      ]
+      ],
+      "bundled": false
     },
     "acl": {
       "category": "authorization",
-      "priority": 950,
+      "priority": 955,
       "scopes": [
         "global",
         "service",
@@ -1082,7 +1094,8 @@
             "fr": "Les consumers de l'un de ces groupes sont refusés, même s'ils sont autorisés au-dessus."
           }
         }
-      ]
+      ],
+      "bundled": true
     },
     "under-attack": {
       "category": "security",
@@ -1193,7 +1206,8 @@
             "fr": "Limite aussi chaque adresse privée, comme 10.0.0.7. L'une d'elles peut être votre répartiteur de charge, qui parle pour tout le monde : réglez d'abord `SOAIG_TRUSTED_PROXIES`. Sans cette option, elles partagent seulement le `total`."
           }
         }
-      ]
+      ],
+      "bundled": false
     },
     "request-size-limiting": {
       "category": "traffic",
@@ -1226,7 +1240,8 @@
             "fr": "Taille maximale du corps des requêtes, en octets. La limite du service, `max_body_size`, s'applique de toute façon."
           }
         }
-      ]
+      ],
+      "bundled": true
     },
     "rate-limiting": {
       "category": "traffic",
@@ -1330,7 +1345,8 @@
             "fr": "N'envoie pas les en-têtes RateLimit."
           }
         }
-      ]
+      ],
+      "bundled": true
     },
     "waf": {
       "category": "security",
@@ -1578,7 +1594,8 @@
             "fr": "Millisecondes d'attente de la réponse du moteur."
           }
         }
-      ]
+      ],
+      "bundled": false
     },
     "tool-acl": {
       "category": "AI",
@@ -1655,7 +1672,8 @@
             "fr": "Noms des outils. `get_*` désigne ceux qui commencent par `get_`, et `*` les désigne tous."
           }
         }
-      ]
+      ],
+      "bundled": false
     },
     "mcp": {
       "category": "AI",
@@ -1838,7 +1856,8 @@
             "fr": "Interface que les applications de chat compatibles avec MCP Apps ouvrent pour la réponse : `data` affiche le JSON en tableau ou en fiche. Les autres affichent du texte."
           }
         }
-      ]
+      ],
+      "bundled": false
     },
     "request-validator": {
       "category": "security",
@@ -1931,7 +1950,8 @@
             "fr": "Plus grand corps JSON à vérifier, en octets. Le mode `block` refuse un corps plus grand."
           }
         }
-      ]
+      ],
+      "bundled": false
     },
     "request-transformer": {
       "category": "transformation",
@@ -2018,7 +2038,8 @@
             "fr": "Paramètres à ajouter ou à remplacer."
           }
         }
-      ]
+      ],
+      "bundled": true
     },
     "secret-mask": {
       "category": "AI",
@@ -2059,7 +2080,8 @@
             "fr": "Ce qu'il faut masquer : `email` pour les adresses email, `key` pour les clés d'API, les tokens, les clés privées et les mots de passe dans les URL, `card` pour les numéros de carte de paiement."
           }
         }
-      ]
+      ],
+      "bundled": false
     },
     "llm-proxy": {
       "category": "AI",
@@ -2216,7 +2238,8 @@
             "fr": "Même réglage que pour le premier fournisseur, pour celui-ci."
           }
         }
-      ]
+      ],
+      "bundled": false
     },
     "agent-guard": {
       "category": "AI",
@@ -2302,7 +2325,8 @@
             "fr": "Compte ensemble les sessions de toutes les gateways, avec le Redis de `SOAIG_REDIS_URL`."
           }
         }
-      ]
+      ],
+      "bundled": false
     },
     "llm-cache": {
       "category": "AI",
@@ -2378,7 +2402,8 @@
             "fr": "Augmentez ce nombre pour oublier tout ce qui a été gardé jusqu'ici, sur toutes les gateways."
           }
         }
-      ]
+      ],
+      "bundled": false
     },
     "semantic-cache": {
       "category": "AI",
@@ -2573,7 +2598,8 @@
             "fr": "Augmentez ce nombre pour oublier tout ce qui a été gardé jusqu'ici, sur toutes les gateways."
           }
         }
-      ]
+      ],
+      "bundled": false
     },
     "token-budget": {
       "category": "AI",
@@ -2718,7 +2744,8 @@
             "fr": "Compte ensemble les tokens de toutes les gateways, avec le Redis de `SOAIG_REDIS_URL`. Sans lui, chaque gateway compte seule et oublie tout quand elle redémarre."
           }
         }
-      ]
+      ],
+      "bundled": false
     },
     "response-transformer": {
       "category": "transformation",
@@ -2769,7 +2796,8 @@
             "fr": "En-têtes à ajouter ou à remplacer."
           }
         }
-      ]
+      ],
+      "bundled": true
     },
     "response-cache": {
       "category": "traffic",
@@ -2810,6 +2838,111 @@
           "description": {
             "en": "Always keep the answers for `ttl` seconds, whatever duration the service gives, `no-cache` included. Answers with `no-store`, `private` or a cookie are still never kept.",
             "fr": "Garde toujours les réponses pendant `ttl` secondes, quelle que soit la durée donnée par le service, `no-cache` compris. Les réponses avec `no-store`, `private` ou un cookie ne sont toujours jamais gardées."
+          }
+        },
+        {
+          "name": "rules",
+          "required": false,
+          "type": "array",
+          "maxItems": 50,
+          "description": {
+            "en": "Which answers to keep, and for how long. The first rule whose conditions are all true decides. A request without a rule is kept as the other options say.",
+            "fr": "Quelles réponses garder, et pour combien de temps. La première règle dont toutes les conditions sont vraies décide. Sans règle, une requête suit les autres options."
+          }
+        },
+        {
+          "name": "rules[].name",
+          "required": true,
+          "type": "string",
+          "description": {
+            "en": "Name of the rule in the logs.",
+            "fr": "Nom de la règle dans les journaux."
+          }
+        },
+        {
+          "name": "rules[].conditions",
+          "required": false,
+          "type": "array",
+          "maxItems": 5,
+          "description": {
+            "en": "What the request has to be. The rule is for the requests that make all the conditions true, or for every request when there are none.",
+            "fr": "Ce que la requête doit être. La règle concerne les requêtes qui remplissent toutes les conditions, ou toutes les requêtes quand il n'y en a aucune."
+          }
+        },
+        {
+          "name": "rules[].conditions[].field",
+          "required": true,
+          "type": "string",
+          "description": {
+            "en": "Where to look. Without a name, any parameter, header or cookie counts.",
+            "fr": "Où chercher. Sans nom, n'importe quel paramètre, en-tête ou cookie compte."
+          }
+        },
+        {
+          "name": "rules[].conditions[].operator",
+          "required": true,
+          "type": "string",
+          "values": [
+            "equals",
+            "contains",
+            "starts_with",
+            "ends_with",
+            "wildcard"
+          ],
+          "description": {
+            "en": "How to compare the field with the values. Capital letters count. In a pattern, a `*` stands for any text, such as `/products/*/image`.",
+            "fr": "Comment comparer le champ aux valeurs. Les majuscules comptent. Dans un motif, une `*` remplace n'importe quel texte, comme `/products/*/image`."
+          }
+        },
+        {
+          "name": "rules[].conditions[].values",
+          "required": true,
+          "type": "array",
+          "maxItems": 20,
+          "description": {
+            "en": "What to compare with. One of the values is enough.",
+            "fr": "À quoi comparer. Une seule des valeurs suffit."
+          }
+        },
+        {
+          "name": "rules[].conditions[].not",
+          "required": false,
+          "type": "boolean",
+          "default": false,
+          "description": {
+            "en": "The condition is true when none of the values is found, or when the field is absent.",
+            "fr": "La condition est vraie quand aucune des valeurs n'est trouvée, ou quand le champ est absent."
+          }
+        },
+        {
+          "name": "rules[].cache",
+          "required": false,
+          "type": "boolean",
+          "default": true,
+          "description": {
+            "en": "Keep the answers to these requests. Turn it off to always ask the service.",
+            "fr": "Garde les réponses à ces requêtes. À désactiver pour toujours interroger le service."
+          }
+        },
+        {
+          "name": "rules[].ttl",
+          "required": false,
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 86400,
+          "description": {
+            "en": "Seconds to keep these answers, in place of the `ttl` of the plugin.",
+            "fr": "Secondes pendant lesquelles garder ces réponses, à la place du `ttl` du plugin."
+          }
+        },
+        {
+          "name": "ignore_query_names",
+          "required": false,
+          "type": "array",
+          "maxItems": 50,
+          "description": {
+            "en": "Parameters of the URL that never change the answer, such as `utm_source`, or `utm_*` for all the ones that start so. Requests that only differ by them share an answer. The service still receives them.",
+            "fr": "Paramètres de l'URL qui ne changent jamais la réponse, comme `utm_source`, ou `utm_*` pour tous ceux qui commencent ainsi. Les requêtes qui ne diffèrent que par eux partagent une réponse. Le service les reçoit toujours."
           }
         },
         {
@@ -2854,7 +2987,8 @@
             "fr": "Augmentez ce nombre pour oublier tout ce qui a été gardé jusqu'ici, sur toutes les gateways."
           }
         }
-      ]
+      ],
+      "bundled": false
     },
     "data-mapper": {
       "category": "transformation",
@@ -2937,7 +3071,8 @@
             "fr": "Durée maximale d'un filtre, en millisecondes."
           }
         }
-      ]
+      ],
+      "bundled": false
     },
     "upstream-auth": {
       "category": "authentication",
@@ -3075,7 +3210,8 @@
             "fr": "Ne donne au service ni l'adresse du client ni le nom du consumer. À désactiver pour un service à vous."
           }
         }
-      ]
+      ],
+      "bundled": false
     },
     "mock": {
       "category": "traffic",
@@ -3140,7 +3276,8 @@
             "fr": "Millisecondes d'attente avant la réponse, pour imiter un service lent."
           }
         }
-      ]
+      ],
+      "bundled": true
     },
     "fluent-bit": {
       "category": "observability",
@@ -3249,7 +3386,8 @@
             "fr": "Secondes d'attente d'autres entrées avant l'envoi."
           }
         }
-      ]
+      ],
+      "bundled": false
     },
     "http-log": {
       "category": "observability",
@@ -3368,7 +3506,8 @@
             "fr": "Secondes d'attente d'autres entrées avant l'envoi."
           }
         }
-      ]
+      ],
+      "bundled": true
     },
     "siem": {
       "category": "security",
@@ -3488,7 +3627,8 @@
             "fr": "Secondes d'attente d'autres événements avant l'envoi."
           }
         }
-      ]
+      ],
+      "bundled": false
     },
     "prometheus": {
       "category": "observability",
@@ -3521,7 +3661,8 @@
             "fr": "Ajoute un label consumer. Chaque consumer crée de nouvelles séries : à éviter avec des milliers de consumers."
           }
         }
-      ]
+      ],
+      "bundled": true
     },
     "pricing": {
       "category": "traffic",
@@ -3687,7 +3828,8 @@
             "fr": "Part d'un budget qui déclenche une première alerte, comme 0,8."
           }
         }
-      ]
+      ],
+      "bundled": false
     },
     "compression": {
       "category": "traffic",
@@ -3787,7 +3929,8 @@
             "fr": "Compresse aussi les réponses aux requêtes avec un cookie, ou avec un mot de passe que le navigateur ajoute de lui-même. À activer seulement si aucune réponse ne contient à la fois un secret et un texte choisi dans la requête : la taille d'une réponse compressée pourrait alors révéler le secret (attaque BREACH)."
           }
         }
-      ]
+      ],
+      "bundled": false
     }
   }
 }

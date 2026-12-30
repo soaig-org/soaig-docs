@@ -6,7 +6,7 @@ description: "The web application firewall of Soaig: the rules of OWASP, an engi
 # Web application firewall
 
 Attacks stop before they reach your APIs. Soaig reads each request with the [OWASP Core Rule Set](https://coreruleset.org), run by an engine
-in Rust, inside the image of the gateway. There is nothing else to install.
+in Rust. Both come with the plugin `waf`, which you install once from the [marketplace](marketplace.md#install-a-plugin).
 
 <!-- diagram: waf-engine -->
 

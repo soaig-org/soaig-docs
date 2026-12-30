@@ -60,8 +60,8 @@ Being light is the first rule of Soaig, and it decides what enters the code:
 The images are the ones for amd64, compressed. The memory is the one of the container with one worker and one route, without
 traffic: it grows with the workers, the configuration and the load.
 
-Today, the official plugins are all in the image. From version 0.6.0, an administrator can install a plugin, or another version of one,
-from the [marketplace](marketplace.md), without building an image.
+The image only has the 14 plugins that most APIs need. An administrator installs the others, such as `waf` or `llm-proxy`, from the
+[marketplace](marketplace.md), without building an image: you only carry what you use.
 
 ## The path of a request
 

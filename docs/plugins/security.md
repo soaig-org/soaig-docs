@@ -37,7 +37,7 @@ balancer.
 
 <!-- plugin: geoip -->
 
-The database is in the image of the gateway: there is nothing to download, and nobody else learns the addresses of your
+The database comes with the plugin: the gateways download nothing, and nobody else learns the addresses of your
 clients.
 
 ```yaml
@@ -65,10 +65,10 @@ if your own services call the route from a private network.
 Behind a load balancer, set `SOAIG_TRUSTED_PROXIES` first, see [Operating Soaig](../operations.md#behind-a-load-balancer).
 Otherwise every client has the address of the load balancer.
 
-The database, [user-country](https://github.com/sapics/ip-location-db), dates from the day when the image was built. To use a
+The database, [user-country](https://github.com/sapics/ip-location-db), dates from the day when this version of the plugin was built. To use a
 newer one, or the one of MaxMind, DB-IP or IPinfo, give its file to the gateway in `SOAIG_GEOIP_DATABASE`. The gateway
 applies a new file within a minute, without restart. The
-[page of the plugin](https://github.com/soaig-org/soaig-core/blob/main/plugins/geoip/README.md) has the commands.
+[page of the plugin](https://github.com/soaig-org/soaig-marketplace/blob/main/plugins/geoip/README.md) has the commands.
 
 !!! note "What to expect"
     The country of an address is a guess, and a VPN changes it. Do not rely on it alone to protect something.
@@ -78,7 +78,7 @@ applies a new file within a minute, without restart. The
 <!-- plugin: waf -->
 
 It recognizes attacks such as SQL injections and scripts. The rules are the [OWASP Core Rule Set](https://coreruleset.org), run
-by [zentinel-modsec](https://crates.io/crates/zentinel-modsec), an engine in Rust, inside the image of the gateway. There is nothing else to install.
+by [zentinel-modsec](https://crates.io/crates/zentinel-modsec), an engine in Rust. Both come with the plugin.
 
 ```yaml
 plugins:
@@ -119,7 +119,7 @@ plugins:
 
 ### Add your own rules
 
-The rules of OWASP only change with the image of the gateway. Add your own beside them, in the portal or in YAML:
+The rules of OWASP only change with the version of the plugin. Add your own beside them, in the portal or in YAML:
 
 ```yaml
 plugins:
@@ -203,8 +203,7 @@ Update all your gateways before you write conditions. An older one cannot read t
 
 <!-- plugin: request-validator -->
 
-[`waf`](#waf) looks for attacks. This plugin only lets through what the API expects, from its OpenAPI 3 document. It is in the image of the
-gateway from version 0.11.0. With 0.10.0, [install it from the marketplace](../marketplace.md).
+[`waf`](#waf) looks for attacks. This plugin only lets through what the API expects, from its OpenAPI 3 document.
 
 ```yaml
 plugins:

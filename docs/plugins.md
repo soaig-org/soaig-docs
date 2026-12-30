@@ -10,8 +10,8 @@ the others do not run: this is how Soaig [stays light](architecture.md#small-on-
 
 <!-- diagram: request -->
 
-Thirty-seven come with version 0.11.0. They are all in the image of the gateway: choose one to read what it does, an example and
-all its settings.
+Fourteen are in the image of the gateway. An administrator [installs the others](marketplace.md#install-a-plugin) from the marketplace, on
+all the gateways at once. Choose one to read what it does, where to find it, an example and all its settings.
 
 ## Access
 

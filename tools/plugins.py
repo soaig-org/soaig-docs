@@ -5,10 +5,11 @@
 # ///
 """Writes data/plugins.json: what hooks/plugins.py shows of each official plugin.
 
-The manifests and the JSON Schemas come from the release VERSION of soaig-core. The logos and the
-French texts come from the commit of soaig-portal that this release serves.
+The manifests and the JSON Schemas come from the release VERSION of soaig-core, for the plugins of the
+image, and from soaig-marketplace for the others. The logos and the French texts come from the commit
+of soaig-portal that this release serves.
 
-Usage: tools/plugins.py [revision of soaig-core [revision of soaig-portal]]
+Usage: tools/plugins.py [revision of soaig-core [of soaig-marketplace [of soaig-portal]]]
 Give revisions, such as main, to prepare the pages of a version that is not released yet.
 """
 
@@ -23,7 +24,7 @@ from pathlib import Path
 
 import yaml
 
-VERSION = "0.11.0"
+VERSION = "0.12.0"
 OUTPUT = Path(__file__).parents[1] / "data/plugins.json"
 LIMITS = ("minimum", "exclusiveMinimum", "maximum", "maxItems")
 # Written as code in the descriptions: addresses, fields such as ARGS:comment, names with a _
@@ -133,6 +134,11 @@ def flatten(plugin, schema, french, prefix=""):
     return settings
 
 
+def read_plugins(repository, bundled, french, logos):
+    folders = [path.parent for path in repository.glob("plugins/*/plugin.yaml")]
+    return {path.name: read_plugin(path, french, logos) | {"bundled": bundled} for path in folders}
+
+
 def read_plugin(folder, french, logos):
     manifest = yaml.safe_load((folder / "plugin.yaml").read_text(encoding="utf-8"))
     schema = json.loads((folder / "schema.json").read_text(encoding="utf-8"))
@@ -148,14 +154,13 @@ def read_plugin(folder, french, logos):
     }
 
 
-def main(core_revision=f"refs/tags/v{VERSION}", portal_revision=None):
+def main(core_revision=f"refs/tags/v{VERSION}", marketplace_revision="main", portal_revision=None):
     with tempfile.TemporaryDirectory() as folder:
         core = download("soaig-core", core_revision, Path(folder))
+        marketplace = download("soaig-marketplace", marketplace_revision, Path(folder))
         portal = download("soaig-portal", portal_revision or served_portal(core), Path(folder))
         french, logos = read_french(portal), read_logos(portal)
-        # Those of the image, and those that only the marketplace gives.
-        folders = [path.parent for path in core.glob("**/plugins/*/plugin.yaml")]
-        plugins = {path.name: read_plugin(path, french, logos) for path in folders}
+        plugins = read_plugins(marketplace, False, french, logos) | read_plugins(core, True, french, logos)
     # In the order that the gateway runs them
     ordered = dict(sorted(plugins.items(), key=lambda item: (-item[1]["priority"], item[0])))
     content = json.dumps({"version": VERSION, "plugins": ordered}, ensure_ascii=False, indent=2)

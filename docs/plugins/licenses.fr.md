@@ -21,7 +21,7 @@ propre licence, et tous peuvent être distribués avec Soaig.
 | [`geoip`](security.md#geoip) | [user-country](https://github.com/sapics/ip-location-db) | Pays des adresses | PDDL 1.0, domaine public |
 
 Les moteurs de `waf` et de `data-mapper` sont écrits en Rust et utilisent de plus petites bibliothèques, toutes sous licence
-permissive. [`THIRD_PARTY.md`](https://github.com/soaig-org/soaig-core/blob/main/THIRD_PARTY.md) les liste une par une.
+permissive. Le paquet de chaque plugin contient leurs textes, dans `licenses.txt`.
 
 ## Tous les autres plugins
 

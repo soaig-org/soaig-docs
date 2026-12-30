@@ -64,8 +64,8 @@ La légèreté est la première règle de Soaig, et elle décide de ce qui entre
 Les images sont celles pour amd64, compressées. La mémoire est celle du conteneur avec un worker et une route, sans trafic : elle
 augmente avec les workers, la configuration et la charge.
 
-Aujourd'hui, les plugins officiels sont tous dans l'image. Depuis la version 0.6.0, un administrateur peut installer un plugin, ou une
-autre version d'un plugin, depuis la [marketplace](marketplace.md), sans construire d'image.
+L'image n'a que les 14 plugins dont la plupart des API ont besoin. Un administrateur installe les autres, comme `waf` ou `llm-proxy`,
+depuis la [marketplace](marketplace.md), sans construire d'image : vous ne portez que ce que vous utilisez.
 
 ## Le chemin d'une requête
 

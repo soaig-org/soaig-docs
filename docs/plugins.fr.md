@@ -10,8 +10,8 @@ besoin, et les autres ne s'exécutent pas : c'est ainsi que Soaig [reste léger]
 
 <!-- diagram: request -->
 
-Trente-sept sont livrés avec la version 0.11.0. Ils sont tous dans l'image de la gateway : choisissez-en un pour lire ce qu'il fait,
-un exemple et tous ses réglages.
+Quatorze sont dans l'image de la gateway. Un administrateur [installe les autres](marketplace.md#installer-un-plugin) depuis la
+marketplace, sur toutes les gateways à la fois. Choisissez-en un pour lire ce qu'il fait, où le trouver, un exemple et tous ses réglages.
 
 ## Accès
 

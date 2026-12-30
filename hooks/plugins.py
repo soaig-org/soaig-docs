@@ -1,10 +1,11 @@
 """MkDocs hook: the logo, the description and the settings of the official plugins.
 
-They come from data/plugins.json, which tools/plugins.py writes from a release of soaig-core: the
-pages always show every setting of this release.
+They come from data/plugins.json, which tools/plugins.py writes from a release of soaig-core and from
+soaig-marketplace: the pages always show every setting of this release.
 
 - `<!-- plugins: security -->` lists the plugins of a chapter, with links to its page.
-- `<!-- plugin: waf -->`, under the title of the plugin, tells what it does and where it applies.
+- `<!-- plugin: waf -->`, under the title of the plugin, tells what it does, where it applies and where
+  to find it.
 - `<!-- settings: waf -->` is the table of its settings.
 - The title of a plugin gets its logo.
 """
@@ -28,6 +29,8 @@ _TEXTS = {
         "required": "required",
         "applies": "Applies to",
         "protocols": "Protocols",
+        "bundled": "In the image of the gateway.",
+        "marketplace": "To [install from the marketplace](../marketplace.md#install-a-plugin).",
         "scopes": {
             "global": "workspace",
             "paths": "its own paths",
@@ -56,6 +59,8 @@ _TEXTS = {
         "required": "obligatoire",
         "applies": "S'applique à",
         "protocols": "Protocoles",
+        "bundled": "Dans l'image de la gateway.",
+        "marketplace": "À [installer depuis la marketplace](../marketplace.md#installer-un-plugin).",
         "scopes": {
             "global": "workspace",
             "paths": "ses propres chemins",
@@ -130,7 +135,8 @@ def _summary(name, language):
     protocols = ", ".join({"http": "HTTP", "grpc": "gRPC"}[protocol] for protocol in plugin["protocols"])
     return (
         f"{plugin['summary'][language]}\n\n"
-        f"{texts['applies']}{texts['colon']}{scopes}. {texts['protocols']}{texts['colon']}{protocols}.\n"
+        f"{texts['applies']}{texts['colon']}{scopes}. {texts['protocols']}{texts['colon']}{protocols}. "
+        f"{texts['bundled' if plugin['bundled'] else 'marketplace']}\n"
         "{ .soaig-plugin-facts }"
     )
 
