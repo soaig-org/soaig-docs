@@ -145,6 +145,53 @@ est toujours respecté. Le client reçoit le `Cache-Control` de votre API, sans 
 
 L'en-tête de réponse `Cache-Status` dit ce qui s'est passé : `Soaig; hit` quand la réponse vient du cache.
 
+### Choisir ce qui est gardé
+
+Sans `rules`, le plugin garde toutes ces réponses. Ici, le compte et le panier ne sont jamais gardés, et les images le sont
+pendant une heure :
+
+```yaml
+config:
+  ttl: 60
+  ignore_query_names: ["utm_*", fbclid]
+  rules:
+    - name: account
+      conditions:
+        - {field: REQUEST_FILENAME, operator: starts_with, values: [/account, /basket]}
+      cache: false
+    - name: images
+      conditions:
+        - {field: REQUEST_FILENAME, operator: wildcard, values: ["/products/*/image"]}
+      ttl: 3600
+```
+
+La première règle dont toutes les conditions sont vraies décide : leur ordre compte. Une règle sans `conditions` concerne toutes
+les requêtes : placez-la en dernier, avec `cache: false`, pour ne garder que ce que les règles précédentes choisissent.
+
+Les conditions s'écrivent comme [celles de `waf`](security.md#combiner-plusieurs-conditions). Une seule des `values` suffit, et
+`not: true` inverse la condition.
+
+| Champ | Ce qu'il contient |
+| --- | --- |
+| `REQUEST_FILENAME` | Le chemin |
+| `ARGS:page` | Un paramètre de l'URL |
+| `REQUEST_HEADERS:accept` | Un en-tête |
+| `REQUEST_COOKIES:session` | Un cookie |
+
+Les opérateurs sont `equals`, `contains`, `starts_with`, `ends_with` et `wildcard`, où `*` remplace n'importe quel texte. Les
+majuscules comptent.
+
+Une règle ne garde jamais une réponse que votre API interdit de garder. La durée donnée par votre API passe avant le `ttl` d'une
+règle, sauf avec `force_ttl`. Quand une règle contourne le cache, `Cache-Status` dit `Soaig; fwd=bypass`.
+
+Avec `ignore_query_names`, `/catalog?utm_source=mail` et `/catalog` partagent une réponse. Votre API reçoit toujours tous les
+paramètres : ne citez que ceux qui ne changent jamais sa réponse.
+
+Mettez toutes vos gateways à jour en version 0.12.0 avant d'écrire des règles. Une gateway plus ancienne les ignore, et garde les
+réponses qu'elles excluent.
+
+### Qui reçoit une réponse
+
 Par défaut, une réponse ne revient qu'au client qui l'a demandée : le même consumer, avec les mêmes en-têtes `Authorization` et
 `Cookie`. Quand votre API donne les mêmes réponses à tout le monde, `per_client: false` les partage. Les clients ont toujours
 besoin de leur clé, et leurs quotas comptent toujours.
