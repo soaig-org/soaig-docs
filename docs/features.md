@@ -57,6 +57,7 @@ Available does not mean ready for production: Soaig will not be before version 1
 | Mock responses | A fixed answer in place of an API that does not exist yet | Available |
 | HTTPS | Certificates by host, from files or [given to a workspace](admin-api.md#give-a-certificate-to-a-workspace), renewed without restart | Available |
 | Automatic certificates (ACME) | Obtained from [Let's Encrypt](admin-api.md#lets-encrypt) and renewed by Soaig | Available |
+| Internal certificates (ACME) | Signed by Soaig for the servers of your APIs, which [renew them alone](internal-certificates.md) with nginx, Caddy or Certbot | Available |
 | Mutual TLS (mTLS) | A certificate [asked from the clients](operations.md#mutual-tls) of a workspace, or shown to an API | Available |
 | Signing key | [Changed while the gateways serve](deployment.md#change-the-signing-key): they learn the new one by themselves | Available |
 | Users, roles and audit log | [Who can read or change each workspace](admin-api.md#users-and-roles), and who changed what | Available |

@@ -20,6 +20,7 @@ quand une fonction est seulement prévue.
 - Choisir où placer le control plane : [Déploiement](deployment.md)
 - Servir les objets `Ingress` d'un cluster : [Ingress Kubernetes](kubernetes-ingress.md)
 - Régler les contrôles de santé, HTTPS et les quotas partagés : [Exploiter Soaig](operations.md)
+- Chiffrer le trafic vers vos API, sans gérer de certificats : [Certificats internes](internal-certificates.md)
 - Trouver une variable des conteneurs : [Réglages](settings.md)
 - Résister à un flot de requêtes : [Attaques DDoS](ddos.md)
 - Savoir ce qui ne va pas, par une alerte ou par votre agent IA : [Surveillance](monitoring.md)

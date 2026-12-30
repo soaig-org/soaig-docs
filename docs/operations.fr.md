@@ -112,14 +112,15 @@ Vous pouvez aussi le garder sur la gateway, sans le control plane : mettez le ce
 `<workspace>/partner` de [`SOAIG_SECRETS_DIR`](settings.md). Ce fichier gagne. Sans le certificat, l'appel échoue avec un `503`.
 
 Si l'API a un certificat d'une autorité privée, ajoutez cette autorité au service, dans `authorities`. Elle remplace alors les publiques.
+Soaig peut aussi [signer ce certificat lui-même](internal-certificates.md), et laisser le serveur le renouveler.
 
 !!! note "Ce qu'il ne fait pas"
     - Rien ne marche derrière un répartiteur qui termine le TLS : la gateway ne voit pas le certificat du client.
     - Il n'y a pas de liste de certificats révoqués (CRL). Donnez une vie courte à ceux de vos clients.
     - Un certificat client ne devient pas un consumer.
     - `authorities` ne marche pas avec `grpcs`. `client_certificate` marche.
-    - Les [contrôles de santé](#controles-de-sante) en HTTPS ne présentent pas de certificat, et n'acceptent que les autorités publiques.
-      Contrôlez plutôt en HTTP.
+    - Les [contrôles de santé](#controles-de-sante) en HTTPS acceptent les autorités du service à partir de la version 0.13.0. Ils ne
+      présentent pas de certificat : contrôlez en HTTP quand l'API en demande un.
 
 ## Quotas partagés entre gateways
 

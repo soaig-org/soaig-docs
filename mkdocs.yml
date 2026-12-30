@@ -111,6 +111,7 @@ plugins:
             Deployment: Déploiement
             Kubernetes Ingress: Ingress Kubernetes
             Operating Soaig: Exploiter Soaig
+            Internal certificates: Certificats internes
             Settings: Réglages
             DDoS attacks: Attaques DDoS
             Monitoring: Surveillance
@@ -230,6 +231,7 @@ nav:
       - Deployment: deployment.md
       - Kubernetes Ingress: kubernetes-ingress.md
       - Operating Soaig: operations.md
+      - Internal certificates: internal-certificates.md
       - Settings: settings.md
       - DDoS attacks: ddos.md
       - Monitoring: monitoring.md

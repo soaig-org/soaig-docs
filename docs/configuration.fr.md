@@ -67,6 +67,7 @@ Le `path` du service est ensuite ajouté devant. Votre API reçoit aussi `X-Forw
 | `protocol` | `http` | `http`, `https`, `grpc` ou `grpcs`. WebSocket marche avec les deux premiers |
 | `client_certificate` | aucun | Certificat que la gateway présente à l'API, pour le [TLS mutuel](operations.md#tls-mutuel-mtls) |
 | `authorities` | les publiques | Qui signe le certificat de l'API, en PEM. Avec `https` |
+| `workspace_authority` | `false` | Accepte les [certificats que Soaig a signés](internal-certificates.md) pour les serveurs du workspace, à côté de `authorities`. Avec `https` |
 | `port` | 80, ou 443 avec TLS | Port de votre API |
 | `path` | `/` | Ajouté devant tous les chemins |
 | `upstream` | aucun | [Plusieurs adresses](operations.md#controles-de-sante) qui se partagent le trafic, à la place de `host` |
