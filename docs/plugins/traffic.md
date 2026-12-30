@@ -155,6 +155,48 @@ Each gateway has its own cache, which a restart empties. A change that goes thro
 answer until it expires. `SOAIG_CACHE_SIZE` limits the memory for all the answers of a gateway, `64m` by default: once it is
 full, the ones that were not used for the longest time leave first.
 
+## compression
+
+<!-- plugin: compression -->
+
+A JSON document often becomes 5 to 20 times smaller, and arrives sooner on a slow network.
+
+```yaml
+plugins:
+  - name: catalog-compression
+    plugin: compression
+    service: catalog
+    config:
+      encodings: [zstd, br, gzip]
+      level: balanced
+```
+
+<!-- settings: compression -->
+
+The client says in `Accept-Encoding` what it can read. The gateway takes the encoding that it prefers, then the first one of your list.
+
+What a JSON document of 723 KB becomes at the level `balanced`, on one core of a development machine:
+
+| Encoding | Size | Processor time |
+| --- | --- | --- |
+| `zstd` | 41 KB | 0.8 ms |
+| `br` | 37 KB | 3.3 ms |
+| `gzip` | 49 KB | 5.4 ms |
+
+This time is taken from the other requests. On a fast network between your own services, leave the plugin out.
+
+An answer that your API already compressed goes through unchanged, and so do the errors and the answers with `Cache-Control: no-transform`.
+The streams of events are only compressed when you add `text/event-stream` to `types`: each event still leaves at once.
+
+[`response-cache`](#response-cache) keeps the answers as your API wrote them: each client receives the encoding that it accepts.
+
+!!! warning "Answers that hold a secret"
+    The size of a compressed answer can reveal a secret that it holds, when it also repeats a text of the request: this is the attack
+    BREACH, against browsers. So the answers to the requests with a cookie or with `Authorization: Basic` are not compressed. Turn on
+    `with_cookies` only when no answer holds both.
+
+Every gateway must run version 0.12.0: an older one refuses a configuration that uses this plugin.
+
 ## redirect
 
 <!-- plugin: redirect -->

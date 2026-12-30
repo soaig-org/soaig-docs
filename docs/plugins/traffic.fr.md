@@ -160,6 +160,48 @@ Chaque gateway a son propre cache, qu'un redémarrage vide. Un changement qui pa
 autres jusqu'à son expiration. `SOAIG_CACHE_SIZE` limite la mémoire pour toutes les réponses d'une gateway, `64m` par défaut :
 une fois pleine, les réponses qui n'ont pas servi depuis le plus longtemps partent en premier.
 
+## compression
+
+<!-- plugin: compression -->
+
+Un document JSON devient souvent 5 à 20 fois plus petit, et arrive plus vite sur un réseau lent.
+
+```yaml
+plugins:
+  - name: catalog-compression
+    plugin: compression
+    service: catalog
+    config:
+      encodings: [zstd, br, gzip]
+      level: balanced
+```
+
+<!-- settings: compression -->
+
+Le client dit dans `Accept-Encoding` ce qu'il sait lire. La gateway prend l'encodage qu'il préfère, puis le premier de votre liste.
+
+Ce que devient un document JSON de 723 Ko au niveau `balanced`, sur un cœur d'une machine de développement :
+
+| Encodage | Taille | Temps de processeur |
+| --- | --- | --- |
+| `zstd` | 41 Ko | 0,8 ms |
+| `br` | 37 Ko | 3,3 ms |
+| `gzip` | 49 Ko | 5,4 ms |
+
+Ce temps est pris aux autres requêtes. Sur un réseau rapide entre vos propres services, passez-vous du plugin.
+
+Une réponse déjà compressée par votre API passe sans changement, comme les erreurs et les réponses avec `Cache-Control: no-transform`.
+Les flux d'événements ne sont compressés que si vous ajoutez `text/event-stream` à `types` : chaque événement part toujours aussitôt.
+
+[`response-cache`](#response-cache) garde les réponses telles que votre API les a écrites : chaque client reçoit l'encodage qu'il accepte.
+
+!!! warning "Réponses qui contiennent un secret"
+    La taille d'une réponse compressée peut révéler un secret qu'elle contient, quand elle répète aussi un texte de la requête : c'est
+    l'attaque BREACH, contre les navigateurs. Les réponses aux requêtes avec un cookie ou avec `Authorization: Basic` ne sont donc pas
+    compressées. Activez `with_cookies` seulement si aucune réponse ne contient les deux.
+
+Toutes les gateways doivent être en version 0.12.0 : une plus ancienne refuse une configuration qui utilise ce plugin.
+
 ## redirect
 
 <!-- plugin: redirect -->

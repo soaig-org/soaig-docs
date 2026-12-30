@@ -3595,6 +3595,106 @@
           }
         }
       ]
+    },
+    "compression": {
+      "category": "traffic",
+      "priority": 1,
+      "scopes": [
+        "service",
+        "route",
+        "consumer"
+      ],
+      "protocols": [
+        "http"
+      ],
+      "summary": {
+        "en": "Compresses the answers with gzip, Brotli or Zstandard, as each client accepts.",
+        "fr": "Compresse les réponses avec gzip, Brotli ou Zstandard, selon ce que chaque client accepte."
+      },
+      "logo": {
+        "tint": "M4 10h16v4H4z",
+        "line": "M12 2v5M9.5 4.5L12 7l2.5-2.5M12 22v-5M9.5 19.5L12 17l2.5 2.5"
+      },
+      "settings": [
+        {
+          "name": "encodings",
+          "required": false,
+          "type": "array",
+          "values": [
+            "zstd",
+            "br",
+            "gzip"
+          ],
+          "default": [
+            "zstd",
+            "br",
+            "gzip"
+          ],
+          "description": {
+            "en": "Encodings to use, the preferred one first: `zstd` (Zstandard, the fastest), `br` (Brotli, often the smallest) and `gzip` (the one that every client knows). The client says which ones it accepts. When it prefers one, its choice comes first.",
+            "fr": "Encodages à utiliser, le préféré en premier : `zstd` (Zstandard, le plus rapide), `br` (Brotli, souvent le plus compact) et `gzip` (celui que tous les clients connaissent). Le client dit lesquels il accepte. S'il en préfère un, son choix passe d'abord."
+          }
+        },
+        {
+          "name": "level",
+          "required": false,
+          "type": "string",
+          "values": [
+            "fast",
+            "balanced",
+            "small"
+          ],
+          "default": "balanced",
+          "description": {
+            "en": "`fast` takes the least time, `small` gives the smallest answers and takes several times more time and memory, and `balanced` is close to the best of both.",
+            "fr": "`fast` prend le moins de temps, `small` donne les plus petites réponses et prend plusieurs fois plus de temps et de mémoire, et `balanced` est proche du meilleur des deux."
+          }
+        },
+        {
+          "name": "types",
+          "required": false,
+          "type": "array",
+          "default": [
+            "application/json",
+            "application/javascript",
+            "application/xml",
+            "+json",
+            "+xml",
+            "text/css",
+            "text/csv",
+            "text/html",
+            "text/javascript",
+            "text/plain",
+            "text/xml"
+          ],
+          "description": {
+            "en": "Types of content to compress, such as `application/json`. One that starts with `+` stands for all those that end with it: `+json` for `application/problem+json`. Images, videos and archives are already compressed.",
+            "fr": "Types de contenu à compresser, comme `application/json`. Un type qui commence par `+` vaut pour tous ceux qui finissent ainsi : `+json` pour `application/problem+json`. Les images, les vidéos et les archives sont déjà compressées."
+          }
+        },
+        {
+          "name": "min_bytes",
+          "required": false,
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 10485760,
+          "default": 1024,
+          "description": {
+            "en": "Smallest answer to compress, in bytes. A small one gains nothing. An answer that the service sends without its length is always compressed.",
+            "fr": "Plus petite réponse à compresser, en octets. Une petite réponse n'y gagne rien. Une réponse que le service envoie sans sa longueur est toujours compressée."
+          }
+        },
+        {
+          "name": "with_cookies",
+          "required": false,
+          "type": "boolean",
+          "default": false,
+          "description": {
+            "en": "Also compress the answers to the requests with a cookie, or with a password that the browser adds by itself. Only turn it on when no answer holds both a secret and a text chosen in the request: the size of a compressed answer could then reveal the secret (attack BREACH).",
+            "fr": "Compresse aussi les réponses aux requêtes avec un cookie, ou avec un mot de passe que le navigateur ajoute de lui-même. À activer seulement si aucune réponse ne contient à la fois un secret et un texte choisi dans la requête : la taille d'une réponse compressée pourrait alors révéler le secret (attaque BREACH)."
+          }
+        }
+      ]
     }
   }
 }
