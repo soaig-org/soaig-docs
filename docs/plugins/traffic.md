@@ -203,46 +203,39 @@ disappears at the level `balanced`, on real answers of public services:
 | A repository, GitHub | 7.3 KB | −76% | −77% | −77% |
 | A package, PyPI | 10 KB | −62% | −64% | −63% |
 | An HTML page, the home of soaig.org | 119 KB | −81% | −83% | −81% |
-| A list of commits, GitHub | 114 KB | −83% | −82% | −82% |
+| A list of commits, GitHub | 114 KB | −83% | −82% | −81% |
 | Every version of a package, npm | 453 KB | −90% | −91% | −88% |
 | A list of issues, GitHub | 131 KB | −93% | −94% | −92% |
 
-Compressing takes processor time from the gateway, so from the other requests. Here is what each level gives, and the time that
-each answer takes on one core. The one of 2 KB is an invented list of orders, the two others are lists of issues of GitHub, among the answers
-that compress the best:
+Compressing takes processor time from the gateway, so from the other requests. Here is what each level gives on a JSON answer of 32 KB, taken
+from the public API of GitHub, with a gateway limited to one core:
 
-| Encoding | Level | Answer of 2 KB | Answer of 32 KB | Answer of 723 KB | Memory for each answer in progress |
+| Encoding | Level | Size removed | Answers per second | More processor time for each answer | Memory for each answer in progress |
 | --- | --- | --- | --- | --- | --- |
-| `zstd` | `fast` | −76%, 0.022 ms | −91%, 0.043 ms | −94%, 0.54 ms | 0.3 MB |
-| `zstd` | `balanced` | −76%, 0.025 ms | −91%, 0.048 ms | −94%, 0.56 ms | 0.5 MB |
-| `zstd` | `small` | −77%, 0.032 ms | −92%, 0.23 ms | −95%, 2.4 ms | 2.8 MB |
-| `br` | `fast` | −75%, 0.010 ms | −85%, 0.078 ms | −83%, 2.5 ms | 0.1 MB |
-| `br` | `balanced` | −77%, 0.032 ms | −92%, 0.16 ms | −95%, 2.9 ms | 0.8 MB |
-| `br` | `small` | −78%, 0.037 ms | −92%, 0.26 ms | −95%, 5.0 ms | 1.6 MB |
-| `gzip` | `fast` | −75%, 0.023 ms | −89%, 0.053 ms | −92%, 1.4 ms | 0.3 MB |
-| `gzip` | `balanced` | −76%, 0.027 ms | −91%, 0.089 ms | −93%, 2.1 ms | 0.3 MB |
-| `gzip` | `small` | −76%, 0.030 ms | −91%, 0.16 ms | −94%, 4.2 ms | 0.3 MB |
+| Without the plugin | | | 49,100 | | |
+| `zstd` | `fast` | −86% | 16,200 | 0.04 ms | 0.3 MB |
+| `zstd` | `balanced` | −87% | 16,100 | 0.04 ms | 0.5 MB |
+| `zstd` | `small` | −87% | 7,600 | 0.11 ms | 2.8 MB |
+| `gzip` | `fast` | −85% | 11,500 | 0.07 ms | 0.3 MB |
+| `gzip` | `balanced` | −86% | 9,900 | 0.08 ms | 0.3 MB |
+| `gzip` | `small` | −87% | 8,200 | 0.10 ms | 0.3 MB |
+| `br` | `fast` | −82% | 11,100 | 0.07 ms | 0.1 MB |
+| `br` | `balanced` | −87% | 7,500 | 0.11 ms | 0.8 MB |
+| `br` | `small` | −87% | 5,700 | 0.16 ms | 1.6 MB |
 
-The times only count the compression.
+The time grows with the answer. For an HTML page of 119 KB at the level `balanced`, count 0.13 ms with `zstd`, 0.32 ms with `gzip` and
+0.50 ms with `br`.
 
-In the gateway, count what surrounds it too. With a single worker on one core, answers of 32 KB and the level `balanced`:
+To estimate what you need, multiply this extra time by the number of compressed answers per second: 1,000 answers of 32 KB per second with
+`zstd` at the level `balanced` take 0.04 core more.
 
-| Encoding | Answers per second | More processor for each answer | For 1,000 answers per second |
-| --- | --- | --- | --- |
-| Without the plugin | 19,400 | | |
-| `zstd` | 5,600 | 0.13 ms | 0.13 core |
-| `gzip` | 4,100 | 0.19 ms | 0.19 core |
-| `br` | 2,400 | 0.36 ms | 0.36 core |
-
-To estimate what you need, multiply this extra time by the number of compressed answers per second.
-
-All these measurements come from a development machine (Intel Xeon at 2.1 GHz). They change with your processor and with your answers: compare
-the lines with each other above all.
+These measurements come from a [Mac mini](../performance.md#conditions) with version 0.12.0, except the memory, measured on a Linux server. Your
+processor and your answers will give other numbers: compare the lines with each other above all.
 
 To spend less:
 
-- leave `zstd` first in `encodings`: for a similar size, it takes the least time on the answers of 32 KB and more;
-- keep the level `balanced`. `small` takes up to 5 times more time, for answers that are 12% smaller at best;
+- leave `zstd` first in `encodings`: for a similar size, it takes the least time;
+- keep the level `balanced`. In this table, `small` takes 1.3 to 2.6 times more time, for an answer 3 to 5% smaller;
 - bind the plugin to the routes with large answers, and raise `min_bytes` to let the small ones through;
 - leave it out on a fast network, between your own services.
 

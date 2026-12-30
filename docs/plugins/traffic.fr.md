@@ -208,46 +208,39 @@ disparaît au niveau `balanced`, sur de vraies réponses de services publics :
 | Un dépôt, GitHub | 7,3 Ko | −76 % | −77 % | −77 % |
 | Un paquet, PyPI | 10 Ko | −62 % | −64 % | −63 % |
 | Une page HTML, l'accueil de soaig.org | 119 Ko | −81 % | −83 % | −81 % |
-| Une liste de commits, GitHub | 114 Ko | −83 % | −82 % | −82 % |
+| Une liste de commits, GitHub | 114 Ko | −83 % | −82 % | −81 % |
 | Toutes les versions d'un paquet, npm | 453 Ko | −90 % | −91 % | −88 % |
 | Une liste d'issues, GitHub | 131 Ko | −93 % | −94 % | −92 % |
 
-Compresser prend du temps de processeur à la gateway, donc aux autres requêtes. Voici ce que donne chaque niveau, et le temps que
-chaque réponse prend à un cœur. Celle de 2 Ko est une liste de commandes inventée, les deux autres sont des listes d'issues de GitHub, parmi
-les réponses qui se compressent le mieux :
+Compresser prend du temps de processeur à la gateway, donc aux autres requêtes. Voici ce que donne chaque niveau sur une réponse JSON de
+32 Ko, prise à l'API publique de GitHub, avec une gateway limitée à un cœur :
 
-| Encodage | Niveau | Réponse de 2 Ko | Réponse de 32 Ko | Réponse de 723 Ko | Mémoire par réponse en cours |
+| Encodage | Niveau | Taille en moins | Réponses par seconde | Processeur en plus par réponse | Mémoire par réponse en cours |
 | --- | --- | --- | --- | --- | --- |
-| `zstd` | `fast` | −76 %, 0,022 ms | −91 %, 0,043 ms | −94 %, 0,54 ms | 0,3 Mo |
-| `zstd` | `balanced` | −76 %, 0,025 ms | −91 %, 0,048 ms | −94 %, 0,56 ms | 0,5 Mo |
-| `zstd` | `small` | −77 %, 0,032 ms | −92 %, 0,23 ms | −95 %, 2,4 ms | 2,8 Mo |
-| `br` | `fast` | −75 %, 0,010 ms | −85 %, 0,078 ms | −83 %, 2,5 ms | 0,1 Mo |
-| `br` | `balanced` | −77 %, 0,032 ms | −92 %, 0,16 ms | −95 %, 2,9 ms | 0,8 Mo |
-| `br` | `small` | −78 %, 0,037 ms | −92 %, 0,26 ms | −95 %, 5,0 ms | 1,6 Mo |
-| `gzip` | `fast` | −75 %, 0,023 ms | −89 %, 0,053 ms | −92 %, 1,4 ms | 0,3 Mo |
-| `gzip` | `balanced` | −76 %, 0,027 ms | −91 %, 0,089 ms | −93 %, 2,1 ms | 0,3 Mo |
-| `gzip` | `small` | −76 %, 0,030 ms | −91 %, 0,16 ms | −94 %, 4,2 ms | 0,3 Mo |
+| Sans le plugin | | | 49 100 | | |
+| `zstd` | `fast` | −86 % | 16 200 | 0,04 ms | 0,3 Mo |
+| `zstd` | `balanced` | −87 % | 16 100 | 0,04 ms | 0,5 Mo |
+| `zstd` | `small` | −87 % | 7 600 | 0,11 ms | 2,8 Mo |
+| `gzip` | `fast` | −85 % | 11 500 | 0,07 ms | 0,3 Mo |
+| `gzip` | `balanced` | −86 % | 9 900 | 0,08 ms | 0,3 Mo |
+| `gzip` | `small` | −87 % | 8 200 | 0,10 ms | 0,3 Mo |
+| `br` | `fast` | −82 % | 11 100 | 0,07 ms | 0,1 Mo |
+| `br` | `balanced` | −87 % | 7 500 | 0,11 ms | 0,8 Mo |
+| `br` | `small` | −87 % | 5 700 | 0,16 ms | 1,6 Mo |
 
-Les temps ne comptent que la compression.
+Le temps grandit avec la réponse. Pour une page HTML de 119 Ko au niveau `balanced`, comptez 0,13 ms avec `zstd`, 0,32 ms avec `gzip` et
+0,50 ms avec `br`.
 
-Dans la gateway, comptez aussi ce qui l'entoure. Avec un seul worker sur un cœur, des réponses de 32 Ko et le niveau `balanced` :
+Pour estimer ce qu'il vous faut, multipliez le temps en plus par le nombre de réponses compressées par seconde : 1 000 réponses de 32 Ko par
+seconde avec `zstd` au niveau `balanced` prennent 0,04 cœur de plus.
 
-| Encodage | Réponses par seconde | Processeur en plus par réponse | Pour 1 000 réponses par seconde |
-| --- | --- | --- | --- |
-| Sans le plugin | 19 400 | | |
-| `zstd` | 5 600 | 0,13 ms | 0,13 cœur |
-| `gzip` | 4 100 | 0,19 ms | 0,19 cœur |
-| `br` | 2 400 | 0,36 ms | 0,36 cœur |
-
-Pour estimer ce qu'il vous faut, multipliez le temps en plus par le nombre de réponses compressées par seconde.
-
-Toutes ces mesures viennent d'une machine de développement (Intel Xeon à 2,1 GHz). Elles changent avec votre processeur et avec vos réponses :
-comparez surtout les lignes entre elles.
+Ces mesures viennent d'un [Mac mini](../performance.md#conditions) avec la version 0.12.0, sauf la mémoire, mesurée sur un serveur Linux. Votre
+processeur et vos réponses donneront d'autres chiffres : comparez surtout les lignes entre elles.
 
 Pour en dépenser moins :
 
-- laissez `zstd` en premier dans `encodings` : à taille proche, il prend le moins de temps sur les réponses de 32 Ko et plus ;
-- gardez le niveau `balanced`. `small` prend jusqu'à 5 fois plus de temps, pour des réponses au mieux 12 % plus petites ;
+- laissez `zstd` en premier dans `encodings` : à taille proche, il prend le moins de temps ;
+- gardez le niveau `balanced`. Dans ce tableau, `small` prend de 1,3 à 2,6 fois plus de temps, pour une réponse 3 à 5 % plus petite ;
 - rattachez le plugin aux routes dont les réponses sont grandes, et montez `min_bytes` pour laisser passer les petites ;
 - laissez-le de côté sur un réseau rapide, entre vos propres services.
 
