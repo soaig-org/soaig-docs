@@ -25,13 +25,13 @@ The calculator of [Size your infrastructure](sizing.md) turns these numbers into
 | Quota | 64,027 | 1.5 ms | 132,264 | 2.9 ms |
 | Quota and API key | 57,610 | 1.6 ms | 125,714 | 3.2 ms |
 | `jwt`, the same token each time | 47,790 | 2.0 ms | 117,643 | 3.3 ms |
-| `pricing` with a budget | 62,681 | 1.5 ms | 132,023 | - |
+| `pricing` with a budget | 62,681 | 1.5 ms | 134,656 | 2.9 ms |
 | `waf`, `GET` | 13,715 | 6.4 ms | 54,022 | 9.9 ms |
 | `waf`, `POST` with 10 objects | 3,234 | 25 ms | 12,094 | 23 ms |
 | Answers of 64 KB | 31,412 | 2.9 ms | 86,178 | 4.0 ms |
 | Answers of 1 MB | 2,280 | 41 ms | 9,786 | 85 ms |
 
-The p99 of `pricing` on four CPUs is being measured again. Median of 3 to 7 rounds of 10 seconds, on December 30, 2026. No error. On one CPU, the same case can change by almost 10% from one
+Median of 3 to 7 rounds of 10 seconds, on December 30, 2026. No error. On one CPU, the same case can change by almost 10% from one
 round to the next: small gaps mean nothing.
 
 Next to 0.11.0, in the same rounds, no case is slower. Without a plugin, 0.12.0 serves 16% more requests on one CPU and 6% more on four. It
@@ -160,7 +160,7 @@ GATEWAY_CPUS=0-3 UPSTREAM_CPUS=4-7 LOAD_CPUS=8-14 WORKERS=4 ./waf.sh 10 3
 
 Each one in the last version where it was measured with and without, in rounds of 10 seconds on the same machine:
 
-- **[`pricing`](plugins/traffic.md#cost-budget)** with a budget takes 13% of the throughput with one CPU and 9% with four, with 0.12.0. With
+- **[`pricing`](plugins/traffic.md#cost-budget)** with a budget takes 13% of the throughput with one CPU and 5% with four, with 0.12.0. With
   0.7.0, a budget that refuses calls took 5 to 6% more than the plugin without a budget. The exchange with the control plane is not measured.
 - **[`geoip`](plugins/security.md#geoip)** takes about 8% of the throughput with one CPU, with 0.12.0, when it refuses a country and adds
   the one of the client in a header.

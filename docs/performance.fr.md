@@ -25,13 +25,13 @@ Le calculateur de la page [Dimensionner votre infrastructure](sizing.md) traduit
 | Quota | 64 027 | 1,5 ms | 132 264 | 2,9 ms |
 | Quota et clé d'API | 57 610 | 1,6 ms | 125 714 | 3,2 ms |
 | `jwt`, toujours le même jeton | 47 790 | 2,0 ms | 117 643 | 3,3 ms |
-| `pricing` avec un budget | 62 681 | 1,5 ms | 132 023 | - |
+| `pricing` avec un budget | 62 681 | 1,5 ms | 134 656 | 2,9 ms |
 | `waf`, `GET` | 13 715 | 6,4 ms | 54 022 | 9,9 ms |
 | `waf`, `POST` de 10 objets | 3 234 | 25 ms | 12 094 | 23 ms |
 | Réponses de 64 Ko | 31 412 | 2,9 ms | 86 178 | 4,0 ms |
 | Réponses de 1 Mo | 2 280 | 41 ms | 9 786 | 85 ms |
 
-Le p99 de `pricing` sur quatre CPU est en cours de nouvelle mesure. Médiane de 3 à 7 tours de 10 secondes, le 30 décembre 2026. Aucune erreur. Sur un CPU, un même cas peut varier de près de 10 % d'un
+Médiane de 3 à 7 tours de 10 secondes, le 30 décembre 2026. Aucune erreur. Sur un CPU, un même cas peut varier de près de 10 % d'un
 tour à l'autre : les petits écarts ne veulent rien dire.
 
 Face à la 0.11.0, dans les mêmes tours, aucun cas n'est plus lent. Sans plugin, la 0.12.0 sert 16 % de requêtes en plus sur un CPU, et 6 % en
@@ -160,7 +160,7 @@ GATEWAY_CPUS=0-3 UPSTREAM_CPUS=4-7 LOAD_CPUS=8-14 WORKERS=4 ./waf.sh 10 3
 
 Chacun dans la dernière version où il a été mesuré avec et sans, en tours de 10 secondes sur la même machine :
 
-- **[`pricing`](plugins/traffic.md#cost-budget)** avec un budget prend 13 % du débit avec un CPU et 9 % avec quatre, avec la 0.12.0. Avec la
+- **[`pricing`](plugins/traffic.md#cost-budget)** avec un budget prend 13 % du débit avec un CPU et 5 % avec quatre, avec la 0.12.0. Avec la
   0.7.0, un budget qui refuse des appels prenait 5 à 6 % de plus que le plugin sans budget. L'échange avec le control plane n'est pas mesuré.
 - **[`geoip`](plugins/security.md#geoip)** prend environ 8 % du débit avec un CPU, avec la 0.12.0, quand il refuse un pays et ajoute
   celui du client dans un en-tête.

@@ -402,6 +402,7 @@
         {"cpus": 4, "connections": 256, "routes": 105, "plugins": ["rate-limiting"], "request": "GET", "tls": "off", "rps": 132264, "p50_ms": 1.872, "p99_ms": 2.928, "errors": 0, "memory_mb": 104},
         {"cpus": 4, "connections": 256, "routes": 105, "plugins": ["rate-limiting", "key-auth"], "request": "GET", "tls": "off", "rps": 125714, "p50_ms": 1.953, "p99_ms": 3.156, "errors": 0, "memory_mb": 107},
         {"cpus": 4, "connections": 256, "routes": 105, "plugins": ["jwt"], "request": "GET", "tls": "off", "rps": 117643, "p50_ms": 2.123, "p99_ms": 3.317, "errors": 0, "memory_mb": 107},
+        {"cpus": 4, "connections": 256, "routes": 105, "plugins": ["pricing"], "request": "GET", "tls": "off", "rps": 134656, "p50_ms": 1.829, "p99_ms": 2.947, "errors": 0, "memory_mb": 106},
         {"cpus": 4, "connections": 256, "routes": 101, "plugins": ["waf"], "request": "GET", "tls": "off", "rps": 54022, "p50_ms": 4.438, "p99_ms": 9.882, "errors": 0},
         {"cpus": 4, "connections": 256, "routes": 101, "plugins": ["waf"], "request": "POST-10", "tls": "off", "rps": 12094, "p50_ms": 20.696, "p99_ms": 23.421, "errors": 0},
         {"cpus": 1, "connections": 64, "routes": 102, "plugins": ["geoip"], "request": "GET", "tls": "off", "rps": 65056, "p50_ms": 0.882, "p99_ms": 1.444, "errors": 0}
