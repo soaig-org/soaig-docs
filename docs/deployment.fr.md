@@ -232,7 +232,7 @@ kubectl delete namespace soaig
 
 ### Installer le chart
 
-Pour une vraie installation, utilisez votre propre base. Le chart 0.8.0 installe la [version 0.9.0](changelog.md) de Soaig. Remplacez l'adresse par celle de votre base :
+Pour une vraie installation, utilisez votre propre base. Le chart 0.9.0 installe la [version 0.11.0](changelog.md) de Soaig. Remplacez l'adresse par celle de votre base :
 
 ```bash
 kubectl create namespace soaig

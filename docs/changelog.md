@@ -21,6 +21,7 @@ What each version of Soaig brings, the newest first. Before you update, read
 - **[Webhooks checked](plugins/access.md#webhook-signature)**: `webhook-signature` only lets through the ones that GitHub, Stripe or Slack signed.
 - **[Tools for each consumer](plugins/ai.md#tool-acl)**: `tool-acl` chooses which MCP tools each one sees and calls.
 - **[Sensitive data masked](plugins/ai.md#secret-mask)**: `secret-mask` hides the emails, keys and card numbers before a model receives them.
+- **[Gateway API of Kubernetes](kubernetes-ingress.md#gateway-api)**: its first version is now usable, with the Helm chart 0.9.0.
 - **Portal**: everyone signed in can [read the marketplace](marketplace.md).
 
 **Lighter**
