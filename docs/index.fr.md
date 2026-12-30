@@ -17,7 +17,7 @@ Un WAF, un API Manager, une LLM Gateway : avec Soaig, tout est là, **gratuiteme
 [Essayer Soaig](getting-started.md){ .md-button .md-button--primary }
 [Essayer la démo](https://demo.soaig.org/){ .md-button }
 
-[Open source](https://github.com/soaig-org/soaig-core). Version 0.10 à essayer, pas prête pour la production avant la 1.0.
+[Open source](https://github.com/soaig-org/soaig-core). Version 0.11 à essayer, pas prête pour la production avant la 1.0.
 { .soaig-hero__status }
 
 </div>
@@ -146,7 +146,7 @@ vérifient chaque réponse. La version n'est publiée que s'ils voient ce qui es
 Chaque nuit, Soaig sert aussi une heure de trafic pendant que sa configuration change sans arrêt. Une requête perdue, ou une mémoire qui
 grossit, et le test échoue.
 
-[Voir les mesures](performance.md#endurance){ .soaig-more }
+[Voir comment chaque version est testée](quality.md){ .soaig-more }
 
 </div>
 
@@ -196,7 +196,7 @@ vous les réglez une fois, devant tous.
 Le cœur de Soaig reste petit : routes, répartition de charge, HTTPS. Le reste est un plugin, éteint tant que vous ne l'activez
 pas, pour une API ou pour tout un workspace. Ce que vous n'utilisez pas ne s'exécute pas sur vos requêtes.
 
-La gateway et le control plane pèsent environ 55 Mo à télécharger, à eux deux.
+La gateway et le control plane pèsent environ 36 Mo à télécharger, à eux deux.
 
 [Pourquoi Soaig reste léger](architecture.md#leger-par-choix){ .soaig-more }
 

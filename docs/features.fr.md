@@ -6,7 +6,7 @@ description: "Ce que Soaig fait aujourd'hui et ce qui vient ensuite : gestion d'
 # Fonctionnalités
 
 **Disponible** veut dire que la fonction marche dans la
-[version 0.10.0](https://github.com/soaig-org/soaig-core/releases/tag/v0.10.0). Pour les autres,
+[version 0.11.0](https://github.com/soaig-org/soaig-core/releases/tag/v0.11.0). Pour les autres,
 la dernière colonne donne l'étape prévue, voir la [feuille de route](roadmap.md).
 Disponible ne veut pas dire prêt pour la production : Soaig ne le sera pas avant la version 1.0.
 
@@ -22,8 +22,8 @@ Disponible ne veut pas dire prêt pour la production : Soaig ne le sera pas avan
 | Workspaces | Une configuration séparée pour chaque équipe, avec [les plugins que vous autorisez](admin-api.md#choisir-les-plugins-dun-workspace) et [une personne à contacter](portal.md#choisir-qui-contacter) | Disponible |
 | Clusters | Des gateways qui ne reçoivent que les [workspaces de leur projet](deployment.md#separer-les-projets) | Disponible |
 | Chart Helm | [Installation sur Kubernetes](deployment.md#installer-le-chart), 1.30 ou plus | Disponible |
-| Ingress Kubernetes | Les [objets `Ingress`](kubernetes-ingress.md) d'un cluster, avec leurs certificats et les plugins de Soaig. [Restez en 0.9.0](kubernetes-ingress.md) pour les utiliser | Défaut dans la 0.10.0 |
-| Gateway API de Kubernetes | Les [objets `Gateway` et `HTTPRoute`](kubernetes-ingress.md#gateway-api) d'un cluster, dans une première version. Éteinte par défaut | Défaut dans la 0.10.0 |
+| Ingress Kubernetes | Les [objets `Ingress`](kubernetes-ingress.md) d'un cluster, avec leurs certificats et les plugins de Soaig. | Disponible |
+| Gateway API de Kubernetes | Les [objets `Gateway` et `HTTPRoute`](kubernetes-ingress.md#gateway-api) d'un cluster, dans une première version. Éteinte par défaut | Première version |
 | Installation simple | Une gateway [rejoint Soaig avec un jeton](deployment.md#2-lancer-une-gateway), sans certificat à copier, et un lien crée le [premier administrateur](portal.md#se-connecter) | Disponible |
 | Mode autonome | Une gateway et un fichier, sans control plane ni base de données | Disponible |
 | Contrôles de santé | Une cible en panne ne reçoit plus de trafic avant son rétablissement | Disponible |
@@ -37,9 +37,11 @@ Disponible ne veut pas dire prêt pour la production : Soaig ne le sera pas avan
 | Clés d'API | Plusieurs clés par consumer, avec une date d'expiration. Seul leur hash est gardé | Disponible |
 | JWT | Jetons vérifiés avec les clés publiques de leur émetteur | Disponible |
 | OpenID Connect | [Jetons vérifiés et personnes connectées](plugins/access.md#oidc) avec votre fournisseur, à partir de sa seule adresse | Disponible |
+| Webhooks | Ceux de GitHub, de Stripe et de Slack [contrôlés grâce à leur signature](plugins/access.md#webhook-signature), avant que votre service ne les reçoive | Disponible |
 | Restriction d'IP | Adresses autorisées ou refusées | Disponible |
 | Pays | Clients [autorisés ou refusés selon leur pays](plugins/security.md#geoip), sans appeler un autre service | Disponible |
 | Pare-feu applicatif (WAF) | Attaques [détectées, puis bloquées](waf.md), avec les règles de l'OWASP et [les vôtres](plugins/security.md#combiner-plusieurs-conditions) | Disponible |
+| Validation des requêtes | Requêtes [comparées au document OpenAPI](plugins/security.md#request-validator) de l'API, et refusées quand elles ne le respectent pas | Disponible |
 | Bannissement | Adresses qui attaquent, ou dépassent leurs limites, encore et encore [refusées pour un temps](plugins/security.md#ban), sur l'avis d'AbuseIPDB si vous le voulez | Disponible |
 | Sous attaque | Le temps d'une attaque, les clients avec une clé passent et les autres sont [ralentis ou refusés](plugins/security.md#under-attack). Arrêt automatique | Disponible |
 | Comptes d'un SaaS | Vos clients utilisent [un service avec un compte](plugins/access.md#upstream-auth) qui reste dans la gateway : token d'API, mot de passe ou OAuth | Disponible |
@@ -62,7 +64,6 @@ Disponible ne veut pas dire prêt pour la production : Soaig ne le sera pas avan
 | Hôtes réservés | Un administrateur [choisit les hôtes d'un workspace](admin-api.md#reserver-des-hotes-a-un-workspace), fermés aux autres | Disponible |
 | Authentification unique | Le portail s'ouvre avec [les comptes de votre entreprise](admin-api.md#authentification-unique), en OpenID Connect, avec des rôles par groupe | Disponible |
 | Double authentification | [Un code après le mot de passe](admin-api.md#double-authentification) dans le portail, donné par une application ou par e-mail. Désactivée par défaut | Disponible |
-| Validation des requêtes | Un autre [plugin](plugins.md) | v1.0 |
 
 ## Observabilité
 
@@ -91,6 +92,7 @@ Disponible ne veut pas dire prêt pour la production : Soaig ne le sera pas avan
 | MCP Apps | La réponse d'un outil s'ouvre [en tableau ou en fiche](ai-gateway.md#un-tableau-a-la-place-du-json) dans la conversation | Disponible |
 | Vos propres MCP Apps | Les interfaces que vous avez écrites s'ouvrent dans la conversation, avec les mêmes contrôles | Prévu |
 | LLM Gateway | Des [fournisseurs de modèles](ai-gateway.md#llm-gateway) appelés avec une clé qui reste dans la gateway | Disponible |
+| Données sensibles | [`secret-mask`](plugins/ai.md#secret-mask) masque emails, clés et numéros de carte avant qu'un modèle ne les reçoive | Disponible |
 | Budgets de tokens | Un montant de tokens de LLM pour chaque consumer, par jour ou par mois, avec [sa consommation](ai-gateway.md#suivre-le-budget-de-chaque-consumer) | Disponible |
 | Garde des agents | Les agents qui tournent en boucle, ou dont la session est trop longue, sont arrêtés | Disponible |
 | Cache LLM | La réponse à [une requête identique](plugins/ai.md#llm-cache) redonnée, sans appeler le fournisseur | Disponible |

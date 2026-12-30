@@ -19,13 +19,13 @@ au même moment, que vous le rattachiez au service, à la route ou au consumer.
 | 2 | `cors` | Répond aux navigateurs, qui demandent sans clé |
 | 3 | `ban`, `connection-limiting`, `ip-restriction`, puis `geoip` | Refusent une adresse ou un pays avant tout autre travail |
 | 4 | `redirect` | Envoie le client ailleurs avant de regarder sa clé |
-| 5 | `jwt`, `oidc`, puis `key-auth` | Trouvent qui appelle : le consumer est connu à partir d'ici |
+| 5 | `jwt`, `oidc`, `key-auth`, puis `webhook-signature` | Trouvent qui appelle : le consumer est connu à partir d'ici |
 | 6 | `acl`, puis `under-attack` | Vérifient les droits du consumer, puis limitent les clients inconnus |
 | 7 | `request-size-limiting`, puis `rate-limiting` | Refusent ce qui est trop gros, puis ce qui vient trop souvent |
 | 8 | `waf` | Inspecte ce qui reste, car c'est lui qui coûte le plus |
-| 9 | `tool-acl`, puis `mcp` | Vérifient le droit à l'outil, puis transforment son appel en requête |
+| 9 | `tool-acl`, `mcp`, puis `request-validator` | Vérifient le droit à l'outil, transforment son appel en requête, puis comparent la requête au document OpenAPI |
 | 10 | `request-transformer` | Modifie la requête |
-| 11 | `llm-proxy`, `agent-guard`, `llm-cache`, `semantic-cache`, puis `token-budget` | Préparent l'appel à un modèle, et vérifient son budget |
+| 11 | `secret-mask`, `llm-proxy`, `agent-guard`, `llm-cache`, `semantic-cache`, puis `token-budget` | Masquent ce qu'un modèle ne doit pas lire, préparent l'appel à un modèle, et vérifient son budget |
 | 12 | `response-transformer` | Modifie les en-têtes de la réponse, au retour |
 | 13 | `response-cache` | Redonne une réponse déjà connue, une fois tous les contrôles passés |
 | 14 | `data-mapper` | Change le JSON, de la requête et de la réponse |

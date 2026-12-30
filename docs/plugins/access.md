@@ -7,7 +7,7 @@ description: "Recognize the clients of your APIs with Soaig: API keys, tokens, s
 
 They answer two questions: who calls, and may they come in? `jwt`, `oidc` and `key-auth` recognize the
 [consumer](../docs.md#vocabulary), the client of your API. `acl` checks its groups. `upstream-auth` does the
-opposite: it opens a service with an account that your clients never see.
+opposite: it opens a service with an account that your clients never see. `webhook-signature` checks who sends a webhook.
 
 ## jwt
 
@@ -30,6 +30,7 @@ plugins:
 <!-- settings: jwt -->
 
 - Give `jwks_uri` or `public_key`, not both.
+- Set `audiences`, unless you set `resource`. Without them, a token that the issuer made for another application opens this API.
 - `scopes` needs `resource`. Together, they let [AI applications sign people in](../connect-ai-apps.md).
 - The token comes in `Authorization: Bearer <token>`. It must have an expiration date.
 
@@ -146,7 +147,46 @@ plugins:
 - The gateway reads the first header of the list that is present. If its key is wrong, it does not try the next one.
 - With `Authorization`, both `Bearer <key>` and the key alone are accepted.
 - The plugin applies to a service, a route or the whole workspace, so each API can have its own header.
-- If you use [`fluent-bit`](observability.md#fluent-bit), add your header to its `hide` setting.
+- [`fluent-bit`](observability.md#fluent-bit) hides the key, whatever the name of the header.
+
+## webhook-signature
+
+<!-- plugin: webhook-signature -->
+
+Anyone can call the address of a webhook. Only the provider can sign its body, with the secret that it shares with you. The plugin is
+in the image of the gateway from version 0.11.0. With 0.10.0, [install it from the marketplace](../marketplace.md).
+
+```yaml
+plugins:
+  - name: from-github
+    plugin: webhook-signature
+    route: github
+    config:
+      provider: github
+      secret: github-webhook
+```
+
+<!-- settings: webhook-signature -->
+
+Use one route for each provider. On each gateway, write the secret in the file `<workspace>/github-webhook` of the folder
+`SOAIG_SECRETS_DIR`. Replace the file to change it: the gateway reads it again within 10 seconds.
+
+| `provider` | Header that is checked | Where to find the secret |
+| --- | --- | --- |
+| `github` | `X-Hub-Signature-256` | The field **Secret** of the webhook, that you choose |
+| `stripe` | `Stripe-Signature` | The signing secret of the endpoint, with its `whsec_` |
+| `slack` | `X-Slack-Signature` | The **Signing Secret** of the application |
+
+| Answer | Reason |
+| --- | --- |
+| 401 `unauthorized` | No signature, a wrong one, or one that is too old |
+| 413 `request_too_large` | The body is over the limit of the service |
+| 503 `webhook_secret_unavailable` | The gateway does not have the secret |
+
+- **The clock of the gateway must be right** for Stripe and Slack: they sign the time, and a webhook is refused after `max_age` seconds.
+- **GitHub does not sign the time**: a person who records a webhook can send it again.
+- **None of them signs the path or the other headers**, such as `X-GitHub-Event`. Give each webhook its own secret.
+- A webhook has no consumer: [`rate-limiting`](traffic.md#rate-limiting) counts it by address.
 
 ## acl
 

@@ -1,5 +1,5 @@
 {
-  "version": "0.10.0",
+  "version": "0.11.0",
   "plugins": {
     "correlation-id": {
       "category": "observability",
@@ -987,6 +987,62 @@
         }
       ]
     },
+    "webhook-signature": {
+      "category": "authentication",
+      "priority": 990,
+      "scopes": [
+        "service",
+        "route"
+      ],
+      "protocols": [
+        "http"
+      ],
+      "summary": {
+        "en": "Checks that a webhook comes from GitHub, Stripe or Slack, before the service receives it.",
+        "fr": "Vérifie qu'un webhook vient de GitHub, de Stripe ou de Slack, avant que le service ne le reçoive."
+      },
+      "logo": {
+        "tint": "M15.5 14.5a5.5 5.5 0 1 0 0-11 5.5 5.5 0 0 0 0 11z",
+        "line": "M13 9l1.8 1.8L18.2 7.4M12.5 13.7L11.5 21l4-2 4 2-1-7.3M2 6h5M2 9h4M2 12h5"
+      },
+      "settings": [
+        {
+          "name": "provider",
+          "required": true,
+          "type": "string",
+          "values": [
+            "github",
+            "stripe",
+            "slack"
+          ],
+          "description": {
+            "en": "Who sends the webhooks: `github`, `stripe` or `slack`.",
+            "fr": "Qui envoie les webhooks : `github`, `stripe` ou `slack`."
+          }
+        },
+        {
+          "name": "secret",
+          "required": true,
+          "type": "string",
+          "description": {
+            "en": "Name of the file that holds the signing secret given by the provider, in the folder of the workspace in `SOAIG_SECRETS_DIR`.",
+            "fr": "Nom du fichier qui contient le secret de signature donné par le fournisseur, dans le dossier du workspace sous `SOAIG_SECRETS_DIR`."
+          }
+        },
+        {
+          "name": "max_age",
+          "required": false,
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 86400,
+          "default": 300,
+          "description": {
+            "en": "Seconds during which a signature of `stripe` or `slack` is accepted. After that, nobody can send the same webhook again. `github` does not sign the time.",
+            "fr": "Durée en secondes pendant laquelle une signature de `stripe` ou de `slack` est acceptée. Ensuite, personne ne peut renvoyer le même webhook. `github` ne signe pas l'heure."
+          }
+        }
+      ]
+    },
     "acl": {
       "category": "authorization",
       "priority": 950,
@@ -1784,6 +1840,99 @@
         }
       ]
     },
+    "request-validator": {
+      "category": "security",
+      "priority": 840,
+      "scopes": [
+        "service",
+        "route"
+      ],
+      "protocols": [
+        "http"
+      ],
+      "summary": {
+        "en": "Refuses the requests that do not respect the OpenAPI document of the API.",
+        "fr": "Refuse les requêtes qui ne respectent pas le document OpenAPI de l'API."
+      },
+      "logo": {
+        "tint": "M5 3h9l5 5v13H5z",
+        "line": "M14 3v5h5M8.5 14.5l2.5 2.5 4.5-5"
+      },
+      "settings": [
+        {
+          "name": "mode",
+          "required": false,
+          "type": "string",
+          "values": [
+            "detect",
+            "block"
+          ],
+          "default": "detect",
+          "description": {
+            "en": "`detect` writes in the logs what does not respect the document, and lets it pass. `block` refuses it. Start with the first, to find what the document forgets.",
+            "fr": "`detect` écrit dans les logs ce qui ne respecte pas le document, et le laisse passer. `block` le refuse. Commencez par le premier, pour trouver ce que le document oublie."
+          }
+        },
+        {
+          "name": "document",
+          "required": true,
+          "type": "object",
+          "description": {
+            "en": "OpenAPI 3 document of the API, in JSON. Its references must stay inside it.",
+            "fr": "Document OpenAPI 3 de l'API, en JSON. Ses références doivent rester à l'intérieur."
+          }
+        },
+        {
+          "name": "base_path",
+          "required": false,
+          "type": "string",
+          "description": {
+            "en": "What clients write before the paths of the document: `/shop` when they call `/shop/orders` and the document says `/orders`. Without it, the path of the first server of the document.",
+            "fr": "Ce que les clients écrivent avant les chemins du document : `/shop` quand ils appellent `/shop/orders` et que le document dit `/orders`. Sans cette option, le chemin du premier serveur du document."
+          }
+        },
+        {
+          "name": "on_unknown_operation",
+          "required": false,
+          "type": "string",
+          "values": [
+            "refuse",
+            "pass"
+          ],
+          "default": "refuse",
+          "description": {
+            "en": "In the mode `block`, what happens to a path or a method that the document does not have.",
+            "fr": "Dans le mode `block`, ce que devient un chemin ou une méthode que le document n'a pas."
+          }
+        },
+        {
+          "name": "on_unknown_query",
+          "required": false,
+          "type": "string",
+          "values": [
+            "refuse",
+            "pass"
+          ],
+          "default": "pass",
+          "description": {
+            "en": "In the mode `block`, what happens to a query parameter that the document does not have.",
+            "fr": "Dans le mode `block`, ce que devient un paramètre de la requête que le document n'a pas."
+          }
+        },
+        {
+          "name": "max_body_size",
+          "required": false,
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 10485760,
+          "default": 1048576,
+          "description": {
+            "en": "Largest JSON body to check, in bytes. The mode `block` refuses a larger one.",
+            "fr": "Plus grand corps JSON à vérifier, en octets. Le mode `block` refuse un corps plus grand."
+          }
+        }
+      ]
+    },
     "request-transformer": {
       "category": "transformation",
       "priority": 800,
@@ -1867,6 +2016,47 @@
           "description": {
             "en": "Parameters to add or replace.",
             "fr": "Paramètres à ajouter ou à remplacer."
+          }
+        }
+      ]
+    },
+    "secret-mask": {
+      "category": "AI",
+      "priority": 790,
+      "scopes": [
+        "service",
+        "route",
+        "consumer"
+      ],
+      "protocols": [
+        "http"
+      ],
+      "summary": {
+        "en": "Masks the emails, keys and card numbers of a request before a model receives them.",
+        "fr": "Masque les emails, les clés et les numéros de carte d'une requête avant qu'un modèle ne les reçoive."
+      },
+      "logo": {
+        "tint": "M3 5h18v11h-8l-4 4v-4H3z",
+        "line": "M7.5 10.5h.01M10.5 10.5h.01M13.5 10.5h.01M16.5 10.5h.01"
+      },
+      "settings": [
+        {
+          "name": "types",
+          "required": false,
+          "type": "array",
+          "values": [
+            "email",
+            "key",
+            "card"
+          ],
+          "default": [
+            "email",
+            "key",
+            "card"
+          ],
+          "description": {
+            "en": "What to mask: `email` for email addresses, `key` for API keys, tokens, private keys and passwords in URLs, `card` for the numbers of payment cards.",
+            "fr": "Ce qu'il faut masquer : `email` pour les adresses email, `key` pour les clés d'API, les tokens, les clés privées et les mots de passe dans les URL, `card` pour les numéros de carte de paiement."
           }
         }
       ]
@@ -3031,8 +3221,8 @@
           "required": false,
           "type": "array",
           "description": {
-            "en": "Headers and query parameters whose value is hidden, in addition to the usual ones: Authorization, Proxy-Authorization, Cookie, Set-Cookie, X-API-Key, `access_token`, `api_key`, apikey and token.",
-            "fr": "En-têtes et paramètres d'URL dont la valeur est masquée, en plus des habituels : Authorization, Proxy-Authorization, Cookie, Set-Cookie, X-API-Key, `access_token`, `api_key`, apikey et token."
+            "en": "Headers and query parameters whose value is hidden, in addition to the usual ones, such as Authorization, Cookie, X-API-Key or `access_token`, and to the ones where `key-auth` and `upstream-auth` find or put a secret.",
+            "fr": "En-têtes et paramètres d'URL dont la valeur est masquée, en plus des habituels, comme Authorization, Cookie, X-API-Key ou `access_token`, et de ceux où `key-auth` et `upstream-auth` trouvent ou placent un secret."
           }
         },
         {

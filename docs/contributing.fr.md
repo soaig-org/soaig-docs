@@ -35,8 +35,8 @@ les choix du projet.
 - **Rejoignez la discussion** : questions, idées et avancement sont sur [Discord](https://discord.gg/WNWESv4jex).
 - **Racontez votre cas d'usage** : quelles API, quels agents, quelles contraintes. Ouvrez une
   [issue](https://github.com/soaig-org/soaig-core/issues).
-- **Écrivez du code** : les tests font partie de chaque changement, et la couverture doit rester au-dessus
-  de 95 %.
+- **Écrivez du code** : les tests font partie de chaque changement, et la [couverture](quality.md#une-couverture-de-test-elevee) a un
+  minimum.
 - **Améliorez ce site** : le crayon en haut de chaque page l'ouvre sur GitHub.
 - **Traduisez** : chaque page est un fichier Markdown par langue. Le
   [README de soaig-docs](https://github.com/soaig-org/soaig-docs#translations) explique comment en ajouter une.

@@ -43,8 +43,8 @@ plugins:
 <!-- plugin: tool-acl -->
 
 Il a besoin de `mcp` sur la même route ou le même service, et d'un plugin qui dit qui est le client, comme
-[`key-auth`](access.md#key-auth). Il n'est pas dans l'image de la gateway :
-[installez-le depuis la marketplace](../marketplace.md), avec la version 0.10.0 ou une plus récente.
+[`key-auth`](access.md#key-auth). Il est dans l'image de la gateway à partir de la version 0.11.0.
+Avec la 0.10.0, [installez-le depuis la marketplace](../marketplace.md).
 
 ```yaml
 plugins:
@@ -69,6 +69,39 @@ Ici, les consumers du groupe `support` lisent et créent des commandes, `back-of
   contourner les règles avec la même clé. Pour les clients qui appellent l'API directement, ajoutez une autre route au service, avec
   [`acl`](access.md#acl) au besoin.
 - Les logs donnent le nom de l'outil refusé, dans `refused_tool`.
+
+## secret-mask
+
+<!-- plugin: secret-mask -->
+
+Vos clients écrivent comme avant, et le fournisseur lit `[EMAIL_1]` là où ils ont écrit une adresse. Le plugin est dans l'image
+de la gateway à partir de la version 0.11.0. Avec la 0.10.0, [installez-le depuis la marketplace](../marketplace.md).
+
+```yaml
+plugins:
+  - name: llm-mask
+    plugin: secret-mask
+    route: llm
+```
+
+<!-- settings: secret-mask -->
+
+| Envoyé par le client | Reçu par le modèle |
+| --- | --- |
+| `Refund bob@example.com on 4111 1111 1111 1111` | `Refund [EMAIL_1] on [CARD_1]` |
+
+- Il lit tout le corps : messages, instructions, outils et leurs résultats. Une valeur garde le même nom dans toute la requête, donc
+  le modèle distingue deux personnes.
+- Il passe avant `llm-proxy` : les fournisseurs de secours et les caches ne voient eux aussi que les noms.
+- **La réponse garde les noms.** Un agent qui a besoin de la vraie adresse pour appeler un outil ne l'a pas.
+- **Il ne reconnaît pas tout.** Un mot de passe seul, le nom d'une personne, un numéro de téléphone, la clé secrète d'AWS ou le texte
+  d'une image passent.
+- Les logs comptent les valeurs masquées par type, dans `masked`, et ne les montrent jamais.
+
+| Réponse | Raison |
+| --- | --- |
+| 400 `bad_request` | Le plugin ne peut pas lire la requête : son corps n'est pas du JSON ou est compressé, ou elle ouvre un WebSocket |
+| 413 `request_too_large` | Le corps est trop gros |
 
 ## llm-proxy
 
