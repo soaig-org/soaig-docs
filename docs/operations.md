@@ -74,6 +74,50 @@ Give at least one cipher for each version that you accept. For TLS 1.2, take the
 `RSA`. The gateway does not start with a cipher that is unknown, or that has no forward secrecy, and its logs name it. These
 settings are read when it starts, and apply to all its hosts.
 
+### Mutual TLS
+
+With mutual TLS, the client shows a certificate too. Soaig can ask your clients for one, and show one to an API that asks for it.
+Update every gateway to 0.11.0 first: an older one keeps its last configuration as soon as you use it.
+
+**Ask the clients of a workspace.** The workspace needs a [list of hosts](admin-api.md#reserve-hosts-for-a-workspace). Give the
+certificates of the authorities that sign those of your clients, up to the root. In the portal, this is in the tab **Certificates** of the
+workspace. With the Admin API:
+
+```bash
+jq -n --rawfile client_authorities clients-ca.crt '$ARGS.named' \
+  | curl -X PUT http://localhost:8001/v1/workspaces/shop \
+      -H "Authorization: Bearer $SOAIG_ADMIN_TOKEN" -d @-
+```
+
+The gateways now refuse a client without a good certificate with a `403`, and a call in HTTP too. `null` stops it. Your plugins still
+run after this check, to know the consumer for instance.
+
+A client that already called the workspace in HTTPS may get a `421` as long as it resumes its former TLS session. Restart the gateways
+after you turn the check on, or change its authorities.
+
+**Show a certificate to a service.** Add it to the workspace like [any other](admin-api.md#your-certificate), with `"purpose": "client"`, then
+name it in the service:
+
+```yaml
+services:
+  - name: bank
+    protocol: https
+    host: api.bank.example
+    client_certificate: partner
+```
+
+You can also keep it on the gateway, without the control plane: put the certificate and its key, in PEM, in the file
+`<workspace>/partner` of [`SOAIG_SECRETS_DIR`](settings.md). This file wins. Without the certificate, the call fails with a `503`.
+
+If the API has a certificate of a private authority, add this authority to the service, in `authorities`. It then replaces the public ones.
+
+!!! note "What it does not do"
+    - Nothing works behind a load balancer that ends TLS: the gateway does not see the certificate of the client.
+    - There is no list of revoked certificates (CRL). Give short lives to the ones of your clients.
+    - A client certificate does not become a consumer.
+    - `authorities` does not work with `grpcs`. `client_certificate` does.
+    - The [health checks](#health-checks) in HTTPS show no certificate, and only accept public authorities. Check in HTTP instead.
+
 ## Quotas shared between gateways
 
 By default, each gateway counts on its own. To count together:
@@ -232,9 +276,24 @@ and announces nothing. A development version or a pre-release does not look for 
 4. Use the new plugins and settings once every gateway runs the new version. An older gateway refuses a configuration
    that contains them, and keeps the previous one.
 
+!!! warning "From 0.10.0 to 0.11.0"
+    - Wait until every gateway runs 0.11.0 before you use [mutual TLS](#mutual-tls) or one of the new plugins: `request-validator`,
+      `webhook-signature`, `tool-acl` and `secret-mask`. An older gateway refuses a configuration that contains them, and keeps the previous
+      one: a workspace that asks for certificates stays open to every client there.
+    - Never put a control plane 0.10.0 back, nor run one next to a 0.11.0, while a workspace asks for certificates: it does not know this
+      setting, and the workspace would accept every client.
+    - [`cors`](plugins/traffic.md#cors) alone decides on the origins: it replaces `Access-Control-Allow-Origin` and
+      `Access-Control-Allow-Credentials` of your service. If you relied on them, write your origins and `credentials` in the plugin.
+    - `rate-limiting` and `token-budget` count an IPv6 client without a consumer with its whole /64 network, no longer by its address.
+    - If you build your own image from the one of the gateway, it no longer holds `luajit`, nor the NGINX modules `image_filter`, `xslt_filter`
+      and `geoip` with their libraries. The plugin `geoip` does not change.
+    - If you installed `llm-proxy`, `fluent-bit` or `agent-guard` from the [marketplace](marketplace.md), they replace the fixed ones of the image.
+      Uninstall them once every gateway runs 0.11.0, or update them when the marketplace has a newer version.
+    - To go back to 0.10.0, restore the database that you saved before the update.
+
 !!! warning "From 0.9.0 to 0.10.0"
-    - If you use the [Kubernetes Ingress](kubernetes-ingress.md), stay on 0.9.0: with 0.10.0, its controller may fail to reach the control plane.
-      This is a [known defect](https://github.com/soaig-org/soaig-core/issues/243).
+    - If you use the [Kubernetes Ingress](kubernetes-ingress.md), go straight to 0.11.0: with 0.10.0, its controller may [fail to reach the
+      control plane](https://github.com/soaig-org/soaig-core/issues/243).
     - Wait until every gateway runs 0.10.0 before you use [`redirect`](plugins/traffic.md#redirect): an older gateway refuses a configuration
       that contains it, and keeps the previous one.
     - Wait too before you use `schemes` on a route, or `headers.add` in `request-transformer`: an older gateway ignores them. A route made for

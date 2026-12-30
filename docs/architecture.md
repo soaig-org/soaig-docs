@@ -51,11 +51,11 @@ Being light is the first rule of Soaig, and it decides what enters the code:
 - **Your own list.** `SOAIG_PLUGINS=key-auth,rate-limiting` limits a gateway to these plugins. It refuses a configuration that
   uses another one. An administrator can also [choose the plugins of each workspace](admin-api.md#choose-the-plugins-of-a-workspace).
 
-| Measured on version 0.10.0 | |
+| Measured on version 0.11.0 | |
 | --- | --- |
-| Image of the gateway, to download | 44 MB, about half of version 0.4.0 |
+| Image of the gateway, to download | 25 MB, instead of 44 MB in version 0.10.0 |
 | Image of the control plane with the portal, to download | 11 MB |
-| Memory of a gateway at rest | About 27 MB |
+| Memory of a gateway at rest | About 28 MB |
 
 The images are the ones for amd64, compressed. The memory is the one of the container with one worker and one route, without
 traffic: it grows with the workers, the configuration and the load.

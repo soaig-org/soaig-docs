@@ -27,7 +27,7 @@ plugins:
 
 <!-- settings: cors -->
 
-The gateway does not refuse the other origins: it leaves the CORS headers out, and the browser blocks the page. To refuse a
+The plugin alone decides which origins are allowed: it replaces the CORS headers that your API may send. The gateway does not refuse the other origins: it leaves the CORS headers out, and the browser blocks the page. To refuse a
 client, use [`key-auth`](access.md#key-auth) or [`jwt`](access.md#jwt).
 
 ## request-size-limiting
@@ -76,6 +76,7 @@ plugins:
 
 - `header_name` is required when `by` is `header`.
 - A quota set on a service is common to all of its routes.
+- A client without consumer is counted by its address, and an IPv6 address with its whole /64.
 - `shared` needs a Redis, see [Operating Soaig](../operations.md#quotas-shared-between-gateways).
 - The answers carry `RateLimit-Limit`, `RateLimit-Remaining` and `RateLimit-Reset`, for the limit with the fewest requests left.
 
