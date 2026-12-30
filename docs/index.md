@@ -17,7 +17,7 @@ A WAF, an API manager, an LLM gateway: with Soaig, all of it is there, **for fre
 [Try Soaig](getting-started.md){ .md-button .md-button--primary }
 [Open the live demo](https://demo.soaig.org/){ .md-button }
 
-[Open source](https://github.com/soaig-org/soaig-core). Version 0.11 to try, not ready for production before 1.0.
+[Open source](https://github.com/soaig-org/soaig-core). Version 0.12 to try, not ready for production before 1.0.
 { .soaig-hero__status }
 
 </div>

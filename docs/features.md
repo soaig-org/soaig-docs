@@ -6,7 +6,7 @@ description: "What Soaig does today and what comes next: API management, securit
 # Features
 
 **Available** means that the feature works in
-[version 0.11.0](https://github.com/soaig-org/soaig-core/releases/tag/v0.11.0). For the others, the last
+[version 0.12.0](https://github.com/soaig-org/soaig-core/releases/tag/v0.12.0). For the others, the last
 column gives the planned step, see the [roadmap](roadmap.md).
 Available does not mean ready for production: Soaig will not be before version 1.0.
 
@@ -50,7 +50,6 @@ Available does not mean ready for production: Soaig will not be before version 1
 | Requests in progress | A [limit by address](plugins/traffic.md#connection-limiting), against the clients that keep many requests open | Available |
 | Costs | A [price for each call](plugins/traffic.md#pricing) and for the [tokens of each model](plugins/traffic.md#token-prices), and what each month costs by consumer, service and route, with an export as CSV. A [budget for each API](plugins/traffic.md#cost-budget) or for [each user](plugins/traffic.md#consumer-budget), that warns or refuses the calls once it is spent | Available |
 | Response cache | Answers of a service [given again from memory](plugins/traffic.md#response-cache), without mixing the clients | Available |
-| Compression | Answers [made smaller](plugins/traffic.md#compression) with gzip, Brotli or Zstandard, as each client accepts | Available |
 | CORS | Calls from browsers on another origin | Available |
 | Request size | A [largest body](operations.md#largest-request-body) for each API | Available |
 | Transformations | Headers and URL parameters added, replaced or removed, and [JSON changed by filters of jq](plugins/transformation.md#data-mapper) | Available |

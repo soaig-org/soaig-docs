@@ -32,7 +32,6 @@ moment whether you bind it to the service, to the route or to the consumer.
 | 15 | `upstream-auth` | Adds the account of the service, just before the call |
 | 16 | `mock` | Answers in place of your API |
 | 17 | `fluent-bit`, `http-log`, `siem`, `prometheus`, then `pricing` | Record the request once it is over |
-| 18 | `compression` | Compresses the answer that all the others have read or changed |
 
 A plugin that refuses a request stops the line: the next ones do not check it, but those that record still see it. This is also why a
 setting for a consumer can only change what comes after the authentication: before it, the gateway does not know who calls.
@@ -40,7 +39,7 @@ setting for a consumer can only change what comes after the authentication: befo
 ## Change the order
 
 This order suits most APIs. From version 0.5.0, you can give a plugin another place, with a `priority` from 1 to 10000: the
-highest runs first. `GET /v1/plugins` gives the usual number of each one, such as 1000 for `key-auth` and 900 for
+highest runs first. `GET /v1/plugins` gives the usual number of each one, such as 998 for `key-auth` and 900 for
 `rate-limiting`. In the portal, drag the plugin in the tab **Plugins** of a route, a service or a workspace. The empty field **Priority** of its form shows this number.
 
 This quota comes before the authentication. It also slows down those who try keys at random:

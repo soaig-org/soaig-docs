@@ -26,7 +26,8 @@ Il lit l'adresse, les en-têtes, et les corps en JSON, en XML et en formulaire.
 
 ## L'essayer
 
-Cette gateway protège httpbin.org. Elle ne demande que Docker :
+Cette gateway protège httpbin.org. Elle ne demande que Docker. Le premier `docker run` installe le plugin depuis la
+[marketplace](marketplace.md) dans un volume, le second démarre la gateway :
 
 ```bash
 cat > soaig.yaml <<'EOF'
@@ -38,7 +39,10 @@ routes:
 plugins:
   - { name: firewall, plugin: waf, route: httpbin, config: { mode: block } }
 EOF
-docker run --rm -p 8000:8000 -e SOAIG_CONFIG=/soaig.yaml -v "$PWD/soaig.yaml:/soaig.yaml:ro" ghcr.io/soaig-org/soaig-gateway:0.11.0
+docker run --rm --user root -v soaig-plugins:/etc/soaig/plugins --entrypoint soaigctl \
+  ghcr.io/soaig-org/soaig-gateway:0.12.0 plugin install waf
+docker run --rm -p 8000:8000 -e SOAIG_CONFIG=/soaig.yaml -e SOAIG_PLUGINS=bundled,waf \
+  -v "$PWD/soaig.yaml:/soaig.yaml:ro" -v soaig-plugins:/etc/soaig/plugins:ro ghcr.io/soaig-org/soaig-gateway:0.12.0
 ```
 
 Puis, dans un autre terminal, une requête habituelle et une attaque. La seconde reçoit un `403` :

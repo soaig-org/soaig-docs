@@ -8,6 +8,48 @@ description: "Chaque version de Soaig, la gateway API et IA open source, avec sa
 Ce qu'apporte chaque version de Soaig, la plus récente en premier. Avant de mettre à jour, lisez
 [ce qu'il faut vérifier](operations.md#mettre-a-jour). Pour connaître la suite, voyez la [feuille de route](roadmap.md).
 
+## 0.12.0
+
+*30 décembre 2026.* Soaig s'allège et sert plus : 14 plugins dans l'image, les autres depuis la marketplace.
+
+**Plus léger**
+
+- L'image de la gateway garde [14 plugins essentiels](marketplace.md). Les 23 autres, comme `waf`, `oidc` et `llm-proxy`, s'installent depuis
+  la marketplace, seulement quand vous en avez besoin.
+
+**Plus rapide**
+
+- Sans plugin, la gateway sert [16 % de requêtes en plus](performance.md#debit-et-latence) sur un CPU, et 6 % en plus sur quatre.
+- Le HTTPS avec une nouvelle connexion pour chaque requête est maintenant plus rapide que dans la 0.10.0 et la 0.11.0.
+
+**Nouveau**
+
+- **[Des certificats pour vos clients](operations.md#tls-mutuel-mtls)** : Soaig les signe pour un workspace, et les révoque. Vous n'avez plus
+  besoin de votre propre autorité. Si vous en avez une, donnez sa liste de révocation.
+- **[Deux workspaces comparés](portal.md#comparer-deux-workspaces)** : le portail montre ce qui diffère entre la préproduction et la production.
+- **[La production à part](portal.md#distinguer-la-production-du-reste)** : un workspace dit s'il sert la production.
+- **[Des notes](portal.md#laisser-une-note)** sur les services, les routes et les consumers.
+- **[Les plugins manquants](marketplace.md#installer-les-plugins-manquants)** : un bouton ou une commande installe ceux que vos configurations
+  utilisent. Une autre [remplit un dossier](marketplace.md#sans-acces-a-internet) pour un réseau sans Internet.
+- **Marketplace** : un filtre par catégorie, un bouton pour mettre à jour un plugin, et sa description.
+
+**Corrigé**
+
+- Avec des milliers de clients, `waf` ne répond plus 503 tant que son moteur suit. Au-delà de ce qu'il peut inspecter, il le fait toujours.
+- Sur Kubernetes, une `Gateway` dit quand son certificat est refusé.
+- Un client qui reprend une ancienne session TLS ne reçoit plus `421` sans fin quand son workspace se met à demander des certificats.
+
+**À savoir**
+
+- La gateway prend plus de mémoire : à son pic, 9 à 14 Mo de plus sur un CPU, et 10 à 43 Mo de plus sur quatre.
+
+**À changer**
+
+- Installez les plugins que vous utilisez **avant** la mise à jour, et changez le nom des images : elles sont maintenant sur
+  `ghcr.io/soaig-org`. Docker Hub ne reçoit plus de nouvelle version. Les [étapes](operations.md#mettre-a-jour) sont prêtes à copier.
+
+[Toutes les notes de la 0.12.0](https://github.com/soaig-org/soaig-core/releases/tag/v0.12.0)
+
 ## 0.11.0
 
 *30 décembre 2026.* Soaig vérifie qui appelle, et ce qu'on lui envoie : certificats, webhooks, requêtes et outils d'IA.

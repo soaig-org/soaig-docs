@@ -318,7 +318,12 @@ and announces nothing. A development version or a pre-release does not look for 
       configuration and answers 503.
     - A gateway [without control plane](deployment.md#without-control-plane) needs these plugins in `/etc/soaig/plugins`, and their names in
       `SOAIG_PLUGINS`.
-    - To go back to 0.11.0, restore the database that you saved before the update.
+    - The images are now on `ghcr.io/soaig-org`. If you follow `latest` on Docker Hub, you stay in 0.11.0 until you change their name.
+    - Update every gateway before you revoke a [client certificate](#mutual-tls): an older one keeps its configuration and still accepts it.
+    - `cors`, `acl` and `key-auth` have a new usual priority: 2010, 955 and 998. If you gave another plugin a `priority` between their old
+      number and the new one, check the [order](plugins/order.md#change-the-order).
+    - To go back to 0.11.0, restore the database that you saved before the update. Do not do it once Soaig refuses revoked certificates: 0.11.0
+      would accept them again.
 
 !!! warning "From 0.10.0 to 0.11.0"
     - Wait until every gateway runs 0.11.0 before you use [mutual TLS](#mutual-tls) or one of the new plugins: `request-validator`,

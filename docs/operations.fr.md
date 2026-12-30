@@ -329,7 +329,14 @@ de version plus récente.
       configuration et répond 503.
     - Une gateway [sans control plane](deployment.md#sans-control-plane) a besoin de ces plugins dans `/etc/soaig/plugins`, et de leurs noms
       dans `SOAIG_PLUGINS`.
-    - Pour revenir à la 0.11.0, restaurez la base que vous avez sauvegardée avant la mise à jour.
+    - Les images sont maintenant sur `ghcr.io/soaig-org`. Si vous suivez `latest` sur Docker Hub, vous restez en 0.11.0 tant que vous ne changez
+      pas leur nom.
+    - Mettez à jour toutes les gateways avant de révoquer un [certificat client](#tls-mutuel-mtls) : une plus ancienne garde sa configuration et
+      l'accepte toujours.
+    - `cors`, `acl` et `key-auth` ont une nouvelle priorité habituelle : 2010, 955 et 998. Si vous avez donné à un autre plugin une `priority`
+      entre leur ancien nombre et le nouveau, vérifiez l'[ordre](plugins/order.md#changer-lordre).
+    - Pour revenir à la 0.11.0, restaurez la base que vous avez sauvegardée avant la mise à jour. Ne le faites plus dès que Soaig refuse des
+      certificats révoqués : la 0.11.0 les accepterait de nouveau.
 
 !!! warning "De la 0.10.0 à la 0.11.0"
     - Attendez que toutes les gateways soient en 0.11.0 avant d'utiliser le [TLS mutuel](#tls-mutuel-mtls) ou un des nouveaux plugins :

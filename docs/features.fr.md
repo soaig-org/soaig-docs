@@ -6,7 +6,7 @@ description: "Ce que Soaig fait aujourd'hui et ce qui vient ensuite : gestion d'
 # Fonctionnalités
 
 **Disponible** veut dire que la fonction marche dans la
-[version 0.11.0](https://github.com/soaig-org/soaig-core/releases/tag/v0.11.0). Pour les autres,
+[version 0.12.0](https://github.com/soaig-org/soaig-core/releases/tag/v0.12.0). Pour les autres,
 la dernière colonne donne l'étape prévue, voir la [feuille de route](roadmap.md).
 Disponible ne veut pas dire prêt pour la production : Soaig ne le sera pas avant la version 1.0.
 
@@ -50,7 +50,6 @@ Disponible ne veut pas dire prêt pour la production : Soaig ne le sera pas avan
 | Requêtes en cours | Une [limite par adresse](plugins/traffic.md#connection-limiting), contre les clients qui gardent beaucoup de requêtes ouvertes | Disponible |
 | Coûts | Un [prix par appel](plugins/traffic.md#pricing) et pour les [tokens de chaque modèle](plugins/traffic.md#token-prices), et ce que coûte chaque mois par consumer, service et route, avec un export en CSV. Un [budget par API](plugins/traffic.md#cost-budget) ou par [utilisateur](plugins/traffic.md#consumer-budget), qui prévient ou refuse les appels une fois dépensé | Disponible |
 | Cache des réponses | Réponses d'un service [redonnées depuis la mémoire](plugins/traffic.md#response-cache), sans mélanger les clients | Disponible |
-| Compression | Réponses [plus petites](plugins/traffic.md#compression) avec gzip, Brotli ou Zstandard, selon ce que chaque client accepte | Disponible |
 | CORS | Appels depuis un navigateur sur une autre origine | Disponible |
 | Taille des requêtes | Un [corps maximal](operations.md#taille-maximale-des-requetes) pour chaque API | Disponible |
 | Transformations | En-têtes et paramètres d'URL ajoutés, remplacés ou retirés, et [JSON changé par des filtres jq](plugins/transformation.md#data-mapper) | Disponible |
