@@ -94,6 +94,19 @@ jq -n --rawfile client_authorities clients-ca.crt '$ARGS.named' \
 Les gateways refusent maintenant un client sans bon certificat avec un `403`, et un appel en HTTP aussi. `null` arrête ce contrôle. Vos
 plugins s'exécutent toujours ensuite, pour connaître le consumer par exemple.
 
+**Refuser un client révoqué.** À partir de la version 0.12.0, donnez aussi la liste de révocation (CRL, version 2, en PEM) de votre autorité,
+dans le même onglet ou avec l'API d'administration. Les listes de plusieurs autorités vont dans le même fichier, jusqu'à 256 Kio :
+
+```bash
+jq -n --rawfile client_revocations clients-ca.crl '$ARGS.named' \
+  | curl -X PUT http://localhost:8001/v1/workspaces/shop \
+      -H "Authorization: Bearer $SOAIG_ADMIN_TOKEN" -d @-
+```
+
+Les gateways refusent aussitôt ces clients avec un `403`, même sur une connexion déjà ouverte. Mettez d'abord toutes les gateways à jour
+en 0.12.0. Envoyez la nouvelle liste chaque fois que votre autorité révoque un certificat : Soaig ne la télécharge pas, et garde la
+dernière jusqu'à ce que vous la remplaciez.
+
 **Présenter un certificat à un service.** Ajoutez-le au workspace comme [les autres](admin-api.md#votre-certificat), avec
 `"purpose": "client"`, puis nommez-le dans le service :
 
@@ -112,7 +125,8 @@ Si l'API a un certificat d'une autorité privée, ajoutez cette autorité au ser
 
 !!! note "Ce qu'il ne fait pas"
     - Rien ne marche derrière un répartiteur qui termine le TLS : la gateway ne voit pas le certificat du client.
-    - Il n'y a pas de liste de certificats révoqués (CRL). Donnez une vie courte à ceux de vos clients.
+    - Soaig n'interroge pas l'autorité pour chaque certificat (OCSP), et rien ne vous prévient quand une liste de révocation est en retard.
+    - Les listes de révocation concernent vos clients, pas les certificats des services.
     - Un certificat client ne devient pas un consumer.
     - `authorities` ne marche pas avec `grpcs`. `client_certificate` marche.
     - Les [contrôles de santé](#controles-de-sante) en HTTPS ne présentent pas de certificat, et n'acceptent que les autorités publiques.

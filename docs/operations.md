@@ -92,6 +92,18 @@ jq -n --rawfile client_authorities clients-ca.crt '$ARGS.named' \
 The gateways now refuse a client without a good certificate with a `403`, and a call in HTTP too. `null` stops it. Your plugins still
 run after this check, to know the consumer for instance.
 
+**Refuse a revoked client.** From version 0.12.0, give the revocation list (CRL, version 2, in PEM) of your authority too, in the same tab or with
+the Admin API. The lists of several authorities go in the same file, up to 256 KiB:
+
+```bash
+jq -n --rawfile client_revocations clients-ca.crl '$ARGS.named' \
+  | curl -X PUT http://localhost:8001/v1/workspaces/shop \
+      -H "Authorization: Bearer $SOAIG_ADMIN_TOKEN" -d @-
+```
+
+The gateways refuse these clients at once with a `403`, even on a connection that is already open. Update every gateway to 0.12.0 first.
+Send the new list each time your authority revokes a certificate: Soaig does not download it, and keeps the last one until you replace it.
+
 **Show a certificate to a service.** Add it to the workspace like [any other](admin-api.md#your-certificate), with `"purpose": "client"`, then
 name it in the service:
 
@@ -110,7 +122,8 @@ If the API has a certificate of a private authority, add this authority to the s
 
 !!! note "What it does not do"
     - Nothing works behind a load balancer that ends TLS: the gateway does not see the certificate of the client.
-    - There is no list of revoked certificates (CRL). Give short lives to the ones of your clients.
+    - It does not ask the authority about each certificate (OCSP), and nothing warns you when a revocation list is late.
+    - The revocation lists are for your clients, not for the certificates of the services.
     - A client certificate does not become a consumer.
     - `authorities` does not work with `grpcs`. `client_certificate` does.
     - The [health checks](#health-checks) in HTTPS show no certificate, and only accept public authorities. Check in HTTP instead.
