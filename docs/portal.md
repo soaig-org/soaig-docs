@@ -75,7 +75,7 @@ Below, a summary of the workspaces shows first the ones that need care. Then com
 | Synchronized | The gateway runs the latest configuration |
 | Synchronizing | It has not applied the latest one yet |
 | Configuration refused | It keeps the previous one. Its page says why |
-| Offline | It has not reported for 30 seconds. It may still serve your clients |
+| Offline | It missed three [reports](settings.md), and has been silent for 30 seconds at least. It may still serve your clients |
 
 The table also gives the version of Soaig of each gateway. **To upgrade** marks the ones that are older than the control
 plane: they refuse a configuration that uses newer features. **Clusters** counts them for each cluster. To get an alert,

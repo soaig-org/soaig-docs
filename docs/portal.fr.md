@@ -76,7 +76,7 @@ En dessous, un résumé des workspaces montre d'abord ceux qui demandent une act
 | Synchronisée | La gateway utilise la dernière configuration |
 | Synchronisation | Elle n'a pas encore appliqué la dernière |
 | Configuration refusée | Elle garde la précédente. Sa page dit pourquoi |
-| Hors ligne | Elle n'a rien envoyé depuis 30 secondes. Elle sert peut-être encore vos clients |
+| Hors ligne | Elle a manqué trois [rapports](settings.md), et se tait depuis 30 secondes au moins. Elle sert peut-être encore vos clients |
 
 Le tableau donne aussi la version de Soaig de chaque gateway. **À mettre à jour** signale celles qui sont plus anciennes
 que le control plane : elles refusent une configuration qui utilise des fonctions plus récentes. **Clusters** les compte

@@ -16,6 +16,7 @@ installations. What concerns your APIs is not here, but in the [configuration](c
 | --- | --- | --- |
 | `SOAIG_CONTROL_PLANE` | none | Address of the [control plane](deployment.md#central-control-plane), such as `control-plane:8005` |
 | `SOAIG_CONFIG` | none | A file, to run [without control plane](deployment.md#without-control-plane) |
+| `SOAIG_REPORT_PERIOD` | `5s` | Time between two reports to the control plane, from `1s` to `60s`. A shorter one refreshes the [portal](portal.md) sooner, a longer one spares a slow network or the database of a large fleet. Each gateway can have its own |
 | `SOAIG_CLUSTER` | none | [Cluster](deployment.md#separate-the-projects) of this gateway. Its certificate or its service account must prove it. Not needed with a token |
 | `SOAIG_JOIN_TOKEN` | none | [Token](deployment.md#2-start-a-gateway) that gives the gateway its certificate, when it has none |
 | `SOAIG_JOIN_TOKEN_FILE` | none | File that holds this token, written by the control plane of the same machine |
