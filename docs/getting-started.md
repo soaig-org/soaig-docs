@@ -24,7 +24,8 @@ docker compose up --detach --wait
 ```
 
 The [Compose file](compose.yaml) starts the published images: a gateway, the control plane with its portal, and PostgreSQL. There is
-nothing to fill in, and everything only listens on your machine.
+nothing to fill in, and everything only listens on your machine. The containers only have the rights that they need: a read-only file
+system, no capability of Linux, and at most 2 GB of memory and 512 processes each. Raise these limits in the file for a large installation.
 
 ## 2. Create your account
 
@@ -98,7 +99,7 @@ To restore them in an empty installation, before its first start:
 
 ```bash
 docker compose create
-docker compose cp - control-plane:/etc/soaig < keys.tar
+docker run --rm -i -v soaig_keys:/etc/soaig/tls postgres:17-alpine tar -x -C /etc/soaig < keys.tar
 docker compose up --detach --wait postgres
 docker compose exec -T postgres psql -qU soaig soaig < database.sql
 docker compose up --detach --wait
