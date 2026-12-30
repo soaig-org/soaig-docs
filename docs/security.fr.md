@@ -94,6 +94,7 @@ où ils agissent.
 ## Du code à vos serveurs
 
 - **Images signées**, avec cosign, publiées avec la liste de ce qu'elles contiennent (SBOM) et la preuve de leur origine.
+  [Lisez le SBOM en une commande](ciso.md#savoir-de-quoi-le-logiciel-est-fait).
 - **Analysées chaque jour** : on cherche dans les images publiées les vulnérabilités critiques et élevées qui ont une correction.
 - **Contrôlées à chaque changement** : vulnérabilités connues du code Go, nouvelles dépendances, et secrets oubliés dans un commit.
 - **Open source** : chacun peut lire [le code](https://github.com/soaig-org/soaig-core) et les

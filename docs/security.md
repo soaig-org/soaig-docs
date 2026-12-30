@@ -90,6 +90,7 @@ and a mode [under attack](plugins/security.md#under-attack). They are plugins: y
 ## From the code to your servers
 
 - **Signed images**, with cosign, published with the list of what they contain (SBOM) and the proof of their origin.
+  [Read the SBOM with one command](ciso.md#know-what-the-software-is-made-of).
 - **Scanned every day**: the published images are searched for high and critical vulnerabilities that have a fix.
 - **Checked at each change**: known vulnerabilities of the Go code, new dependencies, and secrets left in a commit.
 - **Open source**: anyone can read [the code](https://github.com/soaig-org/soaig-core) and the
