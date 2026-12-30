@@ -126,6 +126,10 @@ Les [plugins](plugins.md) vont dans le même fichier, liés au workspace, à un 
     Une section présente dans le fichier remplace celle qui existe : ce qu'elle ne liste pas est supprimé. Une section absente n'est pas
     touchée. Regardez d'abord la simulation.
 
+`validate` ne connaît que les plugins de l'image. Pour un fichier avec des plugins de la
+[marketplace](marketplace.md), utilisez `apply --dry-run` : le control plane vérifie le fichier avec les plugins qu'il a
+installés.
+
 Dans un pipeline, `validate` à chaque changement et `apply` une fois la fusion faite suffisent. Une commande qui échoue finit avec un code
 différent de zéro, et dit ce qui ne va pas :
 
