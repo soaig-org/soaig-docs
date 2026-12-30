@@ -168,7 +168,8 @@ une fois pleine, les réponses qui n'ont pas servi depuis le plus longtemps part
 Ce plugin n'est pas dans l'image de la gateway, qui reste ainsi légère. Un administrateur l'installe depuis la
 [marketplace](../marketplace.md). Son paquet apporte les bibliothèques de Brotli et de Zstandard.
 
-Un document JSON devient souvent 5 à 20 fois plus petit, et arrive plus vite sur un réseau lent.
+Une réponse en texte devient plus petite, et arrive plus vite sur un réseau lent : de 2 à 15 fois dans [nos mesures](#compression-cpu), selon
+son contenu.
 
 ```yaml
 plugins:
@@ -198,8 +199,21 @@ Toutes les gateways doivent être en version 0.12.0 : une plus ancienne refuse u
 
 ### Taux de compression et processeur { #compression-cpu }
 
-Compresser prend du temps de processeur à la gateway, donc aux autres requêtes. Pour trois réponses JSON, voici la part de la taille qui
-disparaît, et le temps que chaque réponse prend à un cœur :
+Le gain dépend surtout du contenu : plus une réponse répète les mêmes textes, plus elle se compresse. Voici la part de la taille qui
+disparaît au niveau `balanced`, sur de vraies réponses de services publics :
+
+| Réponse | Taille | `zstd` | `br` | `gzip` |
+| --- | --- | --- | --- | --- |
+| Une version d'un paquet, npm | 3,7 Ko | −49 % | −51 % | −52 % |
+| Un dépôt, GitHub | 7,3 Ko | −76 % | −77 % | −77 % |
+| Un paquet, PyPI | 10 Ko | −62 % | −64 % | −64 % |
+| Une page HTML, l'accueil de soaig.org | 119 Ko | −81 % | −83 % | −81 % |
+| Une liste de commits, GitHub | 114 Ko | −83 % | −82 % | −81 % |
+| Toutes les versions d'un paquet, npm | 453 Ko | −90 % | −91 % | −90 % |
+| Une liste d'issues, GitHub | 131 Ko | −93 % | −94 % | −92 % |
+
+Compresser prend du temps de processeur à la gateway, donc aux autres requêtes. Voici ce que donne chaque niveau sur des listes d'issues de
+GitHub, parmi les réponses qui se compressent le mieux, et le temps que chaque réponse prend à un cœur :
 
 | Encodage | Niveau | Réponse de 2 Ko | Réponse de 32 Ko | Réponse de 723 Ko | Mémoire par réponse en cours |
 | --- | --- | --- | --- | --- | --- |
@@ -213,17 +227,16 @@ disparaît, et le temps que chaque réponse prend à un cœur :
 | `gzip` | `balanced` | −76 %, 0,018 ms | −90 %, 0,18 ms | −93 %, 4,8 ms | 0,2 Mo |
 | `gzip` | `small` | −76 %, 0,020 ms | −91 %, 0,29 ms | −94 %, 7,9 ms | 0,2 Mo |
 
-−91 % veut dire qu'une réponse de 32 Ko n'en fait plus que 2,9. Ces documents répètent les mêmes champs, comme beaucoup de listes en JSON :
-un texte plus varié se compresse moins. Les temps ne comptent que la compression.
+Les temps ne comptent que la compression.
 
 Dans la gateway, comptez aussi ce qui l'entoure. Avec un seul worker sur un cœur, des réponses de 32 Ko et le niveau `balanced` :
 
-| Encodage | Taille en moins | Réponses par seconde | Processeur en plus par réponse | Pour 1 000 réponses par seconde |
-| --- | --- | --- | --- | --- |
-| Sans le plugin | | 20 900 | | |
-| `zstd` | 91 % | 6 900 | 0,10 ms | 0,10 cœur |
-| `br` | 92 % | 3 200 | 0,27 ms | 0,27 cœur |
-| `gzip` | 90 % | 3 000 | 0,29 ms | 0,29 cœur |
+| Encodage | Réponses par seconde | Processeur en plus par réponse | Pour 1 000 réponses par seconde |
+| --- | --- | --- | --- |
+| Sans le plugin | 20 900 | | |
+| `zstd` | 6 900 | 0,10 ms | 0,10 cœur |
+| `br` | 3 200 | 0,27 ms | 0,27 cœur |
+| `gzip` | 3 000 | 0,29 ms | 0,29 cœur |
 
 Pour estimer ce qu'il vous faut, multipliez le temps en plus par le nombre de réponses compressées par seconde.
 

@@ -163,7 +163,8 @@ full, the ones that were not used for the longest time leave first.
 This plugin is not in the image of the gateway, which stays small. An administrator installs it from the [marketplace](../marketplace.md).
 Its package brings the libraries of Brotli and Zstandard.
 
-A JSON document often becomes 5 to 20 times smaller, and arrives sooner on a slow network.
+A text answer becomes smaller, and arrives sooner on a slow network: 2 to 15 times in [our measurements](#compression-cpu), depending on its
+content.
 
 ```yaml
 plugins:
@@ -193,8 +194,21 @@ Every gateway must run version 0.12.0: an older one refuses a configuration that
 
 ### Compression ratio and processor { #compression-cpu }
 
-Compressing takes processor time from the gateway, so from the other requests. For three JSON answers, here is the part of the size that
-disappears, and the time that each answer takes on one core:
+The gain mostly depends on the content: the more an answer repeats the same texts, the more it compresses. Here is the part of the size that
+disappears at the level `balanced`, on real answers of public services:
+
+| Answer | Size | `zstd` | `br` | `gzip` |
+| --- | --- | --- | --- | --- |
+| A version of a package, npm | 3.7 KB | −49% | −51% | −52% |
+| A repository, GitHub | 7.3 KB | −76% | −77% | −77% |
+| A package, PyPI | 10 KB | −62% | −64% | −64% |
+| An HTML page, the home of soaig.org | 119 KB | −81% | −83% | −81% |
+| A list of commits, GitHub | 114 KB | −83% | −82% | −81% |
+| Every version of a package, npm | 453 KB | −90% | −91% | −90% |
+| A list of issues, GitHub | 131 KB | −93% | −94% | −92% |
+
+Compressing takes processor time from the gateway, so from the other requests. Here is what each level gives on lists of issues of GitHub,
+among the answers that compress the best, and the time that each answer takes on one core:
 
 | Encoding | Level | Answer of 2 KB | Answer of 32 KB | Answer of 723 KB | Memory for each answer in progress |
 | --- | --- | --- | --- | --- | --- |
@@ -208,17 +222,16 @@ disappears, and the time that each answer takes on one core:
 | `gzip` | `balanced` | −76%, 0.018 ms | −90%, 0.18 ms | −93%, 4.8 ms | 0.2 MB |
 | `gzip` | `small` | −76%, 0.020 ms | −91%, 0.29 ms | −94%, 7.9 ms | 0.2 MB |
 
-−91% means that an answer of 32 KB becomes 2.9 KB. These documents repeat the same fields, as many lists in JSON do: a more varied text
-compresses less. The times only count the compression.
+The times only count the compression.
 
 In the gateway, count what surrounds it too. With a single worker on one core, answers of 32 KB and the level `balanced`:
 
-| Encoding | Size removed | Answers per second | More processor for each answer | For 1,000 answers per second |
-| --- | --- | --- | --- | --- |
-| Without the plugin | | 20,900 | | |
-| `zstd` | 91% | 6,900 | 0.10 ms | 0.10 core |
-| `br` | 92% | 3,200 | 0.27 ms | 0.27 core |
-| `gzip` | 90% | 3,000 | 0.29 ms | 0.29 core |
+| Encoding | Answers per second | More processor for each answer | For 1,000 answers per second |
+| --- | --- | --- | --- |
+| Without the plugin | 20,900 | | |
+| `zstd` | 6,900 | 0.10 ms | 0.10 core |
+| `br` | 3,200 | 0.27 ms | 0.27 core |
+| `gzip` | 3,000 | 0.29 ms | 0.29 core |
 
 To estimate what you need, multiply this extra time by the number of compressed answers per second.
 
