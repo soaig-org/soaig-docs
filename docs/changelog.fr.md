@@ -31,6 +31,8 @@ Ce qu'apporte chaque version de Soaig, la plus récente en premier. Avant de met
 - **[Des notes](portal.md#laisser-une-note)** sur les services, les routes et les consumers.
 - **[Les plugins manquants](marketplace.md#installer-les-plugins-manquants)** : un bouton ou une commande installe ceux que vos configurations
   utilisent. Une autre [remplit un dossier](marketplace.md#sans-acces-a-internet) pour un réseau sans Internet.
+- **[Horaires d'ouverture](plugins/security.md#scheduler)** : le plugin `scheduler`, dans la marketplace, ferme une API aux heures que vous
+  choisissez. Il marche aussi avec la 0.11.0.
 - **Marketplace** : un filtre par catégorie, un bouton pour mettre à jour un plugin, et sa description.
 
 **Corrigé**
