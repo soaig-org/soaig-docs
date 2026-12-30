@@ -166,7 +166,7 @@ une fois pleine, les réponses qui n'ont pas servi depuis le plus longtemps part
 <!-- plugin: compression -->
 
 Ce plugin n'est pas dans l'image de la gateway, qui reste ainsi légère. Un administrateur l'installe depuis la
-[marketplace](../marketplace.md). Son paquet apporte les bibliothèques de Brotli et de Zstandard.
+[marketplace](../marketplace.md). Son paquet apporte les bibliothèques de gzip, de Brotli et de Zstandard.
 
 Une réponse en texte devient plus petite, et arrive plus vite sur un réseau lent : de 2 à 15 fois dans [nos mesures](#compression-cpu), selon
 son contenu.
@@ -204,12 +204,12 @@ disparaît au niveau `balanced`, sur de vraies réponses de services publics :
 
 | Réponse | Taille | `zstd` | `br` | `gzip` |
 | --- | --- | --- | --- | --- |
-| Une version d'un paquet, npm | 3,7 Ko | −49 % | −51 % | −52 % |
+| Une version d'un paquet, npm | 3,7 Ko | −49 % | −51 % | −51 % |
 | Un dépôt, GitHub | 7,3 Ko | −76 % | −77 % | −77 % |
-| Un paquet, PyPI | 10 Ko | −62 % | −64 % | −64 % |
+| Un paquet, PyPI | 10 Ko | −62 % | −64 % | −63 % |
 | Une page HTML, l'accueil de soaig.org | 119 Ko | −81 % | −83 % | −81 % |
-| Une liste de commits, GitHub | 114 Ko | −83 % | −82 % | −81 % |
-| Toutes les versions d'un paquet, npm | 453 Ko | −90 % | −91 % | −90 % |
+| Une liste de commits, GitHub | 114 Ko | −83 % | −82 % | −82 % |
+| Toutes les versions d'un paquet, npm | 453 Ko | −90 % | −91 % | −88 % |
 | Une liste d'issues, GitHub | 131 Ko | −93 % | −94 % | −92 % |
 
 Compresser prend du temps de processeur à la gateway, donc aux autres requêtes. Voici ce que donne chaque niveau, et le temps que
@@ -224,9 +224,9 @@ les réponses qui se compressent le mieux :
 | `br` | `fast` | −75 %, 0,010 ms | −85 %, 0,078 ms | −83 %, 2,5 ms | 0,1 Mo |
 | `br` | `balanced` | −77 %, 0,032 ms | −92 %, 0,16 ms | −95 %, 2,9 ms | 0,8 Mo |
 | `br` | `small` | −78 %, 0,037 ms | −92 %, 0,26 ms | −95 %, 5,0 ms | 1,6 Mo |
-| `gzip` | `fast` | −74 %, 0,013 ms | −88 %, 0,071 ms | −90 %, 2,9 ms | 0,2 Mo |
-| `gzip` | `balanced` | −76 %, 0,018 ms | −90 %, 0,18 ms | −93 %, 4,8 ms | 0,2 Mo |
-| `gzip` | `small` | −76 %, 0,020 ms | −91 %, 0,29 ms | −94 %, 7,9 ms | 0,2 Mo |
+| `gzip` | `fast` | −75 %, 0,023 ms | −89 %, 0,053 ms | −92 %, 1,4 ms | 0,3 Mo |
+| `gzip` | `balanced` | −76 %, 0,027 ms | −91 %, 0,089 ms | −93 %, 2,1 ms | 0,3 Mo |
+| `gzip` | `small` | −76 %, 0,030 ms | −91 %, 0,16 ms | −94 %, 4,2 ms | 0,3 Mo |
 
 Les temps ne comptent que la compression.
 
@@ -234,10 +234,10 @@ Dans la gateway, comptez aussi ce qui l'entoure. Avec un seul worker sur un cœu
 
 | Encodage | Réponses par seconde | Processeur en plus par réponse | Pour 1 000 réponses par seconde |
 | --- | --- | --- | --- |
-| Sans le plugin | 20 900 | | |
-| `zstd` | 6 900 | 0,10 ms | 0,10 cœur |
-| `br` | 3 200 | 0,27 ms | 0,27 cœur |
-| `gzip` | 3 000 | 0,29 ms | 0,29 cœur |
+| Sans le plugin | 19 400 | | |
+| `zstd` | 5 600 | 0,13 ms | 0,13 cœur |
+| `gzip` | 4 100 | 0,19 ms | 0,19 cœur |
+| `br` | 2 400 | 0,36 ms | 0,36 cœur |
 
 Pour estimer ce qu'il vous faut, multipliez le temps en plus par le nombre de réponses compressées par seconde.
 

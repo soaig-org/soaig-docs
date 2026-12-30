@@ -161,7 +161,7 @@ full, the ones that were not used for the longest time leave first.
 <!-- plugin: compression -->
 
 This plugin is not in the image of the gateway, which stays small. An administrator installs it from the [marketplace](../marketplace.md).
-Its package brings the libraries of Brotli and Zstandard.
+Its package brings the libraries of gzip, Brotli and Zstandard.
 
 A text answer becomes smaller, and arrives sooner on a slow network: 2 to 15 times in [our measurements](#compression-cpu), depending on its
 content.
@@ -199,12 +199,12 @@ disappears at the level `balanced`, on real answers of public services:
 
 | Answer | Size | `zstd` | `br` | `gzip` |
 | --- | --- | --- | --- | --- |
-| A version of a package, npm | 3.7 KB | −49% | −51% | −52% |
+| A version of a package, npm | 3.7 KB | −49% | −51% | −51% |
 | A repository, GitHub | 7.3 KB | −76% | −77% | −77% |
-| A package, PyPI | 10 KB | −62% | −64% | −64% |
+| A package, PyPI | 10 KB | −62% | −64% | −63% |
 | An HTML page, the home of soaig.org | 119 KB | −81% | −83% | −81% |
-| A list of commits, GitHub | 114 KB | −83% | −82% | −81% |
-| Every version of a package, npm | 453 KB | −90% | −91% | −90% |
+| A list of commits, GitHub | 114 KB | −83% | −82% | −82% |
+| Every version of a package, npm | 453 KB | −90% | −91% | −88% |
 | A list of issues, GitHub | 131 KB | −93% | −94% | −92% |
 
 Compressing takes processor time from the gateway, so from the other requests. Here is what each level gives, and the time that
@@ -219,9 +219,9 @@ that compress the best:
 | `br` | `fast` | −75%, 0.010 ms | −85%, 0.078 ms | −83%, 2.5 ms | 0.1 MB |
 | `br` | `balanced` | −77%, 0.032 ms | −92%, 0.16 ms | −95%, 2.9 ms | 0.8 MB |
 | `br` | `small` | −78%, 0.037 ms | −92%, 0.26 ms | −95%, 5.0 ms | 1.6 MB |
-| `gzip` | `fast` | −74%, 0.013 ms | −88%, 0.071 ms | −90%, 2.9 ms | 0.2 MB |
-| `gzip` | `balanced` | −76%, 0.018 ms | −90%, 0.18 ms | −93%, 4.8 ms | 0.2 MB |
-| `gzip` | `small` | −76%, 0.020 ms | −91%, 0.29 ms | −94%, 7.9 ms | 0.2 MB |
+| `gzip` | `fast` | −75%, 0.023 ms | −89%, 0.053 ms | −92%, 1.4 ms | 0.3 MB |
+| `gzip` | `balanced` | −76%, 0.027 ms | −91%, 0.089 ms | −93%, 2.1 ms | 0.3 MB |
+| `gzip` | `small` | −76%, 0.030 ms | −91%, 0.16 ms | −94%, 4.2 ms | 0.3 MB |
 
 The times only count the compression.
 
@@ -229,10 +229,10 @@ In the gateway, count what surrounds it too. With a single worker on one core, a
 
 | Encoding | Answers per second | More processor for each answer | For 1,000 answers per second |
 | --- | --- | --- | --- |
-| Without the plugin | 20,900 | | |
-| `zstd` | 6,900 | 0.10 ms | 0.10 core |
-| `br` | 3,200 | 0.27 ms | 0.27 core |
-| `gzip` | 3,000 | 0.29 ms | 0.29 core |
+| Without the plugin | 19,400 | | |
+| `zstd` | 5,600 | 0.13 ms | 0.13 core |
+| `gzip` | 4,100 | 0.19 ms | 0.19 core |
+| `br` | 2,400 | 0.36 ms | 0.36 core |
 
 To estimate what you need, multiply this extra time by the number of compressed answers per second.
 
