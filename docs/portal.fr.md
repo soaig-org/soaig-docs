@@ -353,6 +353,7 @@ Le serveur qui envoie les e-mails se règle [sur le control plane](monitoring.md
 La page **Marketplace** liste les plugins de la [marketplace](marketplace.md) et ceux que vous avez installés. Choisissez **Installer**,
 puis une version : les gateways la chargent en quelques secondes, sans redémarrer. **Changer de version** permet aussi de revenir à une
 version plus ancienne.
+**En savoir plus sur** ouvre la description d'un plugin, avec l'adresse où signaler un problème.
 
 <!-- screenshot: marketplace | La marketplace : les plugins à installer, avec leur version et leur éditeur -->
 

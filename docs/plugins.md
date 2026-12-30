@@ -67,14 +67,23 @@ When several levels have the same plugin, the most precise one wins: see [Order 
 
 ## Writing a plugin
 
-A plugin is a folder with three files. Start from
+A plugin is a folder with four files. Start from
 [soaig-plugin-template](https://github.com/soaig-org/soaig-plugin-template).
 
 | File | Role |
 | --- | --- |
 | `handler.lua` | The code, which only uses the `soaig` module |
 | `schema.json` | The JSON Schema of its settings, checked by the Admin API and the command line |
-| `plugin.yaml` | Name, version, `author` (optional, shown in the portal), phases, priority, where it can be bound, `protocols` (`http` alone by default, add `grpc` if it needs no body), supported Soaig versions |
+| `plugin.yaml` | Name, version, `author` and `summary` (optional, shown in the portal), phases, priority, where it can be bound, `protocols` (`http` alone by default, add `grpc` if it needs no body), supported Soaig versions |
+| `logo.svg` | Its logo, optional: an SVG image of 16 KiB at most, that holds everything it draws |
+
+The portal presents the plugin with two more fields of `plugin.yaml`, from version 0.12.0. They are optional, and an older version ignores
+them.
+
+| Field | Content |
+| --- | --- |
+| `description` | For whom it is and what to know before using it, in 1000 characters at most |
+| `issues` | The address where people report a problem. It starts with `https://` |
 
 To try it, [send it from the portal](marketplace.md#try-your-own-plugin). To put it on the machines instead,
 put it in `/etc/soaig/plugins/<name>` and allow it on the gateway with `SOAIG_PLUGINS=bundled,installed,<name>`: `bundled` for

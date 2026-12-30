@@ -2884,14 +2884,19 @@
           "type": "string",
           "values": [
             "equals",
+            "not_equals",
             "contains",
+            "not_contains",
             "starts_with",
+            "not_starts_with",
             "ends_with",
-            "wildcard"
+            "not_ends_with",
+            "wildcard",
+            "not_wildcard"
           ],
           "description": {
-            "en": "How to compare the field with the values. Capital letters count. In a pattern, a `*` stands for any text, such as `/products/*/image`.",
-            "fr": "Comment comparer le champ aux valeurs. Les majuscules comptent. Dans un motif, une `*` remplace n'importe quel texte, comme `/products/*/image`."
+            "en": "Capital letters count. In a pattern, a `*` stands for any text, such as `/products/*/image`. A negative operator is also true when the field is absent.",
+            "fr": "Les majuscules comptent. Dans un motif, une `*` remplace n'importe quel texte, comme `/products/*/image`. Un opérateur négatif est vrai aussi quand le champ est absent."
           }
         },
         {
@@ -2902,16 +2907,6 @@
           "description": {
             "en": "What to compare with. One of the values is enough.",
             "fr": "À quoi comparer. Une seule des valeurs suffit."
-          }
-        },
-        {
-          "name": "rules[].conditions[].not",
-          "required": false,
-          "type": "boolean",
-          "default": false,
-          "description": {
-            "en": "The condition is true when none of the values is found, or when the field is absent.",
-            "fr": "La condition est vraie quand aucune des valeurs n'est trouvée, ou quand le champ est absent."
           }
         },
         {
