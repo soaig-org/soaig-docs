@@ -15,6 +15,9 @@ You have to say yes or no to Soaig. Here is what someone in charge of security u
 <div markdown="span">**On your servers**, [no service of Soaig](#keep-control-of-your-data) between your clients and your APIs</div>
 <div markdown="span">**An SBOM** in each image, [read with one command](#know-what-the-software-is-made-of)</div>
 <div markdown="span">**Without Internet**, [a closed network](#work-in-a-closed-network) is enough, firewall included</div>
+<div markdown="span">**A WAF**, [rules of OWASP and your own](#stop-the-attacks)</div>
+<div markdown="span">**OpenSSF badge**, [best practices, level "passing"](#judge-how-it-is-developed)</div>
+<div markdown="span">**Open source**, under the Apache 2.0 license, [without a paid edition](#be-able-to-leave)</div>
 </div>
 
 ## Keep control of your data
@@ -122,6 +125,42 @@ certification and not an opinion of ANSSI.
 | [Logging](https://messervices.cyber.gouv.fr/documents-guides/anssi-guide-recommandations_securite_architecture_systeme_journalisation.pdf) | Logs in JSON, each change kept with its author | [Events sent to your SIEM](siem.md) | A log line for each sign-in, a retention time that you choose |
 | [Docker containers](https://messervices.cyber.gouv.fr/documents-guides/docker_fiche_technique.pdf) | No root, base images pinned by digest | [Read only, no capability, with limits](#harden-the-installation) | These protections in the file of the quick start |
 
+## Stop the attacks
+
+*"Is there an application firewall, and can we write our own rules?"*
+
+The [WAF](waf.md) of Soaig is an official plugin. It runs in your gateways: no request goes to a third party to be inspected.
+
+- **By default**: nothing is inspected until you turn the plugin on.
+- **For you to set**: an administrator installs it from the [marketplace](marketplace.md), then turns it on for the routes to protect. It
+  applies the [OWASP Core Rule Set](https://coreruleset.org): SQL injections, scripts, hidden commands, scanners. It first detects, then
+  blocks when you decide. You set how strict it is, and ignore a rule that disturbs a harmless request.
+- **Your own rules**: written by hand, in the portal or in YAML, beside the ones of OWASP. A rule looks at the path, a parameter, a header, a
+  cookie, the body, the method or the address of the client, with [several
+  conditions](plugins/security.md#combine-several-conditions) if needed.
+
+For example, a rule can cover a vulnerability of one of your APIs until it is fixed, or keep a part of the API for your network:
+
+```yaml
+plugins:
+  - name: firewall
+    plugin: waf
+    route: orders
+    config:
+      mode: block
+      rules:
+        - name: admin-outside-the-office
+          conditions:
+            - { field: REQUEST_FILENAME, operator: starts_with, values: [/admin] }
+            - { field: CLIENT_IP, operator: in_range, values: [10.0.0.0/8], not: true }
+```
+
+An address outside `10.0.0.0/8` then gets a `403` on `/admin`. Each attack found goes to the logs, to the page Security of the portal, and to
+your SIEM if you connected it. [`ban`](plugins/security.md#ban) blocks an address that insists.
+
+The WAF does not read the answers of your APIs, the messages of a WebSocket or the gRPC calls. [Its limits and its
+cost](waf.md#what-it-does-not-do).
+
 ## Limit who administers
 
 *"Who can change the configuration, and how do we remove an access?"*
@@ -204,6 +243,23 @@ the read-only file system and removes the capabilities for you. Then check:
 - **Supported versions**: before 1.0, only the last version receives fixes. So plan to [update](operations.md#update) often.
 - **Be told**: the portal announces the new versions. In a closed network, follow
   [the ones of soaig-core](https://github.com/soaig-org/soaig-core/releases).
+
+## Judge how it is developed
+
+*"Does the project follow recognized practices?"*
+
+[OpenSSF](https://openssf.org), the foundation for the security of open source, offers two public measures. The links show their state of the
+day:
+
+- **[OpenSSF Best Practices badge](https://www.bestpractices.dev/projects/18928)**: level "passing", the first of three, since 28 December
+  2026. The project answers the list of criteria itself, and its answers are public.
+- **[OpenSSF Scorecard](https://scorecard.dev/viewer/?uri=github.com/soaig-org/soaig-core)**: 7.1 out of 10 on 30 December 2026, a score
+  computed by a tool. It is at its maximum for the pinned dependencies, the permissions of the automation and the absence of known
+  vulnerabilities. The project mostly loses points because it is recent, because nobody but its maintainer reviews the changes, and because its
+  releases have no signature attached on GitHub.
+
+These measures are about [soaig-core](https://github.com/soaig-org/soaig-core), the repository of the gateway and of the control plane. They do
+not replace an audit.
 
 ## Be able to leave
 

@@ -15,6 +15,9 @@ ce qui est en place **par défaut**, ce qui est **à régler** par vous, et ce q
 <div markdown="span">**Chez vous**, [aucun service de Soaig](#garder-la-maitrise-de-ses-donnees) entre vos clients et vos API</div>
 <div markdown="span">**Un SBOM** dans chaque image, [à lire en une commande](#savoir-de-quoi-le-logiciel-est-fait)</div>
 <div markdown="span">**Sans Internet**, [un réseau fermé](#travailler-dans-un-reseau-ferme) suffit, pare-feu compris</div>
+<div markdown="span">**Un WAF**, [règles de l'OWASP et les vôtres](#arreter-les-attaques)</div>
+<div markdown="span">**Badge OpenSSF**, [bonnes pratiques, niveau « passing »](#juger-la-facon-de-developper)</div>
+<div markdown="span">**Open source**, sous licence Apache 2.0, [sans édition payante](#pouvoir-partir)</div>
 </div>
 
 ## Garder la maîtrise de ses données
@@ -123,6 +126,42 @@ certification, ni un avis de l'ANSSI.
 | [Journalisation](https://messervices.cyber.gouv.fr/documents-guides/anssi-guide-recommandations_securite_architecture_systeme_journalisation.pdf) | Journaux en JSON, chaque changement gardé avec son auteur | [L'envoi à votre SIEM](siem.md) | Une ligne de journal par connexion, une durée de conservation réglable |
 | [Conteneurs Docker](https://messervices.cyber.gouv.fr/documents-guides/docker_fiche_technique.pdf) | Sans root, images de base fixées par empreinte | [Lecture seule, sans capacité, avec des limites](#durcir-linstallation) | Ces protections dans le fichier du démarrage rapide |
 
+## Arrêter les attaques
+
+*« Y a-t-il un pare-feu applicatif, et pouvons-nous écrire nos règles ? »*
+
+Le [WAF](waf.md) de Soaig est un plugin officiel. Il s'exécute dans vos gateways : aucune requête ne part chez un tiers pour être inspectée.
+
+- **Par défaut** : rien n'est inspecté tant que vous n'avez pas activé le plugin.
+- **À régler** : un administrateur l'installe depuis la [marketplace](marketplace.md), puis l'active sur les routes à protéger. Il applique
+  l'[OWASP Core Rule Set](https://coreruleset.org) : injections SQL, scripts, commandes cachées, scanners. Il commence par détecter, puis
+  bloque quand vous le décidez. Vous réglez sa sévérité et ignorez une règle qui gêne une requête sans danger.
+- **Vos propres règles** : à la main, dans le portail ou en YAML, à côté de celles de l'OWASP. Une règle porte sur le chemin, un paramètre, un
+  en-tête, un cookie, le corps, la méthode ou l'adresse du client, avec [plusieurs
+  conditions](plugins/security.md#combiner-plusieurs-conditions) si besoin.
+
+Une règle peut par exemple couvrir une faille d'une de vos API en attendant sa correction, ou réserver une partie de l'API à votre réseau :
+
+```yaml
+plugins:
+  - name: firewall
+    plugin: waf
+    route: orders
+    config:
+      mode: block
+      rules:
+        - name: admin-outside-the-office
+          conditions:
+            - { field: REQUEST_FILENAME, operator: starts_with, values: [/admin] }
+            - { field: CLIENT_IP, operator: in_range, values: [10.0.0.0/8], not: true }
+```
+
+Une adresse hors de `10.0.0.0/8` reçoit alors un `403` sur `/admin`. Chaque attaque trouvée va dans les journaux, dans la page Sécurité du
+portail, et dans votre SIEM si vous l'avez branché. [`ban`](plugins/security.md#ban) bloque une adresse qui insiste.
+
+Le WAF ne lit ni les réponses de vos API, ni les messages d'un WebSocket, ni les appels gRPC. [Ses limites et son
+coût](waf.md#ce-quil-ne-fait-pas).
+
 ## Limiter qui administre
 
 *« Qui peut changer la configuration, et comment retire-t-on un accès ? »*
@@ -205,6 +244,23 @@ Ajoutez des limites de mémoire, de CPU et de processus selon [votre trafic](siz
   [mettre à jour](operations.md#mettre-a-jour) souvent.
 - **Être prévenu** : le portail annonce les nouvelles versions. Dans un réseau fermé, suivez
   [celles de soaig-core](https://github.com/soaig-org/soaig-core/releases).
+
+## Juger la façon de développer
+
+*« Le projet suit-il des pratiques reconnues ? »*
+
+L'[OpenSSF](https://openssf.org), la fondation pour la sécurité de l'open source, propose deux mesures publiques. Les liens montrent leur état
+du jour :
+
+- **[Badge OpenSSF Best Practices](https://www.bestpractices.dev/projects/18928)** : niveau « passing », le premier des trois, depuis le
+  28 décembre 2026. Le projet répond lui-même à la liste des critères, et ses réponses sont publiques.
+- **[OpenSSF Scorecard](https://scorecard.dev/viewer/?uri=github.com/soaig-org/soaig-core)** : 7,1 sur 10 le 30 décembre 2026, une note
+  calculée par un outil. Elle est maximale pour les dépendances fixées, les droits des automatisations et l'absence de faille connue. Le
+  projet perd surtout des points parce qu'il est récent, que personne d'autre que son mainteneur ne relit les changements, et que ses versions
+  n'ont pas de signature jointe sur GitHub.
+
+Ces mesures portent sur [soaig-core](https://github.com/soaig-org/soaig-core), le dépôt de la gateway et du control plane. Elles ne remplacent
+pas un audit.
 
 ## Pouvoir partir
 
