@@ -9,7 +9,7 @@ Une gateway est devant toutes vos API : si elle tombe, tout tombe. Chaque versio
 publiée. Voici lesquelles, avec les résultats de la 0.11.0 et l'endroit où les vérifier.
 
 <div class="soaig-facts" markdown>
-<div markdown="span">**136 000 requêtes/s** sur quatre CPU, [mesurées sans erreur](performance.md#la-version-0110-face-a-la-0100)</div>
+<div markdown="span">**136 000 requêtes/s** sur quatre CPU, [mesurées sans erreur](performance.md#debit-et-latence)</div>
 <div markdown="span">**45 pannes** provoquées, deux fois chacune, avant la publication</div>
 <div markdown="span">**Plus de 97 %** du code de la gateway et du control plane exécuté par les tests</div>
 </div>

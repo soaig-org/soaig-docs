@@ -40,7 +40,7 @@ What each version of Soaig brings, the newest first. Before you update, read
 
 **To know**
 
-- HTTPS with a new connection for each request is [3.6% slower on one CPU](performance.md#version-0110-next-to-0100).
+- HTTPS with a new connection for each request is 3.6% slower on one CPU.
 
 **To change**
 
@@ -69,7 +69,7 @@ What each version of Soaig brings, the newest first. Before you update, read
 
 **Fixed**
 
-- `waf` has its throughput on JSON requests back: about 5% more [than in 0.9.0](performance.md#version-0100-next-to-090).
+- `waf` has its throughput on JSON requests back: about 5% more than in 0.9.0.
 
 **Known defect**
 
@@ -117,7 +117,7 @@ simpler to install.
 **To change**
 
 - Read [what to check before the update](operations.md#update): the gateways come before the new plugins and options.
-- `waf` inspects about 4% fewer JSON requests per second [than in 0.8.0](performance.md#version-090-next-to-080), because of a new version of the
+- `waf` inspects about 4% fewer JSON requests per second than in 0.8.0, because of a new version of the
   compiler.
 
 [All the notes of 0.9.0](https://github.com/soaig-org/soaig-core/releases/tag/v0.9.0)
@@ -204,7 +204,7 @@ simpler to install.
 
 - On one CPU, answers of 64 KB go 2.3 times faster and those of 1 MB 2.7 times. With the access log, the gateway serves 30% more requests.
 - `jwt` checks the signature of a token once: 50 to 60% more requests when a client sends the same one again.
-- In exchange, small answers are 4 to 7% slower. [All the measurements](performance.md#what-version-060-changes).
+- In exchange, small answers are 4 to 7% slower.
 
 **Fixed**
 
