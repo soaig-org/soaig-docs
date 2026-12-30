@@ -212,8 +212,9 @@ disparaît au niveau `balanced`, sur de vraies réponses de services publics :
 | Toutes les versions d'un paquet, npm | 453 Ko | −90 % | −91 % | −90 % |
 | Une liste d'issues, GitHub | 131 Ko | −93 % | −94 % | −92 % |
 
-Compresser prend du temps de processeur à la gateway, donc aux autres requêtes. Voici ce que donne chaque niveau sur des listes d'issues de
-GitHub, parmi les réponses qui se compressent le mieux, et le temps que chaque réponse prend à un cœur :
+Compresser prend du temps de processeur à la gateway, donc aux autres requêtes. Voici ce que donne chaque niveau, et le temps que
+chaque réponse prend à un cœur. Celle de 2 Ko est une liste de commandes inventée, les deux autres sont des listes d'issues de GitHub, parmi
+les réponses qui se compressent le mieux :
 
 | Encodage | Niveau | Réponse de 2 Ko | Réponse de 32 Ko | Réponse de 723 Ko | Mémoire par réponse en cours |
 | --- | --- | --- | --- | --- | --- |

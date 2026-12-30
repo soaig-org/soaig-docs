@@ -207,8 +207,9 @@ disappears at the level `balanced`, on real answers of public services:
 | Every version of a package, npm | 453 KB | −90% | −91% | −90% |
 | A list of issues, GitHub | 131 KB | −93% | −94% | −92% |
 
-Compressing takes processor time from the gateway, so from the other requests. Here is what each level gives on lists of issues of GitHub,
-among the answers that compress the best, and the time that each answer takes on one core:
+Compressing takes processor time from the gateway, so from the other requests. Here is what each level gives, and the time that
+each answer takes on one core. The one of 2 KB is an invented list of orders, the two others are lists of issues of GitHub, among the answers
+that compress the best:
 
 | Encoding | Level | Answer of 2 KB | Answer of 32 KB | Answer of 723 KB | Memory for each answer in progress |
 | --- | --- | --- | --- | --- | --- |
