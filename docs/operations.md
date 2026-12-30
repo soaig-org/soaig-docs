@@ -74,6 +74,47 @@ Give at least one cipher for each version that you accept. For TLS 1.2, take the
 `RSA`. The gateway does not start with a cipher that is unknown, or that has no forward secrecy, and its logs name it. These
 settings are read when it starts, and apply to all its hosts.
 
+### Mutual TLS
+
+With mutual TLS, the client shows a certificate too. Soaig can ask your clients for one, and show one to an API that asks for it.
+Update every gateway to 0.11.0 first: an older one keeps its last configuration as soon as you use it.
+
+**Ask the clients of a workspace.** The workspace needs a [list of hosts](admin-api.md#reserve-hosts-for-a-workspace). Give the
+certificates of the authorities that sign those of your clients, up to the root. In the portal, this is in the tab **Certificates** of the
+workspace. With the Admin API:
+
+```bash
+jq -n --rawfile client_authorities clients-ca.crt '$ARGS.named' \
+  | curl -X PUT http://localhost:8001/v1/workspaces/shop \
+      -H "Authorization: Bearer $SOAIG_ADMIN_TOKEN" -d @-
+```
+
+The gateways now refuse a client without a good certificate with a `403`, and a call in HTTP too. `null` stops it. Your plugins still
+run after this check, to know the consumer for instance.
+
+**Show a certificate to a service.** Add it to the workspace like [any other](admin-api.md#your-certificate), with `"purpose": "client"`, then
+name it in the service:
+
+```yaml
+services:
+  - name: bank
+    protocol: https
+    host: api.bank.example
+    client_certificate: partner
+```
+
+You can also keep it on the gateway, without the control plane: put the certificate and its key, in PEM, in the file
+`<workspace>/partner` of [`SOAIG_SECRETS_DIR`](settings.md). This file wins. Without the certificate, the call fails with a `503`.
+
+If the API has a certificate of a private authority, add this authority to the service, in `authorities`. It then replaces the public ones.
+
+!!! note "What it does not do"
+    - Nothing works behind a load balancer that ends TLS: the gateway does not see the certificate of the client.
+    - There is no list of revoked certificates (CRL). Give short lives to the ones of your clients.
+    - A client certificate does not become a consumer.
+    - `authorities` does not work with `grpcs`. `client_certificate` does.
+    - The [health checks](#health-checks) in HTTPS show no certificate, and only accept public authorities. Check in HTTP instead.
+
 ## Quotas shared between gateways
 
 By default, each gateway counts on its own. To count together:
