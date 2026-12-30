@@ -51,10 +51,31 @@ Les neuf plugins n'ont été mesurés qu'avec deux workers.
 | Composant | Ce qui le fait grandir |
 | --- | --- |
 | Control plane | Les gateways et les changements de configuration. Vos requêtes n'y passent jamais |
-| PostgreSQL | La configuration, les utilisateurs et le journal d'audit. Les gateways ne le lisent jamais |
+| PostgreSQL | Les rapports des gateways, la configuration, les utilisateurs et le journal d'audit. Les gateways ne le lisent jamais |
 | Redis ou Valkey, pour les [quotas partagés](operations.md#quotas-partages-entre-gateways) | Les compteurs et les gateways. Elles échangent des totaux en arrière-plan, pas chaque requête |
 
-Nous n'avons pas mesuré le CPU et la mémoire qu'il leur faut : le calculateur n'en dit donc rien.
+Le calculateur ne compte que les gateways. Nous n'avons pas mesuré ce qu'il faut à Redis ou Valkey.
+
+### Combien de gateways pour un control plane
+
+Un seul control plane a servi **9 000 gateways simulées** dans notre test, sans erreur. C'est un ordre de grandeur, pas une garantie : nous
+n'avons pas cherché la limite.
+
+| Gateways | Services actifs sur chacune | CPU du control plane | CPU de PostgreSQL | Mémoire du control plane |
+| --- | --- | --- | --- | --- |
+| 1 000 | 20 | 0,12 | 0,17 | 0,2 Go |
+| 5 000 | 20 | 0,40 | 0,55 | 0,8 Go |
+| 9 000 | 20 | 0,63 | 0,91 | 1,5 à 1,9 Go |
+| 1 000 | 500 | 0,38 | 0,94 | 0,8 Go |
+
+- **Le portail ralentit en premier.** Ce que lit la carte de l'infrastructure a pris 1,1 seconde avec 9 000 gateways, et 3,4 secondes avec
+  1 000 gateways de 500 services actifs.
+- **PostgreSQL travaille plus que le control plane**, car il enregistre chaque rapport. Un [`SOAIG_REPORT_PERIOD`](settings.md) plus long le
+  ménage.
+
+Mesuré le 30 décembre 2026, sur le code qui prépare la version 0.12.0, avec un rapport toutes les 5 secondes. Le control plane, PostgreSQL et
+les gateways simulées partageaient une machine virtuelle de 4 CPU, et la configuration était minuscule. Chaque ligne est un seul test de
+12 secondes. Nous n'avons essayé ni un vrai réseau, ni une grosse configuration, ni un redémarrage du control plane sous cette charge.
 
 ## Ce qu'il ne sait pas
 

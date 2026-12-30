@@ -51,10 +51,30 @@ The nine plugins were only measured with two workers.
 | Part | What makes it grow |
 | --- | --- |
 | Control plane | The gateways and the changes of configuration. Your requests never go through it |
-| PostgreSQL | The configuration, the users and the audit log. The gateways never read it |
+| PostgreSQL | The reports of the gateways, the configuration, the users and the audit log. The gateways never read it |
 | Redis or Valkey, for [shared quotas](operations.md#quotas-shared-between-gateways) | The counters and the gateways. They exchange totals in the background, not each request |
 
-We have not measured how much CPU and memory they need, so the calculator says nothing about them.
+The calculator only counts the gateways. We have not measured what Redis or Valkey needs.
+
+### How many gateways for one control plane
+
+One control plane served **9,000 simulated gateways** in our test, without an error. This is an order of magnitude, not a guarantee: we did not
+look for the limit.
+
+| Gateways | Active services on each | CPUs of the control plane | CPUs of PostgreSQL | Memory of the control plane |
+| --- | --- | --- | --- | --- |
+| 1,000 | 20 | 0.12 | 0.17 | 0.2 GB |
+| 5,000 | 20 | 0.40 | 0.55 | 0.8 GB |
+| 9,000 | 20 | 0.63 | 0.91 | 1.5 to 1.9 GB |
+| 1,000 | 500 | 0.38 | 0.94 | 0.8 GB |
+
+- **The portal slows down first.** What the map of the infrastructure reads took 1.1 seconds with 9,000 gateways, and 3.4 seconds with 1,000
+  gateways of 500 active services.
+- **PostgreSQL works more than the control plane**, because it saves each report. A longer [`SOAIG_REPORT_PERIOD`](settings.md) spares it.
+
+Measured on December 30, 2026, on the code that prepares version 0.12.0, with a report every 5 seconds. The control plane, PostgreSQL and the
+simulated gateways shared one virtual machine with 4 CPUs, and the configuration was tiny. Each line is one test of 12 seconds. We tried
+neither a real network, nor a large configuration, nor a restart of the control plane under this load.
 
 ## What it does not know
 
