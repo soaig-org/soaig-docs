@@ -10,10 +10,9 @@ dans son namespace, sans accès au portail. Les gateways la servent, avec les pl
 
 Ce mode est éteint par défaut. Quand il est éteint, rien de plus ne tourne.
 
-!!! warning "Restez en 0.9.0 pour l'utiliser"
-    Avec la version 0.10.0, le contrôleur peut ne pas réussir à joindre le control plane, selon la façon dont celui-ci a démarré : vos
-    changements dans Kubernetes n'arrivent alors pas aux gateways. C'est un [défaut connu](https://github.com/soaig-org/soaig-core/issues/243). Le chart Helm 0.8.0 installe la 0.9.0, qui ne
-    l'a pas.
+!!! warning "Ne l'utilisez pas avec la version 0.10.0"
+    Dans cette version seulement, le contrôleur peut ne pas réussir à joindre le control plane : vos changements dans Kubernetes n'arrivent
+    alors pas aux gateways. La version 0.11.0 [le corrige](https://github.com/soaig-org/soaig-core/issues/243). Le chart Helm 0.8.0 installe la 0.9.0, qui n'a pas ce défaut.
 
 ## L'activer
 
@@ -132,8 +131,8 @@ Ajoutez ensuite l'annotation `cert-manager.io/cluster-issuer: letsencrypt` à l'
 La version 0.10.0 apporte une première version de la [Gateway API](https://gateway-api.sigs.k8s.io), qui succède à `Ingress` : l'opérateur du
 cluster déclare une `Gateway`, et chaque équipe ses routes.
 
-**Ne comptez pas encore dessus** : elle a le [défaut du contrôleur de la 0.10.0](https://github.com/soaig-org/soaig-core/issues/243), et le chart Helm 0.8.0 n'a pas de valeur pour l'allumer.
-Elle est éteinte par défaut, derrière l'option `--gateway-controller` du contrôleur. Voici ce qu'elle fait.
+Utilisez-la à partir de la version 0.11.0, qui corrige le [défaut du contrôleur](https://github.com/soaig-org/soaig-core/issues/243). Elle est éteinte par défaut, derrière l'option
+`--gateway-controller` du contrôleur : le chart Helm 0.8.0 n'a pas de valeur pour l'allumer. Voici ce qu'elle fait.
 
 | Objet | Ce que Soaig en fait |
 | --- | --- |

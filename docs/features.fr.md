@@ -6,7 +6,7 @@ description: "Ce que Soaig fait aujourd'hui et ce qui vient ensuite : gestion d'
 # Fonctionnalités
 
 **Disponible** veut dire que la fonction marche dans la
-[version 0.10.0](https://github.com/soaig-org/soaig-core/releases/tag/v0.10.0). Pour les autres,
+[version 0.11.0](https://github.com/soaig-org/soaig-core/releases/tag/v0.11.0). Pour les autres,
 la dernière colonne donne l'étape prévue, voir la [feuille de route](roadmap.md).
 Disponible ne veut pas dire prêt pour la production : Soaig ne le sera pas avant la version 1.0.
 
@@ -22,8 +22,8 @@ Disponible ne veut pas dire prêt pour la production : Soaig ne le sera pas avan
 | Workspaces | Une configuration séparée pour chaque équipe, avec [les plugins que vous autorisez](admin-api.md#choisir-les-plugins-dun-workspace) et [une personne à contacter](portal.md#choisir-qui-contacter) | Disponible |
 | Clusters | Des gateways qui ne reçoivent que les [workspaces de leur projet](deployment.md#separer-les-projets) | Disponible |
 | Chart Helm | [Installation sur Kubernetes](deployment.md#installer-le-chart), 1.30 ou plus | Disponible |
-| Ingress Kubernetes | Les [objets `Ingress`](kubernetes-ingress.md) d'un cluster, avec leurs certificats et les plugins de Soaig. [Restez en 0.9.0](kubernetes-ingress.md) pour les utiliser | Défaut dans la 0.10.0 |
-| Gateway API de Kubernetes | Les [objets `Gateway` et `HTTPRoute`](kubernetes-ingress.md#gateway-api) d'un cluster, dans une première version. Éteinte par défaut | Défaut dans la 0.10.0 |
+| Ingress Kubernetes | Les [objets `Ingress`](kubernetes-ingress.md) d'un cluster, avec leurs certificats et les plugins de Soaig. | Disponible |
+| Gateway API de Kubernetes | Les [objets `Gateway` et `HTTPRoute`](kubernetes-ingress.md#gateway-api) d'un cluster, dans une première version. Éteinte par défaut | Première version |
 | Installation simple | Une gateway [rejoint Soaig avec un jeton](deployment.md#2-lancer-une-gateway), sans certificat à copier, et un lien crée le [premier administrateur](portal.md#se-connecter) | Disponible |
 | Mode autonome | Une gateway et un fichier, sans control plane ni base de données | Disponible |
 | Contrôles de santé | Une cible en panne ne reçoit plus de trafic avant son rétablissement | Disponible |
@@ -64,7 +64,6 @@ Disponible ne veut pas dire prêt pour la production : Soaig ne le sera pas avan
 | Hôtes réservés | Un administrateur [choisit les hôtes d'un workspace](admin-api.md#reserver-des-hotes-a-un-workspace), fermés aux autres | Disponible |
 | Authentification unique | Le portail s'ouvre avec [les comptes de votre entreprise](admin-api.md#authentification-unique), en OpenID Connect, avec des rôles par groupe | Disponible |
 | Double authentification | [Un code après le mot de passe](admin-api.md#double-authentification) dans le portail, donné par une application ou par e-mail. Désactivée par défaut | Disponible |
-| Validation des requêtes | Un autre [plugin](plugins.md) | v1.0 |
 
 ## Observabilité
 

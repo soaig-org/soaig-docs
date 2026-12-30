@@ -157,8 +157,8 @@ plugins:
 <!-- plugin: webhook-signature -->
 
 Tout le monde peut appeler l'adresse d'un webhook. Seul le fournisseur peut signer son corps, avec le secret qu'il partage avec vous. Le
-plugin n'est pas dans l'image de la gateway : [installez-le depuis la marketplace](../marketplace.md), avec la version 0.10.0 ou une plus
-récente.
+plugin est dans l'image de la gateway à partir de la version 0.11.0. Avec la 0.10.0, [installez-le depuis la
+marketplace](../marketplace.md).
 
 ```yaml
 plugins:

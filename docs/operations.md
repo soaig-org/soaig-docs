@@ -276,9 +276,24 @@ and announces nothing. A development version or a pre-release does not look for 
 4. Use the new plugins and settings once every gateway runs the new version. An older gateway refuses a configuration
    that contains them, and keeps the previous one.
 
+!!! warning "From 0.10.0 to 0.11.0"
+    - Wait until every gateway runs 0.11.0 before you use [mutual TLS](#mutual-tls) or one of the new plugins: `request-validator`,
+      `webhook-signature`, `tool-acl` and `secret-mask`. An older gateway refuses a configuration that contains them, and keeps the previous
+      one: a workspace that asks for certificates stays open to every client there.
+    - Never put a control plane 0.10.0 back, nor run one next to a 0.11.0, while a workspace asks for certificates: it does not know this
+      setting, and the workspace would accept every client.
+    - [`cors`](plugins/traffic.md#cors) alone decides on the origins: it replaces `Access-Control-Allow-Origin` and
+      `Access-Control-Allow-Credentials` of your service. If you relied on them, write your origins and `credentials` in the plugin.
+    - `rate-limiting` and `token-budget` count an IPv6 client without a consumer with its whole /64 network, no longer by its address.
+    - If you build your own image from the one of the gateway, it no longer holds `luajit`, nor the NGINX modules `image_filter`, `xslt_filter`
+      and `geoip` with their libraries. The plugin `geoip` does not change.
+    - If you installed `llm-proxy`, `fluent-bit` or `agent-guard` from the [marketplace](marketplace.md), they replace the fixed ones of the image.
+      Uninstall them once every gateway runs 0.11.0, or update them when the marketplace has a newer version.
+    - To go back to 0.10.0, restore the database that you saved before the update.
+
 !!! warning "From 0.9.0 to 0.10.0"
-    - If you use the [Kubernetes Ingress](kubernetes-ingress.md), stay on 0.9.0: with 0.10.0, its controller may fail to reach the control plane.
-      This is a [known defect](https://github.com/soaig-org/soaig-core/issues/243).
+    - If you use the [Kubernetes Ingress](kubernetes-ingress.md), go straight to 0.11.0: with 0.10.0, its controller may [fail to reach the
+      control plane](https://github.com/soaig-org/soaig-core/issues/243).
     - Wait until every gateway runs 0.10.0 before you use [`redirect`](plugins/traffic.md#redirect): an older gateway refuses a configuration
       that contains it, and keeps the previous one.
     - Wait too before you use `schemes` on a route, or `headers.add` in `request-transformer`: an older gateway ignores them. A route made for
