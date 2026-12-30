@@ -157,6 +157,11 @@ that stops answering gets no more traffic until it is back.
 The list of the services tells the health of each one. This list and the one of the routes have a switch. Turn it off, and the requests get a 503 a few seconds later. A
 service that is off stops all its routes. Nothing is lost: turn it on, and the traffic comes back.
 
+### Leave a note
+
+The form of a service, of a route or of a consumer ends with **Notes**: write there why it exists, who to ask, or what to check before a
+change. Everyone who reads the workspace sees it. A change of the notes alone sends nothing to the gateways.
+
 ## Protect an API
 
 Each rule is a [plugin](plugins.md). On the page of a route, open the tab **Plugins**, choose **Add a plugin**, then pick one.

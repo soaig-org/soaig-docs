@@ -69,6 +69,10 @@ The `path` of the service is then added in front. Your API also gets `X-Forwarde
 | `path` | `/` | Added in front of every path |
 | `upstream` | none | [Several addresses](operations.md#health-checks) that share the traffic, in place of `host` |
 | `enabled` | `true` | `false` [stops the service](operations.md#stop-a-service-for-a-while): its requests get a `503` |
+| `notes` | none | What people should know about it, up to 4,096 characters |
+
+A route and a consumer have `notes` too: why it exists, who to ask, what to check before a change. Everyone who reads the workspace sees
+them, so write no secret there. The gateways never receive them.
 
 A service also has its [timeouts and retries](operations.md#timeouts-and-retries), and its
 [largest request body](operations.md#largest-request-body). A route has `enabled` too, and can replace the timeouts and the retries.

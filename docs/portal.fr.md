@@ -162,6 +162,11 @@ une adresse qui ne répond plus ne reçoit plus de trafic jusqu'à son retour.
 La liste des services dit la santé de chacun. Cette liste et celle des routes ont un interrupteur. Coupez-le, et les requêtes
 reçoivent un 503 quelques secondes plus tard. Un service arrêté arrête toutes ses routes. Rien n'est perdu : rallumez-le, et le trafic revient.
 
+### Laisser une note
+
+Le formulaire d'un service, d'une route ou d'un consumer se termine par **Notes** : écrivez-y pourquoi il existe, à qui s'adresser, ou que
+vérifier avant un changement. Tous ceux qui lisent le workspace le voient. Un changement des notes seules n'envoie rien aux gateways.
+
 ## Protéger une API
 
 Chaque règle est un [plugin](plugins.md). Sur la page d'une route, ouvrez l'onglet **Plugins**, choisissez **Ajouter un plugin**,
