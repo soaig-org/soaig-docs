@@ -73,6 +73,43 @@ applies a new file within a minute, without restart. The
 !!! note "What to expect"
     The country of an address is a guess, and a VPN changes it. Do not rely on it alone to protect something.
 
+## scheduler
+
+<!-- plugin: scheduler -->
+
+Use it to close a back office at night and at the weekend, or an API during its weekly maintenance.
+
+```yaml
+plugins:
+  - name: office-hours
+    plugin: scheduler
+    service: back-office
+    config:
+      timezone: Europe/Paris
+      closed:
+        - days: [saturday, sunday]
+        - days: [monday, tuesday, wednesday, thursday, friday, saturday, sunday]
+          from: "20:00"
+          to: "08:00"
+```
+
+Here the back office is open from Monday to Friday, from 08:00 to 20:00. Sunday is also in the second list, so that Monday
+opens at 08:00 and not at midnight.
+
+<!-- settings: scheduler -->
+
+The hours are the ones that people read on the clock of the time zone: 08:00 stays 08:00 in summer and in winter. Put them
+between quotes. A route with its own `scheduler` follows this one, and not the one of its service.
+
+| Answer | Reason |
+| --- | --- |
+| 503 `closed` | The API is closed. `Retry-After` gives the seconds until it opens |
+
+- **What has started goes on.** A stream or a WebSocket connection stays open until its end.
+- **The same hours come back each week.** For a public holiday, turn the route off in the portal.
+
+The plugin asks for Soaig 0.11.0 or later.
+
 ## waf
 
 <!-- plugin: waf -->

@@ -77,10 +77,21 @@ def read_french(portal):
     }
 
 
+def to_path(shape):
+    """Path of a shape of a logo. A circle is two halves."""
+    if shape.tag != f"{SVG}circle":
+        return shape.attrib["d"]
+    x, y, r = (float(shape.attrib[name]) for name in ("cx", "cy", "r"))
+    return f"M{x - r:g} {y:g}a{r:g} {r:g} 0 1 0 {2 * r:g} 0a{r:g} {r:g} 0 1 0 {-2 * r:g} 0z"
+
+
 def read_logo(folder):
-    """Paths of a logo: the site draws them with its own light. The first one is tinted."""
-    paths = [path.attrib["d"] for path in ElementTree.parse(folder / "logo.svg").iter(f"{SVG}path")]
-    return dict(zip(("tint", "line"), paths, strict=False))
+    """Paths of a logo, that the site draws with its own light: the tinted shape, then the lines."""
+    logo = {}
+    for shape in ElementTree.parse(folder / "logo.svg").iter():
+        if shape.tag in (f"{SVG}path", f"{SVG}circle"):
+            logo["line" if shape.attrib.get("fill") == "none" else "tint"] = to_path(shape)
+    return logo
 
 
 def to_markdown(text, values):

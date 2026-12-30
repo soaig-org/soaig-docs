@@ -21,7 +21,7 @@ Recognize your clients, then decide what they may use. [The settings of these pl
 
 ## Security
 
-Stop the unwanted addresses and countries, the attacks, and those who insist. [The settings of these plugins](plugins/security.md).
+Stop the unwanted addresses and countries, the attacks, and those who insist. Close an API at given hours. [The settings of these plugins](plugins/security.md).
 
 <!-- plugins: security -->
 

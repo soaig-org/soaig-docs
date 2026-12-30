@@ -23,6 +23,10 @@ _TITLE = re.compile(r'(<h2 id="([\w-]+)">)(?=\2<)')
 # The other categories of soaig-core have the name of their chapter
 _CHAPTERS = {"authentication": "access", "authorization": "access", "AI": "ai"}
 
+# A list longer than this one, such as the time zones, only shows its first values
+_MOST_VALUES = 20
+_FIRST_VALUES = 3
+
 _TEXTS = {
     "en": {
         "columns": ("Setting", "Values", "Default", "Meaning"),
@@ -51,6 +55,7 @@ _TEXTS = {
         "at_least": "{} or more",
         "above": "above {}, {} at most",
         "at_most": "{} at most",
+        "others": "{} and {} others",
         "comma": ", ",
         "colon": ": ",
     },
@@ -81,6 +86,7 @@ _TEXTS = {
         "at_least": "{} ou plus",
         "above": "plus de {}, {} au plus",
         "at_most": "{} au plus",
+        "others": "{} et {} autres",
         "comma": ", ",
         "colon": " : ",
     },
@@ -145,11 +151,17 @@ def _codes(values, texts):
     return texts["comma"].join(f"`{json.dumps(v) if isinstance(v, bool) else v}`" for v in values)
 
 
+def _choices(values, texts):
+    if len(values) <= _MOST_VALUES:
+        return _codes(values, texts)
+    return texts["others"].format(_codes(values[:_FIRST_VALUES], texts), len(values) - _FIRST_VALUES)
+
+
 def _values(setting, texts):
     low, high, above = (setting.get(limit) for limit in ("minimum", "maximum", "exclusiveMinimum"))
     kind = texts["types"][setting["type"]]
     if "values" in setting:
-        codes = _codes(setting["values"], texts)
+        codes = _choices(setting["values"], texts)
         return f"{kind}{texts['colon']}{codes}" if setting["type"] == "array" else codes
     if "maxItems" in setting:
         limit = texts["at_most"].format(setting["maxItems"])

@@ -21,7 +21,7 @@ Reconnaître vos clients, puis décider de ce qu'ils peuvent utiliser. [Les rég
 
 ## Sécurité
 
-Arrêter les adresses et les pays indésirables, les attaques, et ceux qui insistent. [Les réglages de ces plugins](plugins/security.md).
+Arrêter les adresses et les pays indésirables, les attaques, et ceux qui insistent. Fermer une API à certaines heures. [Les réglages de ces plugins](plugins/security.md).
 
 <!-- plugins: security -->
 

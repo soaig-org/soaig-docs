@@ -73,6 +73,43 @@ gateway applique un nouveau fichier en moins d'une minute, sans redémarrage. La
 !!! note "À savoir"
     Le pays d'une adresse est une estimation, et un VPN le change. Ne comptez pas sur lui seul pour protéger quelque chose.
 
+## scheduler
+
+<!-- plugin: scheduler -->
+
+À utiliser pour fermer un back-office la nuit et le week-end, ou une API pendant sa maintenance de chaque semaine.
+
+```yaml
+plugins:
+  - name: office-hours
+    plugin: scheduler
+    service: back-office
+    config:
+      timezone: Europe/Paris
+      closed:
+        - days: [saturday, sunday]
+        - days: [monday, tuesday, wednesday, thursday, friday, saturday, sunday]
+          from: "20:00"
+          to: "08:00"
+```
+
+Ici, le back-office est ouvert du lundi au vendredi, de 08:00 à 20:00. Le dimanche est aussi dans la seconde liste, pour que
+le lundi ouvre à 08:00 et non à minuit.
+
+<!-- settings: scheduler -->
+
+Les heures sont celles que l'on lit sur l'horloge du fuseau horaire : 08:00 reste 08:00 en été comme en hiver. Mettez-les
+entre guillemets. Une route qui a son propre `scheduler` suit celui-ci, et non celui de son service.
+
+| Réponse | Raison |
+| --- | --- |
+| 503 `closed` | L'API est fermée. `Retry-After` donne les secondes avant l'ouverture |
+
+- **Ce qui a commencé continue.** Un flux ou une connexion WebSocket reste ouvert jusqu'à sa fin.
+- **Les mêmes heures reviennent chaque semaine.** Pour un jour férié, désactivez la route dans le portail.
+
+Le plugin demande Soaig 0.11.0 ou plus récent.
+
 ## waf
 
 <!-- plugin: waf -->

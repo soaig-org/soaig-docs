@@ -129,6 +129,7 @@ def test_settings_are_a_table_in_the_language_of_the_page(known_plugins):
         ({"type": "array", "maxItems": 4}, "list, 4 at most", ""),
         ({"type": "string", "values": ["a", "b"], "default": "a"}, "`a`, `b`", "`a`"),
         ({"type": "array", "values": ["a", "b"], "default": ["a", "b"]}, "list: `a`, `b`", "`a`, `b`"),
+        ({"type": "string", "values": list(range(419))}, "`0`, `1`, `2` and 416 others", ""),
     ],
 )
 def test_setting_shows_the_values_it_accepts(known_plugins, setting, values, default):
