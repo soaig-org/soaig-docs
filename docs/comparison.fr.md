@@ -141,17 +141,15 @@ coupés, quotas comptés sur le nœud.
 
 ### Refaites-le
 
-Docker suffit. Les [scripts](https://github.com/soaig-org/soaig-core/tree/main/bench) écrivent la configuration de chaque gateway. Si un
-réglage est injuste pour l'une d'elles, [ouvrez une issue](https://github.com/soaig-org/soaig-core/issues).
+Docker suffit. Les [scripts](https://github.com/soaig-org/soaig-bench) écrivent la configuration de chaque gateway. Si un
+réglage est injuste pour l'une d'elles, [ouvrez une issue](https://github.com/soaig-org/soaig-bench/issues).
 
 ```bash
-git clone https://github.com/soaig-org/soaig-core
-cd soaig-core
-git checkout c60ee9e
-docker build -f docker/bench.Dockerfile -t soaig-bench .
+git clone https://github.com/soaig-org/soaig-bench
+cd soaig-bench
 export SOAIG_GATEWAY_IMAGE=ltoinel/soaig-gateway:0.9.0
-bench/compare.sh 10 3
-GATEWAY_CPUS=0-3 UPSTREAM_CPUS=4-7 LOAD_CPUS=8-14 CONNECTIONS=256 bench/compare.sh 10 3
+./compare.sh 10 3
+GATEWAY_CPUS=0-3 UPSTREAM_CPUS=4-7 LOAD_CPUS=8-14 CONNECTIONS=256 ./compare.sh 10 3
 ```
 
 ## Laquelle choisir
