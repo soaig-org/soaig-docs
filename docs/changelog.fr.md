@@ -8,6 +8,49 @@ description: "Chaque version de Soaig, la gateway API et IA open source, avec sa
 Ce qu'apporte chaque version de Soaig, la plus récente en premier. Avant de mettre à jour, lisez
 [ce qu'il faut vérifier](operations.md#mettre-a-jour). Pour connaître la suite, voyez la [feuille de route](roadmap.md).
 
+## 0.11.0
+
+*30 décembre 2026.* Soaig vérifie qui appelle, et ce qu'on lui envoie : certificats, webhooks, requêtes et outils d'IA.
+
+**Nouveau**
+
+- **[TLS mutuel](operations.md#tls-mutuel-mtls)** : un workspace ne répond qu'aux clients qui présentent un certificat auquel vous faites
+  confiance, et un service peut en demander un à Soaig.
+- **[Requêtes vérifiées](plugins/security.md#request-validator)** : `request-validator` les compare au document OpenAPI de l'API, et peut refuser
+  celles qui ne le respectent pas.
+- **[Webhooks vérifiés](plugins/access.md#webhook-signature)** : `webhook-signature` ne laisse passer que ceux que GitHub, Stripe ou Slack ont
+  signés.
+- **[Des outils pour chaque consumer](plugins/ai.md#tool-acl)** : `tool-acl` choisit les outils MCP que chacun voit et appelle.
+- **[Données sensibles masquées](plugins/ai.md#secret-mask)** : `secret-mask` cache les e-mails, les clés et les numéros de carte avant qu'un
+  modèle ne les reçoive.
+- **[Gateway API de Kubernetes](kubernetes-ingress.md#gateway-api)** : sa première version est maintenant utilisable, avec le chart Helm 0.9.0.
+- **Portail** : toute personne connectée peut [lire la marketplace](marketplace.md).
+
+**Plus léger**
+
+- L'image de la gateway fait presque moitié moins : [25 Mo à télécharger](architecture.md#leger-par-choix) au lieu de 44 Mo.
+
+**Plus sûr**
+
+- `llm-proxy` n'envoie plus les cookies de vos clients au fournisseur.
+- `fluent-bit` masque aussi les en-têtes où `key-auth` et `upstream-auth` lisent ou placent un secret.
+
+**Corrigé**
+
+- Le [contrôleur Kubernetes](kubernetes-ingress.md) joint toujours le control plane.
+- `correlation-id` envoie une seule valeur quand l'en-tête est répété, et `agent-guard` accepte un historique avec des éléments inattendus.
+
+**À savoir**
+
+- Le HTTPS avec une nouvelle connexion pour chaque requête est [3,6 % plus lent sur un CPU](performance.md#la-version-0110-face-a-la-0100).
+
+**À changer**
+
+- Lisez [ce qu'il faut vérifier avant la mise à jour](operations.md#mettre-a-jour) : `cors` décide maintenant seul des origines, et on ne revient
+  pas à la 0.10.0 avec le TLS mutuel allumé.
+
+[Toutes les notes de la 0.11.0, en anglais](https://github.com/soaig-org/soaig-core/releases/tag/v0.11.0)
+
 ## 0.10.0
 
 *28 décembre 2026.* Soaig fait passer vos clients en HTTPS, et change sa clé de signature pendant que les gateways servent.
@@ -34,8 +77,7 @@ Ce qu'apporte chaque version de Soaig, la plus récente en premier. Avant de met
 
 **Défaut connu**
 
-- Le contrôleur Kubernetes peut [ne pas réussir à joindre le control plane](https://github.com/soaig-org/soaig-core/issues/243). Si vous utilisez l'[Ingress
-  Kubernetes](kubernetes-ingress.md), restez en 0.9.0.
+- Le contrôleur Kubernetes peut [ne pas réussir à joindre le control plane](https://github.com/soaig-org/soaig-core/issues/243). La version 0.11.0 le corrige.
 
 **À changer**
 

@@ -23,12 +23,12 @@ from pathlib import Path
 
 import yaml
 
-VERSION = "0.10.0"
+VERSION = "0.11.0"
 OUTPUT = Path(__file__).parents[1] / "data/plugins.json"
 LIMITS = ("minimum", "exclusiveMinimum", "maximum", "maxItems")
 # Written as code in the descriptions: addresses, fields such as ARGS:comment, names with a _
 TECHNICAL = re.compile(
-    r"https?://[^\s,]*[^\s,.:]|\b[A-Z]+:[\w.*-]*\w|\b\w+_\w+(?::[\w-]+)?|\(\?i\)|\{0,999\}|/orders[\w/{}]*|\*"
+    r"https?://[^\s,]*[^\s,.:]|\b[A-Z]+:[\w.*-]*\w|\b\w+_\w+(?::[\w-]+)?|\(\?i\)|\{0,999\}|(?:/shop)?/orders[\w/{}]*|\*"
 )
 # Between quotes in the descriptions, and not a value of their setting
 QUOTED = ("block", "soaigctl tools")
@@ -126,6 +126,8 @@ def flatten(plugin, schema, french, prefix=""):
             setting["default"] = value["default"]
         setting["description"] = describe(plugin, name, value, french)
         settings.append(setting)
+        if value.get("additionalProperties") is True:  # a document of someone else, such as OpenAPI
+            continue
         settings += flatten(plugin, value, french, f"{name}.")
         settings += flatten(plugin, items, french, f"{name}[].")
     return settings

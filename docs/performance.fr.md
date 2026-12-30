@@ -39,6 +39,51 @@ Dans les mêmes tours, chaque version passant en premier à son tour :
 Ces écarts restent dans la variation d'un tour à l'autre : le test ne montre pas de différence. Sous cette charge, une gateway en 0.5.0
 prend quelques mégaoctets de plus : 37 à 43 Mo au lieu de 33 à 38 Mo avec un CPU, 80 à 87 Mo au lieu de 75 à 81 Mo avec quatre.
 
+### La version 0.11.0 face à la 0.10.0
+
+Les deux versions dans les mêmes tours, sur la même machine. En requêtes par seconde :
+
+| Cas | 0.10.0, 1 CPU | 0.11.0, 1 CPU | 0.10.0, 4 CPU | 0.11.0, 4 CPU |
+| --- | --- | --- | --- | --- |
+| Réponse minuscule, en HTTP | 61 759 | 62 565 (+1 %) | 137 683 | 136 510 (-1 %) |
+| Journal d'accès actif | 53 916 | 53 949 (0 %) | 117 529 | 119 390 (+2 %) |
+| HTTPS, connexions gardées | 58 364 | 57 415 (-2 %) | 125 667 | 125 483 (0 %) |
+| HTTPS, une nouvelle connexion à chaque fois | 5 170 | 4 987 (-4 %) | 16 982 | 17 070 (+1 %) |
+| Quota | 53 125 | 52 902 (0 %) | 125 190 | 124 763 (0 %) |
+| Quota et clé d'API | 50 478 | 49 483 (-2 %) | 120 030 | 119 521 (0 %) |
+| `jwt`, toujours le même jeton | 42 760 | 42 633 (0 %) | 113 894 | 112 091 (-2 %) |
+| `pricing` avec un budget | 55 936 | 55 075 (-2 %) | 128 078 | 127 166 (-1 %) |
+| `waf`, `GET` | 13 390 | 13 340 (0 %) | 50 092 | 49 625 (-1 %) |
+| `waf`, `POST` de 10 objets | 3 296 | 3 287 (0 %) | 12 038 | 11 985 (0 %) |
+| Réponses de 1 Mo | 2 292 | 2 289 (0 %) | 10 822 | 10 841 (0 %) |
+
+**Le HTTPS perd 3,6 % sur un CPU quand chaque requête ouvre une nouvelle connexion**, même sans TLS mutuel. Mesurée de nouveau en 7 tours, la
+0.11.0 est derrière à chacun. La perte n'apparaît pas sur quatre CPU, ni quand les clients gardent leurs connexions.
+
+Les autres écarts restent dans la variation d'un tour à l'autre. Sans plugin, mesurée de nouveau en 7 tours, la 0.11.0 est 1 % plus bas sur un
+CPU : une petite perte est possible. L'image allégée ne change rien au débit.
+
+Sous charge pendant 10 minutes, avec 189 changements de configuration, la gateway n'a fait aucune erreur et sa mémoire est passée de 65 à 67 Mo.
+
+#### Le coût du TLS mutuel
+
+100 routes sans plugin, en 0.11.0, avec ou sans vérification du [certificat du client](operations.md#tls-mutuel-mtls). En requêtes par seconde :
+
+| Connexions | CPU | HTTPS | TLS mutuel |
+| --- | --- | --- | --- |
+| Gardées | 1 | 58 735 | 57 202 (-3 %) |
+| Gardées | 4 | 126 481 | 125 029 (-1 %) |
+| Une nouvelle pour chaque requête | 1 | 5 135 | 3 288 (-36 %) |
+| Une nouvelle pour chaque requête | 4 | 17 172 | 11 594 (-32 %) |
+
+La gateway vérifie le certificat à l'ouverture de la connexion. Le coût est donc faible pour les clients qui gardent leurs connexions, et prend
+environ un tiers du débit pour ceux qui en ouvrent une à chaque requête. Les certificats sont en ECDSA P-256, signés directement par l'autorité :
+des clés RSA ou une chaîne plus longue donneraient d'autres chiffres.
+
+Médiane de 3 tours de 10 secondes, 5 pour le WAF et le TLS mutuel, le 29 décembre 2026, avec des images construites sur le Mac pour arm64. Aucune
+erreur dans ces tableaux. Le journal d'accès est coupé, sauf sur sa ligne. Les nouveaux plugins, le TLS mutuel vers un service et amd64 ne sont
+pas mesurés.
+
 ### La version 0.10.0 face à la 0.9.0
 
 Les deux versions dans les mêmes tours, sur la même machine. En requêtes par seconde :
@@ -203,22 +248,21 @@ Entre les étapes du test, le processeur du Mac était inactif à 95 % ou plus.
 
 ### Refaire la mesure
 
-Docker suffit. Les [scripts](https://github.com/soaig-org/soaig-core/tree/main/bench) écrivent la configuration.
+Docker suffit. Les [scripts](https://github.com/soaig-org/soaig-bench) écrivent la configuration.
 `run.sh` mesure aussi une autre gateway, comme référence :
 
 ```bash
-git clone --branch v0.5.0 https://github.com/soaig-org/soaig-core
-cd soaig-core
-docker build -f docker/bench.Dockerfile -t soaig-bench .
-SOAIG_GATEWAY_IMAGE=ltoinel/soaig-gateway:0.5.0 bench/run.sh 15 3
+git clone https://github.com/soaig-org/soaig-bench
+cd soaig-bench
+SOAIG_GATEWAY_IMAGE=ltoinel/soaig-gateway:0.5.0 ./run.sh 15 3
 ```
 
 Pour quatre CPU, sur une machine qui en a 15, puis pour HTTPS :
 
 ```bash
 GATEWAY_CPUS=0-3 UPSTREAM_CPUS=4-7 LOAD_CPUS=8-14 CONNECTIONS=256 \
-  SOAIG_GATEWAY_IMAGE=ltoinel/soaig-gateway:0.5.0 bench/run.sh 15 3
-UPSTREAM_CPUS=1,2 LOAD_CPUS=3-8 SOAIG_GATEWAY_IMAGE=ltoinel/soaig-gateway:0.5.0 bench/tls.sh 12 3
+  SOAIG_GATEWAY_IMAGE=ltoinel/soaig-gateway:0.5.0 ./run.sh 15 3
+UPSTREAM_CPUS=1,2 LOAD_CPUS=3-8 SOAIG_GATEWAY_IMAGE=ltoinel/soaig-gateway:0.5.0 ./tls.sh 12 3
 ```
 
 ## L'impact du WAF
@@ -291,12 +335,11 @@ Pour refaire la mesure. Ce script donne un fil au générateur de charge, contre
 résultats seront donc différents :
 
 ```bash
-git clone --branch v0.6.0 https://github.com/soaig-org/soaig-core
-cd soaig-core
-docker build -f docker/gateway.Dockerfile -t soaig-gateway .
-docker build -f docker/bench.Dockerfile -t soaig-bench .
-UPSTREAM_CPUS=1,2 LOAD_CPUS=3,4 bench/waf.sh 10 3
-GATEWAY_CPUS=0-3 UPSTREAM_CPUS=4-7 LOAD_CPUS=8-14 WORKERS=4 bench/waf.sh 10 3
+git clone https://github.com/soaig-org/soaig-bench
+cd soaig-bench
+export SOAIG_GATEWAY_IMAGE=ltoinel/soaig-gateway:0.6.0
+UPSTREAM_CPUS=1,2 LOAD_CPUS=3,4 ./waf.sh 10 3
+GATEWAY_CPUS=0-3 UPSTREAM_CPUS=4-7 LOAD_CPUS=8-14 WORKERS=4 ./waf.sh 10 3
 ```
 
 ## Le coût de deux autres plugins

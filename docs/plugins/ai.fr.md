@@ -43,8 +43,8 @@ plugins:
 <!-- plugin: tool-acl -->
 
 Il a besoin de `mcp` sur la même route ou le même service, et d'un plugin qui dit qui est le client, comme
-[`key-auth`](access.md#key-auth). Il n'est pas dans l'image de la gateway :
-[installez-le depuis la marketplace](../marketplace.md), avec la version 0.10.0 ou une plus récente.
+[`key-auth`](access.md#key-auth). Il est dans l'image de la gateway à partir de la version 0.11.0.
+Avec la 0.10.0, [installez-le depuis la marketplace](../marketplace.md).
 
 ```yaml
 plugins:
@@ -74,8 +74,8 @@ Ici, les consumers du groupe `support` lisent et créent des commandes, `back-of
 
 <!-- plugin: secret-mask -->
 
-Vos clients écrivent comme avant, et le fournisseur lit `[EMAIL_1]` là où ils ont écrit une adresse. Le plugin n'est pas dans l'image
-de la gateway : [installez-le depuis la marketplace](../marketplace.md), avec la version 0.10.0 ou une plus récente.
+Vos clients écrivent comme avant, et le fournisseur lit `[EMAIL_1]` là où ils ont écrit une adresse. Le plugin est dans l'image
+de la gateway à partir de la version 0.11.0. Avec la 0.10.0, [installez-le depuis la marketplace](../marketplace.md).
 
 ```yaml
 plugins:

@@ -8,6 +8,47 @@ description: "Every version of Soaig, the open source API and AI gateway, with i
 What each version of Soaig brings, the newest first. Before you update, read
 [what to check](operations.md#update). To know what comes next, see the [roadmap](roadmap.md).
 
+## 0.11.0
+
+*December 30, 2026.* Soaig checks who calls, and what they send: certificates, webhooks, requests and AI tools.
+
+**New**
+
+- **[Mutual TLS](operations.md#mutual-tls)**: a workspace only answers to the clients that show a certificate you trust, and a service can
+  ask Soaig for one.
+- **[Requests checked](plugins/security.md#request-validator)**: `request-validator` compares them with the OpenAPI document of the API, and can
+  refuse the ones that do not respect it.
+- **[Webhooks checked](plugins/access.md#webhook-signature)**: `webhook-signature` only lets through the ones that GitHub, Stripe or Slack signed.
+- **[Tools for each consumer](plugins/ai.md#tool-acl)**: `tool-acl` chooses which MCP tools each one sees and calls.
+- **[Sensitive data masked](plugins/ai.md#secret-mask)**: `secret-mask` hides the emails, keys and card numbers before a model receives them.
+- **[Gateway API of Kubernetes](kubernetes-ingress.md#gateway-api)**: its first version is now usable, with the Helm chart 0.9.0.
+- **Portal**: everyone signed in can [read the marketplace](marketplace.md).
+
+**Lighter**
+
+- The image of the gateway is almost half the size: [25 MB to download](architecture.md#small-on-purpose) instead of 44 MB.
+
+**Safer**
+
+- `llm-proxy` no longer sends the cookies of your clients to the provider.
+- `fluent-bit` also masks the headers where `key-auth` and `upstream-auth` read or put a secret.
+
+**Fixed**
+
+- The [Kubernetes controller](kubernetes-ingress.md) always reaches the control plane.
+- `correlation-id` sends a single value when the header is repeated, and `agent-guard` accepts a history with unexpected elements.
+
+**To know**
+
+- HTTPS with a new connection for each request is [3.6% slower on one CPU](performance.md#version-0110-next-to-0100).
+
+**To change**
+
+- Read [what to check before the update](operations.md#update): `cors` now decides alone on the origins, and you do not go back to 0.10.0 with
+  mutual TLS on.
+
+[All the notes of 0.11.0](https://github.com/soaig-org/soaig-core/releases/tag/v0.11.0)
+
 ## 0.10.0
 
 *December 28, 2026.* Soaig moves your clients to HTTPS, and changes its signing key while the gateways serve.
@@ -32,8 +73,7 @@ What each version of Soaig brings, the newest first. Before you update, read
 
 **Known defect**
 
-- The Kubernetes controller may [fail to reach the control plane](https://github.com/soaig-org/soaig-core/issues/243). If you use the [Kubernetes Ingress](kubernetes-ingress.md), stay on
-  0.9.0.
+- The Kubernetes controller may [fail to reach the control plane](https://github.com/soaig-org/soaig-core/issues/243). Version 0.11.0 fixes it.
 
 **To change**
 

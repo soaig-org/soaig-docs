@@ -44,7 +44,7 @@ Give one of the first two.
 | --- | --- | --- |
 | `SOAIG_PLUGINS` | `bundled,installed` | Plugins that may run: the ones of the image, the ones of the [marketplace](marketplace.md), the ones that an administrator [sent as a file](marketplace.md#try-your-own-plugin) with `uploaded`, or [names](architecture.md#small-on-purpose) |
 | `SOAIG_MARKETPLACE_KEYS` | none | Public keys of [other marketplaces](marketplace.md#use-another-catalog), separated by commas |
-| `SOAIG_SECRETS_DIR` | none | Folder of the [keys for other services](ai-gateway.md#your-first-model-behind-soaig): `<workspace>/<name>` |
+| `SOAIG_SECRETS_DIR` | none | Folder of the [keys for other services](ai-gateway.md#your-first-model-behind-soaig): `<workspace>/<name>`. Also the certificates of [mutual TLS](operations.md#mutual-tls) |
 | `SOAIG_REDIS_URL` | none | Redis or Valkey, for what [several gateways share](operations.md#quotas-shared-between-gateways) |
 | `SOAIG_GEOIP_DATABASE` | the one of the installed plugin, else of the image | Countries of the addresses, for [`geoip`](plugins/security.md#geoip), in the MaxMind DB format |
 | `SOAIG_CACHE_SIZE` | `64m` | Memory for the answers that [`response-cache`](plugins/traffic.md#response-cache), [`llm-cache`](plugins/ai.md#llm-cache) and [`semantic-cache`](plugins/ai.md#semantic-cache) keep |

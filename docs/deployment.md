@@ -45,7 +45,7 @@ docker run -d --name soaig-control-plane --restart unless-stopped \
   -p 8005:8005 -p 127.0.0.1:8001:8001 \
   -e SOAIG_DATABASE_URL -e SOAIG_ADMIN_TOKEN \
   -v soaig-keys:/etc/soaig/tls \
-  ltoinel/soaig-control-plane:0.10.0
+  ltoinel/soaig-control-plane:0.11.0
 ```
 
 At its first start, it creates the keys of the installation in the volume `soaig-keys`. Save this volume with the database, always
@@ -73,7 +73,7 @@ docker run -d --name soaig-gateway --restart unless-stopped -p 8000:8000 \
   -e SOAIG_CONTROL_PLANE=soaig.example.com:8005 \
   -e SOAIG_JOIN_TOKEN=soaig_join_... \
   -v soaig-state:/var/lib/soaig \
-  ltoinel/soaig-gateway:0.10.0
+  ltoinel/soaig-gateway:0.11.0
 ```
 
 The gateway obtains its certificate and renews it on its own. The volume keeps it with the last configuration: the gateway can restart
@@ -137,7 +137,7 @@ version 0.10.0, you can change this key while the gateways serve.
 
     ```bash
     docker run --rm -v soaig-keys:/keys --entrypoint soaigctl \
-      ltoinel/soaig-gateway:0.10.0 rotate-signing-key /keys/signing.key
+      ltoinel/soaig-gateway:0.11.0 rotate-signing-key /keys/signing.key
     docker restart soaig-control-plane
     ```
 
@@ -147,7 +147,7 @@ version 0.10.0, you can change this key while the gateways serve.
 
     ```bash
     docker run --rm -v soaig-keys:/keys --entrypoint soaigctl \
-      ltoinel/soaig-gateway:0.10.0 rotate-signing-key --finish /keys/signing.key
+      ltoinel/soaig-gateway:0.11.0 rotate-signing-key --finish /keys/signing.key
     docker restart soaig-control-plane
     ```
 
@@ -155,7 +155,7 @@ A gateway that is away at step 2 learns the key when it comes back, as long as t
 empty volume and a new token.
 
 With several control planes, with your own files or in Kubernetes, there is a file to copy: follow [the
-steps](https://github.com/soaig-org/soaig-core/blob/v0.10.0/docs/protocol.md#files).
+steps](https://github.com/soaig-org/soaig-core/blob/v0.11.0/docs/protocol.md#files).
 
 ### With files instead of tokens
 
@@ -227,7 +227,7 @@ kubectl delete namespace soaig
 
 ### Install the chart
 
-For a real installation, use your own database. The chart 0.8.0 installs [version 0.9.0](changelog.md) of Soaig. Replace the address with the one of your database:
+For a real installation, use your own database. The chart 0.9.0 installs [version 0.11.0](changelog.md) of Soaig. Replace the address with the one of your database:
 
 ```bash
 kubectl create namespace soaig

@@ -10,9 +10,9 @@ own namespace, without an access to the portal. The gateways serve it, with the 
 
 This mode is off by default. When it is off, nothing more runs.
 
-!!! warning "Stay on 0.9.0 to use it"
-    With version 0.10.0, the controller may fail to reach the control plane, depending on how this one started: your changes in Kubernetes then
-    do not reach the gateways. This is a [known defect](https://github.com/soaig-org/soaig-core/issues/243). The Helm chart 0.8.0 installs 0.9.0, which does not have it.
+!!! warning "Do not use it with version 0.10.0"
+    In this version only, the controller may fail to reach the control plane: your changes in Kubernetes then do not reach the gateways.
+    Version 0.11.0 [fixes it](https://github.com/soaig-org/soaig-core/issues/243). The Helm chart 0.9.0 installs it.
 
 ## Turn it on
 
@@ -127,11 +127,76 @@ Then add the annotation `cert-manager.io/cluster-issuer: letsencrypt` to the `In
 
 ## Gateway API
 
-Version 0.10.0 brings a first version of the [Gateway API](https://gateway-api.sigs.k8s.io), the successor of `Ingress`: the
-operator of the cluster declares a `Gateway`, and each team its routes.
+The [Gateway API](https://gateway-api.sigs.k8s.io) is the successor of `Ingress`: the operator of the cluster declares a `Gateway`, and each
+team its routes. Soaig serves a first version of it, off by default. You need the Helm chart 0.9.0, with Soaig 0.11.0.
 
-**Do not rely on it yet**: it has the [defect of the controller in 0.10.0](https://github.com/soaig-org/soaig-core/issues/243), and the Helm chart 0.8.0 has no value to turn it on. It is
-off by default, behind the option `--gateway-controller` of the controller. Here is what it does.
+First install the definitions of its standard channel in the cluster:
+
+```bash
+kubectl apply --server-side \
+  -f https://github.com/kubernetes-sigs/gateway-api/releases/download/v1.7.1/standard-install.yaml
+```
+
+Then give a name to the class, in the values of the chart:
+
+```yaml
+gateway:
+  ingress:
+    enabled: true
+    gatewayClassName: soaig
+```
+
+This `Gateway` receives the HTTPS of the cluster, with the certificate of the secret `public-tls`. The `HTTPRoute` sends
+`https://shop.example.com/orders` to the service `orders`:
+
+```yaml
+apiVersion: gateway.networking.k8s.io/v1
+kind: Gateway
+metadata:
+  name: public
+  namespace: soaig
+spec:
+  gatewayClassName: soaig
+  listeners:
+    - name: https
+      port: 443
+      protocol: HTTPS
+      tls:
+        certificateRefs:
+          - name: public-tls
+      allowedRoutes:
+        namespaces: { from: All }
+---
+apiVersion: gateway.networking.k8s.io/v1
+kind: HTTPRoute
+metadata:
+  name: orders
+  namespace: shop
+spec:
+  parentRefs:
+    - name: public
+      namespace: soaig
+  hostnames: [shop.example.com]
+  rules:
+    - matches:
+        - path: { type: PathPrefix, value: /orders }
+      backendRefs:
+        - name: orders
+          port: 80
+```
+
+The status of each object says what Soaig could not serve, and why:
+
+```bash
+kubectl --namespace soaig describe gateway public
+kubectl --namespace shop describe httproute orders
+```
+
+!!! warning "Check the certificate in version 0.11.0"
+    A `Gateway` can say that it is `Programmed` while the control plane refused its certificate. Call your API in HTTPS to be sure. The
+    [fix](https://github.com/soaig-org/soaig-core/issues/234) comes with the next version.
+
+Here is what Soaig does with each object:
 
 | Object | What Soaig does with it |
 | --- | --- |
@@ -145,6 +210,7 @@ off by default, behind the option `--gateway-controller` of the controller. Here
 - **One fleet**: a `Gateway` does not create gateways. All of them share the same ones and the same address, and are not isolated from each other.
 - **A service that cannot work**: when a rule has several, the others take its share.
 - **Before an `Ingress`**: for the same host and path, the `HTTPRoute` wins.
+- **Plugins**: add them in Soaig, on the route or on the whole workspace, [as for an `Ingress`](#add-a-plugin).
 
 The conformance is partial. Of the official tests of the profile `GATEWAY-HTTP`, version 1.7.1, the 39 core ones that ran pass. One was skipped,
 `HTTPRouteMultipleGateways`, which a shared fleet cannot pass.
