@@ -42,6 +42,7 @@ and <!-- abaques: tls-new-connection --> when each request opened a new one.
 4. They are shared between gateways that stay under the highest use, then the spare ones are added.
 5. The memory is twice the highest peak that we measured with 5,000 connections and as many CPUs or fewer, rounded up to 256 MB.
    With the WAF, this needs version 0.6.0 or later: the engine of 0.5.0 takes much more memory.
+   These peaks come from 0.6.0. At 64 and 256 connections, 0.12.0 takes 9 to 43 MB more than 0.11.0, which the doubling covers.
 
 For a gateway with 2 CPUs and no measurement for it, we take the one with 4 CPUs: each CPU did less work there, so the estimate is on the safe side.
 The nine plugins were only measured with two workers.
@@ -62,7 +63,7 @@ We have not measured how much CPU and memory they need, so the calculator says n
   need: it does not change the number of CPUs.
 - **Connections that stay open**, such as WebSocket or the answers of an LLM. Watch the memory and the connections.
 - **The WAF on short JSON bodies since 0.6.0.** The figure for one JSON object comes from this version. The one for ten objects was measured on
-  [0.11.0](performance.md#throughput-and-latency).
+  [0.12.0](performance.md#throughput-and-latency).
 - **The other plugins**, the AI ones included. `jwt`, `pricing`, `geoip` and `data-mapper` are measured below, but not in the calculation: the
   cost of `data-mapper` depends on your filters. The test with nine plugins was not made to find the limit of the gateway: it may do better.
 - **The WAF on attacks and large bodies.** Its cost depends on the number of values to inspect.

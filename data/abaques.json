@@ -376,6 +376,51 @@
         {"cpus": 4, "connections": 256, "routes": 105, "plugins": [], "request": "GET", "tls": "keep-alive", "rps": 125483, "p50_ms": 1.966, "p99_ms": 3.135, "errors": 0, "memory_mb": 101},
         {"cpus": 4, "connections": 256, "routes": 105, "plugins": [], "request": "GET", "tls": "new-connection", "rps": 17070, "p50_ms": 6.439, "p99_ms": 28.277, "errors": 0, "memory_mb": 113}
       ]
+    },
+    {
+      "version": "0.12.0",
+      "commit": "b92727057a7813623cdcea8bed608d0dbb61552f",
+      "date": "2026-12-30",
+      "machine": "Mac mini, Apple M5 Pro",
+      "arch": "arm64",
+      "measures": [
+        {"cpus": 1, "connections": 5000, "routes": 2, "plugins": ["waf"], "request": "GET", "tls": "off", "rps": 12101, "p50_ms": 409.47, "p99_ms": 427.131, "errors": 0, "memory_mb": 229},
+        {"cpus": 4, "connections": 5000, "routes": 2, "plugins": ["waf"], "request": "GET", "tls": "off", "rps": 48253, "p50_ms": 102.102, "p99_ms": 135.906, "errors": 0, "memory_mb": 287},
+        {"cpus": 4, "connections": 5000, "routes": 2, "plugins": ["waf"], "request": "POST-10", "tls": "off", "rps": 11759, "p50_ms": 419.444, "p99_ms": 430.6, "errors": 0, "memory_mb": 304},
+        {"cpus": 1, "connections": 1000, "routes": 2, "plugins": ["waf"], "request": "GET", "tls": "off", "rps": 12759, "p50_ms": 76.573, "p99_ms": 87.712, "errors": 0, "memory_mb": 116},
+        {"cpus": 1, "connections": 1000, "routes": 2, "plugins": ["waf"], "request": "POST-10", "tls": "off", "rps": 3155, "p50_ms": 312.376, "p99_ms": 328.09, "errors": 0, "memory_mb": 129},
+        {"cpus": 4, "connections": 1000, "routes": 2, "plugins": ["waf"], "request": "GET", "tls": "off", "rps": 51227, "p50_ms": 18.905, "p99_ms": 30.802, "errors": 0, "memory_mb": 183},
+        {"cpus": 4, "connections": 1000, "routes": 2, "plugins": ["waf"], "request": "POST-10", "tls": "off", "rps": 11535, "p50_ms": 86.767, "p99_ms": 97.663, "errors": 0, "memory_mb": 205},
+        {"cpus": 1, "connections": 64, "routes": 105, "plugins": [], "request": "GET", "tls": "off", "rps": 71675, "p50_ms": 0.801, "p99_ms": 1.367, "errors": 0, "memory_mb": 55},
+        {"cpus": 1, "connections": 64, "routes": 105, "plugins": ["rate-limiting"], "request": "GET", "tls": "off", "rps": 64027, "p50_ms": 0.894, "p99_ms": 1.496, "errors": 0, "memory_mb": 53},
+        {"cpus": 1, "connections": 64, "routes": 105, "plugins": ["rate-limiting", "key-auth"], "request": "GET", "tls": "off", "rps": 57610, "p50_ms": 0.989, "p99_ms": 1.646, "errors": 0, "memory_mb": 53},
+        {"cpus": 1, "connections": 64, "routes": 105, "plugins": ["jwt"], "request": "GET", "tls": "off", "rps": 47790, "p50_ms": 1.198, "p99_ms": 1.971, "errors": 0, "memory_mb": 54},
+        {"cpus": 1, "connections": 64, "routes": 105, "plugins": ["pricing"], "request": "GET", "tls": "off", "rps": 62681, "p50_ms": 0.919, "p99_ms": 1.46, "errors": 0, "memory_mb": 53},
+        {"cpus": 1, "connections": 64, "routes": 101, "plugins": ["waf"], "request": "GET", "tls": "off", "rps": 13715, "p50_ms": 4.167, "p99_ms": 6.396, "errors": 0},
+        {"cpus": 1, "connections": 64, "routes": 101, "plugins": ["waf"], "request": "POST-10", "tls": "off", "rps": 3234, "p50_ms": 18.128, "p99_ms": 24.682, "errors": 0},
+        {"cpus": 4, "connections": 256, "routes": 105, "plugins": [], "request": "GET", "tls": "off", "rps": 145595, "p50_ms": 1.704, "p99_ms": 2.543, "errors": 0, "memory_mb": 106},
+        {"cpus": 4, "connections": 256, "routes": 105, "plugins": ["rate-limiting"], "request": "GET", "tls": "off", "rps": 132264, "p50_ms": 1.872, "p99_ms": 2.928, "errors": 0, "memory_mb": 104},
+        {"cpus": 4, "connections": 256, "routes": 105, "plugins": ["rate-limiting", "key-auth"], "request": "GET", "tls": "off", "rps": 125714, "p50_ms": 1.953, "p99_ms": 3.156, "errors": 0, "memory_mb": 107},
+        {"cpus": 4, "connections": 256, "routes": 105, "plugins": ["jwt"], "request": "GET", "tls": "off", "rps": 117643, "p50_ms": 2.123, "p99_ms": 3.317, "errors": 0, "memory_mb": 107},
+        {"cpus": 4, "connections": 256, "routes": 101, "plugins": ["waf"], "request": "GET", "tls": "off", "rps": 54022, "p50_ms": 4.438, "p99_ms": 9.882, "errors": 0},
+        {"cpus": 4, "connections": 256, "routes": 101, "plugins": ["waf"], "request": "POST-10", "tls": "off", "rps": 12094, "p50_ms": 20.696, "p99_ms": 23.421, "errors": 0},
+        {"cpus": 1, "connections": 64, "routes": 102, "plugins": ["geoip"], "request": "GET", "tls": "off", "rps": 65056, "p50_ms": 0.882, "p99_ms": 1.444, "errors": 0}
+      ]
+    },
+    {
+      "version": "0.12.0",
+      "commit": "b92727057a7813623cdcea8bed608d0dbb61552f",
+      "date": "2026-12-30",
+      "machine": "Mac mini, Apple M5 Pro",
+      "arch": "arm64",
+      "measures": [
+        {"cpus": 1, "connections": 64, "routes": 105, "plugins": [], "request": "GET", "tls": "off", "rps": 71675, "p50_ms": 0.801, "p99_ms": 1.367, "errors": 0, "memory_mb": 55},
+        {"cpus": 1, "connections": 64, "routes": 105, "plugins": [], "request": "GET", "tls": "keep-alive", "rps": 60429, "p50_ms": 0.956, "p99_ms": 1.556, "errors": 0, "memory_mb": 56},
+        {"cpus": 1, "connections": 64, "routes": 105, "plugins": [], "request": "GET", "tls": "new-connection", "rps": 5442, "p50_ms": 6.474, "p99_ms": 12.385, "errors": 0, "memory_mb": 65},
+        {"cpus": 4, "connections": 256, "routes": 105, "plugins": [], "request": "GET", "tls": "off", "rps": 145595, "p50_ms": 1.704, "p99_ms": 2.543, "errors": 0, "memory_mb": 106},
+        {"cpus": 4, "connections": 256, "routes": 105, "plugins": [], "request": "GET", "tls": "keep-alive", "rps": 131561, "p50_ms": 1.889, "p99_ms": 2.816, "errors": 0, "memory_mb": 118},
+        {"cpus": 4, "connections": 256, "routes": 105, "plugins": [], "request": "GET", "tls": "new-connection", "rps": 18494, "p50_ms": 4.522, "p99_ms": 29.076, "errors": 0, "memory_mb": 157}
+      ]
     }
   ]
 }

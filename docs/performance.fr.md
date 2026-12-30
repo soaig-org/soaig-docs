@@ -1,11 +1,11 @@
 ---
 title: "Performance de l'API Gateway : débit et latence"
-description: "Combien de requêtes Soaig 0.11.0 sert sur un et quatre CPU, avec et sans HTTPS, sa latence, le coût de son WAF, et les commandes pour refaire la mesure."
+description: "Combien de requêtes Soaig 0.12.0 sert sur un et quatre CPU, avec et sans HTTPS, sa latence, le coût de son WAF, et les commandes pour refaire la mesure."
 ---
 
 # Performance et stabilité
 
-Sur un CPU, Soaig 0.11.0 sert environ 62 000 requêtes par seconde sans plugin, et 49 000 avec un quota et une clé d'API. Les
+Sur un CPU, Soaig 0.12.0 sert environ 71 000 requêtes par seconde sans plugin, et 57 000 avec un quota et une clé d'API. Les
 conditions et les limites de ce test sont plus bas : lisez-les avec les chiffres.
 Le [WAF](#limpact-du-waf) a sa propre partie.
 
@@ -20,22 +20,22 @@ Le calculateur de la page [Dimensionner votre infrastructure](sizing.md) traduit
 
 | Cas | 1 CPU, req/s | 1 CPU, p99 | 4 CPU, req/s | 4 CPU, p99 |
 | --- | --- | --- | --- | --- |
-| Réponse minuscule, en HTTP | 62 565 | 1,5 ms | 136 510 | 2,7 ms |
-| Journal d'accès actif | 53 949 | 1,7 ms | 119 390 | 3,3 ms |
-| Quota | 52 902 | 1,7 ms | 124 763 | 3,5 ms |
-| Quota et clé d'API | 49 483 | 1,8 ms | 119 521 | 3,4 ms |
-| `jwt`, toujours le même jeton | 42 633 | 2,1 ms | 112 091 | 3,5 ms |
-| `pricing` avec un budget | 55 075 | 1,7 ms | 127 166 | 3,4 ms |
-| `waf`, `GET` | 13 340 | 6,8 ms | 49 625 | 12 ms |
-| `waf`, `POST` de 10 objets | 3 287 | 25 ms | 11 985 | 24 ms |
-| Réponses de 64 Ko | 30 478 | 3,0 ms | 83 670 | 4,2 ms |
-| Réponses de 1 Mo | 2 289 | 41 ms | 10 841 | 89 ms |
+| Réponse minuscule, en HTTP | 71 675 | 1,4 ms | 145 595 | 2,5 ms |
+| Journal d'accès actif | 58 697 | 1,6 ms | 126 856 | 3,1 ms |
+| Quota | 64 027 | 1,5 ms | 132 264 | 2,9 ms |
+| Quota et clé d'API | 57 610 | 1,6 ms | 125 714 | 3,2 ms |
+| `jwt`, toujours le même jeton | 47 790 | 2,0 ms | 117 643 | 3,3 ms |
+| `pricing` avec un budget | 62 681 | 1,5 ms | 132 023 | - |
+| `waf`, `GET` | 13 715 | 6,4 ms | 54 022 | 9,9 ms |
+| `waf`, `POST` de 10 objets | 3 234 | 25 ms | 12 094 | 23 ms |
+| Réponses de 64 Ko | 31 412 | 2,9 ms | 86 178 | 4,0 ms |
+| Réponses de 1 Mo | 2 280 | 41 ms | 9 786 | 85 ms |
 
-Médiane de 3 tours de 10 secondes, 5 pour le WAF, le 29 décembre 2026. Aucune erreur. Sur un CPU, un même cas peut varier de près de 10 % d'un
+Le p99 de `pricing` sur quatre CPU est en cours de nouvelle mesure. Médiane de 3 à 7 tours de 10 secondes, le 30 décembre 2026. Aucune erreur. Sur un CPU, un même cas peut varier de près de 10 % d'un
 tour à l'autre : les petits écarts ne veulent rien dire.
 
-Face à la 0.10.0, dans les mêmes tours, une seule perte est nette : le HTTPS sert 3,6 % de requêtes en moins sur un CPU quand chaque requête
-ouvre une nouvelle connexion.
+Face à la 0.11.0, dans les mêmes tours, aucun cas n'est plus lent. Sans plugin, la 0.12.0 sert 16 % de requêtes en plus sur un CPU, et 6 % en
+plus sur quatre. Elle le paie en mémoire : le pic de la gateway monte de 9 à 14 Mo sur un CPU, et de 10 à 43 Mo sur quatre.
 
 ## Avec HTTPS
 
@@ -44,15 +44,17 @@ ouvre une nouvelle connexion.
 
 | Connexions | CPU | HTTPS | HTTPS, p99 | TLS mutuel | TLS mutuel, p99 |
 | --- | --- | --- | --- | --- | --- |
-| Gardées | 1 | 58 735 | 1,6 ms | 57 202 (-3 %) | 1,7 ms |
-| Gardées | 4 | 126 481 | 3,5 ms | 125 029 (-1 %) | 2,9 ms |
-| Une nouvelle pour chaque requête | 1 | 5 135 | 13 ms | 3 288 (-36 %) | 19 ms |
-| Une nouvelle pour chaque requête | 4 | 17 172 | 29 ms | 11 594 (-32 %) | 40 ms |
+| Gardées | 1 | 60 040 | 1,6 ms | 58 846 (-2 %) | 1,6 ms |
+| Gardées | 4 | 131 519 | 2,8 ms | 130 438 (-1 %) | 2,7 ms |
+| Une nouvelle pour chaque requête | 1 | 5 432 | 12 ms | 3 534 (-35 %) | 18 ms |
+| Une nouvelle pour chaque requête | 4 | 18 381 | 25 ms | 12 413 (-32 %) | 44 ms |
 
-- **Sur des connexions qui restent ouvertes**, HTTPS prend environ 8 % du débit de HTTP.
-- **Avec une nouvelle connexion par requête**, la gateway sert 7 à 11 fois moins de requêtes. Laissez vos clients garder leurs connexions.
+- **Sur des connexions qui restent ouvertes**, HTTPS prend environ 16 % du débit de HTTP sur un CPU, et 10 % sur quatre.
+- **Avec une nouvelle connexion par requête**, la gateway sert 8 à 13 fois moins de requêtes. Laissez vos clients garder leurs connexions.
 - **Le TLS mutuel** est vérifié à l'ouverture de la connexion. Il coûte peu aux clients qui gardent leurs connexions, et environ un tiers du
   débit aux autres.
+- **Vers vos services**, la même règle s'applique. Sur un CPU, la gateway sert 60 061 requêtes par seconde quand un service appelé en HTTPS garde
+  ses connexions, et 3 705 quand il les ferme après chaque réponse.
 - Le p99 part de l'envoi de la requête. Sur une nouvelle connexion, le client attend aussi la négociation, qui n'est pas dans ce chiffre.
 
 Médiane de 5 tours de 10 secondes, avec des certificats ECDSA P-256, signés directement par l'autorité. Aucune erreur. Une chaîne plus longue ou
@@ -66,7 +68,7 @@ des clés RSA coûtent plus cher : sur la 0.4.0, la gateway ouvrait environ troi
 | --- | --- |
 | Machine | Mac mini, Apple M5 Pro à 15 cœurs, 24 Go de mémoire, macOS 27.2.1 |
 | Docker | Docker Desktop 4.102.0, machine virtuelle avec 15 CPU et 8,3 Go, Linux arm64 |
-| Gateway | Soaig 0.11.0, construite sur le Mac depuis son code source, pour arm64 |
+| Gateway | Soaig 0.12.0, construite sur le Mac depuis son code source, pour arm64 |
 | Un CPU | Un CPU et un worker pour la gateway, deux CPU pour l'API de test, six pour le générateur de charge, 64 connexions |
 | Quatre CPU | Quatre CPU et quatre workers pour la gateway, quatre CPU pour l'API de test, sept pour le générateur de charge, 256 connexions |
 | Charge | wrk 4.1.0, une centaine de routes, requêtes `GET` avec une minuscule réponse JSON, sauf quand le cas dit autre chose |
@@ -158,9 +160,9 @@ GATEWAY_CPUS=0-3 UPSTREAM_CPUS=4-7 LOAD_CPUS=8-14 WORKERS=4 ./waf.sh 10 3
 
 Chacun dans la dernière version où il a été mesuré avec et sans, en tours de 10 secondes sur la même machine :
 
-- **[`pricing`](plugins/traffic.md#cost-budget)** avec un budget prend 12 % du débit avec un CPU et 7 % avec quatre, avec la 0.11.0. Avec la
+- **[`pricing`](plugins/traffic.md#cost-budget)** avec un budget prend 13 % du débit avec un CPU et 9 % avec quatre, avec la 0.12.0. Avec la
   0.7.0, un budget qui refuse des appels prenait 5 à 6 % de plus que le plugin sans budget. L'échange avec le control plane n'est pas mesuré.
-- **[`geoip`](plugins/security.md#geoip)** prend environ 12 % du débit avec un CPU, avec la 0.11.0, quand il refuse un pays et ajoute
+- **[`geoip`](plugins/security.md#geoip)** prend environ 8 % du débit avec un CPU, avec la 0.12.0, quand il refuse un pays et ajoute
   celui du client dans un en-tête.
 - **[`data-mapper`](plugins/transformation.md#data-mapper)** dépend du filtre et de la taille du document. Ici, avec la 0.5.0, un filtre réécrit
   chaque objet de la requête, et un autre la réponse, sur un CPU :
@@ -173,17 +175,18 @@ Chacun dans la dernière version où il a été mesuré avec et sans, en tours d
 
 ## Endurance
 
-Avec la 0.11.0, neuf plugins, des quotas partagés dans Valkey et une nouvelle configuration toutes les 3 secondes environ, Soaig
-a servi 20 millions de requêtes en 10 minutes, sans erreur.
+Avec la 0.12.0, sept plugins, des quotas partagés dans Valkey et une nouvelle configuration toutes les 3 secondes environ, Soaig
+a servi 61 millions de requêtes en 20 minutes, sans erreur.
 
 | Mesure | Résultat |
 | --- | --- |
-| Débit, 2 workers | 33 256 requêtes par seconde |
-| Latence | 0,9 ms en médiane, 3,1 ms au p99 |
-| Changements de configuration | 189 |
-| Mémoire privée des workers | 65 Mo en début de test, 67 Mo à la fin |
+| Débit, 2 workers | 51 218 requêtes par seconde |
+| Latence | 0,6 ms en médiane, 1,8 ms au p99 |
+| Changements de configuration | 379 |
+| Mémoire privée des workers | 56 Mo en début de test, 56 Mo à la fin |
 
-La mémoire est restée stable. Dix minutes, c'est trop court pour exclure une fuite lente. Des tests plus longs suivront.
+La mémoire est restée stable. Vingt minutes, c'est trop court pour exclure une fuite lente : le test de [chaque nuit](quality.md#une-heure-de-charge-chaque-nuit)
+dure une heure. Ne comparez pas ces chiffres à ceux de la 0.11.0, mesurés avec neuf plugins.
 
 ## Objectifs de stabilité
 

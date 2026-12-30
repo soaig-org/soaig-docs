@@ -27,7 +27,7 @@ Un WAF, un API Manager, une LLM Gateway : avec Soaig, tout est là, **gratuiteme
 </div>
 
 <div class="soaig-facts" markdown>
-<div markdown="span">**[60 000 requêtes/s](#performance)** sur un seul CPU</div>
+<div markdown="span">**[70 000 requêtes/s](#performance)** sur un seul CPU</div>
 <div markdown="span">**[Une marketplace](#marketplace)** de plugins signés</div>
 <div markdown="span">**[100 % open source](#open-source)** sans édition payante</div>
 </div>
@@ -56,7 +56,7 @@ promesses, avec un pare-feu applicatif à l'intérieur, puis les mêmes règles 
 
 ## Rapide, sur un seul CPU { #performance }
 
-Soaig sert environ 60 000 requêtes par seconde sur un CPU, et plus de 130 000 sur quatre. Le HTTPS n'en coûte que 7 à 8 %, quand les
+Soaig sert environ 70 000 requêtes par seconde sur un CPU, et plus de 140 000 sur quatre. Le HTTPS en coûte 10 à 16 %, quand les
 connexions restent ouvertes.
 
 Mesuré sur un Mac mini M5 Pro, avec des réponses minuscules et sans plugin. Votre serveur donnera d'autres chiffres : les commandes

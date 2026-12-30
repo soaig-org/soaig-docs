@@ -1,11 +1,11 @@
 ---
 title: "API gateway performance: throughput and latency"
-description: "How many requests Soaig 0.11.0 serves on one and four CPUs, with and without HTTPS, its latency, the cost of its WAF, and the commands to run the test again."
+description: "How many requests Soaig 0.12.0 serves on one and four CPUs, with and without HTTPS, its latency, the cost of its WAF, and the commands to run the test again."
 ---
 
 # Performance and stability
 
-On one CPU, Soaig 0.11.0 serves about 62,000 requests per second without a plugin, and 49,000 with a quota and an API key. The
+On one CPU, Soaig 0.12.0 serves about 71,000 requests per second without a plugin, and 57,000 with a quota and an API key. The
 conditions and the limits of this test are below: read them with the numbers.
 The [WAF](#the-impact-of-the-waf) has its own part.
 
@@ -20,21 +20,22 @@ The calculator of [Size your infrastructure](sizing.md) turns these numbers into
 
 | Case | 1 CPU, req/s | 1 CPU, p99 | 4 CPUs, req/s | 4 CPUs, p99 |
 | --- | --- | --- | --- | --- |
-| Tiny answer, over HTTP | 62,565 | 1.5 ms | 136,510 | 2.7 ms |
-| Access log on | 53,949 | 1.7 ms | 119,390 | 3.3 ms |
-| Quota | 52,902 | 1.7 ms | 124,763 | 3.5 ms |
-| Quota and API key | 49,483 | 1.8 ms | 119,521 | 3.4 ms |
-| `jwt`, the same token each time | 42,633 | 2.1 ms | 112,091 | 3.5 ms |
-| `pricing` with a budget | 55,075 | 1.7 ms | 127,166 | 3.4 ms |
-| `waf`, `GET` | 13,340 | 6.8 ms | 49,625 | 12 ms |
-| `waf`, `POST` with 10 objects | 3,287 | 25 ms | 11,985 | 24 ms |
-| Answers of 64 KB | 30,478 | 3.0 ms | 83,670 | 4.2 ms |
-| Answers of 1 MB | 2,289 | 41 ms | 10,841 | 89 ms |
+| Tiny answer, over HTTP | 71,675 | 1.4 ms | 145,595 | 2.5 ms |
+| Access log on | 58,697 | 1.6 ms | 126,856 | 3.1 ms |
+| Quota | 64,027 | 1.5 ms | 132,264 | 2.9 ms |
+| Quota and API key | 57,610 | 1.6 ms | 125,714 | 3.2 ms |
+| `jwt`, the same token each time | 47,790 | 2.0 ms | 117,643 | 3.3 ms |
+| `pricing` with a budget | 62,681 | 1.5 ms | 132,023 | - |
+| `waf`, `GET` | 13,715 | 6.4 ms | 54,022 | 9.9 ms |
+| `waf`, `POST` with 10 objects | 3,234 | 25 ms | 12,094 | 23 ms |
+| Answers of 64 KB | 31,412 | 2.9 ms | 86,178 | 4.0 ms |
+| Answers of 1 MB | 2,280 | 41 ms | 9,786 | 85 ms |
 
-Median of 3 rounds of 10 seconds, 5 for the WAF, on December 29, 2026. No error. On one CPU, the same case can change by almost 10% from one
+The p99 of `pricing` on four CPUs is being measured again. Median of 3 to 7 rounds of 10 seconds, on December 30, 2026. No error. On one CPU, the same case can change by almost 10% from one
 round to the next: small gaps mean nothing.
 
-Next to 0.10.0, in the same rounds, one loss is clear: HTTPS serves 3.6% fewer requests on one CPU when each request opens a new connection.
+Next to 0.11.0, in the same rounds, no case is slower. Without a plugin, 0.12.0 serves 16% more requests on one CPU and 6% more on four. It
+pays for this with memory: the peak of the gateway is 9 to 14 MB higher on one CPU, and 10 to 43 MB higher on four.
 
 ## With HTTPS
 
@@ -43,15 +44,17 @@ Next to 0.10.0, in the same rounds, one loss is clear: HTTPS serves 3.6% fewer r
 
 | Connections | CPUs | HTTPS | HTTPS, p99 | Mutual TLS | Mutual TLS, p99 |
 | --- | --- | --- | --- | --- | --- |
-| Kept | 1 | 58,735 | 1.6 ms | 57,202 (-3%) | 1.7 ms |
-| Kept | 4 | 126,481 | 3.5 ms | 125,029 (-1%) | 2.9 ms |
-| A new one for each request | 1 | 5,135 | 13 ms | 3,288 (-36%) | 19 ms |
-| A new one for each request | 4 | 17,172 | 29 ms | 11,594 (-32%) | 40 ms |
+| Kept | 1 | 60,040 | 1.6 ms | 58,846 (-2%) | 1.6 ms |
+| Kept | 4 | 131,519 | 2.8 ms | 130,438 (-1%) | 2.7 ms |
+| A new one for each request | 1 | 5,432 | 12 ms | 3,534 (-35%) | 18 ms |
+| A new one for each request | 4 | 18,381 | 25 ms | 12,413 (-32%) | 44 ms |
 
-- **On connections that stay open**, HTTPS takes about 8% of the throughput of HTTP.
-- **With a new connection for each request**, the gateway serves 7 to 11 times fewer requests. Let your clients keep their connections.
+- **On connections that stay open**, HTTPS takes about 16% of the throughput of HTTP on one CPU, and 10% on four.
+- **With a new connection for each request**, the gateway serves 8 to 13 times fewer requests. Let your clients keep their connections.
 - **Mutual TLS** is checked when the connection opens. It costs little to the clients that keep their connections, and about a third of the
   throughput to the others.
+- **Towards your services**, the same rule holds. On one CPU, the gateway serves 60,061 requests per second when a service called in HTTPS keeps
+  its connections, and 3,705 when it closes them after each answer.
 - The p99 starts when the request is sent. On a new connection, the client also waits for the handshake, which is not in this number.
 
 Median of 5 rounds of 10 seconds, with ECDSA P-256 certificates, signed directly by the authority. No error. A longer chain or RSA keys cost
@@ -65,7 +68,7 @@ more: on 0.4.0, the gateway opened about three times fewer connections with an R
 | --- | --- |
 | Machine | Mac mini, Apple M5 Pro with 15 cores, 24 GB of memory, macOS 27.2.1 |
 | Docker | Docker Desktop 4.102.0, virtual machine with 15 CPUs and 8.3 GB, Linux arm64 |
-| Gateway | Soaig 0.11.0, built on the Mac from its source code, for arm64 |
+| Gateway | Soaig 0.12.0, built on the Mac from its source code, for arm64 |
 | One CPU | One CPU and one worker for the gateway, two CPUs for the test API, six for the load generator, 64 connections |
 | Four CPUs | Four CPUs and four workers for the gateway, four CPUs for the test API, seven for the load generator, 256 connections |
 | Load | wrk 4.1.0, about 100 routes, `GET` requests with a tiny JSON answer, except where the case says otherwise |
@@ -157,9 +160,9 @@ GATEWAY_CPUS=0-3 UPSTREAM_CPUS=4-7 LOAD_CPUS=8-14 WORKERS=4 ./waf.sh 10 3
 
 Each one in the last version where it was measured with and without, in rounds of 10 seconds on the same machine:
 
-- **[`pricing`](plugins/traffic.md#cost-budget)** with a budget takes 12% of the throughput with one CPU and 7% with four, with 0.11.0. With
+- **[`pricing`](plugins/traffic.md#cost-budget)** with a budget takes 13% of the throughput with one CPU and 9% with four, with 0.12.0. With
   0.7.0, a budget that refuses calls took 5 to 6% more than the plugin without a budget. The exchange with the control plane is not measured.
-- **[`geoip`](plugins/security.md#geoip)** takes about 12% of the throughput with one CPU, with 0.11.0, when it refuses a country and adds
+- **[`geoip`](plugins/security.md#geoip)** takes about 8% of the throughput with one CPU, with 0.12.0, when it refuses a country and adds
   the one of the client in a header.
 - **[`data-mapper`](plugins/transformation.md#data-mapper)** depends on the filter and on the size of the document. Here, with 0.5.0, one filter
   rewrites each object of the request, and another one the answer, on one CPU:
@@ -172,17 +175,18 @@ Each one in the last version where it was measured with and without, in rounds o
 
 ## Endurance
 
-With 0.11.0, nine plugins, quotas shared in Valkey and a new configuration about every 3 seconds, Soaig served 20 million
-requests in 10 minutes, without an error.
+With 0.12.0, seven plugins, quotas shared in Valkey and a new configuration about every 3 seconds, Soaig served 61 million
+requests in 20 minutes, without an error.
 
 | Measure | Result |
 | --- | --- |
-| Throughput, 2 workers | 33,256 requests per second |
-| Latency | 0.9 ms at the median, 3.1 ms at p99 |
-| Changes of configuration | 189 |
-| Private memory of the workers | 65 MB early in the test, 67 MB at the end |
+| Throughput, 2 workers | 51,218 requests per second |
+| Latency | 0.6 ms at the median, 1.8 ms at p99 |
+| Changes of configuration | 379 |
+| Private memory of the workers | 56 MB early in the test, 56 MB at the end |
 
-The memory was stable. Ten minutes are too short to rule out a slow leak. Longer tests will follow.
+The memory was stable. Twenty minutes are too short to rule out a slow leak: the test of [each night](quality.md#one-hour-of-load-every-night) lasts
+one hour. Do not compare these figures with the ones of 0.11.0, measured with nine plugins.
 
 ## Stability goals
 
