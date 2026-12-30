@@ -94,6 +94,7 @@ jq -n --rawfile client_authorities clients-ca.crt '$ARGS.named' \
 Les gateways refusent maintenant un client sans bon certificat avec un `403`, et un appel en HTTP aussi. `null` arrête ce contrôle. Vos
 plugins s'exécutent toujours ensuite, pour connaître le consumer par exemple.
 
+<<<<<<< HEAD
 **Refuser un client révoqué.** À partir de la version 0.12.0, donnez aussi la liste de révocation (CRL, version 2, en PEM) de votre autorité,
 dans le même onglet ou avec l'API d'administration. Les listes de plusieurs autorités vont dans le même fichier, jusqu'à 256 Kio :
 
@@ -106,7 +107,7 @@ jq -n --rawfile client_revocations clients-ca.crl '$ARGS.named' \
 Les gateways refusent aussitôt ces clients avec un `403`, même sur une connexion déjà ouverte. Mettez d'abord toutes les gateways à jour
 en 0.12.0. Envoyez la nouvelle liste chaque fois que votre autorité révoque un certificat : Soaig ne la télécharge pas, et garde la
 dernière jusqu'à ce que vous la remplaciez.
-
+=======
 **Présenter un certificat à un service.** Ajoutez-le au workspace comme [les autres](admin-api.md#votre-certificat), avec
 `"purpose": "client"`, puis nommez-le dans le service :
 

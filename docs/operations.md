@@ -92,6 +92,7 @@ jq -n --rawfile client_authorities clients-ca.crt '$ARGS.named' \
 The gateways now refuse a client without a good certificate with a `403`, and a call in HTTP too. `null` stops it. Your plugins still
 run after this check, to know the consumer for instance.
 
+<<<<<<< HEAD
 **Refuse a revoked client.** From version 0.12.0, give the revocation list (CRL, version 2, in PEM) of your authority too, in the same tab or with
 the Admin API. The lists of several authorities go in the same file, up to 256 KiB:
 
@@ -103,7 +104,7 @@ jq -n --rawfile client_revocations clients-ca.crl '$ARGS.named' \
 
 The gateways refuse these clients at once with a `403`, even on a connection that is already open. Update every gateway to 0.12.0 first.
 Send the new list each time your authority revokes a certificate: Soaig does not download it, and keeps the last one until you replace it.
-
+=======
 **Show a certificate to a service.** Add it to the workspace like [any other](admin-api.md#your-certificate), with `"purpose": "client"`, then
 name it in the service:
 
