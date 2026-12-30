@@ -244,22 +244,21 @@ Between the steps of the test, the processor of the Mac was idle at 95% or more.
 
 ### Run it yourself
 
-Docker is the only requirement. The [scripts](https://github.com/soaig-org/soaig-core/tree/main/bench) write the
+Docker is the only requirement. The [scripts](https://github.com/soaig-org/soaig-bench) write the
 configuration. `run.sh` also measures another gateway, as a reference:
 
 ```bash
-git clone --branch v0.5.0 https://github.com/soaig-org/soaig-core
-cd soaig-core
-docker build -f docker/bench.Dockerfile -t soaig-bench .
-SOAIG_GATEWAY_IMAGE=ltoinel/soaig-gateway:0.5.0 bench/run.sh 15 3
+git clone https://github.com/soaig-org/soaig-bench
+cd soaig-bench
+SOAIG_GATEWAY_IMAGE=ltoinel/soaig-gateway:0.5.0 ./run.sh 15 3
 ```
 
 For four CPUs, on a machine that has 15, then for HTTPS:
 
 ```bash
 GATEWAY_CPUS=0-3 UPSTREAM_CPUS=4-7 LOAD_CPUS=8-14 CONNECTIONS=256 \
-  SOAIG_GATEWAY_IMAGE=ltoinel/soaig-gateway:0.5.0 bench/run.sh 15 3
-UPSTREAM_CPUS=1,2 LOAD_CPUS=3-8 SOAIG_GATEWAY_IMAGE=ltoinel/soaig-gateway:0.5.0 bench/tls.sh 12 3
+  SOAIG_GATEWAY_IMAGE=ltoinel/soaig-gateway:0.5.0 ./run.sh 15 3
+UPSTREAM_CPUS=1,2 LOAD_CPUS=3-8 SOAIG_GATEWAY_IMAGE=ltoinel/soaig-gateway:0.5.0 ./tls.sh 12 3
 ```
 
 ## The impact of the WAF
@@ -332,12 +331,11 @@ To run it yourself. This script gives one thread to the load generator, where we
 will differ:
 
 ```bash
-git clone --branch v0.6.0 https://github.com/soaig-org/soaig-core
-cd soaig-core
-docker build -f docker/gateway.Dockerfile -t soaig-gateway .
-docker build -f docker/bench.Dockerfile -t soaig-bench .
-UPSTREAM_CPUS=1,2 LOAD_CPUS=3,4 bench/waf.sh 10 3
-GATEWAY_CPUS=0-3 UPSTREAM_CPUS=4-7 LOAD_CPUS=8-14 WORKERS=4 bench/waf.sh 10 3
+git clone https://github.com/soaig-org/soaig-bench
+cd soaig-bench
+export SOAIG_GATEWAY_IMAGE=ltoinel/soaig-gateway:0.6.0
+UPSTREAM_CPUS=1,2 LOAD_CPUS=3,4 ./waf.sh 10 3
+GATEWAY_CPUS=0-3 UPSTREAM_CPUS=4-7 LOAD_CPUS=8-14 WORKERS=4 ./waf.sh 10 3
 ```
 
 ## The cost of two other plugins
