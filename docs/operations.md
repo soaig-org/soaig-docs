@@ -92,6 +92,31 @@ jq -n --rawfile client_authorities clients-ca.crt '$ARGS.named' \
 The gateways now refuse a client without a good certificate with a `403`, and a call in HTTP too. `null` stops it. Your plugins still
 run after this check, to know the consumer for instance.
 
+**Let Soaig sign the certificates.** From version 0.12.0, you need no authority of your own. In the tab **Certificates**, an administrator
+creates the authority of the workspace, then its editors create one certificate for each client. With the Admin API, in HTTPS or on
+localhost:
+
+```bash
+workspace=http://localhost:8001/v1/workspaces/shop
+curl -X POST $workspace/client-authority -H "Authorization: Bearer $SOAIG_ADMIN_TOKEN" -d '{}' \
+  | jq -r .certificate > clients-ca.crt
+curl -X POST $workspace/client-certificates -H "Authorization: Bearer $SOAIG_ADMIN_TOKEN" \
+  -d '{"name": "partner", "days": 90}' | jq -r '.certificate + .private_key' > partner.pem
+```
+
+Give `clients-ca.crt` in `client_authorities`, as above, once your clients have their certificates: nothing changes for them before.
+Your own authorities can stay next to it. The client then calls with `curl --cert partner.pem https://...`.
+
+- Soaig shows the private key once and does not keep it. A client that wants to keep its key sends a certificate request (CSR), in the
+  field `request`.
+- A certificate lives for 90 days, or up to 365 with `days`. Soaig opens a [problem](portal.md#receive-the-problems-by-email) before the
+  end. To renew it, create another one with the same name, then revoke the old one.
+- To revoke a certificate, use the button of its line, or `DELETE` on `client-certificates/<serial>`. The gateways refuse it within
+  seconds. Update every gateway to 0.12.0 first.
+- If the key of the authority may be known, or `encryption.key` is lost, replace the authority: the gateways refuse every certificate that
+  it signed.
+- If you delete the authority, never put its certificate back in `client_authorities`: Soaig forgot which ones were revoked.
+
 **Refuse a revoked client.** From version 0.12.0, give the revocation list (CRL, version 2, in PEM) of your authority too, in the same tab or with
 the Admin API. The lists of several authorities go in the same file, up to 256 KiB:
 

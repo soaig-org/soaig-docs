@@ -94,6 +94,31 @@ jq -n --rawfile client_authorities clients-ca.crt '$ARGS.named' \
 Les gateways refusent maintenant un client sans bon certificat avec un `403`, et un appel en HTTP aussi. `null` arrête ce contrôle. Vos
 plugins s'exécutent toujours ensuite, pour connaître le consumer par exemple.
 
+**Laisser Soaig signer les certificats.** À partir de la version 0.12.0, vous n'avez pas besoin de votre propre autorité. Dans l'onglet
+**Certificats**, un administrateur crée l'autorité du workspace, puis ses éditeurs créent un certificat pour chaque client. Avec
+l'Admin API, en HTTPS ou sur localhost :
+
+```bash
+workspace=http://localhost:8001/v1/workspaces/shop
+curl -X POST $workspace/client-authority -H "Authorization: Bearer $SOAIG_ADMIN_TOKEN" -d '{}' \
+  | jq -r .certificate > clients-ca.crt
+curl -X POST $workspace/client-certificates -H "Authorization: Bearer $SOAIG_ADMIN_TOKEN" \
+  -d '{"name": "partner", "days": 90}' | jq -r '.certificate + .private_key' > partner.pem
+```
+
+Donnez `clients-ca.crt` dans `client_authorities`, comme ci-dessus, une fois que vos clients ont leur certificat : rien ne change pour eux
+avant. Vos propres autorités peuvent rester à côté. Le client appelle ensuite avec `curl --cert partner.pem https://...`.
+
+- Soaig montre la clé privée une seule fois et ne la garde pas. Un client qui veut garder sa clé envoie une demande de certificat (CSR),
+  dans le champ `request`.
+- Un certificat vit 90 jours, ou jusqu'à 365 avec `days`. Soaig ouvre un [problème](portal.md#recevoir-les-problemes-par-e-mail) avant la
+  fin. Pour le renouveler, créez-en un autre avec le même nom, puis révoquez l'ancien.
+- Pour révoquer un certificat, utilisez le bouton de sa ligne, ou `DELETE` sur `client-certificates/<serial>`. Les gateways le refusent en
+  quelques secondes. Mettez d'abord toutes les gateways à jour en 0.12.0.
+- Si la clé de l'autorité a pu être connue, ou si `encryption.key` est perdu, remplacez l'autorité : les gateways refusent tous les
+  certificats qu'elle a signés.
+- Si vous supprimez l'autorité, ne remettez jamais son certificat dans `client_authorities` : Soaig a oublié lesquels étaient révoqués.
+
 **Refuser un client révoqué.** À partir de la version 0.12.0, donnez aussi la liste de révocation (CRL, version 2, en PEM) de votre autorité,
 dans le même onglet ou avec l'API d'administration. Les listes de plusieurs autorités vont dans le même fichier, jusqu'à 256 Kio :
 
