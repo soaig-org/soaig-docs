@@ -59,22 +59,25 @@ The calculator only counts the gateways. We have not measured what Redis or Valk
 ### How many gateways for one control plane
 
 One control plane served **9,000 simulated gateways** in our test, without an error. This is an order of magnitude, not a guarantee: we did not
-look for the limit. The services are the active ones of each gateway.
+look for the limit. The services are the active ones of each gateway, and the memory is that of the control plane.
 
-| Gateways | Services | Control plane CPUs | Its memory | PostgreSQL CPUs |
+| Gateways | Services | Control plane CPUs | Peak memory | PostgreSQL CPUs |
 | --- | --- | --- | --- | --- |
-| 1,000 | 20 | 0.12 | 0.2 GB | 0.17 |
-| 5,000 | 20 | 0.40 | 0.8 GB | 0.55 |
-| 9,000 | 20 | 0.63 | 1.5 to 1.9 GB | 0.91 |
-| 1,000 | 500 | 0.38 | 0.8 GB | 0.94 |
+| 1,000 | 20 | 0.06 | 0.2 GB | 0.07 |
+| 5,000 | 20 | 0.13 | 1.1 GB | 0.15 |
+| 9,000 | 20 | 0.21 | 1.9 GB | 0.23 |
+| 1,000 | 500 | 0.08 | 0.7 GB | 0.26 |
 
-- **The portal slows down first.** What the map of the infrastructure reads took 1.1 seconds with 9,000 gateways, and 3.4 seconds with 1,000
-  gateways of 500 active services.
-- **PostgreSQL works more than the control plane**, because it saves each report. A longer [`SOAIG_REPORT_PERIOD`](settings.md) spares it.
+- **Count the memory first**, not the CPUs: about 180 KB for each gateway with 20 active services, and more with more services.
+- **The portal slows down with many services.** What the map of the infrastructure reads took 0.8 seconds with 9,000 gateways, and 2 seconds
+  with 1,000 gateways of 500 active services.
+- **PostgreSQL saves each report.** A longer [`SOAIG_REPORT_PERIOD`](settings.md) spares it.
 
-Measured on December 30, 2026, on the code that prepares version 0.12.0, with a report every 5 seconds. The control plane, PostgreSQL and the
-simulated gateways shared one virtual machine with 4 CPUs, and the configuration was tiny. Each line is one test of 12 seconds. We tried
-neither a real network, nor a large configuration, nor a restart of the control plane under this load.
+Measured on December 30, 2026, with version 0.12.0 and a report every 5 seconds, on the [Mac of our tests](performance.md#conditions). Each line
+is the median of three tests of 60 seconds. On a shared cloud machine with 4 CPUs, the same loads took 2 to 5 times more CPU.
+
+The network was local and the configuration tiny: a real one takes longer to reach every gateway. We tried neither more than 9,000 gateways,
+nor several control planes, nor a restart of the control plane under this load.
 
 ## What it does not know
 
