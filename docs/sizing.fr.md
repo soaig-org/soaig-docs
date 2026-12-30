@@ -52,10 +52,33 @@ Les neuf plugins n'ont été mesurés qu'avec deux workers.
 | Composant | Ce qui le fait grandir |
 | --- | --- |
 | Control plane | Les gateways et les changements de configuration. Vos requêtes n'y passent jamais |
-| PostgreSQL | La configuration, les utilisateurs et le journal d'audit. Les gateways ne le lisent jamais |
+| PostgreSQL | Les rapports des gateways, la configuration, les utilisateurs et le journal d'audit. Les gateways ne le lisent jamais |
 | Redis ou Valkey, pour les [quotas partagés](operations.md#quotas-partages-entre-gateways) | Les compteurs et les gateways. Elles échangent des totaux en arrière-plan, pas chaque requête |
 
-Nous n'avons pas mesuré le CPU et la mémoire qu'il leur faut : le calculateur n'en dit donc rien.
+Le calculateur ne compte que les gateways. Nous n'avons pas mesuré ce qu'il faut à Redis ou Valkey.
+
+### Combien de gateways pour un control plane
+
+Un control plane a servi **9 000 gateways simulées** dans notre test, sans erreur. C'est un ordre de grandeur, pas une garantie : nous n'avons pas
+cherché la limite. Les services sont ceux qui sont actifs sur chaque gateway, et la mémoire est celle du control plane.
+
+| Gateways | Services | CPU control plane | Pic de mémoire | CPU PostgreSQL |
+| --- | --- | --- | --- | --- |
+| 1 000 | 20 | 0,06 | 0,2 Go | 0,07 |
+| 5 000 | 20 | 0,13 | 1,1 Go | 0,15 |
+| 9 000 | 20 | 0,21 | 1,9 Go | 0,23 |
+| 1 000 | 500 | 0,08 | 0,7 Go | 0,26 |
+
+- **Comptez d'abord la mémoire**, pas les CPU : environ 180 Ko par gateway avec 20 services actifs, et davantage avec plus de services.
+- **Le portail ralentit avec beaucoup de services.** Ce que lit la carte de l'infrastructure a pris 0,8 seconde avec 9 000 gateways, et 2 secondes
+  avec 1 000 gateways de 500 services actifs.
+- **PostgreSQL enregistre chaque rapport.** Un [`SOAIG_REPORT_PERIOD`](settings.md) plus long le soulage.
+
+Mesuré le 30 décembre 2026, avec la version 0.12.0 et un rapport toutes les 5 secondes, sur le [Mac de nos tests](performance.md#conditions). Chaque
+ligne est la médiane de trois tests de 60 secondes. Sur une machine cloud partagée de 4 CPU, les mêmes charges ont pris 2 à 5 fois plus de CPU.
+
+Le réseau était local et la configuration minuscule : une vraie met plus de temps à arriver à toutes les gateways. Nous n'avons essayé ni plus de
+9 000 gateways, ni plusieurs control planes, ni un redémarrage du control plane sous cette charge.
 
 ## Ce qu'il ne sait pas
 

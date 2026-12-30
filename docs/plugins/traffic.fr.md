@@ -418,7 +418,7 @@ de sa limite, alors que `pricing` prévient seulement, sauf si vous choisissez `
 
 C'est une estimation, pas une facture :
 
-- Une gateway envoie ses comptes toutes les 10 secondes, et une dernière fois quand elle s'arrête. Une gateway tuée perd les appels
+- Une gateway envoie ses comptes toutes les 5 secondes, ou au rythme de son [`SOAIG_REPORT_PERIOD`](../settings.md), et une dernière fois quand elle s'arrête. Une gateway tuée perd les appels
   qu'elle n'avait pas encore envoyés.
 - Un nouveau prix s'applique aux appels suivants. Le mois a alors une ligne pour chaque prix.
 - Les mois sont en UTC, et rien n'est arrondi.
