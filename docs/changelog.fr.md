@@ -23,6 +23,7 @@ Ce qu'apporte chaque version de Soaig, la plus récente en premier. Avant de met
 - **[Des outils pour chaque consumer](plugins/ai.md#tool-acl)** : `tool-acl` choisit les outils MCP que chacun voit et appelle.
 - **[Données sensibles masquées](plugins/ai.md#secret-mask)** : `secret-mask` cache les e-mails, les clés et les numéros de carte avant qu'un
   modèle ne les reçoive.
+- **[Gateway API de Kubernetes](kubernetes-ingress.md#gateway-api)** : sa première version est maintenant utilisable, avec le chart Helm 0.9.0.
 - **Portail** : toute personne connectée peut [lire la marketplace](marketplace.md).
 
 **Plus léger**
