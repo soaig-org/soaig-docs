@@ -83,6 +83,10 @@ matériel pour l'AES.
 Les groupes dont le nom contient `MLKEM` résistent à un futur ordinateur quantique. Un client qui en possède un l'utilise. TLS 1.2 ne les
 connaît pas : gardez un autre groupe, comme `secp384r1`, tant que vous acceptez cette version.
 
+`SecP384r1MLKEM1024` coûte bien plus que `X25519MLKEM768` : quand tous les clients l'utilisaient, la gateway a ouvert plus de cinq fois moins
+de nouvelles connexions dans nos mesures. Si vous n'acceptez que ce groupe, prévoyez les CPU nécessaires. Les connexions gardées ouvertes
+évitent l'essentiel de ce coût.
+
 ### TLS mutuel (mTLS)
 
 Avec le TLS mutuel, le client présente lui aussi un certificat. Soaig peut en demander un à vos clients, et en présenter un à une API qui

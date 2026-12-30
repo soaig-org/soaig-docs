@@ -80,6 +80,9 @@ The gateway takes the first cipher of the list that the client has. A client tha
 The groups whose name holds `MLKEM` resist a future quantum computer. A client that has one uses it. TLS 1.2 does not know them: keep
 another group, such as `secp384r1`, as long as you accept this version.
 
+`SecP384r1MLKEM1024` costs much more than `X25519MLKEM768`: when every client used it, the gateway opened over five times fewer new
+connections in our measures. If you only accept this group, plan the CPUs for it. Connections that stay open avoid most of this cost.
+
 ### Mutual TLS
 
 With mutual TLS, the client shows a certificate too. Soaig can ask your clients for one, and show one to an API that asks for it.
