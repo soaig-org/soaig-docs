@@ -38,6 +38,7 @@ les dix codes de secours : ils ne sont montrés qu'une fois.
 
 Quand le control plane a un jeton dans `SOAIG_ADMIN_TOKEN`, la page l'accepte aussi. Gardez-le pour les scripts : il n'appartient à
 personne, et le journal d'audit ne peut donc pas dire qui s'en est servi. Une session se termine au bout de 12 heures, ou quand vous fermez l'onglet.
+`SOAIG_SESSION_HOURS` change cette durée, et `SOAIG_SESSION_IDLE_MINUTES` termine aussi les sessions que personne n'utilise.
 
 ## Se repérer
 

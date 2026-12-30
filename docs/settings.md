@@ -36,6 +36,7 @@ Give one of the first two.
 | `SOAIG_CERTIFICATES_DIR` | none | Folder of the [certificates by host](operations.md#https) |
 | `SOAIG_TLS_MIN_VERSION` | `1.2` | [Oldest version of TLS](operations.md#versions-and-ciphers-of-tls) for the clients |
 | `SOAIG_TLS_CIPHERS` | the "intermediate" ones | [Ciphers](operations.md#versions-and-ciphers-of-tls) that the clients may use |
+| `SOAIG_TLS_GROUPS` | the hybrids with ML-KEM, then the usual curves | [Groups of the key exchange](operations.md#versions-and-ciphers-of-tls) that the clients may use |
 | `SOAIG_TRUSTED_PROXIES` | none | [Load balancers](operations.md#behind-a-load-balancer) whose `X-Forwarded-For` and `X-Forwarded-Proto` are believed |
 
 ### Plugins
@@ -90,6 +91,9 @@ Give one of the first two.
 | `SOAIG_OIDC_CLIENT_ID`, `SOAIG_OIDC_CLIENT_SECRET` | none | What the provider gave you for Soaig |
 | `SOAIG_OIDC_NAME` | `SSO` | Name on the button of the portal |
 | `SOAIG_OIDC_GROUPS_CLAIM` | `groups` | Field of the identity token that lists the groups |
+| `SOAIG_SESSION_HOURS` | `12` | Hours after which a [session of the portal](portal.md#sign-in) ends, 168 at most |
+| `SOAIG_SESSION_IDLE_MINUTES` | none | Minutes without activity after which a session of the portal ends, 5 or more |
+| `SOAIG_ADMIN_HSTS` | `off` | `on` tells the browsers that came in HTTPS to refuse HTTP for a year, on every port of this host. Behind a proxy, it needs `SOAIG_ADMIN_TRUSTED_PROXIES`. Do not turn it on if your APIs use HTTP under the same name |
 
 ### What it does
 
@@ -101,6 +105,7 @@ Give one of the first two.
 | `SOAIG_MARKETPLACE_KEYS` | none | Public keys of other marketplaces, the same as on the gateways |
 | `SOAIG_ACME_DIRECTORY` | the one of Let's Encrypt | Address of the authority that signs the [automatic certificates](admin-api.md#lets-encrypt). Never called without them |
 | `SOAIG_UPDATE_CHECK` | `on` | Asks GitHub once a day for [the last release](operations.md#update). `off` never asks |
+| `SOAIG_AUDIT_RETENTION_DAYS` | none | Days after which an entry leaves the audit log, 7 or more. Without it, the log keeps everything |
 
 ### Monitoring and email
 

@@ -75,6 +75,9 @@ curl "http://localhost:8001/v1/audit?workspace=default" -H "Authorization: Beare
 The names and the email address are optional. A person signs in with their username or with their address, which
 belongs to one account only. The audit log tells that these details changed, without showing them.
 
+A password has 12 characters or more, and 15 for an administrator. Soaig refuses those that are easy to guess, such as a common word
+followed by a year, or the name of the person. A password that exists keeps working until it changes.
+
 A script uses a token with a name and an end date, which has the rights of its user.
 
 ### Two-factor authentication

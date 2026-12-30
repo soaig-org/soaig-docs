@@ -57,12 +57,13 @@ and renews with [Let's Encrypt](admin-api.md#lets-encrypt). For the same host, a
 
 From version 0.5.0, the gateway accepts TLS 1.2 and 1.3 from the clients, with the ciphers of the
 ["intermediate" configuration](https://docs.tlsref.org/server-side-tls.html) that Mozilla started. TLS 1.0 and 1.1 are always
-refused. Two variables make it stricter, or let an old client in:
+refused. Three variables make it stricter, or let an old client in:
 
 | Variable | Default | Meaning |
 | --- | --- | --- |
 | `SOAIG_TLS_MIN_VERSION` | `1.2` | Oldest version accepted: `1.2` or `1.3` |
 | `SOAIG_TLS_CIPHERS` | the "intermediate" ones | The only ciphers accepted, with their OpenSSL names |
+| `SOAIG_TLS_GROUPS` | `X25519MLKEM768`, `SecP384r1MLKEM1024`, `X25519`, `secp256r1`, `X448`, `secp384r1`, `secp521r1` | The only groups accepted for the key exchange |
 
 For example, to accept nothing but AES with 256 bits:
 
@@ -73,6 +74,11 @@ SOAIG_TLS_CIPHERS=TLS_AES_256_GCM_SHA384,ECDHE-ECDSA-AES256-GCM-SHA384,ECDHE-RSA
 Give at least one cipher for each version that you accept. For TLS 1.2, take the one that fits your certificate: `ECDSA` or
 `RSA`. The gateway does not start with a cipher that is unknown, or that has no forward secrecy, and its logs name it. These
 settings are read when it starts, and apply to all its hosts.
+
+The gateway takes the first cipher of the list that the client has. A client that prefers ChaCha20 gets it: it has no hardware for AES.
+
+The groups whose name holds `MLKEM` resist a future quantum computer. A client that has one uses it. TLS 1.2 does not know them: keep
+another group, such as `secp384r1`, as long as you accept this version.
 
 ### Mutual TLS
 
@@ -275,6 +281,13 @@ and announces nothing. A development version or a pre-release does not look for 
    [portal](portal.md#follow-the-traffic) shows the ones that remain.
 4. Use the new plugins and settings once every gateway runs the new version. An older gateway refuses a configuration
    that contains them, and keeps the previous one.
+
+!!! warning "To 0.13.0"
+    - Update every gateway before you create new keys with `soaigctl rotate-signing-key`: an older gateway does not know the new kind of keys, and keeps
+      its last configuration. A gateway older than 0.13.0 cannot join an installation created with 0.13.0.
+    - People sign in to the portal again.
+    - A new password must follow the [new rules](admin-api.md#users-and-roles). The ones that exist keep working.
+    - To go back to an older version, restore the database that you saved before the update: it cannot read the passwords that 0.13.0 stored.
 
 !!! warning "From 0.10.0 to 0.11.0"
     - Wait until every gateway runs 0.11.0 before you use [mutual TLS](#mutual-tls) or one of the new plugins: `request-validator`,

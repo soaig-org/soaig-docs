@@ -36,6 +36,7 @@ Donnez une des deux premières.
 | `SOAIG_CERTIFICATES_DIR` | aucun | Dossier des [certificats par hôte](operations.md#https) |
 | `SOAIG_TLS_MIN_VERSION` | `1.2` | [Plus ancienne version de TLS](operations.md#versions-et-chiffrements-tls) pour les clients |
 | `SOAIG_TLS_CIPHERS` | les « intermediate » | [Chiffrements](operations.md#versions-et-chiffrements-tls) que les clients peuvent utiliser |
+| `SOAIG_TLS_GROUPS` | les hybrides avec ML-KEM, puis les courbes habituelles | [Groupes de l'échange de clés](operations.md#versions-et-chiffrements-tls) que les clients peuvent utiliser |
 | `SOAIG_TRUSTED_PROXIES` | aucun | [Répartiteurs de charge](operations.md#derriere-un-repartiteur-de-charge) dont `X-Forwarded-For` et `X-Forwarded-Proto` sont crus |
 
 ### Plugins
@@ -90,6 +91,9 @@ Donnez une des deux premières.
 | `SOAIG_OIDC_CLIENT_ID`, `SOAIG_OIDC_CLIENT_SECRET` | aucun | Ce que le fournisseur vous a donné pour Soaig |
 | `SOAIG_OIDC_NAME` | `SSO` | Nom sur le bouton du portail |
 | `SOAIG_OIDC_GROUPS_CLAIM` | `groups` | Champ du jeton d'identité qui liste les groupes |
+| `SOAIG_SESSION_HOURS` | `12` | Heures au bout desquelles une [session du portail](portal.md#se-connecter) se termine, 168 au plus |
+| `SOAIG_SESSION_IDLE_MINUTES` | aucun | Minutes sans activité au bout desquelles une session du portail se termine, 5 ou plus |
+| `SOAIG_ADMIN_HSTS` | `off` | `on` dit aux navigateurs venus en HTTPS de refuser HTTP pendant un an, sur tous les ports de cet hôte. Derrière un proxy, il faut `SOAIG_ADMIN_TRUSTED_PROXIES`. Ne l'activez pas si vos API utilisent HTTP sous le même nom |
 
 ### Ce qu'il fait
 
@@ -101,6 +105,7 @@ Donnez une des deux premières.
 | `SOAIG_MARKETPLACE_KEYS` | aucun | Clés publiques d'autres marketplaces, les mêmes que sur les gateways |
 | `SOAIG_ACME_DIRECTORY` | celle de Let's Encrypt | Adresse de l'autorité qui signe les [certificats automatiques](admin-api.md#lets-encrypt). Jamais appelée sans eux |
 | `SOAIG_UPDATE_CHECK` | `on` | Demande une fois par jour à GitHub [la dernière version](operations.md#mettre-a-jour). `off` ne demande jamais |
+| `SOAIG_AUDIT_RETENTION_DAYS` | aucun | Jours au bout desquels une entrée quitte le journal d'audit, 7 ou plus. Sans lui, le journal garde tout |
 
 ### Surveillance et e-mail
 

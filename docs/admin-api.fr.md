@@ -76,6 +76,9 @@ curl "http://localhost:8001/v1/audit?workspace=default" -H "Authorization: Beare
 Le prénom, le nom et l'adresse e-mail sont facultatifs. Chacun se connecte avec son identifiant ou avec son adresse, qui
 n'appartient qu'à un seul compte. Le journal d'audit dit que ces informations ont changé, sans les montrer.
 
+Un mot de passe a 12 caractères ou plus, et 15 pour un administrateur. Soaig refuse ceux qui se devinent facilement, comme un mot courant
+suivi d'une année, ou le nom de la personne. Un mot de passe existant marche jusqu'à son changement.
+
 Un script utilise un jeton qui porte un nom et une date de fin, avec les droits de son utilisateur.
 
 ### Double authentification
