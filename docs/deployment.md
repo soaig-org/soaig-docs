@@ -214,7 +214,7 @@ or later, and a PostgreSQL database that already exists, except for a trial.
 One command installs Soaig with a PostgreSQL that has a disk, but no backup and no replica:
 
 ```bash
-helm install soaig oci://ghcr.io/soaig-org/charts/soaig --namespace soaig --create-namespace \
+helm install soaig oci://registry-1.docker.io/ltoinel/soaig --namespace soaig --create-namespace \
   --set controlPlane.database.trial=true
 ```
 
@@ -234,7 +234,7 @@ kubectl create namespace soaig
 kubectl --namespace soaig create secret generic soaig-database \
   --from-literal=uri='postgres://user:password@host:5432/soaig'
 
-helm install soaig oci://ghcr.io/soaig-org/charts/soaig --namespace soaig \
+helm install soaig oci://registry-1.docker.io/ltoinel/soaig --namespace soaig \
   --set controlPlane.database.existingSecret=soaig-database
 ```
 
