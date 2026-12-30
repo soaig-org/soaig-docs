@@ -11,11 +11,14 @@ Soaig is starting, and an opinion today weighs more than a patch in a year.
 
 | Repository | Content |
 | --- | --- |
-| [soaig-core](https://github.com/soaig-org/soaig-core) | Gateway, control plane, command line, official plugins |
+| [soaig-core](https://github.com/soaig-org/soaig-core) | Gateway, control plane, command line, essential plugins |
+| [soaig-marketplace](https://github.com/soaig-org/soaig-marketplace) | The other official plugins, and the catalog |
 | [soaig-portal](https://github.com/soaig-org/soaig-portal) | Admin portal |
 | [soaig-charts](https://github.com/soaig-org/soaig-charts) | Helm chart |
 | [soaig-plugin-template](https://github.com/soaig-org/soaig-plugin-template) | Starting point of a plugin |
 | [soaig-docs](https://github.com/soaig-org/soaig-docs) | This site |
+| [soaig-demo](https://github.com/soaig-org/soaig-demo) | Public demonstration, [demo.soaig.org](https://demo.soaig.org) |
+| [soaig-bench](https://github.com/soaig-org/soaig-bench) | Performance tests, and comparison with other gateways |
 
 ## Your first contribution
 
