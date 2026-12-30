@@ -115,7 +115,8 @@ services:
 ```
 
 The gateways now check the certificate at each new connection, and refuse the public authorities for this service. The
-[health checks](operations.md#health-checks) in HTTPS accept the same certificates.
+[health checks](operations.md#health-checks) in HTTPS accept the same certificates, when every service of the upstream names its own
+authorities. If these services have different hosts, set the `host` of the health check.
 
 ## Live with it
 
@@ -124,7 +125,7 @@ The gateways now check the certificate at each new connection, and refuse the pu
 | Know who renews | The tab **Certificates** shows the last use of each access |
 | Be warned | A [problem](monitoring.md) opens 14 days before the last certificate of a service expires |
 | Stop a server | Stop its renewal, then revoke its certificate. The gateways refuse it within seconds |
-| Change the host of a service | Its server must ask for a certificate again: the former one has the former name |
+| Change the host of a service | Its server must ask for a certificate again: the former one has the former name. The same secret then opens the new name: stop the renewal first if the new host is another server |
 | Replace the authority | The gateways accept both until you refuse the former one. The servers that renew change alone within two months |
 
 A certificate lives for 90 days, and the clients usually renew it a month before the end. When the control plane is down, the renewals wait
@@ -142,9 +143,12 @@ curl -X POST $workspace/server-certificates -H "Authorization: Bearer $SOAIG_ADM
 Soaig shows the private key once and does not keep it. To keep it on the server, send a certificate request (CSR) in the field `request`.
 
 !!! note "What it does not do"
-    - Update every gateway to 0.13.0 before you use it: an older one does not know `workspace_authority`.
+    - Update every gateway to 0.13.0 before you use it: an older one refuses the whole configuration as soon as a certificate of a
+      service is revoked, and keeps the one that it has.
     - It does not work with `grpcs`, nor on a gateway without a control plane.
     - The certificate is for the `host` of the service. With an [upstream](operations.md#health-checks), every target shows a certificate
       for this same name: the same access works on several servers.
     - A service can begin 50 orders a day.
+    - An authority that you refused or deleted never comes back, even in the `authorities` of a service: its list of revoked
+      certificates is gone.
     - It signs your servers. For the clients of the gateway, see [mutual TLS](operations.md#mutual-tls).

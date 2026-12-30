@@ -118,7 +118,8 @@ services:
 ```
 
 Les gateways vérifient maintenant le certificat à chaque nouvelle connexion, et refusent les autorités publiques pour ce service. Les
-[contrôles de santé](operations.md#controles-de-sante) en HTTPS acceptent les mêmes certificats.
+[contrôles de santé](operations.md#controles-de-sante) en HTTPS acceptent les mêmes certificats, quand tous les services de l'upstream
+nomment leurs propres autorités. Si ces services ont des hôtes différents, réglez le `host` du contrôle de santé.
 
 ## Au quotidien
 
@@ -127,7 +128,7 @@ Les gateways vérifient maintenant le certificat à chaque nouvelle connexion, e
 | Savoir qui renouvelle | L'onglet **Certificats** montre la dernière utilisation de chaque accès |
 | Être prévenu | Un [problème](monitoring.md) s'ouvre 14 jours avant l'expiration du dernier certificat d'un service |
 | Arrêter un serveur | Arrêtez son renouvellement, puis révoquez son certificat. Les gateways le refusent en quelques secondes |
-| Changer l'hôte d'un service | Son serveur doit redemander un certificat : l'ancien porte l'ancien nom |
+| Changer l'hôte d'un service | Son serveur doit redemander un certificat : l'ancien porte l'ancien nom. Le même secret ouvre alors le nouveau nom : arrêtez d'abord le renouvellement si le nouvel hôte est un autre serveur |
 | Remplacer l'autorité | Les gateways acceptent les deux jusqu'à ce que vous refusiez l'ancienne. Les serveurs qui renouvellent changent seuls en moins de deux mois |
 
 Un certificat vit 90 jours, et les clients le renouvellent en général un mois avant la fin. Quand le control plane est arrêté, les
@@ -146,9 +147,12 @@ Soaig montre la clé privée une seule fois et ne la garde pas. Pour la garder s
 champ `request`.
 
 !!! note "Ce qu'il ne fait pas"
-    - Mettez toutes les gateways à jour en 0.13.0 avant de l'utiliser : une plus ancienne ne connaît pas `workspace_authority`.
+    - Mettez toutes les gateways à jour en 0.13.0 avant de l'utiliser : une plus ancienne refuse toute la configuration dès qu'un
+      certificat de service est révoqué, et garde celle qu'elle a.
     - Il ne marche pas avec `grpcs`, ni sur une gateway sans control plane.
     - Le certificat est pour le `host` du service. Avec un [upstream](operations.md#controles-de-sante), chaque cible présente un
       certificat pour ce même nom : le même accès marche sur plusieurs serveurs.
     - Un service peut commencer 50 commandes par jour.
+    - Une autorité que vous avez refusée ou supprimée ne revient jamais, même dans les `authorities` d'un service : sa liste de certificats
+      révoqués n'existe plus.
     - Il signe vos serveurs. Pour les clients de la gateway, voyez le [TLS mutuel](operations.md#tls-mutuel-mtls).
