@@ -51,7 +51,7 @@ Votre autorité ACME doit accepter un compte sans identifiant fourni à l'avance
 
 ### Travailler dans un réseau fermé
 
-Nous avons lancé Soaig 0.11.0 sur un réseau sans aucun accès à Internet : la gateway a pris sa configuration, et le pare-feu, installé depuis
+Nous avons lancé Soaig 0.12.0 sur un réseau sans aucun accès à Internet : la gateway a pris sa configuration, et le pare-feu, installé depuis
 un dossier, a bloqué une attaque.
 
 Sur une machine qui a accès à Internet, copiez les images dans votre registre, puis les plugins dans un dossier :
@@ -124,7 +124,7 @@ certification, ni un avis de l'ANSSI.
 | [OpenID Connect](https://messervices.cyber.gouv.fr/documents-guides/anssi-guide-recommandations_pour_la_securisation_de_la_mise_en_oeuvre_du_protocole_openid_connect-v1.0.pdf) | Code d'autorisation, `state`, `nonce` et PKCE | [Votre fournisseur d'identité](admin-api.md#authentification-unique) | |
 | Administration sécurisée | Comptes individuels, rôles, ports séparés | HTTPS, adresses autorisées, réseau dédié | Un avertissement quand l'administration est en HTTP |
 | [Journalisation](https://messervices.cyber.gouv.fr/documents-guides/anssi-guide-recommandations_securite_architecture_systeme_journalisation.pdf) | Journaux en JSON, chaque changement gardé avec son auteur | [L'envoi à votre SIEM](siem.md) | Une ligne de journal par connexion, une durée de conservation réglable |
-| [Conteneurs Docker](https://messervices.cyber.gouv.fr/documents-guides/docker_fiche_technique.pdf) | Sans root, images de base fixées par empreinte | [Lecture seule, sans capacité, avec des limites](#durcir-linstallation) | Ces protections dans le fichier du démarrage rapide |
+| [Conteneurs Docker](https://messervices.cyber.gouv.fr/documents-guides/docker_fiche_technique.pdf) | Sans root, images de base fixées par empreinte. Dans notre fichier Compose : [lecture seule, sans capacité, avec des limites](#durcir-linstallation) | Des limites adaptées à votre trafic | |
 
 ## Arrêter les attaques
 
@@ -214,17 +214,10 @@ ouvrir sont dans l'[architecture](architecture.md#les-connexions-a-ouvrir).
 
 *« Que faut-il vérifier avant d'ouvrir la gateway ? »*
 
-Les conteneurs tournent sans root, et l'image du control plane n'a pas de shell. Avec Docker Compose, ajoutez ceci aux deux services :
-
-```yaml
-read_only: true
-cap_drop: [ALL]
-security_opt: ["no-new-privileges:true"]
-tmpfs: [/tmp]
-```
-
-Ajoutez des limites de mémoire, de CPU et de processus selon [votre trafic](sizing.md). Dans Kubernetes, le
-[chart Helm](deployment.md#installer-le-chart) met la lecture seule et retire les capacités pour vous. Vérifiez ensuite :
+Les conteneurs tournent sans root, et l'image du control plane n'a pas de shell. Le [fichier Compose](compose.yaml) du
+[démarrage rapide](getting-started.md) leur donne un système de fichiers en lecture seule, aucune capacité, aucun moyen de gagner des
+privilèges, et des limites de mémoire et de processus. Ajustez ces limites à [votre trafic](sizing.md). Dans Kubernetes, le
+[chart Helm](deployment.md#installer-le-chart) met aussi la lecture seule et retire les capacités. Vérifiez ensuite :
 
 | Point | Réglage |
 | --- | --- |
@@ -257,7 +250,7 @@ du jour :
 
 - **[Badge OpenSSF Best Practices](https://www.bestpractices.dev/projects/18928)** : niveau « passing », le premier des trois, depuis le
   28 décembre 2026. Le projet répond lui-même à la liste des critères, et ses réponses sont publiques.
-- **[OpenSSF Scorecard](https://scorecard.dev/viewer/?uri=github.com/soaig-org/soaig-core)** : 7,1 sur 10 le 30 décembre 2026, une note
+- **[OpenSSF Scorecard](https://scorecard.dev/viewer/?uri=github.com/soaig-org/soaig-core)** : 6,9 sur 10 le 31 décembre 2026, une note
   calculée par un outil. Elle est maximale pour les dépendances fixées, les droits des automatisations et l'absence de faille connue. Le
   projet perd surtout des points parce qu'il est récent, que personne d'autre que son mainteneur ne relit les changements, et que ses versions
   n'ont pas de signature jointe sur GitHub.

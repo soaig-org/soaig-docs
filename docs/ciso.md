@@ -50,7 +50,7 @@ Your ACME authority must accept an account without an identifier given in advanc
 
 ### Work in a closed network
 
-We ran Soaig 0.11.0 on a network without any access to the Internet: the gateway received its configuration, and the firewall, installed from a
+We ran Soaig 0.12.0 on a network without any access to the Internet: the gateway received its configuration, and the firewall, installed from a
 folder, blocked an attack.
 
 On a machine that has access to the Internet, copy the images to your registry, then the plugins to a folder:
@@ -123,7 +123,7 @@ certification and not an opinion of ANSSI.
 | [OpenID Connect](https://messervices.cyber.gouv.fr/documents-guides/anssi-guide-recommandations_pour_la_securisation_de_la_mise_en_oeuvre_du_protocole_openid_connect-v1.0.pdf) | Authorization code, `state`, `nonce` and PKCE | [Your identity provider](admin-api.md#single-sign-on) | |
 | Secure administration | Personal accounts, roles, separate ports | HTTPS, allowed addresses, dedicated network | A warning when the administration is in HTTP |
 | [Logging](https://messervices.cyber.gouv.fr/documents-guides/anssi-guide-recommandations_securite_architecture_systeme_journalisation.pdf) | Logs in JSON, each change kept with its author | [Events sent to your SIEM](siem.md) | A log line for each sign-in, a retention time that you choose |
-| [Docker containers](https://messervices.cyber.gouv.fr/documents-guides/docker_fiche_technique.pdf) | No root, base images pinned by digest | [Read only, no capability, with limits](#harden-the-installation) | These protections in the file of the quick start |
+| [Docker containers](https://messervices.cyber.gouv.fr/documents-guides/docker_fiche_technique.pdf) | No root, base images pinned by digest. In our Compose file: [read only, no capability, with limits](#harden-the-installation) | Limits that fit your traffic | |
 
 ## Stop the attacks
 
@@ -214,17 +214,10 @@ in the [architecture](architecture.md#the-connections-to-open).
 
 *"What should we check before we open the gateway?"*
 
-The containers run without root, and the image of the control plane has no shell. With Docker Compose, add this to both services:
-
-```yaml
-read_only: true
-cap_drop: [ALL]
-security_opt: ["no-new-privileges:true"]
-tmpfs: [/tmp]
-```
-
-Add limits of memory, CPU and processes that fit [your traffic](sizing.md). In Kubernetes, the [Helm chart](deployment.md#install-the-chart) sets
-the read-only file system and removes the capabilities for you. Then check:
+The containers run without root, and the image of the control plane has no shell. The [Compose file](compose.yaml) of the
+[quick start](getting-started.md) gives them a read-only file system, no capability, no way to gain privileges, and limits of memory and
+processes. Adjust these limits to [your traffic](sizing.md). In Kubernetes, the [Helm chart](deployment.md#install-the-chart) sets the
+read-only file system and removes the capabilities too. Then check:
 
 | Point | Setting |
 | --- | --- |
@@ -256,7 +249,7 @@ day:
 
 - **[OpenSSF Best Practices badge](https://www.bestpractices.dev/projects/18928)**: level "passing", the first of three, since 28 December
   2026. The project answers the list of criteria itself, and its answers are public.
-- **[OpenSSF Scorecard](https://scorecard.dev/viewer/?uri=github.com/soaig-org/soaig-core)**: 7.1 out of 10 on 30 December 2026, a score
+- **[OpenSSF Scorecard](https://scorecard.dev/viewer/?uri=github.com/soaig-org/soaig-core)**: 6.9 out of 10 on 31 December 2026, a score
   computed by a tool. It is at its maximum for the pinned dependencies, the permissions of the automation and the absence of known
   vulnerabilities. The project mostly loses points because it is recent, because nobody but its maintainer reviews the changes, and because its
   releases have no signature attached on GitHub.
