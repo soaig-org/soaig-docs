@@ -17,7 +17,7 @@ A WAF, an API manager, an LLM gateway: with Soaig, all of it is there, **for fre
 [Try Soaig](getting-started.md){ .md-button .md-button--primary }
 [Open the live demo](https://demo.soaig.org/){ .md-button }
 
-[Open source](https://github.com/soaig-org/soaig-core). Version 0.11 to try, not ready for production before 1.0.
+[Open source](https://github.com/soaig-org/soaig-core). Version 0.12 to try, not ready for production before 1.0.
 { .soaig-hero__status }
 
 </div>
@@ -27,7 +27,7 @@ A WAF, an API manager, an LLM gateway: with Soaig, all of it is there, **for fre
 </div>
 
 <div class="soaig-facts" markdown>
-<div markdown="span">**[60,000 requests/s](#performance)** on a single CPU</div>
+<div markdown="span">**[70,000 requests/s](#performance)** on a single CPU</div>
 <div markdown="span">**[A marketplace](#marketplace)** of signed plugins</div>
 <div markdown="span">**[100% open source](#open-source)** no paid edition</div>
 </div>
@@ -56,7 +56,7 @@ application firewall inside, then the same rules for your AI agents.
 
 ## Fast, on a single CPU { #performance }
 
-Soaig serves about 60,000 requests per second on one CPU, and more than 130,000 on four. HTTPS only costs 7 to 8% of them, when the
+Soaig serves about 70,000 requests per second on one CPU, and more than 140,000 on four. HTTPS costs 10 to 16% of them, when the
 connections stay open.
 
 Measured on a Mac mini M5 Pro, with tiny responses and no plugin. Your server will give other numbers: the commands to run the test

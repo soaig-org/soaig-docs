@@ -75,6 +75,7 @@ PLUGIN = {
     "protocols": ["http", "grpc"],
     "summary": {"en": "Checks <keys>.", "fr": "Vérifie les <clés>."},
     "logo": {"tint": "M1 1z", "line": "M2 2z"},
+    "bundled": True,
     "settings": [],
 }
 
@@ -99,6 +100,13 @@ def test_plugins_of_a_chapter_lead_to_their_page(known_plugins):
 def test_plugin_tells_what_it_does_and_where_it_applies(known_plugins):
     text = plugins.on_page_markdown("<!-- plugin: keys -->", None, config("en"))
     assert text.startswith("Checks <keys>.\n\nApplies to: workspace, consumer. Protocols: HTTP, gRPC.")
+    assert "In the image of the gateway." in text
+
+
+def test_plugin_out_of_the_image_leads_to_the_marketplace(known_plugins):
+    known_plugins["keys"]["bundled"] = False
+    text = plugins.on_page_markdown("<!-- plugin: keys -->", None, config("fr"))
+    assert "À [installer depuis la marketplace](../marketplace.md#installer-un-plugin)." in text
 
 
 def test_settings_are_a_table_in_the_language_of_the_page(known_plugins):
@@ -121,6 +129,7 @@ def test_settings_are_a_table_in_the_language_of_the_page(known_plugins):
         ({"type": "array", "maxItems": 4}, "list, 4 at most", ""),
         ({"type": "string", "values": ["a", "b"], "default": "a"}, "`a`, `b`", "`a`"),
         ({"type": "array", "values": ["a", "b"], "default": ["a", "b"]}, "list: `a`, `b`", "`a`, `b`"),
+        ({"type": "string", "values": list(range(419))}, "`0`, `1`, `2` and 416 others", ""),
     ],
 )
 def test_setting_shows_the_values_it_accepts(known_plugins, setting, values, default):
@@ -281,14 +290,12 @@ def test_source_maps_are_not_published(tmp_path):
 
 
 def _stats_site(language="en"):
-    return SimpleNamespace(
-        theme={"language": language}, extra={"github_repo": "org/core", "docker_images": ["org/gateway", "org/plane"]}
-    )
+    return SimpleNamespace(theme={"language": language}, extra={"github_repo": "org/core"})
 
 
 @pytest.fixture
 def network(monkeypatch):
-    """Answers of GitHub and Docker Hub by address; any other address is out of reach."""
+    """Answers of GitHub by address; any other address is out of reach."""
     answers, requests = {}, []
 
     def urlopen(request, timeout):
@@ -303,31 +310,28 @@ def network(monkeypatch):
     project_stats._stats.cache_clear()
 
 
-def test_counters_are_read_once_and_pulls_are_added_up(network, monkeypatch):
+def test_counters_are_read_once(network, monkeypatch):
     monkeypatch.setenv("GITHUB_TOKEN", "from-the-workflow")
     network.answers.update(
         {
             "https://api.github.com/repos/org/core": {"stargazers_count": 1_500, "forks_count": 3},
             "https://api.github.com/repos/org/core/releases/latest": {"tag_name": "v0.1.0"},
-            "https://hub.docker.com/v2/repositories/org/gateway/": {"pull_count": 40},
-            "https://hub.docker.com/v2/repositories/org/plane/": {"pull_count": 2},
         }
     )
     context = project_stats.on_page_context({}, None, _stats_site(), None)
     html = project_stats.on_page_markdown("<!-- project-stats -->", None, _stats_site("fr"))
 
-    assert context["stats"] == {"stars": "1.5k", "forks": "3", "release": "v0.1.0", "pulls": "42"}
+    assert context["stats"] == {"stars": "1.5k", "forks": "3", "release": "v0.1.0"}
     assert "étoiles GitHub" in html
     assert 'href="https://github.com/org/core/releases"' in html
-    assert len(network.requests) == 4
+    assert len(network.requests) == 2
     sent_to = {request.host for request in network.requests if request.has_header("Authorization")}
     assert sent_to == {"api.github.com"}
 
 
 def test_counters_out_of_reach_are_not_made_up(network):
     html = project_stats.on_page_markdown("<!-- project-stats -->", None, _stats_site())
-    assert html.count("Soon") == 2
-    assert "hub.docker.com" not in html
+    assert html.count("Soon") == 1
     assert project_stats.on_page_markdown("No counter", None, _stats_site()) == "No counter"
 
 

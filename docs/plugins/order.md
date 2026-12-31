@@ -18,7 +18,7 @@ moment whether you bind it to the service, to the route or to the consumer.
 | 1 | `correlation-id`, then `opentelemetry` | Follow every request, even a refused one |
 | 2 | `cors` | Answers the browsers, which ask without a key |
 | 3 | `ban`, `connection-limiting`, `ip-restriction`, then `geoip` | Refuse an address or a country before any other work |
-| 4 | `redirect` | Sends the client elsewhere before it looks at its key |
+| 4 | `scheduler`, then `redirect` | Close the API at its hours, or send the client elsewhere, before looking at its key |
 | 5 | `jwt`, `oidc`, `key-auth`, then `webhook-signature` | Find who calls: the consumer is known from here |
 | 6 | `acl`, then `under-attack` | Check the rights of the consumer, then limit the clients that are not known |
 | 7 | `request-size-limiting`, then `rate-limiting` | Refuse what is too large, then what comes too often |
@@ -40,7 +40,7 @@ setting for a consumer can only change what comes after the authentication: befo
 ## Change the order
 
 This order suits most APIs. From version 0.5.0, you can give a plugin another place, with a `priority` from 1 to 10000: the
-highest runs first. `GET /v1/plugins` gives the usual number of each one, such as 1000 for `key-auth` and 900 for
+highest runs first. `GET /v1/plugins` gives the usual number of each one, such as 998 for `key-auth` and 900 for
 `rate-limiting`. In the portal, drag the plugin in the tab **Plugins** of a route, a service or a workspace. The empty field **Priority** of its form shows this number.
 
 This quota comes before the authentication. It also slows down those who try keys at random:

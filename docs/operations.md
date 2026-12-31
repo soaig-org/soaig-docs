@@ -92,8 +92,43 @@ jq -n --rawfile client_authorities clients-ca.crt '$ARGS.named' \
 The gateways now refuse a client without a good certificate with a `403`, and a call in HTTP too. `null` stops it. Your plugins still
 run after this check, to know the consumer for instance.
 
-A client that already called the workspace in HTTPS may get a `421` as long as it resumes its former TLS session. Restart the gateways
-after you turn the check on, or change its authorities.
+**Let Soaig sign the certificates.** From version 0.12.0, you need no authority of your own. In the tab **Certificates**, an administrator
+creates the authority of the workspace, then its editors create one certificate for each client. With the Admin API, in HTTPS or on
+localhost:
+
+```bash
+workspace=http://localhost:8001/v1/workspaces/shop
+curl -X POST $workspace/client-authority -H "Authorization: Bearer $SOAIG_ADMIN_TOKEN" -d '{}' \
+  | jq -r .certificate > clients-ca.crt
+curl -X POST $workspace/client-certificates -H "Authorization: Bearer $SOAIG_ADMIN_TOKEN" \
+  -d '{"name": "partner", "days": 90}' | jq -r '.certificate + .private_key' > partner.pem
+```
+
+Give `clients-ca.crt` in `client_authorities`, as above, once your clients have their certificates: nothing changes for them before.
+Your own authorities can stay next to it. The client then calls with `curl --cert partner.pem https://...`.
+
+- Soaig shows the private key once and does not keep it. A client that wants to keep its key sends a certificate request (CSR), in the
+  field `request`.
+- A certificate lives for 90 days, or up to 365 with `days`. Soaig opens a [problem](portal.md#receive-the-problems-by-email) before the
+  end. To renew it, create another one with the same name, then revoke the old one.
+- To revoke a certificate, use the button of its line, or `DELETE` on `client-certificates/<serial>`. The gateways refuse it within
+  seconds. Update every gateway to 0.12.0 first.
+- If the key of the authority may be known, or `encryption.key` is lost, replace the authority: the gateways refuse every certificate that
+  it signed.
+- An authority that you replaced or deleted cannot come back in `client_authorities`: the clients that it revoked would come back too.
+- Another workspace may use this authority. Whoever edits the first workspace can then let clients in the other one.
+
+**Refuse a revoked client.** From version 0.12.0, give the revocation list (CRL, version 2, in PEM) of your authority too, in the same tab or with
+the Admin API. The lists of several authorities go in the same file, up to 256 KiB:
+
+```bash
+jq -n --rawfile client_revocations clients-ca.crl '$ARGS.named' \
+  | curl -X PUT http://localhost:8001/v1/workspaces/shop \
+      -H "Authorization: Bearer $SOAIG_ADMIN_TOKEN" -d @-
+```
+
+The gateways refuse these clients at once with a `403`, even on a connection that is already open. Update every gateway to 0.12.0 first.
+Send the new list each time your authority revokes a certificate: Soaig does not download it, and keeps the last one until you replace it.
 
 **Show a certificate to a service.** Add it to the workspace like [any other](admin-api.md#your-certificate), with `"purpose": "client"`, then
 name it in the service:
@@ -113,7 +148,8 @@ If the API has a certificate of a private authority, add this authority to the s
 
 !!! note "What it does not do"
     - Nothing works behind a load balancer that ends TLS: the gateway does not see the certificate of the client.
-    - There is no list of revoked certificates (CRL). Give short lives to the ones of your clients.
+    - It does not ask the authority about each certificate (OCSP), and nothing warns you when a revocation list is late.
+    - The revocation lists are for your clients, not for the certificates of the services.
     - A client certificate does not become a consumer.
     - `authorities` does not work with `grpcs`. `client_certificate` does.
     - The [health checks](#health-checks) in HTTPS show no certificate, and only accept public authorities. Check in HTTP instead.
@@ -275,6 +311,19 @@ and announces nothing. A development version or a pre-release does not look for 
    [portal](portal.md#follow-the-traffic) shows the ones that remain.
 4. Use the new plugins and settings once every gateway runs the new version. An older gateway refuses a configuration
    that contains them, and keeps the previous one.
+
+!!! warning "From 0.11.0 to 0.12.0"
+    - The image of the gateway only has 14 plugins. If you use another one, such as `waf`, `oidc` or `llm-proxy`,
+      [install it before you update](marketplace.md#install-the-plugins-that-an-update-takes-away): without it, a new gateway has no
+      configuration and answers 503.
+    - A gateway [without control plane](deployment.md#without-control-plane) needs these plugins in `/etc/soaig/plugins`, and their names in
+      `SOAIG_PLUGINS`.
+    - The images are now on `ghcr.io/soaig-org`. If you follow `latest` on Docker Hub, you stay in 0.11.0 until you change their name.
+    - Update every gateway before you revoke a [client certificate](#mutual-tls): an older one keeps its configuration and still accepts it.
+    - `cors`, `acl` and `key-auth` have a new usual priority: 2010, 955 and 998. If you gave another plugin a `priority` between their old
+      number and the new one, check the [order](plugins/order.md#change-the-order).
+    - To go back to 0.11.0, restore the database that you saved before the update. Do not do it once Soaig refuses revoked certificates: 0.11.0
+      would accept them again.
 
 !!! warning "From 0.10.0 to 0.11.0"
     - Wait until every gateway runs 0.11.0 before you use [mutual TLS](#mutual-tls) or one of the new plugins: `request-validator`,

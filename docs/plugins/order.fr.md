@@ -18,7 +18,7 @@ au même moment, que vous le rattachiez au service, à la route ou au consumer.
 | 1 | `correlation-id`, puis `opentelemetry` | Suivent chaque requête, même refusée |
 | 2 | `cors` | Répond aux navigateurs, qui demandent sans clé |
 | 3 | `ban`, `connection-limiting`, `ip-restriction`, puis `geoip` | Refusent une adresse ou un pays avant tout autre travail |
-| 4 | `redirect` | Envoie le client ailleurs avant de regarder sa clé |
+| 4 | `scheduler`, puis `redirect` | Ferment l'API à ses heures, ou envoient le client ailleurs, avant de regarder sa clé |
 | 5 | `jwt`, `oidc`, `key-auth`, puis `webhook-signature` | Trouvent qui appelle : le consumer est connu à partir d'ici |
 | 6 | `acl`, puis `under-attack` | Vérifient les droits du consumer, puis limitent les clients inconnus |
 | 7 | `request-size-limiting`, puis `rate-limiting` | Refusent ce qui est trop gros, puis ce qui vient trop souvent |
@@ -41,7 +41,7 @@ pas qui appelle.
 ## Changer l'ordre
 
 Cet ordre convient à la plupart des API. Depuis la version 0.5.0, vous pouvez donner une autre place à un plugin, avec une `priority` de 1 à
-10000 : la plus haute passe en premier. `GET /v1/plugins` donne le nombre habituel de chacun, comme 1000 pour `key-auth` et 900
+10000 : la plus haute passe en premier. `GET /v1/plugins` donne le nombre habituel de chacun, comme 998 pour `key-auth` et 900
 pour `rate-limiting`. Dans le portail, glissez le plugin dans l'onglet **Plugins** d'une route, d'un service ou d'un workspace. Le champ **Priorité** vide de son formulaire montre ce nombre.
 
 Ce quota passe avant l'authentification. Il ralentit aussi ceux qui essaient des clés au hasard :

@@ -46,12 +46,9 @@
   height: 1.7rem;
 }
 
-/* GitHub and Docker blocks side by side (overrides/partials/source.html) */
+/* Block of GitHub (overrides/partials/source.html) */
 @media screen and (min-width: 60em) {
   .md-header__source {
-    display: flex;
-    align-items: center;
-    gap: 0.8rem;
     width: auto;
     max-width: none;
   }
@@ -59,20 +56,6 @@
   .md-header__source .md-source {
     width: 11.7rem;
   }
-}
-
-/* Not enough room for both next to the search box: the pulls stay in the menu drawer and
-   on the home page */
-@media screen and (min-width: 60em) and (max-width: 87.49em) {
-  .md-header__source .soaig-docker {
-    display: none;
-  }
-}
-
-/* Docker Hub pulls, styled like Material's GitHub facts, with a download arrow */
-.md-source__fact--pulls::before {
-  -webkit-mask-image: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M5 20h14v-2H5zM19 9h-4V3H9v6H5l7 7z"/></svg>');
-  mask-image: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M5 20h14v-2H5zM19 9h-4V3H9v6H5l7 7z"/></svg>');
 }
 
 /* Language switch: the code of the active language (EN, FR) instead of an icon */
