@@ -214,7 +214,7 @@ or later, and a PostgreSQL database that already exists, except for a trial.
 One command installs Soaig with a PostgreSQL that has a disk, but no backup and no replica:
 
 ```bash
-helm install soaig oci://registry-1.docker.io/ltoinel/soaig --namespace soaig --create-namespace \
+helm install soaig oci://ghcr.io/soaig-org/charts/soaig --namespace soaig --create-namespace \
   --set controlPlane.database.trial=true
 ```
 
@@ -227,14 +227,14 @@ kubectl delete namespace soaig
 
 ### Install the chart
 
-For a real installation, use your own database. The chart 0.9.0 installs [version 0.11.0](changelog.md) of Soaig. Replace the address with the one of your database:
+For a real installation, use your own database. The chart 0.10.0 installs [version 0.12.0](changelog.md) of Soaig. Replace the address with the one of your database:
 
 ```bash
 kubectl create namespace soaig
 kubectl --namespace soaig create secret generic soaig-database \
   --from-literal=uri='postgres://user:password@host:5432/soaig'
 
-helm install soaig oci://registry-1.docker.io/ltoinel/soaig --namespace soaig \
+helm install soaig oci://ghcr.io/soaig-org/charts/soaig --namespace soaig \
   --set controlPlane.database.existingSecret=soaig-database
 ```
 
@@ -251,6 +251,24 @@ install a plugin that [asks for a newer version](marketplace.md#install-a-plugin
 
     Save it again after an update from a chart older than 0.6.0: it gains `encryption.key`, which protects the private keys
     of the workspaces in the database.
+
+### Update to the chart 0.10.0
+
+[23 plugins](marketplace.md#install-the-plugins-that-an-update-takes-away), such as `waf` and `oidc`, are no longer in the image of the
+gateway. **Before** `helm upgrade`, this command installs the ones that you use. It needs the chart 0.9.0:
+
+```bash
+kubectl --namespace soaig run soaig-plugins --rm --attach --restart Never \
+  --image ghcr.io/soaig-org/soaig-gateway:0.12.0 --overrides '{"spec": {"containers": [{
+    "name": "soaig-plugins", "image": "ghcr.io/soaig-org/soaig-gateway:0.12.0",
+    "command": ["soaigctl", "plugin", "missing", "--install"],
+    "env": [{"name": "SOAIG_ADMIN_URL", "value": "http://soaig-admin:8001"},
+      {"name": "SOAIG_ADMIN_TOKEN", "valueFrom": {"secretKeyRef": {"name": "soaig-admin", "key": "token"}}}]}]}}'
+```
+
+If you forgot it, do not delete the former gateways: they keep serving. Run the command, and the update ends on its own.
+
+The chart is now on `ghcr.io`. Docker Hub keeps the versions up to 0.9.0, and gets no new one.
 
 ### Sign in with the accounts of your company
 
