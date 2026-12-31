@@ -160,7 +160,6 @@ full, the ones that were not used for the longest time leave first.
 
 <!-- plugin: compression -->
 
-This plugin is not in the image of the gateway, which stays small. An administrator installs it from the [marketplace](../marketplace.md).
 Its package brings the libraries of gzip, Brotli and Zstandard.
 
 A text answer becomes smaller, and arrives sooner on a slow network: 2 to 15 times in [our measurements](#compression-cpu), depending on its

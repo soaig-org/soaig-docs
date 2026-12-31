@@ -165,8 +165,7 @@ une fois pleine, les réponses qui n'ont pas servi depuis le plus longtemps part
 
 <!-- plugin: compression -->
 
-Ce plugin n'est pas dans l'image de la gateway, qui reste ainsi légère. Un administrateur l'installe depuis la
-[marketplace](../marketplace.md). Son paquet apporte les bibliothèques de gzip, de Brotli et de Zstandard.
+Son paquet apporte les bibliothèques de gzip, de Brotli et de Zstandard.
 
 Une réponse en texte devient plus petite, et arrive plus vite sur un réseau lent : de 2 à 15 fois dans [nos mesures](#compression-cpu), selon
 son contenu.
