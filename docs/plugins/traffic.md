@@ -142,6 +142,51 @@ respected. The client receives the `Cache-Control` of your API, unchanged.
 
 The response header `Cache-Status` tells what happened: `Soaig; hit` when the answer comes from the cache.
 
+### Choose what to keep
+
+Without `rules`, the plugin keeps all these answers. Here, the account and the basket are never kept, and the images are kept
+for an hour:
+
+```yaml
+config:
+  ttl: 60
+  ignore_query_names: ["utm_*", fbclid]
+  rules:
+    - name: account
+      conditions:
+        - {field: REQUEST_FILENAME, operator: starts_with, values: [/account, /basket]}
+      cache: false
+    - name: images
+      conditions:
+        - {field: REQUEST_FILENAME, operator: wildcard, values: ["/products/*/image"]}
+      ttl: 3600
+```
+
+The first rule whose conditions are all true decides, so their order counts. A rule without `conditions` is for every request:
+put it last, with `cache: false`, to keep only what the rules before it choose.
+
+The conditions are written as [the ones of `waf`](security.md#combine-several-conditions). One of the `values` is enough.
+
+| Field | What it holds |
+| --- | --- |
+| `REQUEST_FILENAME` | The path |
+| `ARGS:page` | A parameter of the URL |
+| `REQUEST_HEADERS:accept` | A header |
+| `REQUEST_COOKIES:session` | A cookie |
+
+The operators are `equals`, `contains`, `starts_with`, `ends_with` and `wildcard`, where `*` stands for any text. Capital letters
+count. Each one has its opposite, such as `not_equals`, which is also true when the field is absent.
+
+A rule never keeps an answer that your API forbids to keep. The duration that your API gives comes before the `ttl` of a rule,
+unless `force_ttl` is on. When a rule goes around the cache, `Cache-Status` says `Soaig; fwd=bypass`.
+
+With `ignore_query_names`, `/catalog?utm_source=mail` and `/catalog` share an answer. Your API still receives every parameter: list
+only the ones that never change its answer.
+
+The rules need version 0.3.0 of the plugin, from the [marketplace](../marketplace.md): an older one refuses them.
+
+### Who receives an answer
+
 By default, an answer only goes back to the client that asked for it: the same consumer, with the same headers `Authorization`
 and `Cookie`. When your API gives everyone the same answers, `per_client: false` shares them. The clients still need their key,
 and their quotas still count.
