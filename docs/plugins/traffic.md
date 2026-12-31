@@ -336,7 +336,7 @@ limit, when `pricing` only warns unless you choose `block`. A user may have both
 
 It is an estimate, not an invoice:
 
-- A gateway reports every 10 seconds, and once more when it stops. One that is killed loses the calls that it had not reported.
+- A gateway reports every 5 seconds, or at the pace of its [`SOAIG_REPORT_PERIOD`](../settings.md), and once more when it stops. One that is killed loses the calls that it had not reported.
 - A new price applies to the next calls. The month then has one line for each price.
 - Months are in UTC, and nothing is rounded.
 - A model has one price for each kind of token. A provider that has others, for long prompts or for images, bills another amount.

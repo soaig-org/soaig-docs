@@ -94,9 +94,9 @@ machine named in `reference_machine` gives the throughput. The tests run the cal
 
 ## Counters
 
-The GitHub stars, Docker Hub pulls and latest release are read while the site is built, by
-`hooks/project_stats.py`. The browser of a visitor never calls GitHub or Docker Hub. A Docker or release counter
-without data shows "Soon" on the home page and is left out of the header.
+The GitHub stars and latest release are read while the site is built, by
+`hooks/project_stats.py`. The browser of a visitor never calls GitHub. A release counter without data
+shows "Soon" on the home page and is left out of the header.
 
 ## License
 

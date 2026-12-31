@@ -173,8 +173,8 @@
 /* Counters (hooks/project_stats.py) */
 .md-typeset .soaig-stats {
   display: grid;
-  grid-template-columns: repeat(4, 1fr);
-  max-width: 42rem;
+  grid-template-columns: repeat(3, 1fr);
+  max-width: 32rem;
   margin: 1.6rem auto 2.4rem;
   border: 1px solid var(--md-default-fg-color--lightest);
   border-radius: 0.6rem;
@@ -214,6 +214,7 @@
 
 .soaig-stat__label {
   font-size: 0.65rem;
+  text-align: center;
   color: var(--md-default-fg-color--light);
 }
 

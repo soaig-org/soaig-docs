@@ -6,7 +6,7 @@ description: "What Soaig does today and what comes next: API management, securit
 # Features
 
 **Available** means that the feature works in
-[version 0.11.0](https://github.com/soaig-org/soaig-core/releases/tag/v0.11.0). For the others, the last
+[version 0.12.0](https://github.com/soaig-org/soaig-core/releases/tag/v0.12.0). For the others, the last
 column gives the planned step, see the [roadmap](roadmap.md).
 Available does not mean ready for production: Soaig will not be before version 1.0.
 
@@ -40,6 +40,7 @@ Available does not mean ready for production: Soaig will not be before version 1
 | Webhooks | Webhooks from GitHub, Stripe and Slack [checked with their signature](plugins/access.md#webhook-signature), before your service receives them | Available |
 | IP restriction | Addresses allowed or denied | Available |
 | Countries | Clients [allowed or denied by country](plugins/security.md#geoip), without calling another service | Available |
+| Opening hours | An API [closed at given hours of the week](plugins/security.md#scheduler), in your time zone | Available |
 | Web application firewall | Attacks [detected, then blocked](waf.md), with the rules of OWASP and [yours](plugins/security.md#combine-several-conditions) | Available |
 | Request validation | Requests [compared with the OpenAPI document](plugins/security.md#request-validator) of the API, and refused when they do not suit it | Available |
 | Bans | Addresses that attack, or pass their limits, again and again [refused for a while](plugins/security.md#ban), on the advice of AbuseIPDB if you want | Available |

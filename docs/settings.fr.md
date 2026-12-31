@@ -16,6 +16,7 @@ défaut qui convient à la plupart des installations. Ce qui concerne vos API n'
 | --- | --- | --- |
 | `SOAIG_CONTROL_PLANE` | aucun | Adresse du [control plane](deployment.md#control-plane-centralise), comme `control-plane:8005` |
 | `SOAIG_CONFIG` | aucun | Un fichier, pour fonctionner [sans control plane](deployment.md#sans-control-plane) |
+| `SOAIG_REPORT_PERIOD` | `5s` | Durée entre deux rapports au control plane, de `1s` à `60s`. Plus courte, elle rafraîchit plus vite le [portail](portal.md). Plus longue, elle ménage un réseau lent ou la base d'une grande flotte. Chaque gateway peut avoir la sienne |
 | `SOAIG_CLUSTER` | aucun | [Cluster](deployment.md#separer-les-projets) de cette gateway. Son certificat ou son compte de service doit le prouver. Inutile avec un jeton |
 | `SOAIG_JOIN_TOKEN` | aucun | [Jeton](deployment.md#2-lancer-une-gateway) qui donne son certificat à la gateway, quand elle n'en a pas |
 | `SOAIG_JOIN_TOKEN_FILE` | aucun | Fichier qui contient ce jeton, écrit par le control plane de la même machine |
@@ -46,7 +47,7 @@ Donnez une des deux premières.
 | `SOAIG_MARKETPLACE_KEYS` | aucun | Clés publiques d'[autres marketplaces](marketplace.md#utiliser-un-autre-catalogue), séparées par des virgules |
 | `SOAIG_SECRETS_DIR` | aucun | Dossier des [clés pour d'autres services](ai-gateway.md#un-premier-modele-derriere-soaig) : `<workspace>/<nom>`. Aussi les certificats du [TLS mutuel](operations.md#tls-mutuel-mtls) |
 | `SOAIG_REDIS_URL` | aucun | Redis ou Valkey, pour ce que [plusieurs gateways partagent](operations.md#quotas-partages-entre-gateways) |
-| `SOAIG_GEOIP_DATABASE` | celle du plugin installé, sinon de l'image | Pays des adresses, pour [`geoip`](plugins/security.md#geoip), au format MaxMind DB |
+| `SOAIG_GEOIP_DATABASE` | celle du plugin installé | Pays des adresses, pour [`geoip`](plugins/security.md#geoip), au format MaxMind DB |
 | `SOAIG_CACHE_SIZE` | `64m` | Mémoire des réponses que gardent [`response-cache`](plugins/traffic.md#response-cache), [`llm-cache`](plugins/ai.md#llm-cache) et [`semantic-cache`](plugins/ai.md#semantic-cache) |
 
 ### Charge et journaux

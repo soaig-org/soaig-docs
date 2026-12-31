@@ -299,7 +299,7 @@ that it is overloaded. Your application changes nothing.
   fast.
 - **Your data.** Prompts go to each provider that is tried. Only list the ones that may receive them.
 
-The [page of the plugin](https://github.com/soaig-org/soaig-core/blob/main/plugins/llm-proxy/README.md#when-a-provider-fails)
+The [page of the plugin](https://github.com/soaig-org/soaig-marketplace/blob/main/plugins/llm-proxy/README.md#when-a-provider-fails)
 gives the calls that stay with the first provider, such as embeddings. This was tried with false providers only.
 
 !!! warning "The setting `fallbacks` is deprecated"
@@ -330,7 +330,7 @@ curl -H "Authorization: Bearer $SOAIG_KEY" https://gateway.example.com/llm/token
 
 - Give each user a consumer and a key: each one then has a budget and a consumption.
 - To limit what each user spends instead of its tokens, give [prices to your models](plugins/traffic.md#consumer-budget).
-- The list is up to 10 seconds late, and shows the current day and month only.
+- The list comes with the [reports of the gateways](settings.md), every 5 seconds by default, and shows the current day and month only.
 - A consumer appears after its first call of the day or of the month.
 - With several gateways, set `shared: true` in the plugin: they [count together](operations.md#quotas-shared-between-gateways).
   Otherwise each one counts alone, and a consumer can go past its limit.

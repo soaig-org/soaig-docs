@@ -51,17 +51,17 @@ Being light is the first rule of Soaig, and it decides what enters the code:
 - **Your own list.** `SOAIG_PLUGINS=key-auth,rate-limiting` limits a gateway to these plugins. It refuses a configuration that
   uses another one. An administrator can also [choose the plugins of each workspace](admin-api.md#choose-the-plugins-of-a-workspace).
 
-| Measured on version 0.11.0 | |
+| Measured on version 0.12.0 | |
 | --- | --- |
-| Image of the gateway, to download | 25 MB, instead of 44 MB in version 0.10.0 |
-| Image of the control plane with the portal, to download | 11 MB |
-| Memory of a gateway at rest | About 28 MB |
+| Image of the gateway, to download | 19 MB |
+| Image of the control plane with the portal, to download | 10 MB |
+| Memory of a gateway at rest | About 20 MB |
 
 The images are the ones for amd64, compressed. The memory is the one of the container with one worker and one route, without
 traffic: it grows with the workers, the configuration and the load.
 
-Today, the official plugins are all in the image. From version 0.6.0, an administrator can install a plugin, or another version of one,
-from the [marketplace](marketplace.md), without building an image.
+The image only has the 14 plugins that most APIs need. An administrator installs the others, such as `waf` or `llm-proxy`, from the
+[marketplace](marketplace.md), without building an image: you only carry what you use.
 
 ## The path of a request
 

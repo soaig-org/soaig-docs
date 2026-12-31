@@ -1,10 +1,9 @@
 """MkDocs hook: the counters of the site, read once at build time.
 
-GitHub stars, forks and latest release of `extra.github_repo`, Docker Hub pulls of
-`extra.docker_images` (added up). They are read here rather than in the browser, so that
-visitors never call a third party. The Docs workflow rebuilds the site every day.
+GitHub stars, forks and latest release of `extra.github_repo`. They are read here rather than
+in the browser, so that visitors never call a third party. The Docs workflow rebuilds the site every day.
 
-A value that cannot be read (image not published yet, no release, offline build) is None:
+A value that cannot be read (no release, offline build) is None:
 the templates then show no count, never a made-up one. Failures are logged at info level,
 so that `mkdocs build --strict` still passes.
 
@@ -26,7 +25,6 @@ _LABELS = {
     "en": {
         "strip": "The project in figures",
         "stars": "GitHub stars",
-        "pulls": "Docker pulls",
         "release": "latest release",
         "license": "license",
         "soon": "Soon",
@@ -34,7 +32,6 @@ _LABELS = {
     "fr": {
         "strip": "Le projet en chiffres",
         "stars": "étoiles GitHub",
-        "pulls": "pulls Docker",
         "release": "dernière version",
         "license": "licence",
         "soon": "Bientôt",
@@ -73,32 +70,26 @@ def _github(path):
 
 
 @functools.cache
-def _stats(repo, images):
+def _stats(repo):
     """One read per build, shared by every language."""
     repository = _github(repo)
-    pulls = [_get(f"https://hub.docker.com/v2/repositories/{image}/").get("pull_count") for image in images]
-    pulls = [count for count in pulls if isinstance(count, int)]
     return {
         "stars": short(repository.get("stargazers_count")),
         "forks": short(repository.get("forks_count")),
         "release": _github(f"{repo}/releases/latest").get("tag_name"),
-        "pulls": short(sum(pulls)) if pulls else None,
     }
 
 
 def _read(config):
-    return _stats(config.extra["github_repo"], tuple(config.extra["docker_images"]))
+    return _stats(config.extra["github_repo"])
 
 
 def _strip(config, language):
     stats, text = _read(config), _LABELS[language]
     repo = f"https://github.com/{config.extra['github_repo']}"
-    docker = f"https://hub.docker.com/r/{config.extra['docker_images'][0]}"
     tiles = [
-        # Unlike an image or a release, the repository exists: no count means a failed read
+        # Unlike a release, the repository exists: no count means a failed read
         (":fontawesome-brands-github:", stats["stars"] or "-", text["stars"], repo),
-        # No link to an image that is not published yet
-        (":fontawesome-brands-docker:", stats["pulls"], text["pulls"], docker if stats["pulls"] else None),
         (":material-tag-outline:", stats["release"], text["release"], f"{repo}/releases" if stats["release"] else None),
         (":material-scale-balance:", "Apache 2.0", text["license"], f"{repo}/blob/main/LICENSE"),
     ]

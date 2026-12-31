@@ -45,7 +45,7 @@ docker run -d --name soaig-control-plane --restart unless-stopped \
   -p 8005:8005 -p 127.0.0.1:8001:8001 \
   -e SOAIG_DATABASE_URL -e SOAIG_ADMIN_TOKEN \
   -v soaig-keys:/etc/soaig/tls \
-  ltoinel/soaig-control-plane:0.11.0
+  ghcr.io/soaig-org/soaig-control-plane:0.12.0
 ```
 
 À son premier démarrage, il crée les clés de l'installation dans le volume `soaig-keys`. Sauvegardez ce volume avec la base, toujours
@@ -73,7 +73,7 @@ docker run -d --name soaig-gateway --restart unless-stopped -p 8000:8000 \
   -e SOAIG_CONTROL_PLANE=soaig.example.com:8005 \
   -e SOAIG_JOIN_TOKEN=soaig_join_... \
   -v soaig-state:/var/lib/soaig \
-  ltoinel/soaig-gateway:0.11.0
+  ghcr.io/soaig-org/soaig-gateway:0.12.0
 ```
 
 La gateway obtient son certificat et le renouvelle seule. Le volume le garde avec la dernière configuration : la gateway peut redémarrer
@@ -138,7 +138,7 @@ Depuis la version 0.10.0, vous pouvez changer cette clé pendant que les gateway
 
     ```bash
     docker run --rm -v soaig-keys:/keys --entrypoint soaigctl \
-      ltoinel/soaig-gateway:0.11.0 rotate-signing-key /keys/signing.key
+      ghcr.io/soaig-org/soaig-gateway:0.12.0 rotate-signing-key /keys/signing.key
     docker restart soaig-control-plane
     ```
 
@@ -149,7 +149,7 @@ Depuis la version 0.10.0, vous pouvez changer cette clé pendant que les gateway
 
     ```bash
     docker run --rm -v soaig-keys:/keys --entrypoint soaigctl \
-      ltoinel/soaig-gateway:0.11.0 rotate-signing-key --finish /keys/signing.key
+      ghcr.io/soaig-org/soaig-gateway:0.12.0 rotate-signing-key --finish /keys/signing.key
     docker restart soaig-control-plane
     ```
 
@@ -157,7 +157,7 @@ Une gateway absente à l'étape 2 apprend la clé à son retour, tant que la pr�
 et un nouveau jeton.
 
 Avec plusieurs control planes, avec vos propres fichiers ou dans Kubernetes, il y a un fichier à copier : suivez [les
-étapes](https://github.com/soaig-org/soaig-core/blob/v0.11.0/docs/protocol.md#files), en anglais.
+étapes](https://github.com/soaig-org/soaig-core/blob/v0.12.0/docs/protocol.md#files), en anglais.
 
 ### Avec des fichiers plutôt que des jetons
 
