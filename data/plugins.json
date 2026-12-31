@@ -3353,6 +3353,106 @@
           }
         },
         {
+          "name": "rules",
+          "required": false,
+          "type": "array",
+          "maxItems": 50,
+          "description": {
+            "en": "Which answers to keep, and for how long. The first rule whose conditions are all true decides. A request without a rule is kept as the other options say.",
+            "fr": "Quelles réponses garder, et pour combien de temps. La première règle dont toutes les conditions sont vraies décide. Sans règle, une requête suit les autres options."
+          }
+        },
+        {
+          "name": "rules[].name",
+          "required": true,
+          "type": "string",
+          "description": {
+            "en": "Name of the rule in the logs.",
+            "fr": "Nom de la règle dans les journaux."
+          }
+        },
+        {
+          "name": "rules[].conditions",
+          "required": false,
+          "type": "array",
+          "maxItems": 5,
+          "description": {
+            "en": "What the request has to be. The rule is for the requests that make all the conditions true, or for every request when there are none.",
+            "fr": "Ce que la requête doit être. La règle concerne les requêtes qui remplissent toutes les conditions, ou toutes les requêtes quand il n'y en a aucune."
+          }
+        },
+        {
+          "name": "rules[].conditions[].field",
+          "required": true,
+          "type": "string",
+          "description": {
+            "en": "Where to look. Without a name, any parameter, header or cookie counts.",
+            "fr": "Où chercher. Sans nom, n'importe quel paramètre, en-tête ou cookie compte."
+          }
+        },
+        {
+          "name": "rules[].conditions[].operator",
+          "required": true,
+          "type": "string",
+          "values": [
+            "equals",
+            "not_equals",
+            "contains",
+            "not_contains",
+            "starts_with",
+            "not_starts_with",
+            "ends_with",
+            "not_ends_with",
+            "wildcard",
+            "not_wildcard"
+          ],
+          "description": {
+            "en": "Capital letters count. In a pattern, a `*` stands for any text, such as `/products/*/image`. A negative operator is also true when the field is absent.",
+            "fr": "Les majuscules comptent. Dans un motif, une `*` remplace n'importe quel texte, comme `/products/*/image`. Un opérateur négatif est vrai aussi quand le champ est absent."
+          }
+        },
+        {
+          "name": "rules[].conditions[].values",
+          "required": true,
+          "type": "array",
+          "maxItems": 20,
+          "description": {
+            "en": "What to compare with. One of the values is enough.",
+            "fr": "À quoi comparer. Une seule des valeurs suffit."
+          }
+        },
+        {
+          "name": "rules[].cache",
+          "required": false,
+          "type": "boolean",
+          "default": true,
+          "description": {
+            "en": "Keep the answers to these requests. Turn it off to always ask the service.",
+            "fr": "Garde les réponses à ces requêtes. À désactiver pour toujours interroger le service."
+          }
+        },
+        {
+          "name": "rules[].ttl",
+          "required": false,
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 86400,
+          "description": {
+            "en": "Seconds to keep these answers, in place of the `ttl` of the plugin.",
+            "fr": "Secondes pendant lesquelles garder ces réponses, à la place du `ttl` du plugin."
+          }
+        },
+        {
+          "name": "ignore_query_names",
+          "required": false,
+          "type": "array",
+          "maxItems": 50,
+          "description": {
+            "en": "Parameters of the URL that never change the answer, such as `utm_source`, or `utm_*` for all the ones that start so. Requests that only differ by them share an answer. The service still receives them.",
+            "fr": "Paramètres de l'URL qui ne changent jamais la réponse, comme `utm_source`, ou `utm_*` pour tous ceux qui commencent ainsi. Les requêtes qui ne diffèrent que par eux partagent une réponse. Le service les reçoit toujours."
+          }
+        },
+        {
           "name": "per_client",
           "required": false,
           "type": "boolean",
