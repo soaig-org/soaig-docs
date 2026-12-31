@@ -10,7 +10,7 @@ configuration without writing a file.
 
 <!-- screenshot: fleet | The fleet page: requests per second, errors, and the state of each workspace -->
 
-The screenshots show version 0.11.0, with the APIs of an imaginary shop. Click one to see it in full size.
+The screenshots show version 0.12.0, with the APIs of an imaginary shop. Click one to see it in full size.
 
 ## Sign in
 
