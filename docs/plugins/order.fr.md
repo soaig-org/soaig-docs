@@ -32,6 +32,7 @@ au même moment, que vous le rattachiez au service, à la route ou au consumer.
 | 15 | `upstream-auth` | Ajoute le compte du service, juste avant l'appel |
 | 16 | `mock` | Répond à la place de votre API |
 | 17 | `fluent-bit`, `http-log`, `siem`, `prometheus`, puis `pricing` | Enregistrent la requête une fois finie |
+| 18 | `compression` | Compresse la réponse que tous les autres ont lue ou changée |
 
 Un plugin qui refuse une requête arrête la file : les suivants ne la contrôlent pas, mais ceux qui enregistrent la voient quand même.
 C'est aussi pourquoi un réglage de consumer ne peut changer que ce qui vient après l'authentification : avant elle, la gateway ne sait
