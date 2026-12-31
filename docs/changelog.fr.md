@@ -31,6 +31,9 @@ Ce qu'apporte chaque version de Soaig, la plus récente en premier. Avant de met
 - **[Des notes](portal.md#laisser-une-note)** sur les services, les routes et les consumers.
 - **[Les plugins manquants](marketplace.md#installer-les-plugins-manquants)** : un bouton ou une commande installe ceux que vos configurations
   utilisent. Une autre [remplit un dossier](marketplace.md#sans-acces-a-internet) pour un réseau sans Internet.
+- **[Réponses plus légères](plugins/traffic.md#compression)** : le plugin `compression`, dans la marketplace, utilise gzip, Brotli ou Zstandard.
+- **[Ce que le cache garde](plugins/traffic.md#choisir-ce-qui-est-garde)** : `response-cache` 0.3.0, dans la marketplace, a des règles par
+  chemin, en-tête, cookie ou paramètre. Il marche aussi avec la 0.8.0 et les suivantes.
 - **[Horaires d'ouverture](plugins/security.md#scheduler)** : le plugin `scheduler`, dans la marketplace, ferme une API aux heures que vous
   choisissez. Il marche aussi avec la 0.11.0.
 - **Marketplace** : un filtre par catégorie, un bouton pour mettre à jour un plugin, et sa description.
