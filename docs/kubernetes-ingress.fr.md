@@ -12,7 +12,7 @@ Ce mode est éteint par défaut. Quand il est éteint, rien de plus ne tourne.
 
 !!! warning "Ne l'utilisez pas avec la version 0.10.0"
     Dans cette version seulement, le contrôleur peut ne pas réussir à joindre le control plane : vos changements dans Kubernetes n'arrivent
-    alors pas aux gateways. La version 0.11.0 [le corrige](https://github.com/soaig-org/soaig-core/issues/243). Le chart Helm 0.9.0 l'installe.
+    alors pas aux gateways. La version 0.11.0 [le corrige](https://github.com/soaig-org/soaig-core/issues/243). Utilisez le chart Helm 0.9.0 ou plus récent.
 
 ## L'activer
 
@@ -129,7 +129,7 @@ Ajoutez ensuite l'annotation `cert-manager.io/cluster-issuer: letsencrypt` à l'
 ## Gateway API
 
 La [Gateway API](https://gateway-api.sigs.k8s.io) succède à `Ingress` : l'opérateur du cluster déclare une `Gateway`, et chaque équipe ses
-routes. Soaig en sert une première version, éteinte par défaut. Il vous faut le chart Helm 0.9.0, avec Soaig 0.11.0.
+routes. Soaig en sert une première version, éteinte par défaut. Il vous faut le chart Helm 0.9.0 ou plus récent.
 
 Installez d'abord les définitions de son canal standard dans le cluster :
 
