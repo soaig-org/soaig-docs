@@ -37,7 +37,7 @@ clients ont l'adresse du répartiteur.
 
 <!-- plugin: geoip -->
 
-La base est dans l'image de la gateway : il n'y a rien à télécharger, et personne d'autre n'apprend les adresses
+La base vient avec le plugin : les gateways ne téléchargent rien, et personne d'autre n'apprend les adresses
 de vos clients.
 
 ```yaml
@@ -65,13 +65,50 @@ propres services appellent la route depuis un réseau privé.
 Derrière un répartiteur de charge, réglez d'abord `SOAIG_TRUSTED_PROXIES`, voir
 [Exploiter Soaig](../operations.md#derriere-un-repartiteur-de-charge). Sinon, tous les clients ont l'adresse du répartiteur.
 
-La base, [user-country](https://github.com/sapics/ip-location-db), date du jour où l'image a été construite. Pour en utiliser
+La base, [user-country](https://github.com/sapics/ip-location-db), date du jour où cette version du plugin a été construite. Pour en utiliser
 une plus récente, ou celle de MaxMind, DB-IP ou IPinfo, donnez son fichier à la gateway dans `SOAIG_GEOIP_DATABASE`. La
 gateway applique un nouveau fichier en moins d'une minute, sans redémarrage. La
-[page du plugin](https://github.com/soaig-org/soaig-core/blob/main/plugins/geoip/README.md) donne les commandes.
+[page du plugin](https://github.com/soaig-org/soaig-marketplace/blob/main/plugins/geoip/README.md) donne les commandes.
 
 !!! note "À savoir"
     Le pays d'une adresse est une estimation, et un VPN le change. Ne comptez pas sur lui seul pour protéger quelque chose.
+
+## scheduler
+
+<!-- plugin: scheduler -->
+
+À utiliser pour fermer un back-office la nuit et le week-end, ou une API pendant sa maintenance de chaque semaine.
+
+```yaml
+plugins:
+  - name: office-hours
+    plugin: scheduler
+    service: back-office
+    config:
+      timezone: Europe/Paris
+      closed:
+        - days: [saturday, sunday]
+        - days: [monday, tuesday, wednesday, thursday, friday, saturday, sunday]
+          from: "20:00"
+          to: "08:00"
+```
+
+Ici, le back-office est ouvert du lundi au vendredi, de 08:00 à 20:00. Le dimanche est aussi dans la seconde liste, pour que
+le lundi ouvre à 08:00 et non à minuit.
+
+<!-- settings: scheduler -->
+
+Les heures sont celles que l'on lit sur l'horloge du fuseau horaire : 08:00 reste 08:00 en été comme en hiver. Mettez-les
+entre guillemets. Une route qui a son propre `scheduler` suit celui-ci, et non celui de son service.
+
+| Réponse | Raison |
+| --- | --- |
+| 503 `closed` | L'API est fermée. `Retry-After` donne les secondes avant l'ouverture |
+
+- **Ce qui a commencé continue.** Un flux ou une connexion WebSocket reste ouvert jusqu'à sa fin.
+- **Les mêmes heures reviennent chaque semaine.** Pour un jour férié, désactivez la route dans le portail.
+
+Le plugin demande Soaig 0.11.0 ou plus récent.
 
 ## waf
 
@@ -79,7 +116,7 @@ gateway applique un nouveau fichier en moins d'une minute, sans redémarrage. La
 
 Il reconnaît des attaques comme les injections SQL et les scripts. Les règles sont celles de
 l'[OWASP Core Rule Set](https://coreruleset.org), exécutées par [zentinel-modsec](https://crates.io/crates/zentinel-modsec), un
-moteur en Rust, dans l'image de la gateway. Il n'y a rien d'autre à installer.
+moteur en Rust. Les deux viennent avec le plugin.
 
 ```yaml
 plugins:
@@ -120,7 +157,7 @@ plugins:
 
 ### Ajouter vos propres règles
 
-Les règles de l'OWASP ne changent qu'avec l'image de la gateway. Ajoutez les vôtres à côté, dans le portail ou en YAML :
+Les règles de l'OWASP ne changent qu'avec la version du plugin. Ajoutez les vôtres à côté, dans le portail ou en YAML :
 
 ```yaml
 plugins:
@@ -209,8 +246,7 @@ la route, et `on_failure` dit ce que deviennent les requêtes.
 
 <!-- plugin: request-validator -->
 
-[`waf`](#waf) cherche les attaques. Ce plugin ne laisse passer que ce que l'API attend, d'après son document OpenAPI 3. Il est dans l'image
-de la gateway à partir de la version 0.11.0. Avec la 0.10.0, [installez-le depuis la marketplace](../marketplace.md).
+[`waf`](#waf) cherche les attaques. Ce plugin ne laisse passer que ce que l'API attend, d'après son document OpenAPI 3.
 
 ```yaml
 plugins:

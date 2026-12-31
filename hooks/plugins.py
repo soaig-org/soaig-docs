@@ -1,10 +1,11 @@
 """MkDocs hook: the logo, the description and the settings of the official plugins.
 
-They come from data/plugins.json, which tools/plugins.py writes from a release of soaig-core: the
-pages always show every setting of this release.
+They come from data/plugins.json, which tools/plugins.py writes from a release of soaig-core and from
+soaig-marketplace: the pages always show every setting of this release.
 
 - `<!-- plugins: security -->` lists the plugins of a chapter, with links to its page.
-- `<!-- plugin: waf -->`, under the title of the plugin, tells what it does and where it applies.
+- `<!-- plugin: waf -->`, under the title of the plugin, tells what it does, where it applies and where
+  to find it.
 - `<!-- settings: waf -->` is the table of its settings.
 - The title of a plugin gets its logo.
 """
@@ -22,12 +23,18 @@ _TITLE = re.compile(r'(<h2 id="([\w-]+)">)(?=\2<)')
 # The other categories of soaig-core have the name of their chapter
 _CHAPTERS = {"authentication": "access", "authorization": "access", "AI": "ai"}
 
+# A list longer than this one, such as the time zones, only shows its first values
+_MOST_VALUES = 20
+_FIRST_VALUES = 3
+
 _TEXTS = {
     "en": {
         "columns": ("Setting", "Values", "Default", "Meaning"),
         "required": "required",
         "applies": "Applies to",
         "protocols": "Protocols",
+        "bundled": "In the image of the gateway.",
+        "marketplace": "To [install from the marketplace](../marketplace.md#install-a-plugin).",
         "scopes": {
             "global": "workspace",
             "paths": "its own paths",
@@ -48,6 +55,7 @@ _TEXTS = {
         "at_least": "{} or more",
         "above": "above {}, {} at most",
         "at_most": "{} at most",
+        "others": "{} and {} others",
         "comma": ", ",
         "colon": ": ",
     },
@@ -56,6 +64,8 @@ _TEXTS = {
         "required": "obligatoire",
         "applies": "S'applique à",
         "protocols": "Protocoles",
+        "bundled": "Dans l'image de la gateway.",
+        "marketplace": "À [installer depuis la marketplace](../marketplace.md#installer-un-plugin).",
         "scopes": {
             "global": "workspace",
             "paths": "ses propres chemins",
@@ -76,6 +86,7 @@ _TEXTS = {
         "at_least": "{} ou plus",
         "above": "plus de {}, {} au plus",
         "at_most": "{} au plus",
+        "others": "{} et {} autres",
         "comma": ", ",
         "colon": " : ",
     },
@@ -130,7 +141,8 @@ def _summary(name, language):
     protocols = ", ".join({"http": "HTTP", "grpc": "gRPC"}[protocol] for protocol in plugin["protocols"])
     return (
         f"{plugin['summary'][language]}\n\n"
-        f"{texts['applies']}{texts['colon']}{scopes}. {texts['protocols']}{texts['colon']}{protocols}.\n"
+        f"{texts['applies']}{texts['colon']}{scopes}. {texts['protocols']}{texts['colon']}{protocols}. "
+        f"{texts['bundled' if plugin['bundled'] else 'marketplace']}\n"
         "{ .soaig-plugin-facts }"
     )
 
@@ -139,11 +151,17 @@ def _codes(values, texts):
     return texts["comma"].join(f"`{json.dumps(v) if isinstance(v, bool) else v}`" for v in values)
 
 
+def _choices(values, texts):
+    if len(values) <= _MOST_VALUES:
+        return _codes(values, texts)
+    return texts["others"].format(_codes(values[:_FIRST_VALUES], texts), len(values) - _FIRST_VALUES)
+
+
 def _values(setting, texts):
     low, high, above = (setting.get(limit) for limit in ("minimum", "maximum", "exclusiveMinimum"))
     kind = texts["types"][setting["type"]]
     if "values" in setting:
-        codes = _codes(setting["values"], texts)
+        codes = _choices(setting["values"], texts)
         return f"{kind}{texts['colon']}{codes}" if setting["type"] == "array" else codes
     if "maxItems" in setting:
         limit = texts["at_most"].format(setting["maxItems"])

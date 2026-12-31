@@ -28,11 +28,14 @@ source code, between December 24 and 28, 2026, and the [sources](#sources) are a
 | | Soaig | Kong | Apache APISIX | Traefik Proxy | Tyk Gateway | Higress |
 | --- | --- | --- | --- | --- | --- | --- |
 | License | Apache 2.0 | Apache 2.0 | Apache 2.0 | MIT | MPL 2.0 | Apache 2.0 |
-| Newest open source version | 0.11.0 | 3.9.5 | 3.21.0 | 3.8.3 | 5.17.0 | 2.2.8 |
+| Newest open source version | 0.12.0 | 3.9.5 | 3.21.0 | 3.8.3 | 5.17.0 | 2.2.8 |
 | Ready for production | No, from 1.0 | Yes | Yes | Yes | Yes | Yes |
 | Commercial support | No | With the paid version | From other companies | Yes | Yes | With the version of Alibaba Cloud |
 | Runs from a file alone | Yes | Yes | Yes | Yes | No, needs Redis | Yes, one file for each object |
 | Database of the administration | PostgreSQL | PostgreSQL | etcd | None | Redis | None |
+
+From 0.12.0, some plugins of Soaig, such as the WAF and the LLM gateway, are no longer in its image. They are still free, and
+[install from the marketplace](marketplace.md).
 
 Kong still corrects its version 3.9, but the versions from 3.10 only exist in its paid edition.
 
@@ -135,7 +138,7 @@ API keys in its open source version, so it has no result in the last case.
 
 Median of 3 rounds of 10 seconds on December 28, 2026: the lines show the round with the median throughput. No error, and each gateway used at least 98% of the
 CPUs that it was given. Mac mini with an Apple M5 Pro, Docker Desktop 4.102.0 with 15 CPUs and 8.3 GB, Linux arm64. The gateway, the API
-and the load generator have separate CPUs on the same machine. Published images of the versions above, over HTTP, access logs off, quotas
+and the load generator have separate CPUs on the same machine. Published images, 0.9.0 for Soaig and the versions above for the others, over HTTP, access logs off, quotas
 counted on the node.
 
 ### Run it again

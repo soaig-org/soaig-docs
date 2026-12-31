@@ -2,10 +2,20 @@
 # Everything only listens on this machine, unless a file .env beside this one says otherwise.
 name: soaig
 
+# The containers only have the rights that they need. Raise the limits for a large installation.
+x-restricted: &restricted
+  restart: unless-stopped
+  read_only: true
+  cap_drop: [ALL]
+  security_opt: ["no-new-privileges:true"]
+  mem_limit: 2g
+  pids_limit: 512
+
 services:
   gateway:
-    image: ltoinel/soaig-gateway:0.11.0
-    restart: unless-stopped
+    <<: *restricted
+    image: ghcr.io/soaig-org/soaig-gateway:0.12.0
+    tmpfs: [/tmp]
     ports:
       - "${SOAIG_GATEWAY_ADDRESS:-127.0.0.1}:${SOAIG_GATEWAY_PORT:-8000}:8000"
       - "${SOAIG_GATEWAY_ADDRESS:-127.0.0.1}:${SOAIG_GATEWAY_HTTPS_PORT:-8443}:8443"
@@ -21,8 +31,8 @@ services:
       control-plane: { condition: service_healthy }
 
   control-plane:
-    image: ltoinel/soaig-control-plane:0.11.0
-    restart: unless-stopped
+    <<: *restricted
+    image: ghcr.io/soaig-org/soaig-control-plane:0.12.0
     ports: ["127.0.0.1:${SOAIG_ADMIN_PORT:-8001}:8001"]
     environment:
       SOAIG_DATABASE_URL: postgres://soaig@postgres:5432/soaig?sslmode=disable
@@ -36,8 +46,10 @@ services:
       postgres: { condition: service_healthy }
 
   postgres:
+    <<: *restricted
     image: postgres:17-alpine
-    restart: unless-stopped
+    user: postgres
+    tmpfs: [/tmp, /var/run/postgresql]
     environment:
       POSTGRES_USER: soaig
       # Its network only holds the control plane: there is no password to keep.

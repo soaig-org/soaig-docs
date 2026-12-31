@@ -42,6 +42,7 @@ et <!-- abaques: tls-new-connection --> quand chaque requête en ouvrait une nou
 4. Ils sont répartis entre des gateways qui restent sous l'utilisation maximale, puis celles de secours sont ajoutées.
 5. La mémoire est le double du plus haut pic mesuré avec 5 000 connexions et autant de CPU ou moins, arrondi aux 256 Mo supérieurs.
    Avec le WAF, il faut la version 0.6.0 ou une plus récente : le moteur de la 0.5.0 prend beaucoup plus de mémoire.
+   Ces pics viennent de la 0.6.0. À 64 et 256 connexions, la 0.12.0 prend 9 à 43 Mo de plus que la 0.11.0, ce que le doublement couvre.
 
 Pour une gateway de 2 CPU sans mesure propre, nous prenons celle de 4 CPU : chaque CPU y a fait moins de travail, l'estimation reste donc prudente.
 Les neuf plugins n'ont été mesurés qu'avec deux workers.
@@ -51,10 +52,33 @@ Les neuf plugins n'ont été mesurés qu'avec deux workers.
 | Composant | Ce qui le fait grandir |
 | --- | --- |
 | Control plane | Les gateways et les changements de configuration. Vos requêtes n'y passent jamais |
-| PostgreSQL | La configuration, les utilisateurs et le journal d'audit. Les gateways ne le lisent jamais |
+| PostgreSQL | Les rapports des gateways, la configuration, les utilisateurs et le journal d'audit. Les gateways ne le lisent jamais |
 | Redis ou Valkey, pour les [quotas partagés](operations.md#quotas-partages-entre-gateways) | Les compteurs et les gateways. Elles échangent des totaux en arrière-plan, pas chaque requête |
 
-Nous n'avons pas mesuré le CPU et la mémoire qu'il leur faut : le calculateur n'en dit donc rien.
+Le calculateur ne compte que les gateways. Nous n'avons pas mesuré ce qu'il faut à Redis ou Valkey.
+
+### Combien de gateways pour un control plane
+
+Un control plane a servi **9 000 gateways simulées** dans notre test, sans erreur. C'est un ordre de grandeur, pas une garantie : nous n'avons pas
+cherché la limite. Les services sont ceux qui sont actifs sur chaque gateway, et la mémoire est celle du control plane.
+
+| Gateways | Services | CPU control plane | Pic de mémoire | CPU PostgreSQL |
+| --- | --- | --- | --- | --- |
+| 1 000 | 20 | 0,06 | 0,2 Go | 0,07 |
+| 5 000 | 20 | 0,13 | 1,1 Go | 0,15 |
+| 9 000 | 20 | 0,21 | 1,9 Go | 0,23 |
+| 1 000 | 500 | 0,08 | 0,7 Go | 0,26 |
+
+- **Comptez d'abord la mémoire**, pas les CPU : environ 180 Ko par gateway avec 20 services actifs, et davantage avec plus de services.
+- **Le portail ralentit avec beaucoup de services.** Ce que lit la carte de l'infrastructure a pris 0,8 seconde avec 9 000 gateways, et 2 secondes
+  avec 1 000 gateways de 500 services actifs.
+- **PostgreSQL enregistre chaque rapport.** Un [`SOAIG_REPORT_PERIOD`](settings.md) plus long le soulage.
+
+Mesuré le 30 décembre 2026, avec la version 0.12.0 et un rapport toutes les 5 secondes, sur le [Mac de nos tests](performance.md#conditions). Chaque
+ligne est la médiane de trois tests de 60 secondes. Sur une machine cloud partagée de 4 CPU, les mêmes charges ont pris 2 à 5 fois plus de CPU.
+
+Le réseau était local et la configuration minuscule : une vraie met plus de temps à arriver à toutes les gateways. Nous n'avons essayé ni plus de
+9 000 gateways, ni plusieurs control planes, ni un redémarrage du control plane sous cette charge.
 
 ## Ce qu'il ne sait pas
 
@@ -62,7 +86,7 @@ Nous n'avons pas mesuré le CPU et la mémoire qu'il leur faut : le calculateur 
   réseau nécessaire : elle ne change pas le nombre de CPU.
 - **Les connexions qui restent ouvertes**, comme WebSocket ou les réponses d'un LLM. Surveillez la mémoire et les connexions.
 - **Le WAF sur les petits corps JSON depuis la 0.6.0.** Le chiffre pour un objet JSON vient de cette version. Celui pour dix objets a été
-  mesuré sur la [0.11.0](performance.md#debit-et-latence).
+  mesuré sur la [0.12.0](performance.md#debit-et-latence).
 - **Les autres plugins**, y compris ceux de l'IA. `jwt`, `pricing`, `geoip` et `data-mapper` sont mesurés plus bas, mais pas dans le calcul : le
   coût de `data-mapper` dépend de vos filtres. Le test à neuf plugins ne cherchait pas la limite de la gateway : elle peut faire mieux.
 - **Le WAF face aux attaques et aux gros corps.** Son coût dépend du nombre de valeurs à inspecter.

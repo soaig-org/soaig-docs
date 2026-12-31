@@ -8,7 +8,7 @@ description: "Lancez Soaig avec Docker en trois commandes, sur un ordinateur ou 
 Lancez Soaig sur votre ordinateur ou sur un serveur, créez votre compte, et publiez une première API protégée par une clé.
 
 !!! warning "Première version"
-    La version 0.11 sert à essayer Soaig. Il ne sera pas prêt pour la production avant la version 1.0.
+    La version 0.12 sert à essayer Soaig. Il ne sera pas prêt pour la production avant la version 1.0.
 
 Pour regarder d'abord sans rien installer, ouvrez la [démo en ligne](https://demo.soaig.org/) : une vraie gateway devant
 une API d'exemple, que vous pouvez seulement lire.
@@ -24,7 +24,9 @@ docker compose up --detach --wait
 ```
 
 Le [fichier Compose](compose.yaml) lance les images publiées : une gateway, le control plane avec son portail, et PostgreSQL. Il n'y a
-rien à remplir, et tout n'écoute que sur votre machine.
+rien à remplir, et tout n'écoute que sur votre machine. Les conteneurs n'ont que les droits nécessaires : un système de
+fichiers en lecture seule, aucune capacité de Linux, et au plus 2 Go de mémoire et 512 processus chacun. Relevez ces limites dans le
+fichier pour une grande installation.
 
 ## 2. Créer votre compte
 
@@ -99,7 +101,7 @@ Pour les restaurer dans une installation vide, avant son premier démarrage :
 
 ```bash
 docker compose create
-docker compose cp - control-plane:/etc/soaig < keys.tar
+docker run --rm -i -v soaig_keys:/etc/soaig/tls postgres:17-alpine tar -x -C /etc/soaig < keys.tar
 docker compose up --detach --wait postgres
 docker compose exec -T postgres psql -qU soaig soaig < database.sql
 docker compose up --detach --wait
@@ -128,7 +130,7 @@ routes:
   - { name: httpbin, service: httpbin, paths: [/httpbin] }
 EOF
 docker run --rm -p 8000:8000 -e SOAIG_CONFIG=/soaig.yaml \
-  -v "$PWD/soaig.yaml:/soaig.yaml:ro" ltoinel/soaig-gateway:0.11.0
+  -v "$PWD/soaig.yaml:/soaig.yaml:ro" ghcr.io/soaig-org/soaig-gateway:0.12.0
 ```
 
 Puis, dans un autre terminal :

@@ -30,11 +30,14 @@ de son code source, entre le 24 et le 28 décembre 2026, et les [sources](#sourc
 | | Soaig | Kong | Apache APISIX | Traefik Proxy | Tyk Gateway | Higress |
 | --- | --- | --- | --- | --- | --- | --- |
 | Licence | Apache 2.0 | Apache 2.0 | Apache 2.0 | MIT | MPL 2.0 | Apache 2.0 |
-| Dernière version libre | 0.11.0 | 3.9.5 | 3.21.0 | 3.8.3 | 5.17.0 | 2.2.8 |
+| Dernière version libre | 0.12.0 | 3.9.5 | 3.21.0 | 3.8.3 | 5.17.0 | 2.2.8 |
 | Prêt pour la production | Non, à partir de la 1.0 | Oui | Oui | Oui | Oui | Oui |
 | Support commercial | Non | Avec la version payante | Par d'autres entreprises | Oui | Oui | Avec la version d'Alibaba Cloud |
 | Fonctionne avec un simple fichier | Oui | Oui | Oui | Oui | Non, il faut Redis | Oui, un fichier par objet |
 | Base de données de l'administration | PostgreSQL | PostgreSQL | etcd | Aucune | Redis | Aucune |
+
+Depuis la 0.12.0, certains plugins de Soaig, comme le WAF et la LLM Gateway, ne sont plus dans son image. Ils restent gratuits, et
+[s'installent depuis la marketplace](marketplace.md).
 
 Kong corrige encore sa version 3.9, mais les versions à partir de la 3.10 n'existent que dans son édition payante.
 
@@ -136,7 +139,7 @@ Traefik n'a pas de clés d'API dans sa version libre, il n'a donc pas de résult
 
 Médiane de 3 tours de 10 secondes le 28 décembre 2026 : les lignes montrent le tour au débit médian. Aucune erreur, et chaque gateway a
 utilisé au moins 98 % de ses CPU. Mac mini avec un Apple M5 Pro, Docker Desktop 4.102.0 avec 15 CPU et 8,3 Go, Linux arm64. La gateway, l'API
-et le générateur de charge ont des CPU séparés sur la même machine. Images publiées des versions ci-dessus, en HTTP, journaux d'accès
+et le générateur de charge ont des CPU séparés sur la même machine. Images publiées, 0.9.0 pour Soaig et les versions ci-dessus pour les autres, en HTTP, journaux d'accès
 coupés, quotas comptés sur le nœud.
 
 ### Refaites-le

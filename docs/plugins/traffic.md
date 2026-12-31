@@ -156,6 +156,90 @@ Each gateway has its own cache, which a restart empties. A change that goes thro
 answer until it expires. `SOAIG_CACHE_SIZE` limits the memory for all the answers of a gateway, `64m` by default: once it is
 full, the ones that were not used for the longest time leave first.
 
+## compression
+
+<!-- plugin: compression -->
+
+Its package brings the libraries of gzip, Brotli and Zstandard.
+
+A text answer becomes smaller, and arrives sooner on a slow network: 2 to 15 times in [our measurements](#compression-cpu), depending on its
+content.
+
+```yaml
+plugins:
+  - name: catalog-compression
+    plugin: compression
+    service: catalog
+    config:
+      encodings: [zstd, br, gzip]
+      level: balanced
+```
+
+<!-- settings: compression -->
+
+The client says in `Accept-Encoding` what it can read. The gateway takes the encoding that it prefers, then the first one of your list.
+
+An answer that your API already compressed goes through unchanged, and so do the errors and the answers with `Cache-Control: no-transform`.
+The streams of events are only compressed when you add `text/event-stream` to `types`: each event still leaves at once.
+
+[`response-cache`](#response-cache) keeps the answers as your API wrote them: each client receives the encoding that it accepts.
+
+!!! warning "Answers that hold a secret"
+    The size of a compressed answer can reveal a secret that it holds, when it also repeats a text of the request: this is the attack
+    BREACH, against browsers. So the answers to the requests with a cookie or with `Authorization: Basic` are not compressed. Turn on
+    `with_cookies` only when no answer holds both.
+
+Every gateway must run version 0.12.0: an older one refuses a configuration that uses this plugin.
+
+### Compression ratio and processor { #compression-cpu }
+
+The gain mostly depends on the content: the more an answer repeats the same texts, the more it compresses. Here is the part of the size that
+disappears at the level `balanced`, on real answers of public services:
+
+| Answer | Size | `zstd` | `br` | `gzip` |
+| --- | --- | --- | --- | --- |
+| A version of a package, npm | 3.7 KB | −49% | −51% | −51% |
+| A repository, GitHub | 7.3 KB | −76% | −77% | −77% |
+| A package, PyPI | 10 KB | −62% | −64% | −63% |
+| An HTML page, the home of soaig.org | 119 KB | −81% | −83% | −81% |
+| A list of commits, GitHub | 114 KB | −83% | −82% | −81% |
+| Every version of a package, npm | 453 KB | −90% | −91% | −88% |
+| A list of issues, GitHub | 131 KB | −93% | −94% | −92% |
+
+Compressing takes processor time from the gateway, so from the other requests. Here is what each level gives on a JSON answer of 32 KB, taken
+from the public API of GitHub, with a gateway limited to one core:
+
+| Encoding | Level | Size removed | Answers per second | More processor time for each answer | Memory for each answer in progress |
+| --- | --- | --- | --- | --- | --- |
+| Without the plugin | | | 49,100 | | |
+| `zstd` | `fast` | −86% | 16,200 | 0.04 ms | 0.3 MB |
+| `zstd` | `balanced` | −87% | 16,100 | 0.04 ms | 0.5 MB |
+| `zstd` | `small` | −87% | 7,600 | 0.11 ms | 2.8 MB |
+| `gzip` | `fast` | −85% | 11,500 | 0.07 ms | 0.3 MB |
+| `gzip` | `balanced` | −86% | 9,900 | 0.08 ms | 0.3 MB |
+| `gzip` | `small` | −87% | 8,200 | 0.10 ms | 0.3 MB |
+| `br` | `fast` | −82% | 11,100 | 0.07 ms | 0.1 MB |
+| `br` | `balanced` | −87% | 7,500 | 0.11 ms | 0.8 MB |
+| `br` | `small` | −87% | 5,700 | 0.16 ms | 1.6 MB |
+
+The time grows with the answer. For an HTML page of 119 KB at the level `balanced`, count 0.13 ms with `zstd`, 0.32 ms with `gzip` and
+0.50 ms with `br`.
+
+To estimate what you need, multiply this extra time by the number of compressed answers per second: 1,000 answers of 32 KB per second with
+`zstd` at the level `balanced` take 0.04 core more.
+
+These measurements come from a [Mac mini](../performance.md#conditions) with version 0.12.0, except the memory, measured on a Linux server. Your
+processor and your answers will give other numbers: compare the lines with each other above all.
+
+To spend less:
+
+- leave `zstd` first in `encodings`: for a similar size, it takes the least time;
+- keep the level `balanced`. In this table, `small` takes 1.3 to 2.6 times more time, for an answer 3 to 5% smaller;
+- bind the plugin to the routes with large answers, and raise `min_bytes` to let the small ones through;
+- leave it out on a fast network, between your own services.
+
+An answer that `response-cache` gives is compressed each time. A route without this plugin pays nothing.
+
 ## redirect
 
 <!-- plugin: redirect -->
@@ -336,7 +420,7 @@ limit, when `pricing` only warns unless you choose `block`. A user may have both
 
 It is an estimate, not an invoice:
 
-- A gateway reports every 10 seconds, and once more when it stops. One that is killed loses the calls that it had not reported.
+- A gateway reports every 5 seconds, or at the pace of its [`SOAIG_REPORT_PERIOD`](../settings.md), and once more when it stops. One that is killed loses the calls that it had not reported.
 - A new price applies to the next calls. The month then has one line for each price.
 - Months are in UTC, and nothing is rounded.
 - A model has one price for each kind of token. A provider that has others, for long prompts or for images, bills another amount.

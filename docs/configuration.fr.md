@@ -71,6 +71,10 @@ Le `path` du service est ensuite ajouté devant. Votre API reçoit aussi `X-Forw
 | `path` | `/` | Ajouté devant tous les chemins |
 | `upstream` | aucun | [Plusieurs adresses](operations.md#controles-de-sante) qui se partagent le trafic, à la place de `host` |
 | `enabled` | `true` | `false` [arrête le service](operations.md#arreter-un-service-un-moment) : ses requêtes reçoivent un `503` |
+| `notes` | aucune | Ce qu'il faut savoir sur lui, en 4 096 caractères au plus |
+
+Une route et un consumer ont aussi des `notes` : pourquoi il existe, à qui s'adresser, que vérifier avant un changement. Tous ceux qui
+lisent le workspace les voient : n'y écrivez aucun secret. Les gateways ne les reçoivent jamais.
 
 Un service a aussi ses [délais et ses nouvelles tentatives](operations.md#delais-et-nouvelles-tentatives), et sa
 [taille maximale de requête](operations.md#taille-maximale-des-requetes). Une route a aussi `enabled`, et peut remplacer les délais et les
@@ -125,6 +129,10 @@ Les [plugins](plugins.md) vont dans le même fichier, liés au workspace, à un 
 !!! warning "Une section est complète"
     Une section présente dans le fichier remplace celle qui existe : ce qu'elle ne liste pas est supprimé. Une section absente n'est pas
     touchée. Regardez d'abord la simulation.
+
+`validate` ne connaît que les plugins de l'image. Pour un fichier avec des plugins de la
+[marketplace](marketplace.md), utilisez `apply --dry-run` : le control plane vérifie le fichier avec les plugins qu'il a
+installés.
 
 Dans un pipeline, `validate` à chaque changement et `apply` une fois la fusion faite suffisent. Une commande qui échoue finit avec un code
 différent de zéro, et dit ce qui ne va pas :

@@ -271,6 +271,19 @@ curl -X PUT http://localhost:8001/v1/workspaces/default \
 
 Pour choisir ce qu'une gateway charge, quel que soit le workspace, utilisez [`SOAIG_PLUGINS`](architecture.md#leger-par-choix).
 
+## Dire quels workspaces servent la production
+
+Depuis la version 0.12.0, un administrateur peut donner un type à un workspace, `production` ou `non-production` :
+
+```bash
+curl -X PUT http://localhost:8001/v1/workspaces/default \
+  -H "Authorization: Bearer $SOAIG_ADMIN_TOKEN" \
+  -d '{"type": "production"}'
+```
+
+Le portail le montre à toutes les personnes qui peuvent lire le workspace. C'est une étiquette : les gateways ne la reçoivent pas. Un
+workspace n'en a pas, `null`, tant que personne n'a choisi.
+
 ## Dire qui est responsable d'un workspace
 
 Un administrateur nomme un utilisateur, que les membres du workspace peuvent contacter :

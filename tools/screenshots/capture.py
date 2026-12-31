@@ -32,7 +32,7 @@ from pathlib import Path
 from PIL import Image
 from playwright.sync_api import expect, sync_playwright
 
-VERSION = "0.11.0"
+VERSION = "0.12.0"
 HERE = Path(__file__).parent
 IMAGES = HERE.parents[1] / "docs/assets/portal"
 ADMIN_API = "http://localhost:18001"
@@ -43,6 +43,8 @@ CALLERS = ("mobile-app", "web-shop", "acme")
 VARIANTS = list(itertools.product(("en", "fr"), ("light", "dark")))
 SCREEN = {"width": 1280, "height": 800}
 CHART_SECONDS = 310
+# What shop.yaml and the screens use, and that the image of the gateway does not have.
+MARKETPLACE_PLUGINS = ("data-mapper", "geoip", "llm-proxy", "mcp", "pricing", "token-budget", "under-attack", "waf")
 WORKSPACE = "production"
 NEW_KEY = "mobile-app-2027"
 # What the plugin waf finds on the route of the catalog, which only detects.
@@ -95,7 +97,7 @@ def compose(*arguments, **options):
 
 def call(method, path, body=None, token=ADMIN_TOKEN):
     """Calls the Admin API. A text is sent as it is, anything else as JSON."""
-    data = body.encode() if isinstance(body, str) else body and json.dumps(body).encode()
+    data = body.encode() if isinstance(body, str) else None if body is None else json.dumps(body).encode()
     request = urllib.request.Request(ADMIN_API + path, data, {"Authorization": f"Bearer {token}"}, method=method)
     try:
         with urllib.request.urlopen(request) as response:
@@ -124,6 +126,8 @@ def fill():
 
     Returns the session of the administrator and the API key of each consumer that calls the gateways.
     """
+    for plugin in MARKETPLACE_PLUGINS:
+        call("PUT", f"/v1/installed-plugins/{plugin}", {})
     for workspace in (WORKSPACE, "staging"):
         call("POST", "/v1/workspaces", {"name": workspace})
     people = {
@@ -326,7 +330,7 @@ def marketplace(page):
 
 def quotas(page):
     open_path(page, f"quotas?workspace={WORKSPACE}")
-    expect(page.locator("tbody tr")).to_have_count(len(MODEL_CALLS), timeout=30_000)  # reported every 10 seconds
+    expect(page.locator("tbody tr")).to_have_count(len(MODEL_CALLS), timeout=30_000)  # reported every 5 seconds
 
 
 def costs(page):

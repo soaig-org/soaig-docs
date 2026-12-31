@@ -6,7 +6,7 @@ description: "The web application firewall of Soaig: the rules of OWASP, an engi
 # Web application firewall
 
 Attacks stop before they reach your APIs. Soaig reads each request with the [OWASP Core Rule Set](https://coreruleset.org), run by an engine
-in Rust, inside the image of the gateway. There is nothing else to install.
+in Rust. Both come with the plugin `waf`, which you install once from the [marketplace](marketplace.md#install-a-plugin).
 
 <!-- diagram: waf-engine -->
 
@@ -25,7 +25,8 @@ It reads the address, the headers, and the bodies in JSON, XML and forms.
 
 ## Try it
 
-This gateway protects httpbin.org. It needs Docker and nothing else:
+This gateway protects httpbin.org. It needs Docker and nothing else. The first `docker run` installs the plugin from the
+[marketplace](marketplace.md) in a volume, the second one starts the gateway:
 
 ```bash
 cat > soaig.yaml <<'EOF'
@@ -37,7 +38,10 @@ routes:
 plugins:
   - { name: firewall, plugin: waf, route: httpbin, config: { mode: block } }
 EOF
-docker run --rm -p 8000:8000 -e SOAIG_CONFIG=/soaig.yaml -v "$PWD/soaig.yaml:/soaig.yaml:ro" ltoinel/soaig-gateway:0.11.0
+docker run --rm --user root -v soaig-plugins:/etc/soaig/plugins --entrypoint soaigctl \
+  ghcr.io/soaig-org/soaig-gateway:0.12.0 plugin install waf
+docker run --rm -p 8000:8000 -e SOAIG_CONFIG=/soaig.yaml -e SOAIG_PLUGINS=bundled,waf \
+  -v "$PWD/soaig.yaml:/soaig.yaml:ro" -v soaig-plugins:/etc/soaig/plugins:ro ghcr.io/soaig-org/soaig-gateway:0.12.0
 ```
 
 Then, in another terminal, a usual request and an attack. The second one gets a `403`:

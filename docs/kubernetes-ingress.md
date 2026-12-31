@@ -192,9 +192,7 @@ kubectl --namespace soaig describe gateway public
 kubectl --namespace shop describe httproute orders
 ```
 
-!!! warning "Check the certificate in version 0.11.0"
-    A `Gateway` can say that it is `Programmed` while the control plane refused its certificate. Call your API in HTTPS to be sure. The
-    [fix](https://github.com/soaig-org/soaig-core/issues/234) comes with the next version.
+From version 0.12.0, a `Gateway` also says when its certificate is refused. With 0.11.0, call your API in HTTPS to be sure.
 
 Here is what Soaig does with each object:
 
