@@ -80,7 +80,8 @@ A service also has its [timeouts and retries](operations.md#timeouts-and-retries
 [largest request body](operations.md#largest-request-body). A route has `enabled` too, and can replace the timeouts and the retries.
 
 In an upstream, each target has a `weight` from 0 to 100, `1` by default. A target with twice the weight gets twice the requests, and `0`
-sends it nothing more.
+sends it nothing more. An upstream can also keep [the sessions of the browsers](operations.md#sticky-sessions-and-the-least-busy-target) on
+the same target.
 
 ## Consumers and keys
 

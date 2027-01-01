@@ -15,7 +15,7 @@ Disponible ne veut pas dire prêt pour la production : Soaig ne le sera pas avan
 | Fonction | Ce qu'elle fait | État |
 | --- | --- | --- |
 | Services et routes | Routage par hôte, joker, chemin exact ou préfixe, méthode, en-tête, et [HTTP ou HTTPS](configuration.md#quelle-route-prend-une-requete) | Disponible |
-| Répartition de charge | Poids, [délais et nouvelles tentatives](operations.md#delais-et-nouvelles-tentatives) par service ou par route, réutilisation des connexions, flux et WebSocket | Disponible |
+| Répartition de charge | Poids, [sessions collantes, cible la moins occupée](operations.md#sessions-collantes-et-cible-la-moins-occupee), [délais et nouvelles tentatives](operations.md#delais-et-nouvelles-tentatives) par service ou par route, réutilisation des connexions, flux et WebSocket | Disponible |
 | gRPC | [Services et méthodes](operations.md#services-grpc), flux dans les deux sens, erreurs au format gRPC | Disponible |
 | Configuration à chaud | Une nouvelle configuration s'applique en quelques secondes, sans requête perdue | Disponible |
 | Fichiers déclaratifs | YAML gardé dans Git, avec simulation | Disponible |

@@ -15,7 +15,7 @@ Available does not mean ready for production: Soaig will not be before version 1
 | Feature | What it does | Status |
 | --- | --- | --- |
 | Services and routes | Routing by host, wildcard, path, exact or prefix, method, header, and [HTTP or HTTPS](configuration.md#which-route-takes-a-request) | Available |
-| Load balancing | Weights, [timeouts and retries](operations.md#timeouts-and-retries) by service or route, connection reuse, streams and WebSocket | Available |
+| Load balancing | Weights, [sticky sessions, least busy target](operations.md#sticky-sessions-and-the-least-busy-target), [timeouts and retries](operations.md#timeouts-and-retries) by service or route, connection reuse, streams and WebSocket | Available |
 | gRPC | [Services and methods](operations.md#grpc-services), streams in both directions, errors of gRPC | Available |
 | Live configuration | A new configuration is applied within seconds, without dropping requests | Available |
 | Declarative files | YAML kept in Git, with a dry run | Available |
