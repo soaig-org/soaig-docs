@@ -20,6 +20,7 @@ feature is only planned.
 - Choose where to run the control plane: [Deployment](deployment.md)
 - Serve the `Ingress` objects of a cluster: [Kubernetes Ingress](kubernetes-ingress.md)
 - Set up health checks, HTTPS and shared quotas: [Operating Soaig](operations.md)
+- Encrypt the traffic to your APIs, without managing certificates: [Internal certificates](internal-certificates.md)
 - Find a variable of the containers: [Settings](settings.md)
 - Resist a flood of requests: [DDoS attacks](ddos.md)
 - Learn what is wrong, by an alert or from your AI agent: [Monitoring](monitoring.md)
