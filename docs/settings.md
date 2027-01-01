@@ -95,7 +95,7 @@ Give one of the first two.
 | `SOAIG_SESSION_HOURS` | `12` | Hours after which a [session of the portal](portal.md#sign-in) ends, 168 at most |
 | `SOAIG_SESSION_IDLE_MINUTES` | `30` | Minutes without activity after which a session of the portal ends, 5 or more, or `off` |
 | `SOAIG_ADMIN_HTTPS_ONLY` | `on` | Refuses the sign-in from a browser in HTTP, except on `localhost`. The scripts do not change |
-| `SOAIG_ADMIN_HSTS` | `on` | Tells the browsers that came in HTTPS to refuse HTTP for a year, on every port of this host. Behind a proxy, it needs `SOAIG_ADMIN_TRUSTED_PROXIES`. Turn it `off` if your APIs use HTTP under the same name |
+| `SOAIG_ADMIN_HSTS` | `on` | Tells the browsers that came in HTTPS to refuse HTTP for a year, on every port of this host. Behind a proxy, it needs `SOAIG_ADMIN_TRUSTED_PROXIES`. If your APIs use HTTP under the same name, turn it `off` before the first visit in HTTPS: a browser keeps the rule for a year |
 
 ### What it does
 

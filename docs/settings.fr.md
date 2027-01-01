@@ -95,7 +95,7 @@ Donnez une des deux premières.
 | `SOAIG_SESSION_HOURS` | `12` | Heures au bout desquelles une [session du portail](portal.md#se-connecter) se termine, 168 au plus |
 | `SOAIG_SESSION_IDLE_MINUTES` | `30` | Minutes sans activité au bout desquelles une session du portail se termine, 5 ou plus, ou `off` |
 | `SOAIG_ADMIN_HTTPS_ONLY` | `on` | Refuse la connexion d'un navigateur en HTTP, sauf sur `localhost`. Rien ne change pour les scripts |
-| `SOAIG_ADMIN_HSTS` | `on` | Dit aux navigateurs venus en HTTPS de refuser HTTP pendant un an, sur tous les ports de cet hôte. Derrière un proxy, il faut `SOAIG_ADMIN_TRUSTED_PROXIES`. Mettez `off` si vos API utilisent HTTP sous le même nom |
+| `SOAIG_ADMIN_HSTS` | `on` | Dit aux navigateurs venus en HTTPS de refuser HTTP pendant un an, sur tous les ports de cet hôte. Derrière un proxy, il faut `SOAIG_ADMIN_TRUSTED_PROXIES`. Si vos API utilisent HTTP sous le même nom, mettez `off` avant la première visite en HTTPS : un navigateur garde la règle un an |
 
 ### Ce qu'il fait
 
