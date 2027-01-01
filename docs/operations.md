@@ -72,6 +72,19 @@ With `least_requests`, each gateway counts its own requests only.
 In Kubernetes, give the name of a headless service as the only target: the gateway then finds each pod. Behind a usual service, and with the
 [Ingress controller](kubernetes-ingress.md), Kubernetes chooses the pod itself and these settings do nothing.
 
+A gateway may still call a pod that is gone until the answer of the DNS expires, 30 seconds by default in many clusters. Each try then waits
+5 seconds, the default `connect_timeout`, and a request may fail. To avoid it, let your pods serve a little longer before they stop:
+
+```yaml
+spec:
+  terminationGracePeriodSeconds: 45 # longer than the pause
+  containers:
+    - name: shop
+      lifecycle:
+        preStop:
+          exec: { command: [sleep, "35"] }
+```
+
 !!! warning "Update every gateway first"
     A gateway older than 0.13.0 ignores these settings, and shares the requests in turn.
 
