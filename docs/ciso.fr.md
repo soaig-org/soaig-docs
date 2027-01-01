@@ -120,10 +120,10 @@ certification, ni un avis de l'ANSSI.
 | --- | --- | --- | --- |
 | [TLS](https://messervices.cyber.gouv.fr/documents-guides/anssi-guide-recommandations_de_securite_relatives_a_tls-v1.2.pdf) | TLS 1.3 et 1.2 seulement, confidentialité persistante, pas de 0-RTT | Un certificat, et TLS 1.3 seul si vos clients le permettent | L'ordre des chiffrements choisi par la gateway |
 | [Mécanismes cryptographiques](https://messervices.cyber.gouv.fr/documents-guides/anssi-guide-mecanismes-crypto-3.00.pdf) | AES-256-GCM pour les clés gardées, échange de clés hybride post-quantique | Des certificats avec des clés de 384 bits, ou RSA de 3072 bits | Des clés internes de 384 bits, comme le demande l'[avis de décembre 2026](https://cyber.gouv.fr/actualites/courbes-elliptiques-et-transition-post-quantique/) |
-| Authentification et mots de passe | 12 caractères au moins, cinq essais par minute et par compte | [Un second facteur](admin-api.md#double-authentification) pour tous | 15 caractères pour les administrateurs, refus des mots de passe courants |
+| Authentification et mots de passe | 12 caractères au moins, 15 pour les administrateurs, refus des mots de passe courants, cinq essais par minute et par compte, [un second facteur](admin-api.md#double-authentification) | | |
 | [OpenID Connect](https://messervices.cyber.gouv.fr/documents-guides/anssi-guide-recommandations_pour_la_securisation_de_la_mise_en_oeuvre_du_protocole_openid_connect-v1.0.pdf) | Code d'autorisation, `state`, `nonce` et PKCE | [Votre fournisseur d'identité](admin-api.md#authentification-unique) | |
-| Administration sécurisée | Comptes individuels, rôles, ports séparés | HTTPS, adresses autorisées, réseau dédié | Un avertissement quand l'administration est en HTTP |
-| [Journalisation](https://messervices.cyber.gouv.fr/documents-guides/anssi-guide-recommandations_securite_architecture_systeme_journalisation.pdf) | Journaux en JSON, chaque changement gardé avec son auteur | [L'envoi à votre SIEM](siem.md) | Une ligne de journal par connexion, une durée de conservation réglable |
+| Administration sécurisée | Comptes individuels, rôles, ports séparés, pas de connexion en HTTP depuis une autre machine, fin des sessions inutilisées | HTTPS, adresses autorisées, réseau dédié | |
+| [Journalisation](https://messervices.cyber.gouv.fr/documents-guides/anssi-guide-recommandations_securite_architecture_systeme_journalisation.pdf) | Journaux en JSON, une ligne par connexion, chaque changement gardé un an avec son auteur | [L'envoi à votre SIEM](siem.md), une autre durée de conservation | |
 | [Conteneurs Docker](https://messervices.cyber.gouv.fr/documents-guides/docker_fiche_technique.pdf) | Sans root, images de base fixées par empreinte. Dans notre fichier Compose : [lecture seule, sans capacité, avec des limites](#durcir-linstallation) | Des limites adaptées à votre trafic | |
 
 ## Arrêter les attaques
@@ -169,11 +169,13 @@ coût](waf.md#ce-quil-ne-fait-pas).
 
 *« Qui peut changer la configuration, et comment retire-t-on un accès ? »*
 
-- **Par défaut** : chacun a son compte et un rôle par workspace. Un droit retiré l'est tout de suite, et une session dure 12 heures au plus.
-- **À régler** : la connexion avec [votre fournisseur d'identité](admin-api.md#authentification-unique), ou un
-  [second facteur](admin-api.md#double-authentification) imposé à tous. `SOAIG_ADMIN_ALLOWED_IPS` limite les adresses qui peuvent joindre
+- **Par défaut** : chacun a son compte et un rôle par workspace. Un droit retiré l'est tout de suite, et une session dure 12 heures au plus, ou
+  se termine après 30 minutes sans activité. Ceux qui ont un mot de passe donnent aussi un
+  [second facteur](admin-api.md#double-authentification).
+- **À régler** : la connexion avec [votre fournisseur d'identité](admin-api.md#authentification-unique), et d'autres durées de session. `SOAIG_ADMIN_ALLOWED_IPS` limite les adresses qui peuvent joindre
   l'administration. Ne définissez pas `SOAIG_ADMIN_TOKEN` : il a tous les droits et ne désigne personne.
-- **Prévu** : une durée de session réglable, et une fin après un temps sans activité.
+- **Si vous mettez à jour** : une installation créée avant la 0.13.0 garde ses anciennes règles. La [page de mise à jour](operations.md#mettre-a-jour)
+  dit comment obtenir les nouvelles.
 
 ## Voir ce qui se passe
 
@@ -192,7 +194,7 @@ Pour votre registre RGPD, voici les données personnelles que Soaig garde :
 | Journal d'accès de la gateway | Adresse du client, méthode, hôte, chemin sans paramètres, nom du consumer | Selon votre collecte. `SOAIG_ACCESS_LOG=off` l'arrête |
 | Page Sécurité du portail | Adresse des clients dont une requête était suspecte | Un jour |
 | Base du control plane | Nom, e-mail et rôles des personnes qui administrent | Jusqu'à la suppression du compte |
-| Journal d'audit | Auteur de chaque changement | Sans limite aujourd'hui. Une durée réglable est prévue |
+| Journal d'audit | Auteur de chaque changement | Un an, ou la durée que vous choisissez |
 
 Un chemin peut contenir une donnée personnelle si votre API en met une dans ses adresses. Avant un modèle d'IA, le plugin
 [`secret-mask`](plugins/ai.md#secret-mask) remplace les e-mails, les clés et les numéros de carte.

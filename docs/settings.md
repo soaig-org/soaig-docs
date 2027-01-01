@@ -37,6 +37,7 @@ Give one of the first two.
 | `SOAIG_CERTIFICATES_DIR` | none | Folder of the [certificates by host](operations.md#https) |
 | `SOAIG_TLS_MIN_VERSION` | `1.2` | [Oldest version of TLS](operations.md#versions-and-ciphers-of-tls) for the clients |
 | `SOAIG_TLS_CIPHERS` | the "intermediate" ones | [Ciphers](operations.md#versions-and-ciphers-of-tls) that the clients may use |
+| `SOAIG_TLS_GROUPS` | the hybrids with ML-KEM, then the usual curves | [Groups of the key exchange](operations.md#versions-and-ciphers-of-tls) that the clients may use |
 | `SOAIG_TRUSTED_PROXIES` | none | [Load balancers](operations.md#behind-a-load-balancer) whose `X-Forwarded-For` and `X-Forwarded-Proto` are believed |
 
 ### Plugins
@@ -91,6 +92,10 @@ Give one of the first two.
 | `SOAIG_OIDC_CLIENT_ID`, `SOAIG_OIDC_CLIENT_SECRET` | none | What the provider gave you for Soaig |
 | `SOAIG_OIDC_NAME` | `SSO` | Name on the button of the portal |
 | `SOAIG_OIDC_GROUPS_CLAIM` | `groups` | Field of the identity token that lists the groups |
+| `SOAIG_SESSION_HOURS` | `12` | Hours after which a [session of the portal](portal.md#sign-in) ends, 168 at most |
+| `SOAIG_SESSION_IDLE_MINUTES` | `30` | Minutes without activity after which a session of the portal ends, 5 or more, or `off` |
+| `SOAIG_ADMIN_HTTPS_ONLY` | `on` | Refuses the sign-in from a browser in HTTP, except on `localhost`. The scripts do not change |
+| `SOAIG_ADMIN_HSTS` | `on` | Tells the browsers that came in HTTPS to refuse HTTP for a year, on every port of this host. Behind a proxy, it needs `SOAIG_ADMIN_TRUSTED_PROXIES`. If your APIs use HTTP under the same name, turn it `off` before the first visit in HTTPS: a browser keeps the rule for a year |
 
 ### What it does
 
@@ -102,6 +107,7 @@ Give one of the first two.
 | `SOAIG_MARKETPLACE_KEYS` | none | Public keys of other marketplaces, the same as on the gateways |
 | `SOAIG_ACME_DIRECTORY` | the one of Let's Encrypt | Address of the authority that signs the [automatic certificates](admin-api.md#lets-encrypt). Never called without them |
 | `SOAIG_UPDATE_CHECK` | `on` | Asks GitHub once a day for [the last release](operations.md#update). `off` never asks |
+| `SOAIG_AUDIT_RETENTION_DAYS` | `365` | Days after which an entry leaves the audit log for good, 7 or more. `off` keeps everything |
 
 ### Monitoring and email
 

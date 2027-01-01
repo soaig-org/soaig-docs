@@ -37,6 +37,9 @@ docker compose exec control-plane soaig-control-plane admin-link
 Ouvrez le lien que cette commande écrit, et choisissez votre nom et votre mot de passe : vous êtes le premier administrateur. Le lien
 marche une fois, pendant une heure. Si vous perdez un jour votre mot de passe, la même commande donne un nouveau lien.
 
+À votre prochaine connexion, le portail vous demande de scanner un code QR avec une application d'authentification : un mot de passe seul ne
+suffit pas. Un administrateur peut [changer cette règle](admin-api.md#double-authentification).
+
 ## 3. Publier une API
 
 Dans le portail, choisissez **Publier une API**. Donnez l'adresse de votre API, ou prenez l'exemple si vous n'en avez pas sous la main.
@@ -82,7 +85,7 @@ EOF
 docker compose up --detach --wait
 ```
 
-Le portail reste privé : il parle en HTTP simple. Joignez-le depuis votre ordinateur par un tunnel, puis ouvrez
+Le portail reste privé : il parle en HTTP simple, et n'accepte alors que les connexions depuis `localhost`. Joignez-le depuis votre ordinateur par un tunnel, puis ouvrez
 <http://localhost:8001/portal/> :
 
 ```bash

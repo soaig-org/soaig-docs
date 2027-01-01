@@ -36,6 +36,9 @@ docker compose exec control-plane soaig-control-plane admin-link
 Open the link that this command writes, and choose your name and your password: you are the first administrator. The link works once,
 for an hour. If you lose your password one day, the same command gives you a new link.
 
+The next time that you sign in, the portal asks you to scan a QR code with an authenticator application: a password alone is not enough.
+An administrator can [change this rule](admin-api.md#two-factor-authentication).
+
 ## 3. Publish an API
 
 In the portal, choose **Publish an API**. Give the address of your API, or take the sample if you have none at hand. Keep the path
@@ -81,7 +84,7 @@ EOF
 docker compose up --detach --wait
 ```
 
-The portal stays private: it speaks plain HTTP. Reach it from your computer with a tunnel, then open <http://localhost:8001/portal/>:
+The portal stays private: it speaks plain HTTP, and only accepts a sign-in from `localhost` that way. Reach it from your computer with a tunnel, then open <http://localhost:8001/portal/>:
 
 ```bash
 ssh -L 8001:localhost:8001 user@server.example.com

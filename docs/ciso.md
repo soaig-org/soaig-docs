@@ -119,10 +119,10 @@ certification and not an opinion of ANSSI.
 | --- | --- | --- | --- |
 | [TLS](https://messervices.cyber.gouv.fr/documents-guides/anssi-guide-recommandations_de_securite_relatives_a_tls-v1.2.pdf) | TLS 1.3 and 1.2 only, forward secrecy, no 0-RTT | A certificate, and TLS 1.3 alone if your clients allow it | The order of the ciphers chosen by the gateway |
 | [Cryptographic mechanisms](https://messervices.cyber.gouv.fr/documents-guides/anssi-guide-mecanismes-crypto-3.00.pdf) | AES-256-GCM for the stored keys, hybrid post-quantum key exchange | Certificates with keys of 384 bits, or RSA of 3072 bits | Internal keys of 384 bits, as the [notice of December 2026](https://cyber.gouv.fr/actualites/courbes-elliptiques-et-transition-post-quantique/) asks |
-| Authentication and passwords | 12 characters or more, five attempts a minute for each account | [A second factor](admin-api.md#two-factor-authentication) for everyone | 15 characters for the administrators, common passwords refused |
+| Authentication and passwords | 12 characters or more, 15 for the administrators, common passwords refused, five attempts a minute for each account, [a second factor](admin-api.md#two-factor-authentication) | | |
 | [OpenID Connect](https://messervices.cyber.gouv.fr/documents-guides/anssi-guide-recommandations_pour_la_securisation_de_la_mise_en_oeuvre_du_protocole_openid_connect-v1.0.pdf) | Authorization code, `state`, `nonce` and PKCE | [Your identity provider](admin-api.md#single-sign-on) | |
-| Secure administration | Personal accounts, roles, separate ports | HTTPS, allowed addresses, dedicated network | A warning when the administration is in HTTP |
-| [Logging](https://messervices.cyber.gouv.fr/documents-guides/anssi-guide-recommandations_securite_architecture_systeme_journalisation.pdf) | Logs in JSON, each change kept with its author | [Events sent to your SIEM](siem.md) | A log line for each sign-in, a retention time that you choose |
+| Secure administration | Personal accounts, roles, separate ports, no sign-in from another machine in HTTP, end of the sessions that nobody uses | HTTPS, allowed addresses, dedicated network | |
+| [Logging](https://messervices.cyber.gouv.fr/documents-guides/anssi-guide-recommandations_securite_architecture_systeme_journalisation.pdf) | Logs in JSON, a line for each sign-in, each change kept with its author for a year | [Events sent to your SIEM](siem.md), another retention time | |
 | [Docker containers](https://messervices.cyber.gouv.fr/documents-guides/docker_fiche_technique.pdf) | No root, base images pinned by digest. In our Compose file: [read only, no capability, with limits](#harden-the-installation) | Limits that fit your traffic | |
 
 ## Stop the attacks
@@ -169,11 +169,12 @@ cost](waf.md#what-it-does-not-do).
 *"Who can change the configuration, and how do we remove an access?"*
 
 - **By default**: each person has an account, and a role for each workspace. A right that you remove is gone at once, and a session lasts 12
-  hours at most.
-- **For you to set**: the sign-in with [your identity provider](admin-api.md#single-sign-on), or a
-  [second factor](admin-api.md#two-factor-authentication) required from everyone. `SOAIG_ADMIN_ALLOWED_IPS` limits the addresses that can reach
+  hours at most, or ends after 30 minutes without activity. Everyone who has a password also gives a
+  [second factor](admin-api.md#two-factor-authentication).
+- **For you to set**: the sign-in with [your identity provider](admin-api.md#single-sign-on), and other times for the sessions. `SOAIG_ADMIN_ALLOWED_IPS` limits the addresses that can reach
   the administration. Do not set `SOAIG_ADMIN_TOKEN`: it has every right and names nobody.
-- **Planned**: a session time that you choose, and an end after some time without activity.
+- **If you update**: an installation created before 0.13.0 keeps its former rules. The [update page](operations.md#update) says how to get
+  the new ones.
 
 ## See what happens
 
@@ -192,7 +193,7 @@ For your GDPR records, here is the personal data that Soaig keeps:
 | Access log of the gateway | Address of the client, method, host, path without parameters, name of the consumer | As long as you keep the logs. `SOAIG_ACCESS_LOG=off` stops it |
 | Page Security of the portal | Address of the clients that sent a suspicious request | One day |
 | Database of the control plane | Name, email and roles of the people who administer | Until the account is deleted |
-| Audit log | Author of each change | Without limit today. A time that you choose is planned |
+| Audit log | Author of each change | One year, or the time that you choose |
 
 A path can hold personal data if your API puts some in its addresses. In front of an AI model, the plugin
 [`secret-mask`](plugins/ai.md#secret-mask) replaces the emails, the keys and the card numbers.

@@ -32,12 +32,17 @@ perdu le sien : choisissez le nom du compte existant. Il devient administrateur.
 Quand le control plane connaît [le fournisseur de votre entreprise](admin-api.md#authentification-unique), la page a aussi
 un bouton pour se connecter avec lui.
 
-Quand un administrateur impose [la double authentification](admin-api.md#double-authentification), la page demande ensuite un
-code. La première fois, scannez le code QR avec votre application d'authentification, saisissez les six chiffres, et gardez
+La page demande ensuite un code, sauf si un administrateur a choisi [une autre règle](admin-api.md#double-authentification). La première fois, scannez le code QR avec votre application d'authentification, saisissez les six chiffres, et gardez
 les dix codes de secours : ils ne sont montrés qu'une fois.
 
 Quand le control plane a un jeton dans `SOAIG_ADMIN_TOKEN`, la page l'accepte aussi. Gardez-le pour les scripts : il n'appartient à
-personne, et le journal d'audit ne peut donc pas dire qui s'en est servi. Une session se termine au bout de 12 heures, ou quand vous fermez l'onglet.
+personne, et le journal d'audit ne peut donc pas dire qui s'en est servi. Une session se termine au bout de
+12 heures, après 30 minutes sans activité, ou quand vous fermez l'onglet. `SOAIG_SESSION_HOURS` et `SOAIG_SESSION_IDLE_MINUTES` changent ces durées.
+
+Depuis une autre machine, ouvrez le portail en HTTPS : en HTTP, il refuse la connexion, car n'importe qui sur le chemin pourrait lire votre
+mot de passe. Placez devant lui un proxy avec un certificat, ou passez par un tunnel, comme le montre le
+[démarrage rapide](getting-started.md#sur-un-serveur). Une installation créée avant la 0.13.0 avertit seulement, tant que vous ne mettez pas
+`SOAIG_ADMIN_HTTPS_ONLY` à `on`.
 
 ## Se repérer
 

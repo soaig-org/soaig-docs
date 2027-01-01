@@ -42,6 +42,7 @@ Il lui faut une base PostgreSQL déjà en place :
 export SOAIG_DATABASE_URL='postgres://soaig:password@db.example.com:5432/soaig?sslmode=require'
 export SOAIG_ADMIN_TOKEN=$(openssl rand -hex 32) # keep it
 docker run -d --name soaig-control-plane --restart unless-stopped \
+  --read-only --cap-drop ALL --security-opt no-new-privileges \
   -p 8005:8005 -p 127.0.0.1:8001:8001 \
   -e SOAIG_DATABASE_URL -e SOAIG_ADMIN_TOKEN \
   -v soaig-keys:/etc/soaig/tls \
@@ -70,6 +71,7 @@ Sur la machine de la gateway, donnez ce jeton et l'adresse du control plane :
 
 ```bash
 docker run -d --name soaig-gateway --restart unless-stopped -p 8000:8000 \
+  --read-only --tmpfs /tmp --cap-drop ALL --security-opt no-new-privileges \
   -e SOAIG_CONTROL_PLANE=soaig.example.com:8005 \
   -e SOAIG_JOIN_TOKEN=soaig_join_... \
   -v soaig-state:/var/lib/soaig \
@@ -131,14 +133,14 @@ compte du cluster.
 Le control plane signe chaque configuration avec la clé de `signing.key`, et une gateway refuse ce qu'aucune clé connue d'elle n'a signé.
 Depuis la version 0.10.0, vous pouvez changer cette clé pendant que les gateways servent.
 
-!!! warning "Mettez d'abord toutes les gateways en 0.10.0"
+!!! warning "Mettez d'abord toutes les gateways en 0.13.0"
     Une gateway plus ancienne n'apprend pas la nouvelle clé. Elle refuse alors toute nouvelle configuration, et garde celle qu'elle a.
 
 1. Sauvegardez le volume `soaig-keys`. Ajoutez ensuite une nouvelle clé, et redémarrez le control plane :
 
     ```bash
     docker run --rm -v soaig-keys:/keys --entrypoint soaigctl \
-      ghcr.io/soaig-org/soaig-gateway:0.12.0 rotate-signing-key /keys/signing.key
+      ghcr.io/soaig-org/soaig-gateway:0.13.0 rotate-signing-key /keys/signing.key
     docker restart soaig-control-plane
     ```
 
@@ -149,12 +151,12 @@ Depuis la version 0.10.0, vous pouvez changer cette clé pendant que les gateway
 
     ```bash
     docker run --rm -v soaig-keys:/keys --entrypoint soaigctl \
-      ghcr.io/soaig-org/soaig-gateway:0.12.0 rotate-signing-key --finish /keys/signing.key
+      ghcr.io/soaig-org/soaig-gateway:0.13.0 rotate-signing-key --finish /keys/signing.key
     docker restart soaig-control-plane
     ```
 
-Une gateway absente à l'étape 2 apprend la clé à son retour, tant que la précédente est encore là. Après l'étape 3, il lui faut un volume vide
-et un nouveau jeton.
+Une gateway absente à l'étape 2 apprend la clé à son retour, tant que la précédente est encore là. Après l'étape 3, arrêtez-la
+une minute, puis relancez-la avec un volume vide et un nouveau jeton.
 
 Avec plusieurs control planes, avec vos propres fichiers ou dans Kubernetes, il y a un fichier à copier : suivez [les
 étapes](https://github.com/soaig-org/soaig-core/blob/v0.12.0/docs/protocol.md#files), en anglais.

@@ -59,12 +59,13 @@ obtient et renouvelle avec [Let's Encrypt](admin-api.md#lets-encrypt). Pour un m
 
 À partir de la version 0.5.0, la gateway accepte TLS 1.2 et 1.3 de la part des clients, avec les chiffrements de la
 [configuration « intermediate »](https://docs.tlsref.org/server-side-tls.html) lancée par Mozilla. TLS 1.0 et 1.1 sont toujours
-refusés. Deux variables la rendent plus stricte, ou laissent entrer un ancien client :
+refusés. Trois variables la rendent plus stricte, ou laissent entrer un ancien client :
 
 | Variable | Défaut | Signification |
 | --- | --- | --- |
 | `SOAIG_TLS_MIN_VERSION` | `1.2` | Plus ancienne version acceptée : `1.2` ou `1.3` |
 | `SOAIG_TLS_CIPHERS` | ceux d'« intermediate » | Seuls chiffrements acceptés, avec leurs noms OpenSSL |
+| `SOAIG_TLS_GROUPS` | `X25519MLKEM768`, `SecP384r1MLKEM1024`, `X25519`, `secp256r1`, `X448`, `secp384r1`, `secp521r1` | Seuls groupes acceptés pour l'échange de clés |
 
 Par exemple, pour n'accepter que l'AES avec 256 bits :
 
@@ -75,6 +76,16 @@ SOAIG_TLS_CIPHERS=TLS_AES_256_GCM_SHA384,ECDHE-ECDSA-AES256-GCM-SHA384,ECDHE-RSA
 Donnez au moins un chiffrement pour chaque version acceptée. Pour TLS 1.2, prenez celui qui convient à votre certificat :
 `ECDSA` ou `RSA`. La gateway ne démarre pas avec un chiffrement inconnu ou sans confidentialité persistante, et ses journaux
 le nomment. Ces réglages sont lus au démarrage et valent pour tous ses hôtes.
+
+La gateway prend le premier chiffrement de la liste que le client possède. Un client qui préfère ChaCha20 l'obtient : il n'a pas de
+matériel pour l'AES.
+
+Les groupes dont le nom contient `MLKEM` résistent à un futur ordinateur quantique. Un client qui en possède un l'utilise. TLS 1.2 ne les
+connaît pas : gardez un autre groupe, comme `secp384r1`, tant que vous acceptez cette version.
+
+`SecP384r1MLKEM1024` coûte bien plus que `X25519MLKEM768` : quand tous les clients l'utilisaient, la gateway a ouvert plus de cinq fois moins
+de nouvelles connexions dans nos mesures. Si vous n'acceptez que ce groupe, prévoyez les CPU nécessaires. Les connexions gardées ouvertes
+évitent l'essentiel de ce coût.
 
 ### TLS mutuel (mTLS)
 
@@ -322,6 +333,20 @@ de version plus récente.
    [portail](portal.md#suivre-le-trafic) montre celles qui restent.
 4. N'utilisez les nouveaux plugins et réglages qu'une fois toutes les gateways à jour. Une gateway plus ancienne refuse
    une configuration qui en contient, et garde la précédente.
+
+!!! warning "Vers la 0.13.0"
+    - Mettez à jour toutes les gateways avant de créer de nouvelles clés avec `soaigctl rotate-signing-key` : une gateway plus ancienne ne connaît pas
+      ce nouveau type de clés, et garde sa dernière configuration. Si l'une d'elles a été oubliée, donnez-lui un volume
+      vide et un nouveau jeton une fois à jour. Une gateway antérieure à la 0.13.0 ne peut pas rejoindre une installation créée avec la 0.13.0.
+    - Chacun se connecte de nouveau au portail.
+    - Un nouveau mot de passe doit suivre les [nouvelles règles](admin-api.md#utilisateurs-et-roles). Ceux qui existent continuent de marcher.
+    - Pour revenir à une version plus ancienne, restaurez la base sauvegardée avant la mise à jour : elle ne sait pas lire les mots de passe
+      que la 0.13.0 a enregistrés.
+    - Votre installation garde son comportement. Une installation créée avec la 0.13.0 est plus stricte : pour obtenir la même chose, mettez
+      `SOAIG_ADMIN_HTTPS_ONLY` et `SOAIG_ADMIN_HSTS` à `on`, `SOAIG_SESSION_IDLE_MINUTES` à `30` et `SOAIG_AUDIT_RETENTION_DAYS` à `365`, puis
+      imposez la [double authentification](admin-api.md#double-authentification). La dernière variable efface pour de bon les entrées plus
+      anciennes du journal d'audit. Le journal du control plane cite ces réglages à chaque démarrage, tant que vous n'avez pas choisi de valeur :
+      `off` garde ce que vous aviez.
 
 !!! warning "De la 0.11.0 à la 0.12.0"
     - L'image de la gateway n'a que 14 plugins. Si vous en utilisez un autre, comme `waf`, `oidc` ou `llm-proxy`,
