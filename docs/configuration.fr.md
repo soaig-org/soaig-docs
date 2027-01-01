@@ -81,7 +81,8 @@ Un service a aussi ses [délais et ses nouvelles tentatives](operations.md#delai
 nouvelles tentatives.
 
 Dans un upstream, chaque cible a un `weight` de 0 à 100, `1` par défaut. Une cible de poids double reçoit deux fois plus de requêtes, et
-`0` ne lui envoie plus rien.
+`0` ne lui envoie plus rien. Un upstream sait aussi garder [les sessions des
+navigateurs](operations.md#sessions-collantes-et-cible-la-moins-occupee) sur la même cible.
 
 ## Consumers et clés
 

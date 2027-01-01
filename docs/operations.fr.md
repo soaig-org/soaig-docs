@@ -41,6 +41,56 @@ Un service l'utilise avec `upstream`. Son `host` reste obligatoire : c'est le no
 Chaque gateway fait ses propres contrôles. Quand toutes les cibles échouent, elles reçoivent toutes du trafic
 de nouveau.
 
+## Sessions collantes et cible la moins occupée
+
+Depuis la version 0.13.0, un upstream sait faire plus que partager ses requêtes à tour de rôle :
+
+```yaml
+upstreams:
+  - name: shop
+    keep_sessions: true
+    balancing: least_requests
+    targets:
+      - { host: shop-1.internal, port: 8080 }
+      - { host: shop-2.internal, port: 8080 }
+```
+
+| Réglage | Défaut | Sens |
+| --- | --- | --- |
+| `keep_sessions` | `false` | Les requêtes d'un navigateur vont à la même cible. Pour une application qui garde les sessions de ses utilisateurs en mémoire |
+| `balancing` | `in_turn` | `least_requests` choisit la cible qui a le moins de requêtes en cours pour son poids. Pour les flux, WebSocket, ou des requêtes de durées très différentes |
+
+Avec `keep_sessions`, la gateway donne au navigateur un cookie dont le nom commence par `soaig_server_`. Toutes les gateways le comprennent,
+même celle qui vient de démarrer : elles ne partagent rien.
+
+- **Pour arrêter un serveur en douceur**, mettez son `weight` à `0`. Il garde ses sessions et n'en reçoit pas de nouvelle. Retirez-le quand ses
+  utilisateurs sont partis.
+- **Quand un serveur tombe en panne**, un autre prend ses sessions. Ce que le premier gardait en mémoire est perdu : une session dans un
+  stockage partagé, comme Redis, est plus sûre quand votre application le permet.
+- **Un client sans cookies**, comme la plupart des clients d'API, peut atteindre une autre cible à chaque fois.
+
+Avec `least_requests`, chaque gateway ne compte que ses propres requêtes.
+
+Dans Kubernetes, donnez le nom d'un service headless comme seule cible : la gateway trouve alors chaque pod. Derrière un service habituel, et
+avec le [contrôleur Ingress](kubernetes-ingress.md), Kubernetes choisit lui-même le pod et ces réglages ne font rien.
+
+Une gateway peut encore appeler un pod disparu jusqu'à l'expiration de la réponse du DNS, 30 secondes par défaut dans beaucoup de clusters.
+Chaque essai attend alors 5 secondes, le `connect_timeout` par défaut, et une requête peut échouer. Pour l'éviter, laissez vos pods servir
+un peu plus longtemps avant leur arrêt :
+
+```yaml
+spec:
+  terminationGracePeriodSeconds: 45 # longer than the pause
+  containers:
+    - name: shop
+      lifecycle:
+        preStop:
+          exec: { command: [sleep, "35"] }
+```
+
+!!! warning "Mettez d'abord toutes les gateways à jour"
+    Une gateway plus ancienne que la 0.13.0 ignore ces réglages, et partage les requêtes à tour de rôle.
+
 ## HTTPS
 
 | Variable | Ce qu'elle donne |

@@ -40,6 +40,54 @@ A service uses it with `upstream`. Its `host` stays required: it is the name sen
 
 Each gateway runs its own checks. When every target fails, they all get traffic again.
 
+## Sticky sessions and the least busy target
+
+From version 0.13.0, an upstream can do more than share its requests in turn:
+
+```yaml
+upstreams:
+  - name: shop
+    keep_sessions: true
+    balancing: least_requests
+    targets:
+      - { host: shop-1.internal, port: 8080 }
+      - { host: shop-2.internal, port: 8080 }
+```
+
+| Setting | Default | Meaning |
+| --- | --- | --- |
+| `keep_sessions` | `false` | The requests of a browser go to the same target. For an application that keeps the sessions of its users in memory |
+| `balancing` | `in_turn` | `least_requests` chooses the target that has the fewest requests in progress for its weight. For streams, WebSocket, or requests of very different lengths |
+
+With `keep_sessions`, the gateway gives the browser a cookie, whose name begins with `soaig_server_`. Every gateway understands it, even one that has
+just started: they share nothing.
+
+- **To stop a server gently**, set its `weight` to `0`. It keeps its sessions and gets no new one. Remove it once its users are gone.
+- **When a server fails**, another one takes its sessions. What the first one kept in memory is lost: a session in a shared store, such as
+  Redis, is safer when your application can have one.
+- **A client without cookies**, as most API clients are, may reach another target each time.
+
+With `least_requests`, each gateway counts its own requests only.
+
+In Kubernetes, give the name of a headless service as the only target: the gateway then finds each pod. Behind a usual service, and with the
+[Ingress controller](kubernetes-ingress.md), Kubernetes chooses the pod itself and these settings do nothing.
+
+A gateway may still call a pod that is gone until the answer of the DNS expires, 30 seconds by default in many clusters. Each try then waits
+5 seconds, the default `connect_timeout`, and a request may fail. To avoid it, let your pods serve a little longer before they stop:
+
+```yaml
+spec:
+  terminationGracePeriodSeconds: 45 # longer than the pause
+  containers:
+    - name: shop
+      lifecycle:
+        preStop:
+          exec: { command: [sleep, "35"] }
+```
+
+!!! warning "Update every gateway first"
+    A gateway older than 0.13.0 ignores these settings, and shares the requests in turn.
+
 ## HTTPS
 
 | Variable | What it gives |
