@@ -139,7 +139,7 @@ version 0.10.0, you can change this key while the gateways serve.
 
     ```bash
     docker run --rm -v soaig-keys:/keys --entrypoint soaigctl \
-      ghcr.io/soaig-org/soaig-gateway:0.12.0 rotate-signing-key /keys/signing.key
+      ghcr.io/soaig-org/soaig-gateway:0.13.0 rotate-signing-key /keys/signing.key
     docker restart soaig-control-plane
     ```
 
@@ -149,7 +149,7 @@ version 0.10.0, you can change this key while the gateways serve.
 
     ```bash
     docker run --rm -v soaig-keys:/keys --entrypoint soaigctl \
-      ghcr.io/soaig-org/soaig-gateway:0.12.0 rotate-signing-key --finish /keys/signing.key
+      ghcr.io/soaig-org/soaig-gateway:0.13.0 rotate-signing-key --finish /keys/signing.key
     docker restart soaig-control-plane
     ```
 
