@@ -8,8 +8,9 @@ description: "Install a plugin of Soaig on every gateway from the admin portal, 
 The marketplace is a catalog of plugins, in a [Git repository](https://github.com/soaig-org/soaig-marketplace). From version 0.6.0, an
 administrator installs a plugin from there on every gateway, without a restart and without building an image.
 
-The official plugins are also in the image of the gateway: you need the marketplace to change the version of one without waiting for the
-next version of Soaig.
+From version 0.12.0, the image of the gateway only has 14 plugins: `acl`, `correlation-id`, `cors`, `http-log`, `ip-restriction`, `jwt`,
+`key-auth`, `mock`, `prometheus`, `rate-limiting`, `redirect`, `request-size-limiting`, `request-transformer` and `response-transformer`. All the
+others come from the marketplace. The image stays light, and you only install what you use.
 
 !!! note "Planned: open to the community with v1.0"
     The catalog only has official plugins for now. It waits for a stable plugin interface, so that an update of Soaig does not break the
@@ -32,7 +33,7 @@ curl -X PUT http://localhost:8001/v1/installed-plugins/mock \
   it.
 - **A plugin can ask for a newer Soaig.** `waf` and `data-mapper` ask for 0.7.0. `geoip` and the newest versions of `response-cache`
   and `llm-cache` ask for 0.8.0. `oidc`, `siem`, `semantic-cache` and the newest versions of `pricing` and `token-budget` ask for 0.9.0.
-  `tool-acl`, `secret-mask`, `webhook-signature` and `request-validator` ask for 0.10.0. Update every gateway before you install one.
+  `tool-acl`, `secret-mask`, `webhook-signature` and `request-validator` ask for 0.10.0. `scheduler` asks for 0.11.0. Update every gateway before you install one.
 - **`waf` and `data-mapper` bring their engine** in their package, for amd64 and arm64. You also update the engine without a new image.
 - **Nothing is updated without you.** After an update of Soaig, look at the versions of your plugins too.
 - **A change that would break a configuration is refused**, and nothing changes.
@@ -40,8 +41,37 @@ curl -X PUT http://localhost:8001/v1/installed-plugins/mock \
 `DELETE` on the same address uninstalls the plugin: the gateways use the one of their image again, if it has one. A plugin that would no
 longer exist is kept while a configuration or the list of a workspace names it.
 
-A gateway [without control plane](deployment.md#without-control-plane) uses `soaigctl plugin install`, in an image made from ours or in a
-volume.
+## Install the plugins that an update takes away
+
+An update to 0.12.0 takes 23 plugins out of the image. If you use one of them, install it **before** you update: the gateways then keep the
+same plugins, whatever their image.
+
+With the `soaigctl` of the new version, list the plugins that you use and that its image does not have, then install them:
+
+```bash
+export SOAIG_ADMIN_URL=https://soaig.example.com SOAIG_ADMIN_TOKEN=…
+soaigctl plugin missing
+soaigctl plugin missing --install
+```
+
+If you updated first, nothing is lost. The page **Marketplace** of the portal lists what is missing, with a button that installs
+everything, and the same command works. Until then, a gateway in place keeps its previous configuration, but a new one has none and answers
+503.
+
+## Without access to the Internet
+
+On a machine that has access, copy the plugins that you need, or all of them without a name. The signatures are checked:
+
+```bash
+soaigctl plugin download --output marketplace waf geoip
+```
+
+Then carry the folder to your network:
+
+- **With a control plane**, mount it there and give its path in `SOAIG_MARKETPLACE`. You install the plugins from the portal, as usual.
+- **[Without control plane](deployment.md#without-control-plane)**, `soaigctl plugin install --from marketplace waf` puts a plugin in
+  `/etc/soaig/plugins`, or in the folder of `--dir`. Do it in an image made from ours or in a volume, then name the plugin on the gateway:
+  `SOAIG_PLUGINS=bundled,waf`. With access to the Internet, leave `--from` out.
 
 ## Try your own plugin
 

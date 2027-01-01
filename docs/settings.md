@@ -16,6 +16,7 @@ installations. What concerns your APIs is not here, but in the [configuration](c
 | --- | --- | --- |
 | `SOAIG_CONTROL_PLANE` | none | Address of the [control plane](deployment.md#central-control-plane), such as `control-plane:8005` |
 | `SOAIG_CONFIG` | none | A file, to run [without control plane](deployment.md#without-control-plane) |
+| `SOAIG_REPORT_PERIOD` | `5s` | Time between two reports to the control plane, from `1s` to `60s`. A shorter one refreshes the [portal](portal.md) sooner, a longer one spares a slow network or the database of a large fleet. Each gateway can have its own |
 | `SOAIG_CLUSTER` | none | [Cluster](deployment.md#separate-the-projects) of this gateway. Its certificate or its service account must prove it. Not needed with a token |
 | `SOAIG_JOIN_TOKEN` | none | [Token](deployment.md#2-start-a-gateway) that gives the gateway its certificate, when it has none |
 | `SOAIG_JOIN_TOKEN_FILE` | none | File that holds this token, written by the control plane of the same machine |
@@ -47,7 +48,7 @@ Give one of the first two.
 | `SOAIG_MARKETPLACE_KEYS` | none | Public keys of [other marketplaces](marketplace.md#use-another-catalog), separated by commas |
 | `SOAIG_SECRETS_DIR` | none | Folder of the [keys for other services](ai-gateway.md#your-first-model-behind-soaig): `<workspace>/<name>`. Also the certificates of [mutual TLS](operations.md#mutual-tls) |
 | `SOAIG_REDIS_URL` | none | Redis or Valkey, for what [several gateways share](operations.md#quotas-shared-between-gateways) |
-| `SOAIG_GEOIP_DATABASE` | the one of the installed plugin, else of the image | Countries of the addresses, for [`geoip`](plugins/security.md#geoip), in the MaxMind DB format |
+| `SOAIG_GEOIP_DATABASE` | the one of the installed plugin | Countries of the addresses, for [`geoip`](plugins/security.md#geoip), in the MaxMind DB format |
 | `SOAIG_CACHE_SIZE` | `64m` | Memory for the answers that [`response-cache`](plugins/traffic.md#response-cache), [`llm-cache`](plugins/ai.md#llm-cache) and [`semantic-cache`](plugins/ai.md#semantic-cache) keep |
 
 ### Load and logs
@@ -92,8 +93,9 @@ Give one of the first two.
 | `SOAIG_OIDC_NAME` | `SSO` | Name on the button of the portal |
 | `SOAIG_OIDC_GROUPS_CLAIM` | `groups` | Field of the identity token that lists the groups |
 | `SOAIG_SESSION_HOURS` | `12` | Hours after which a [session of the portal](portal.md#sign-in) ends, 168 at most |
-| `SOAIG_SESSION_IDLE_MINUTES` | none | Minutes without activity after which a session of the portal ends, 5 or more |
-| `SOAIG_ADMIN_HSTS` | `off` | `on` tells the browsers that came in HTTPS to refuse HTTP for a year, on every port of this host. Behind a proxy, it needs `SOAIG_ADMIN_TRUSTED_PROXIES`. Do not turn it on if your APIs use HTTP under the same name |
+| `SOAIG_SESSION_IDLE_MINUTES` | `30` | Minutes without activity after which a session of the portal ends, 5 or more, or `off` |
+| `SOAIG_ADMIN_HTTPS_ONLY` | `on` | Refuses the sign-in from a browser in HTTP, except on `localhost`. The scripts do not change |
+| `SOAIG_ADMIN_HSTS` | `on` | Tells the browsers that came in HTTPS to refuse HTTP for a year, on every port of this host. Behind a proxy, it needs `SOAIG_ADMIN_TRUSTED_PROXIES`. Turn it `off` if your APIs use HTTP under the same name |
 
 ### What it does
 
@@ -105,7 +107,7 @@ Give one of the first two.
 | `SOAIG_MARKETPLACE_KEYS` | none | Public keys of other marketplaces, the same as on the gateways |
 | `SOAIG_ACME_DIRECTORY` | the one of Let's Encrypt | Address of the authority that signs the [automatic certificates](admin-api.md#lets-encrypt). Never called without them |
 | `SOAIG_UPDATE_CHECK` | `on` | Asks GitHub once a day for [the last release](operations.md#update). `off` never asks |
-| `SOAIG_AUDIT_RETENTION_DAYS` | none | Days after which an entry leaves the audit log, 7 or more. Without it, the log keeps everything |
+| `SOAIG_AUDIT_RETENTION_DAYS` | `365` | Days after which an entry leaves the audit log for good, 7 or more. `off` keeps everything |
 
 ### Monitoring and email
 

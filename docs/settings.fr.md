@@ -16,6 +16,7 @@ défaut qui convient à la plupart des installations. Ce qui concerne vos API n'
 | --- | --- | --- |
 | `SOAIG_CONTROL_PLANE` | aucun | Adresse du [control plane](deployment.md#control-plane-centralise), comme `control-plane:8005` |
 | `SOAIG_CONFIG` | aucun | Un fichier, pour fonctionner [sans control plane](deployment.md#sans-control-plane) |
+| `SOAIG_REPORT_PERIOD` | `5s` | Durée entre deux rapports au control plane, de `1s` à `60s`. Plus courte, elle rafraîchit plus vite le [portail](portal.md). Plus longue, elle ménage un réseau lent ou la base d'une grande flotte. Chaque gateway peut avoir la sienne |
 | `SOAIG_CLUSTER` | aucun | [Cluster](deployment.md#separer-les-projets) de cette gateway. Son certificat ou son compte de service doit le prouver. Inutile avec un jeton |
 | `SOAIG_JOIN_TOKEN` | aucun | [Jeton](deployment.md#2-lancer-une-gateway) qui donne son certificat à la gateway, quand elle n'en a pas |
 | `SOAIG_JOIN_TOKEN_FILE` | aucun | Fichier qui contient ce jeton, écrit par le control plane de la même machine |
@@ -47,7 +48,7 @@ Donnez une des deux premières.
 | `SOAIG_MARKETPLACE_KEYS` | aucun | Clés publiques d'[autres marketplaces](marketplace.md#utiliser-un-autre-catalogue), séparées par des virgules |
 | `SOAIG_SECRETS_DIR` | aucun | Dossier des [clés pour d'autres services](ai-gateway.md#un-premier-modele-derriere-soaig) : `<workspace>/<nom>`. Aussi les certificats du [TLS mutuel](operations.md#tls-mutuel-mtls) |
 | `SOAIG_REDIS_URL` | aucun | Redis ou Valkey, pour ce que [plusieurs gateways partagent](operations.md#quotas-partages-entre-gateways) |
-| `SOAIG_GEOIP_DATABASE` | celle du plugin installé, sinon de l'image | Pays des adresses, pour [`geoip`](plugins/security.md#geoip), au format MaxMind DB |
+| `SOAIG_GEOIP_DATABASE` | celle du plugin installé | Pays des adresses, pour [`geoip`](plugins/security.md#geoip), au format MaxMind DB |
 | `SOAIG_CACHE_SIZE` | `64m` | Mémoire des réponses que gardent [`response-cache`](plugins/traffic.md#response-cache), [`llm-cache`](plugins/ai.md#llm-cache) et [`semantic-cache`](plugins/ai.md#semantic-cache) |
 
 ### Charge et journaux
@@ -92,8 +93,9 @@ Donnez une des deux premières.
 | `SOAIG_OIDC_NAME` | `SSO` | Nom sur le bouton du portail |
 | `SOAIG_OIDC_GROUPS_CLAIM` | `groups` | Champ du jeton d'identité qui liste les groupes |
 | `SOAIG_SESSION_HOURS` | `12` | Heures au bout desquelles une [session du portail](portal.md#se-connecter) se termine, 168 au plus |
-| `SOAIG_SESSION_IDLE_MINUTES` | aucun | Minutes sans activité au bout desquelles une session du portail se termine, 5 ou plus |
-| `SOAIG_ADMIN_HSTS` | `off` | `on` dit aux navigateurs venus en HTTPS de refuser HTTP pendant un an, sur tous les ports de cet hôte. Derrière un proxy, il faut `SOAIG_ADMIN_TRUSTED_PROXIES`. Ne l'activez pas si vos API utilisent HTTP sous le même nom |
+| `SOAIG_SESSION_IDLE_MINUTES` | `30` | Minutes sans activité au bout desquelles une session du portail se termine, 5 ou plus, ou `off` |
+| `SOAIG_ADMIN_HTTPS_ONLY` | `on` | Refuse la connexion d'un navigateur en HTTP, sauf sur `localhost`. Rien ne change pour les scripts |
+| `SOAIG_ADMIN_HSTS` | `on` | Dit aux navigateurs venus en HTTPS de refuser HTTP pendant un an, sur tous les ports de cet hôte. Derrière un proxy, il faut `SOAIG_ADMIN_TRUSTED_PROXIES`. Mettez `off` si vos API utilisent HTTP sous le même nom |
 
 ### Ce qu'il fait
 
@@ -105,7 +107,7 @@ Donnez une des deux premières.
 | `SOAIG_MARKETPLACE_KEYS` | aucun | Clés publiques d'autres marketplaces, les mêmes que sur les gateways |
 | `SOAIG_ACME_DIRECTORY` | celle de Let's Encrypt | Adresse de l'autorité qui signe les [certificats automatiques](admin-api.md#lets-encrypt). Jamais appelée sans eux |
 | `SOAIG_UPDATE_CHECK` | `on` | Demande une fois par jour à GitHub [la dernière version](operations.md#mettre-a-jour). `off` ne demande jamais |
-| `SOAIG_AUDIT_RETENTION_DAYS` | aucun | Jours au bout desquels une entrée quitte le journal d'audit, 7 ou plus. Sans lui, le journal garde tout |
+| `SOAIG_AUDIT_RETENTION_DAYS` | `365` | Jours au bout desquels une entrée quitte le journal d'audit pour de bon, 7 ou plus. `off` garde tout |
 
 ### Surveillance et e-mail
 

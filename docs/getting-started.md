@@ -8,7 +8,7 @@ description: "Start Soaig with Docker in three commands, on a computer or a serv
 Start Soaig on your computer or on a server, create your account, and publish a first API protected by a key.
 
 !!! warning "Early version"
-    Version 0.11 is there to try Soaig. It is not ready for production before version 1.0.
+    Version 0.12 is there to try Soaig. It is not ready for production before version 1.0.
 
 To look around first without installing anything, open the [live demo](https://demo.soaig.org/): a real gateway in front of
 a sample API, that you can only read.
@@ -24,7 +24,8 @@ docker compose up --detach --wait
 ```
 
 The [Compose file](compose.yaml) starts the published images: a gateway, the control plane with its portal, and PostgreSQL. There is
-nothing to fill in, and everything only listens on your machine.
+nothing to fill in, and everything only listens on your machine. The containers only have the rights that they need: a read-only file
+system, no capability of Linux, and at most 2 GB of memory and 512 processes each. Raise these limits in the file for a large installation.
 
 ## 2. Create your account
 
@@ -34,6 +35,9 @@ docker compose exec control-plane soaig-control-plane admin-link
 
 Open the link that this command writes, and choose your name and your password: you are the first administrator. The link works once,
 for an hour. If you lose your password one day, the same command gives you a new link.
+
+The next time that you sign in, the portal asks you to scan a QR code with an authenticator application: a password alone is not enough.
+An administrator can [change this rule](admin-api.md#two-factor-authentication).
 
 ## 3. Publish an API
 
@@ -80,7 +84,7 @@ EOF
 docker compose up --detach --wait
 ```
 
-The portal stays private: it speaks plain HTTP. Reach it from your computer with a tunnel, then open <http://localhost:8001/portal/>:
+The portal stays private: it speaks plain HTTP, and only accepts a sign-in from `localhost` that way. Reach it from your computer with a tunnel, then open <http://localhost:8001/portal/>:
 
 ```bash
 ssh -L 8001:localhost:8001 user@server.example.com
@@ -98,7 +102,7 @@ To restore them in an empty installation, before its first start:
 
 ```bash
 docker compose create
-docker compose cp - control-plane:/etc/soaig < keys.tar
+docker run --rm -i -v soaig_keys:/etc/soaig/tls postgres:17-alpine tar -x -C /etc/soaig < keys.tar
 docker compose up --detach --wait postgres
 docker compose exec -T postgres psql -qU soaig soaig < database.sql
 docker compose up --detach --wait
@@ -127,7 +131,7 @@ routes:
   - { name: httpbin, service: httpbin, paths: [/httpbin] }
 EOF
 docker run --rm -p 8000:8000 -e SOAIG_CONFIG=/soaig.yaml \
-  -v "$PWD/soaig.yaml:/soaig.yaml:ro" ltoinel/soaig-gateway:0.11.0
+  -v "$PWD/soaig.yaml:/soaig.yaml:ro" ghcr.io/soaig-org/soaig-gateway:0.12.0
 ```
 
 Then, in another terminal:

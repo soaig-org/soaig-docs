@@ -82,7 +82,8 @@ A script uses a token with a name and an end date, which has the rights of its u
 
 ### Two-factor authentication
 
-An administrator can require a second factor after the password, for everyone at once. You choose what is accepted, in
+A new installation asks everyone who has a password for a second factor: the code of an authenticator application. One that was created
+before 0.13.0 does not, until an administrator requires it. You choose what is accepted, for everyone at once, in
 **Users** in the portal or with the API:
 
 ```bash
@@ -267,6 +268,19 @@ curl -X PUT http://localhost:8001/v1/workspaces/default \
 - This request does not change the hosts, and the one for the hosts does not change the plugins.
 
 To choose what a gateway loads, whatever the workspace, use [`SOAIG_PLUGINS`](architecture.md#small-on-purpose).
+
+## Say which workspaces serve production
+
+Since version 0.12.0, an administrator can give a type to a workspace, `production` or `non-production`:
+
+```bash
+curl -X PUT http://localhost:8001/v1/workspaces/default \
+  -H "Authorization: Bearer $SOAIG_ADMIN_TOKEN" \
+  -d '{"type": "production"}'
+```
+
+The portal shows it to everyone who may read the workspace. It is a label: the gateways do not receive it. A workspace has none, `null`,
+until someone chooses.
 
 ## Say who manages a workspace
 

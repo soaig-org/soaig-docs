@@ -25,6 +25,7 @@ quand une fonction est seulement prévue.
 - Savoir ce qui ne va pas, par une alerte ou par votre agent IA : [Surveillance](monitoring.md)
 - Estimer les serveurs pour votre trafic : [Dimensionner votre infrastructure](sizing.md)
 - Régler ou écrire un plugin : [Plugins](plugins.md)
+- Décider si Soaig convient à votre politique de sécurité : [Pour les RSSI](ciso.md)
 - Voir ce que chaque version doit réussir : [Qualité industrielle](quality.md)
 - Participer : [Contribuer](contributing.md)
 

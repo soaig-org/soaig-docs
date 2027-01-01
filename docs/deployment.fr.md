@@ -42,10 +42,11 @@ Il lui faut une base PostgreSQL déjà en place :
 export SOAIG_DATABASE_URL='postgres://soaig:password@db.example.com:5432/soaig?sslmode=require'
 export SOAIG_ADMIN_TOKEN=$(openssl rand -hex 32) # keep it
 docker run -d --name soaig-control-plane --restart unless-stopped \
+  --read-only --cap-drop ALL --security-opt no-new-privileges \
   -p 8005:8005 -p 127.0.0.1:8001:8001 \
   -e SOAIG_DATABASE_URL -e SOAIG_ADMIN_TOKEN \
   -v soaig-keys:/etc/soaig/tls \
-  ltoinel/soaig-control-plane:0.11.0
+  ghcr.io/soaig-org/soaig-control-plane:0.12.0
 ```
 
 À son premier démarrage, il crée les clés de l'installation dans le volume `soaig-keys`. Sauvegardez ce volume avec la base, toujours
@@ -70,10 +71,11 @@ Sur la machine de la gateway, donnez ce jeton et l'adresse du control plane :
 
 ```bash
 docker run -d --name soaig-gateway --restart unless-stopped -p 8000:8000 \
+  --read-only --tmpfs /tmp --cap-drop ALL --security-opt no-new-privileges \
   -e SOAIG_CONTROL_PLANE=soaig.example.com:8005 \
   -e SOAIG_JOIN_TOKEN=soaig_join_... \
   -v soaig-state:/var/lib/soaig \
-  ltoinel/soaig-gateway:0.11.0
+  ghcr.io/soaig-org/soaig-gateway:0.12.0
 ```
 
 La gateway obtient son certificat et le renouvelle seule. Le volume le garde avec la dernière configuration : la gateway peut redémarrer
@@ -138,7 +140,7 @@ Depuis la version 0.10.0, vous pouvez changer cette clé pendant que les gateway
 
     ```bash
     docker run --rm -v soaig-keys:/keys --entrypoint soaigctl \
-      ltoinel/soaig-gateway:0.11.0 rotate-signing-key /keys/signing.key
+      ghcr.io/soaig-org/soaig-gateway:0.12.0 rotate-signing-key /keys/signing.key
     docker restart soaig-control-plane
     ```
 
@@ -149,7 +151,7 @@ Depuis la version 0.10.0, vous pouvez changer cette clé pendant que les gateway
 
     ```bash
     docker run --rm -v soaig-keys:/keys --entrypoint soaigctl \
-      ltoinel/soaig-gateway:0.11.0 rotate-signing-key --finish /keys/signing.key
+      ghcr.io/soaig-org/soaig-gateway:0.12.0 rotate-signing-key --finish /keys/signing.key
     docker restart soaig-control-plane
     ```
 
@@ -157,7 +159,7 @@ Une gateway absente à l'étape 2 apprend la clé à son retour, tant que la pr�
 une minute, puis relancez-la avec un volume vide et un nouveau jeton.
 
 Avec plusieurs control planes, avec vos propres fichiers ou dans Kubernetes, il y a un fichier à copier : suivez [les
-étapes](https://github.com/soaig-org/soaig-core/blob/v0.11.0/docs/protocol.md#files), en anglais.
+étapes](https://github.com/soaig-org/soaig-core/blob/v0.12.0/docs/protocol.md#files), en anglais.
 
 ### Avec des fichiers plutôt que des jetons
 
@@ -219,7 +221,7 @@ Le [chart Helm](https://github.com/soaig-org/soaig-charts/tree/main/charts/soaig
 Une commande installe Soaig avec un PostgreSQL qui a un disque, mais ni sauvegarde ni réplique :
 
 ```bash
-helm install soaig oci://registry-1.docker.io/ltoinel/soaig --namespace soaig --create-namespace \
+helm install soaig oci://ghcr.io/soaig-org/charts/soaig --namespace soaig --create-namespace \
   --set controlPlane.database.trial=true
 ```
 
@@ -232,14 +234,14 @@ kubectl delete namespace soaig
 
 ### Installer le chart
 
-Pour une vraie installation, utilisez votre propre base. Le chart 0.9.0 installe la [version 0.11.0](changelog.md) de Soaig. Remplacez l'adresse par celle de votre base :
+Pour une vraie installation, utilisez votre propre base. Le chart 0.10.0 installe la [version 0.12.0](changelog.md) de Soaig. Remplacez l'adresse par celle de votre base :
 
 ```bash
 kubectl create namespace soaig
 kubectl --namespace soaig create secret generic soaig-database \
   --from-literal=uri='postgres://user:password@host:5432/soaig'
 
-helm install soaig oci://registry-1.docker.io/ltoinel/soaig --namespace soaig \
+helm install soaig oci://ghcr.io/soaig-org/charts/soaig --namespace soaig \
   --set controlPlane.database.existingSecret=soaig-database
 ```
 
@@ -256,6 +258,25 @@ ou d'installer un plugin qui [demande une version plus récente](marketplace.md#
 
     Sauvegardez-le de nouveau après une mise à jour depuis un chart antérieur au 0.6.0 : il reçoit `encryption.key`, qui
     protège les clés privées des workspaces dans la base.
+
+### Passer au chart 0.10.0
+
+[23 plugins](marketplace.md#installer-les-plugins-manquants), comme `waf` et `oidc`, ne sont plus dans l'image de la
+gateway. **Avant** `helm upgrade`, cette commande installe ceux que vous utilisez. Elle demande le chart 0.9.0 :
+
+```bash
+kubectl --namespace soaig run soaig-plugins --rm --attach --restart Never \
+  --image ghcr.io/soaig-org/soaig-gateway:0.12.0 --overrides '{"spec": {"containers": [{
+    "name": "soaig-plugins", "image": "ghcr.io/soaig-org/soaig-gateway:0.12.0",
+    "command": ["soaigctl", "plugin", "missing", "--install"],
+    "env": [{"name": "SOAIG_ADMIN_URL", "value": "http://soaig-admin:8001"},
+      {"name": "SOAIG_ADMIN_TOKEN", "valueFrom": {"secretKeyRef": {"name": "soaig-admin", "key": "token"}}}]}]}}'
+```
+
+Si vous l'avez oubliée, ne supprimez pas les anciennes gateways : elles continuent de servir. Lancez la commande, et la mise à jour se
+termine toute seule.
+
+Le chart est maintenant sur `ghcr.io`. Docker Hub garde les versions jusqu'à la 0.9.0, et n'en reçoit plus.
 
 ### Se connecter avec les comptes de l'entreprise
 

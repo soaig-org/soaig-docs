@@ -302,7 +302,7 @@ est surchargé. Votre application ne change rien.
   répondent vite.
 - **Vos données.** Les prompts partent vers chaque fournisseur essayé. Ne citez que ceux qui ont le droit de les recevoir.
 
-La [page du plugin](https://github.com/soaig-org/soaig-core/blob/main/plugins/llm-proxy/README.md#when-a-provider-fails) donne les
+La [page du plugin](https://github.com/soaig-org/soaig-marketplace/blob/main/plugins/llm-proxy/README.md#when-a-provider-fails) donne les
 appels qui restent chez le premier fournisseur, comme les embeddings. Seuls de faux fournisseurs ont servi aux essais.
 
 !!! warning "Le réglage `fallbacks` est dépassé"
@@ -333,7 +333,7 @@ curl -H "Authorization: Bearer $SOAIG_KEY" https://gateway.example.com/llm/token
 
 - Donnez à chaque utilisateur un consumer et une clé : chacun a alors son budget et sa consommation.
 - Pour limiter ce que chacun dépense plutôt que ses tokens, donnez [un prix à vos modèles](plugins/traffic.md#consumer-budget).
-- La liste a jusqu'à 10 secondes de retard, et ne montre que le jour et le mois en cours.
+- La liste arrive avec les [rapports des gateways](settings.md), toutes les 5 secondes par défaut, et ne montre que le jour et le mois en cours.
 - Un consumer apparaît après son premier appel du jour ou du mois.
 - Avec plusieurs gateways, réglez `shared: true` dans le plugin : elles
   [comptent ensemble](operations.md#quotas-partages-entre-gateways). Sinon, chacune compte de son côté, et un consumer peut

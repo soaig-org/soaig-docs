@@ -83,7 +83,8 @@ Un script utilise un jeton qui porte un nom et une date de fin, avec les droits 
 
 ### Double authentification
 
-Un administrateur peut imposer un second facteur après le mot de passe, à tout le monde à la fois. Vous choisissez ce qui
+Une nouvelle installation demande un second facteur à tous ceux qui ont un mot de passe : le code d'une application d'authentification. Une
+installation créée avant la 0.13.0 ne le fait pas, tant qu'un administrateur ne l'impose pas. Vous choisissez, pour tout le monde à la fois, ce qui
 est accepté, dans **Utilisateurs** sur le portail ou avec l'API :
 
 ```bash
@@ -273,6 +274,19 @@ curl -X PUT http://localhost:8001/v1/workspaces/default \
 - Cette requête ne change pas les hôtes, et celle des hôtes ne change pas les plugins.
 
 Pour choisir ce qu'une gateway charge, quel que soit le workspace, utilisez [`SOAIG_PLUGINS`](architecture.md#leger-par-choix).
+
+## Dire quels workspaces servent la production
+
+Depuis la version 0.12.0, un administrateur peut donner un type à un workspace, `production` ou `non-production` :
+
+```bash
+curl -X PUT http://localhost:8001/v1/workspaces/default \
+  -H "Authorization: Bearer $SOAIG_ADMIN_TOKEN" \
+  -d '{"type": "production"}'
+```
+
+Le portail le montre à toutes les personnes qui peuvent lire le workspace. C'est une étiquette : les gateways ne la reçoivent pas. Un
+workspace n'en a pas, `null`, tant que personne n'a choisi.
 
 ## Dire qui est responsable d'un workspace
 

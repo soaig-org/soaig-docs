@@ -10,7 +10,7 @@ configuration without writing a file.
 
 <!-- screenshot: fleet | The fleet page: requests per second, errors, and the state of each workspace -->
 
-The screenshots show version 0.11.0, with the APIs of an imaginary shop. Click one to see it in full size.
+The screenshots show version 0.12.0, with the APIs of an imaginary shop. Click one to see it in full size.
 
 ## Sign in
 
@@ -31,13 +31,17 @@ choose the name of the account that exists. It becomes an administrator.
 When the control plane knows [the provider of your company](admin-api.md#single-sign-on), the page also has a button to
 sign in with it.
 
-When an administrator requires [a second factor](admin-api.md#two-factor-authentication), the page then asks for a code. The
+The page then asks for a code, unless an administrator chose [another rule](admin-api.md#two-factor-authentication). The
 first time, scan the QR code with your authenticator application, type the six digits, and save the ten recovery codes: they
 are shown only once.
 
 When the control plane has a token in `SOAIG_ADMIN_TOKEN`, the page also accepts it. Keep it for scripts: it belongs to nobody, so the
-audit log cannot tell who used it. A session ends after 12 hours, or when you close the tab.
-`SOAIG_SESSION_HOURS` changes this time, and `SOAIG_SESSION_IDLE_MINUTES` also ends the sessions that nobody uses.
+audit log cannot tell who used it. A session ends after 12 hours, after 30 minutes without activity, or when you close
+the tab. `SOAIG_SESSION_HOURS` and `SOAIG_SESSION_IDLE_MINUTES` change these times.
+
+From another machine, open the portal in HTTPS: in HTTP, it refuses the sign-in, because anybody on the way could read your password. Put a
+proxy with a certificate in front of it, or use a tunnel, as the [quick start](getting-started.md#on-a-server) shows.
+An installation created before 0.13.0 only warns, until you set `SOAIG_ADMIN_HTTPS_ONLY` to `on`.
 
 ## Find your way
 
@@ -76,7 +80,7 @@ Below, a summary of the workspaces shows first the ones that need care. Then com
 | Synchronized | The gateway runs the latest configuration |
 | Synchronizing | It has not applied the latest one yet |
 | Configuration refused | It keeps the previous one. Its page says why |
-| Offline | It has not reported for 30 seconds. It may still serve your clients |
+| Offline | It missed three [reports](settings.md), and has been silent for 30 seconds at least. It may still serve your clients |
 
 The table also gives the version of Soaig of each gateway. **To upgrade** marks the ones that are older than the control
 plane: they refuse a configuration that uses newer features. **Clusters** counts them for each cluster. To get an alert,
@@ -157,6 +161,11 @@ that stops answering gets no more traffic until it is back.
 
 The list of the services tells the health of each one. This list and the one of the routes have a switch. Turn it off, and the requests get a 503 a few seconds later. A
 service that is off stops all its routes. Nothing is lost: turn it on, and the traffic comes back.
+
+### Leave a note
+
+The form of a service, of a route or of a consumer ends with **Notes**: write there why it exists, who to ask, or what to check before a
+change. Everyone who reads the workspace sees it. A change of the notes alone sends nothing to the gateways.
 
 ## Protect an API
 
@@ -287,6 +296,14 @@ edit it there.
 
 An object that you remove from a section is deleted. A section that you remove whole is left alone.
 
+### Compare two workspaces
+
+To see what differs between production and staging, open **Configuration**, choose **Compare**, then the other workspace.
+The page shows what exists in only one of them, and each setting that differs. It changes nothing. Send its address to
+someone who may read both workspaces: they see the same comparison.
+
+The type, the manager, the certificates that you added, the alerts and the status page are not compared.
+
 ## Workspaces
 
 A workspace holds its own services, routes, consumers and plugins, for a team or an environment. Choose the gear next to
@@ -311,6 +328,14 @@ The tab **Allowed plugins** limits what a team may use. Without a choice, every 
 A plugin in use cannot leave the list: delete it from the workspace first.
 
 <!-- screenshot: workspace | The plugins that a workspace may use -->
+
+### Tell production from the rest
+
+A new workspace has a type: **Production** or **Non-production**. The menu shows the type of the open workspace, and the lists show
+production apart. To change it, or to give one to an older workspace, an administrator opens its tab **Type**.
+
+It is a label: it changes neither the traffic nor the rights. To keep the gateways of production apart, give them
+[their own cluster](deployment.md#separate-the-projects).
 
 ### Choose who to contact
 
@@ -343,6 +368,8 @@ The server that sends the emails is set [on the control plane](monitoring.md#rec
 
 The page **Marketplace** lists the plugins of the [marketplace](marketplace.md) and the ones that you installed. Choose **Install**, then a
 version: the gateways load it within seconds, without a restart. **Change version** also goes back to an older one.
+When a newer version works with your Soaig, the button becomes **Update**.
+The buttons above the list keep one category. **More about** opens the description of a plugin, with the address where to report a problem.
 
 <!-- screenshot: marketplace | The marketplace: the plugins to install, with their version and their publisher -->
 

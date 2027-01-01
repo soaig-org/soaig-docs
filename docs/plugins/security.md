@@ -37,7 +37,7 @@ balancer.
 
 <!-- plugin: geoip -->
 
-The database is in the image of the gateway: there is nothing to download, and nobody else learns the addresses of your
+The database comes with the plugin: the gateways download nothing, and nobody else learns the addresses of your
 clients.
 
 ```yaml
@@ -65,20 +65,57 @@ if your own services call the route from a private network.
 Behind a load balancer, set `SOAIG_TRUSTED_PROXIES` first, see [Operating Soaig](../operations.md#behind-a-load-balancer).
 Otherwise every client has the address of the load balancer.
 
-The database, [user-country](https://github.com/sapics/ip-location-db), dates from the day when the image was built. To use a
+The database, [user-country](https://github.com/sapics/ip-location-db), dates from the day when this version of the plugin was built. To use a
 newer one, or the one of MaxMind, DB-IP or IPinfo, give its file to the gateway in `SOAIG_GEOIP_DATABASE`. The gateway
 applies a new file within a minute, without restart. The
-[page of the plugin](https://github.com/soaig-org/soaig-core/blob/main/plugins/geoip/README.md) has the commands.
+[page of the plugin](https://github.com/soaig-org/soaig-marketplace/blob/main/plugins/geoip/README.md) has the commands.
 
 !!! note "What to expect"
     The country of an address is a guess, and a VPN changes it. Do not rely on it alone to protect something.
+
+## scheduler
+
+<!-- plugin: scheduler -->
+
+Use it to close a back office at night and at the weekend, or an API during its weekly maintenance.
+
+```yaml
+plugins:
+  - name: office-hours
+    plugin: scheduler
+    service: back-office
+    config:
+      timezone: Europe/Paris
+      closed:
+        - days: [saturday, sunday]
+        - days: [monday, tuesday, wednesday, thursday, friday, saturday, sunday]
+          from: "20:00"
+          to: "08:00"
+```
+
+Here the back office is open from Monday to Friday, from 08:00 to 20:00. Sunday is also in the second list, so that Monday
+opens at 08:00 and not at midnight.
+
+<!-- settings: scheduler -->
+
+The hours are the ones that people read on the clock of the time zone: 08:00 stays 08:00 in summer and in winter. Put them
+between quotes. A route with its own `scheduler` follows this one, and not the one of its service.
+
+| Answer | Reason |
+| --- | --- |
+| 503 `closed` | The API is closed. `Retry-After` gives the seconds until it opens |
+
+- **What has started goes on.** A stream or a WebSocket connection stays open until its end.
+- **The same hours come back each week.** For a public holiday, turn the route off in the portal.
+
+The plugin asks for Soaig 0.11.0 or later.
 
 ## waf
 
 <!-- plugin: waf -->
 
 It recognizes attacks such as SQL injections and scripts. The rules are the [OWASP Core Rule Set](https://coreruleset.org), run
-by [zentinel-modsec](https://crates.io/crates/zentinel-modsec), an engine in Rust, inside the image of the gateway. There is nothing else to install.
+by [zentinel-modsec](https://crates.io/crates/zentinel-modsec), an engine in Rust. Both come with the plugin.
 
 ```yaml
 plugins:
@@ -119,7 +156,7 @@ plugins:
 
 ### Add your own rules
 
-The rules of OWASP only change with the image of the gateway. Add your own beside them, in the portal or in YAML:
+The rules of OWASP only change with the version of the plugin. Add your own beside them, in the portal or in YAML:
 
 ```yaml
 plugins:
@@ -203,8 +240,7 @@ Update all your gateways before you write conditions. An older one cannot read t
 
 <!-- plugin: request-validator -->
 
-[`waf`](#waf) looks for attacks. This plugin only lets through what the API expects, from its OpenAPI 3 document. It is in the image of the
-gateway from version 0.11.0. With 0.10.0, [install it from the marketplace](../marketplace.md).
+[`waf`](#waf) looks for attacks. This plugin only lets through what the API expects, from its OpenAPI 3 document.
 
 ```yaml
 plugins:

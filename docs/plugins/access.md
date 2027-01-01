@@ -153,8 +153,7 @@ plugins:
 
 <!-- plugin: webhook-signature -->
 
-Anyone can call the address of a webhook. Only the provider can sign its body, with the secret that it shares with you. The plugin is
-in the image of the gateway from version 0.11.0. With 0.10.0, [install it from the marketplace](../marketplace.md).
+Anyone can call the address of a webhook. Only the provider can sign its body, with the secret that it shares with you.
 
 ```yaml
 plugins:

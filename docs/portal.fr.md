@@ -10,7 +10,7 @@ Le portail est l'interface web de Soaig. Vous y suivez le trafic de vos gateways
 
 <!-- screenshot: fleet | La page Flotte : requêtes par seconde, erreurs et état de chaque workspace -->
 
-Les copies d'écran montrent la version 0.11.0, avec les API d'une boutique imaginaire. Cliquez sur l'une d'elles pour la
+Les copies d'écran montrent la version 0.12.0, avec les API d'une boutique imaginaire. Cliquez sur l'une d'elles pour la
 voir en grand.
 
 ## Se connecter
@@ -32,13 +32,17 @@ perdu le sien : choisissez le nom du compte existant. Il devient administrateur.
 Quand le control plane connaît [le fournisseur de votre entreprise](admin-api.md#authentification-unique), la page a aussi
 un bouton pour se connecter avec lui.
 
-Quand un administrateur impose [la double authentification](admin-api.md#double-authentification), la page demande ensuite un
-code. La première fois, scannez le code QR avec votre application d'authentification, saisissez les six chiffres, et gardez
+La page demande ensuite un code, sauf si un administrateur a choisi [une autre règle](admin-api.md#double-authentification). La première fois, scannez le code QR avec votre application d'authentification, saisissez les six chiffres, et gardez
 les dix codes de secours : ils ne sont montrés qu'une fois.
 
 Quand le control plane a un jeton dans `SOAIG_ADMIN_TOKEN`, la page l'accepte aussi. Gardez-le pour les scripts : il n'appartient à
-personne, et le journal d'audit ne peut donc pas dire qui s'en est servi. Une session se termine au bout de 12 heures, ou quand vous fermez l'onglet.
-`SOAIG_SESSION_HOURS` change cette durée, et `SOAIG_SESSION_IDLE_MINUTES` termine aussi les sessions que personne n'utilise.
+personne, et le journal d'audit ne peut donc pas dire qui s'en est servi. Une session se termine au bout de
+12 heures, après 30 minutes sans activité, ou quand vous fermez l'onglet. `SOAIG_SESSION_HOURS` et `SOAIG_SESSION_IDLE_MINUTES` changent ces durées.
+
+Depuis une autre machine, ouvrez le portail en HTTPS : en HTTP, il refuse la connexion, car n'importe qui sur le chemin pourrait lire votre
+mot de passe. Placez devant lui un proxy avec un certificat, ou passez par un tunnel, comme le montre le
+[démarrage rapide](getting-started.md#sur-un-serveur). Une installation créée avant la 0.13.0 avertit seulement, tant que vous ne mettez pas
+`SOAIG_ADMIN_HTTPS_ONLY` à `on`.
 
 ## Se repérer
 
@@ -77,7 +81,7 @@ En dessous, un résumé des workspaces montre d'abord ceux qui demandent une act
 | Synchronisée | La gateway utilise la dernière configuration |
 | Synchronisation | Elle n'a pas encore appliqué la dernière |
 | Configuration refusée | Elle garde la précédente. Sa page dit pourquoi |
-| Hors ligne | Elle n'a rien envoyé depuis 30 secondes. Elle sert peut-être encore vos clients |
+| Hors ligne | Elle a manqué trois [rapports](settings.md), et se tait depuis 30 secondes au moins. Elle sert peut-être encore vos clients |
 
 Le tableau donne aussi la version de Soaig de chaque gateway. **À mettre à jour** signale celles qui sont plus anciennes
 que le control plane : elles refusent une configuration qui utilise des fonctions plus récentes. **Clusters** les compte
@@ -162,6 +166,11 @@ une adresse qui ne répond plus ne reçoit plus de trafic jusqu'à son retour.
 
 La liste des services dit la santé de chacun. Cette liste et celle des routes ont un interrupteur. Coupez-le, et les requêtes
 reçoivent un 503 quelques secondes plus tard. Un service arrêté arrête toutes ses routes. Rien n'est perdu : rallumez-le, et le trafic revient.
+
+### Laisser une note
+
+Le formulaire d'un service, d'une route ou d'un consumer se termine par **Notes** : écrivez-y pourquoi il existe, à qui s'adresser, ou que
+vérifier avant un changement. Tous ceux qui lisent le workspace le voient. Un changement des notes seules n'envoie rien aux gateways.
 
 ## Protéger une API
 
@@ -296,6 +305,14 @@ Git, ou modifiez-le sur place.
 
 Un objet retiré d'une section est supprimé. Une section retirée en entier reste telle quelle.
 
+### Comparer deux workspaces
+
+Pour voir ce qui diffère entre la production et la préproduction, ouvrez **Configuration**, choisissez **Comparer**, puis
+l'autre workspace. La page montre ce qui n'existe que dans l'un des deux, et chaque réglage qui diffère. Elle ne change
+rien. Envoyez son adresse à une personne qui peut lire les deux workspaces : elle voit la même comparaison.
+
+Le type, le responsable, les certificats ajoutés, les alertes et la page de statut ne sont pas comparés.
+
 ## Workspaces
 
 Un workspace a ses propres services, routes, consumers et plugins, pour une équipe ou un environnement. Choisissez
@@ -320,6 +337,15 @@ L'onglet **Plugins autorisés** limite ce qu'une équipe peut utiliser. Sans cho
 Un plugin utilisé ne peut pas quitter la liste : supprimez-le d'abord du workspace.
 
 <!-- screenshot: workspace | Les plugins qu'un workspace peut utiliser -->
+
+### Distinguer la production du reste
+
+Un nouveau workspace a un type : **Production** ou **Hors production**. Le menu montre le type du workspace ouvert, et les listes
+mettent la production à part. Pour le changer, ou pour en donner un à un workspace plus ancien, un administrateur ouvre son onglet
+**Type**.
+
+C'est une étiquette : elle ne change ni le trafic ni les droits. Pour séparer les gateways de production, donnez-leur
+[leur propre cluster](deployment.md#separer-les-projets).
 
 ### Choisir qui contacter
 
@@ -354,6 +380,8 @@ Le serveur qui envoie les e-mails se règle [sur le control plane](monitoring.md
 La page **Marketplace** liste les plugins de la [marketplace](marketplace.md) et ceux que vous avez installés. Choisissez **Installer**,
 puis une version : les gateways la chargent en quelques secondes, sans redémarrer. **Changer de version** permet aussi de revenir à une
 version plus ancienne.
+Quand une version plus récente fonctionne avec votre Soaig, le bouton devient **Mettre à jour**.
+Les boutons au-dessus de la liste gardent une seule catégorie. **En savoir plus sur** ouvre la description d'un plugin, avec l'adresse où signaler un problème.
 
 <!-- screenshot: marketplace | La marketplace : les plugins à installer, avec leur version et leur éditeur -->
 

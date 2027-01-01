@@ -219,16 +219,13 @@ svg:hover .sd-dot { animation-iteration-count: infinite; }
 }
 
 @media screen and (max-width: 44.984375em) {
-  .md-typeset .soaig-stats {
-    grid-template-columns: repeat(2, 1fr);
+  .md-typeset .soaig-stat {
+    padding-inline: 0.1rem;
   }
 
-  .md-typeset .soaig-stat:nth-child(3) {
-    border-left: 0;
-  }
-
-  .md-typeset .soaig-stat:nth-child(n + 3) {
-    border-top: 1px solid var(--md-default-fg-color--lightest);
+  .soaig-stat__value {
+    gap: 0.25rem;
+    font-size: 0.8rem;
   }
 
   .md-typeset :is(.soaig-hero, .soaig-section--split, .soaig-compare) {
