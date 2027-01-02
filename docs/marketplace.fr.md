@@ -35,7 +35,7 @@ curl -X PUT http://localhost:8001/v1/installed-plugins/mock \
   l'utilise pas.
 - **Un plugin peut demander un Soaig plus récent.** `waf` et `data-mapper` demandent la 0.7.0. `geoip` et les versions les plus
   récentes de `response-cache` et `llm-cache` demandent la 0.8.0. `oidc`, `siem`, `semantic-cache` et les versions les plus récentes de
-  `pricing` et `token-budget` demandent la 0.9.0. `tool-acl`, `secret-mask`, `webhook-signature` et `request-validator` demandent la
+  `pricing` et `token-budget` demandent la 0.9.0. `tool-acl`, `secret-mask`, `webhook-signature`, `request-validator` et `csp` demandent la
   0.10.0. `scheduler` demande la 0.11.0. Mettez toutes les gateways à jour avant d'en installer un.
 - **`waf` et `data-mapper` apportent leur moteur** dans leur paquet, pour amd64 et arm64. Vous mettez donc aussi le moteur à jour sans
   nouvelle image.

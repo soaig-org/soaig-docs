@@ -18,7 +18,7 @@ moment whether you bind it to the service, to the route or to the consumer.
 | 1 | `correlation-id`, then `opentelemetry` | Follow every request, even a refused one |
 | 2 | `cors` | Answers the browsers, which ask without a key |
 | 3 | `ban`, `connection-limiting`, `ip-restriction`, then `geoip` | Refuse an address or a country before any other work |
-| 4 | `scheduler`, then `redirect` | Close the API at its hours, or send the client elsewhere, before looking at its key |
+| 4 | `scheduler`, `csp`, then `redirect` | Close the API at its hours, receive the reports of the browsers, or send the client elsewhere, before looking at its key |
 | 5 | `jwt`, `oidc`, `key-auth`, then `webhook-signature` | Find who calls: the consumer is known from here |
 | 6 | `acl`, then `under-attack` | Check the rights of the consumer, then limit the clients that are not known |
 | 7 | `request-size-limiting`, then `rate-limiting` | Refuse what is too large, then what comes too often |

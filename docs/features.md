@@ -41,6 +41,7 @@ Available does not mean ready for production: Soaig will not be before version 1
 | IP restriction | Addresses allowed or denied | Available |
 | Countries | Clients [allowed or denied by country](plugins/security.md#geoip), without calling another service | Available |
 | Opening hours | An API [closed at given hours of the week](plugins/security.md#scheduler), in your time zone | Available |
+| Content Security Policy | What the pages of a website may load, [tried without blocking, then applied](plugins/security.md#csp) | Available |
 | Web application firewall | Attacks [detected, then blocked](waf.md), with the rules of OWASP and [yours](plugins/security.md#combine-several-conditions) | Available |
 | Request validation | Requests [compared with the OpenAPI document](plugins/security.md#request-validator) of the API, and refused when they do not suit it | Available |
 | Bans | Addresses that attack, or pass their limits, again and again [refused for a while](plugins/security.md#ban), on the advice of AbuseIPDB if you want | Available |

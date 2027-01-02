@@ -110,6 +110,49 @@ entre guillemets. Une route qui a son propre `scheduler` suit celui-ci, et non c
 
 Le plugin demande Soaig 0.11.0 ou plus récent.
 
+## csp
+
+<!-- plugin: csp -->
+
+À utiliser pour un site web : sa Content Security Policy dit aux navigateurs d'où une page peut charger ses scripts, ses styles et ses
+images. Un script qu'un attaquant ajoute à une page ne s'exécute alors pas.
+
+```yaml
+plugins:
+  - name: shop-policy
+    plugin: csp
+    route: shop
+    config:
+      mode: report
+      policy:
+        default-src: [self]
+        img-src: [self, "data:", https://images.example.com]
+        object-src: [none]
+        base-uri: [self]
+        frame-ancestors: [none]
+```
+
+<!-- settings: csp -->
+
+1. Commencez par le mode `report`, qui ne bloque rien. Utilisez le site quelques jours, avec ses pages rares.
+2. Lisez dans les journaux de la gateway ce que la politique bloquerait :
+   `csp: img-src would block https://cdn.example.com on https://shop.example.com/cart`.
+3. Ajoutez à la politique les sources que vous connaissez.
+4. Passez le mode à `block`. Les rapports continuent.
+
+Les mots n'ont pas de guillemets simples : le plugin les ajoute. Un mot faux, que les navigateurs ignoreraient, est refusé à
+l'enregistrement.
+
+Les navigateurs envoient leurs rapports à `/csp-reports`, après le chemin de la route, sans clé. La route doit accepter la méthode
+`POST`. La métrique `soaig_csp_reports_total` les compte, et `http-log` les envoie dans le champ `csp`. N'importe qui peut envoyer un
+faux rapport : vérifiez une source avant de l'autoriser.
+
+- **Une seule politique à la fois.** Pendant que vous en essayez une nouvelle dans le mode `report`, l'ancienne ne bloque pas.
+- **Pas de nonce.** Une politique qui en demande un doit venir du service, qui écrit les pages.
+- **La politique du service reste.** Les navigateurs appliquent alors les deux, sauf si vous activez `replace`.
+
+Le plugin demande Soaig 0.10.0 ou une version plus récente.
+
 ## waf
 
 <!-- plugin: waf -->
