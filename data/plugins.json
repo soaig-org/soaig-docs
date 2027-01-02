@@ -1045,6 +1045,297 @@
       ],
       "bundled": false
     },
+    "csp": {
+      "category": "security",
+      "priority": 1860,
+      "scopes": [
+        "global",
+        "service",
+        "route"
+      ],
+      "protocols": [
+        "http"
+      ],
+      "summary": {
+        "en": "Tells browsers what a page may load, and shows what this blocks before you enforce it.",
+        "fr": "Dit aux navigateurs ce qu'une page peut charger, et montre ce que cela bloque avant de l'appliquer."
+      },
+      "logo": {
+        "line": "M15.3 16.5l1.3 1.3 2.3-2.5",
+        "tint": "M17 11.5l4.5 1.800v3c0 2.600-1.900 4.3-4.5 5.200-2.600-.9-4.5-2.600-4.5-5.200v-3z"
+      },
+      "settings": [
+        {
+          "name": "mode",
+          "required": false,
+          "type": "string",
+          "values": [
+            "report",
+            "block"
+          ],
+          "default": "report",
+          "description": {
+            "en": "`report` blocks nothing: browsers only say what the policy would block. `block` applies the policy. Start with the first, and look at the reports before you change.",
+            "fr": "`report` ne bloque rien : les navigateurs disent seulement ce que la politique bloquerait. `block` applique la politique. Commencez par le premier, et regardez les rapports avant de changer."
+          }
+        },
+        {
+          "name": "policy",
+          "required": true,
+          "type": "object",
+          "description": {
+            "en": "What the pages may load. A source is a word such as `self`, a site such as `https://cdn.example.com` or `*.example.com`, or a scheme such as `data:`.",
+            "fr": "Ce que les pages peuvent charger. Une source est un mot comme `self`, un site comme `https://cdn.example.com` ou `*.example.com`, ou un schéma comme `data:`."
+          }
+        },
+        {
+          "name": "policy.default-src",
+          "required": false,
+          "type": "array",
+          "maxItems": 100,
+          "description": {
+            "en": "Where everything may come from, when no other list below says more. `self` is your own site, `none` is nowhere. Start with `self`.",
+            "fr": "D'où tout peut venir, quand aucune autre liste ci-dessous n'en dit plus. `self` est votre propre site, `none` est nulle part. Commencez par `self`."
+          }
+        },
+        {
+          "name": "policy.script-src",
+          "required": false,
+          "type": "array",
+          "maxItems": 100,
+          "description": {
+            "en": "Scripts. Avoid `unsafe-inline` and `*`: with them, the policy does not stop an injected script. Allow one script written in a page with its hash, such as `sha256-...`, that the console of the browser gives.",
+            "fr": "Scripts. Évitez `unsafe-inline` et `*` : avec eux, la politique n'arrête pas un script injecté. Autorisez un script écrit dans une page avec son empreinte, comme `sha256-...`, que la console du navigateur donne."
+          }
+        },
+        {
+          "name": "policy.style-src",
+          "required": false,
+          "type": "array",
+          "maxItems": 100,
+          "description": {
+            "en": "Styles. `unsafe-inline` allows the ones written in the page, which many sites need.",
+            "fr": "Styles. `unsafe-inline` autorise ceux écrits dans la page, dont beaucoup de sites ont besoin."
+          }
+        },
+        {
+          "name": "policy.img-src",
+          "required": false,
+          "type": "array",
+          "maxItems": 100,
+          "description": {
+            "en": "Images. `data:` allows the ones written in the page.",
+            "fr": "Images. `data:` autorise celles écrites dans la page."
+          }
+        },
+        {
+          "name": "policy.font-src",
+          "required": false,
+          "type": "array",
+          "maxItems": 100,
+          "description": {
+            "en": "Fonts.",
+            "fr": "Polices."
+          }
+        },
+        {
+          "name": "policy.connect-src",
+          "required": false,
+          "type": "array",
+          "maxItems": 100,
+          "description": {
+            "en": "Addresses that the scripts may call, such as an API or a WebSocket.",
+            "fr": "Adresses que les scripts peuvent appeler, comme une API ou un WebSocket."
+          }
+        },
+        {
+          "name": "policy.media-src",
+          "required": false,
+          "type": "array",
+          "maxItems": 100,
+          "description": {
+            "en": "Audio and video.",
+            "fr": "Audio et vidéo."
+          }
+        },
+        {
+          "name": "policy.frame-src",
+          "required": false,
+          "type": "array",
+          "maxItems": 100,
+          "description": {
+            "en": "Sites that your pages may show in a frame, such as a video or a payment form.",
+            "fr": "Sites que vos pages peuvent montrer dans un cadre, comme une vidéo ou un formulaire de paiement."
+          }
+        },
+        {
+          "name": "policy.worker-src",
+          "required": false,
+          "type": "array",
+          "maxItems": 100,
+          "description": {
+            "en": "Scripts that run in the background, such as a service worker.",
+            "fr": "Scripts qui tournent en arrière-plan, comme un service worker."
+          }
+        },
+        {
+          "name": "policy.child-src",
+          "required": false,
+          "type": "array",
+          "maxItems": 100,
+          "description": {
+            "en": "Frames and workers, for what `frame-src` and `worker-src` do not say.",
+            "fr": "Cadres et workers, pour ce que `frame-src` et `worker-src` ne disent pas."
+          }
+        },
+        {
+          "name": "policy.manifest-src",
+          "required": false,
+          "type": "array",
+          "maxItems": 100,
+          "description": {
+            "en": "Manifest of a web application.",
+            "fr": "Manifeste d'une application web."
+          }
+        },
+        {
+          "name": "policy.object-src",
+          "required": false,
+          "type": "array",
+          "maxItems": 100,
+          "description": {
+            "en": "Plugins of the browser, which nobody needs any more. Choose `none`.",
+            "fr": "Plugins du navigateur, dont plus personne n'a besoin. Choisissez `none`."
+          }
+        },
+        {
+          "name": "policy.script-src-elem",
+          "required": false,
+          "type": "array",
+          "maxItems": 100,
+          "description": {
+            "en": "Only the `script` elements, in place of `script-src`.",
+            "fr": "Seulement les éléments `script`, à la place de `script-src`."
+          }
+        },
+        {
+          "name": "policy.script-src-attr",
+          "required": false,
+          "type": "array",
+          "maxItems": 100,
+          "description": {
+            "en": "Only the scripts in attributes such as `onclick`, in place of `script-src`.",
+            "fr": "Seulement les scripts dans des attributs comme `onclick`, à la place de `script-src`."
+          }
+        },
+        {
+          "name": "policy.style-src-elem",
+          "required": false,
+          "type": "array",
+          "maxItems": 100,
+          "description": {
+            "en": "Only the `style` elements and the style sheets, in place of `style-src`.",
+            "fr": "Seulement les éléments `style` et les feuilles de style, à la place de `style-src`."
+          }
+        },
+        {
+          "name": "policy.style-src-attr",
+          "required": false,
+          "type": "array",
+          "maxItems": 100,
+          "description": {
+            "en": "Only the `style` attributes, in place of `style-src`.",
+            "fr": "Seulement les attributs `style`, à la place de `style-src`."
+          }
+        },
+        {
+          "name": "policy.base-uri",
+          "required": false,
+          "type": "array",
+          "maxItems": 100,
+          "description": {
+            "en": "Addresses that the `base` element of a page may have. `default-src` does not cover it: choose `self` or `none`.",
+            "fr": "Adresses que l'élément `base` d'une page peut avoir. `default-src` ne le couvre pas : choisissez `self` ou `none`."
+          }
+        },
+        {
+          "name": "policy.form-action",
+          "required": false,
+          "type": "array",
+          "maxItems": 100,
+          "description": {
+            "en": "Where the forms may send what people type. `default-src` does not cover it.",
+            "fr": "Où les formulaires peuvent envoyer ce que les personnes saisissent. `default-src` ne le couvre pas."
+          }
+        },
+        {
+          "name": "policy.frame-ancestors",
+          "required": false,
+          "type": "array",
+          "maxItems": 100,
+          "description": {
+            "en": "Sites that may show your pages in a frame. `none` protects from clickjacking. `default-src` does not cover it.",
+            "fr": "Sites qui peuvent montrer vos pages dans un cadre. `none` protège du détournement de clic. `default-src` ne le couvre pas."
+          }
+        },
+        {
+          "name": "policy.sandbox",
+          "required": false,
+          "type": "array",
+          "values": [
+            "allow-downloads",
+            "allow-forms",
+            "allow-modals",
+            "allow-orientation-lock",
+            "allow-pointer-lock",
+            "allow-popups",
+            "allow-popups-to-escape-sandbox",
+            "allow-presentation",
+            "allow-same-origin",
+            "allow-scripts",
+            "allow-storage-access-by-user-activation",
+            "allow-top-navigation",
+            "allow-top-navigation-by-user-activation",
+            "allow-top-navigation-to-custom-protocols"
+          ],
+          "description": {
+            "en": "Takes away what a page can do, except what this list gives back. For pages that other people write. It only works in the mode `block`.",
+            "fr": "Retire ce qu'une page peut faire, sauf ce que cette liste rend. Pour les pages que d'autres personnes écrivent. Ne marche que dans le mode `block`."
+          }
+        },
+        {
+          "name": "policy.upgrade-insecure-requests",
+          "required": false,
+          "type": "boolean",
+          "default": false,
+          "description": {
+            "en": "Load over HTTPS what the pages ask over HTTP. It only works in the mode `block`.",
+            "fr": "Charger en HTTPS ce que les pages demandent en HTTP. Ne marche que dans le mode `block`."
+          }
+        },
+        {
+          "name": "replace",
+          "required": false,
+          "type": "boolean",
+          "default": false,
+          "description": {
+            "en": "Remove the policy that the service sends. Without this, browsers apply both, and block what either one blocks. In the mode `report`, only a policy that the service sends for reports is removed.",
+            "fr": "Retirer la politique que le service envoie. Sinon, les navigateurs appliquent les deux, et bloquent ce que l'une ou l'autre bloque. Dans le mode `report`, seule une politique que le service envoie pour des rapports est retirée."
+          }
+        },
+        {
+          "name": "reports",
+          "required": false,
+          "type": "boolean",
+          "default": true,
+          "description": {
+            "en": "Receive the reports of the browsers on the path `/csp-reports` of each route. The gateway counts them, and writes in its logs each thing that is blocked. The route must accept the method POST.",
+            "fr": "Recevoir les rapports des navigateurs sur le chemin `/csp-reports` de chaque route. La gateway les compte, et écrit dans ses journaux chaque chose bloquée. La route doit accepter la méthode POST."
+          }
+        }
+      ],
+      "bundled": false
+    },
     "redirect": {
       "category": "traffic",
       "priority": 1850,

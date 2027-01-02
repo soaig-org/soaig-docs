@@ -110,6 +110,48 @@ between quotes. A route with its own `scheduler` follows this one, and not the o
 
 The plugin asks for Soaig 0.11.0 or later.
 
+## csp
+
+<!-- plugin: csp -->
+
+Use it for a website: its Content Security Policy tells the browsers where a page may load its scripts, styles and images from. A
+script that an attacker adds to a page then does not run.
+
+```yaml
+plugins:
+  - name: shop-policy
+    plugin: csp
+    route: shop
+    config:
+      mode: report
+      policy:
+        default-src: [self]
+        img-src: [self, "data:", https://images.example.com]
+        object-src: [none]
+        base-uri: [self]
+        frame-ancestors: [none]
+```
+
+<!-- settings: csp -->
+
+1. Start with the mode `report`, which blocks nothing. Use the site for a few days, with its rare pages.
+2. Read in the logs of the gateway what the policy would block:
+   `csp: img-src would block https://cdn.example.com on https://shop.example.com/cart`.
+3. Add the sources that you know to the policy.
+4. Change the mode to `block`. The reports go on.
+
+The words have no quotes: the plugin adds them. A wrong word, which browsers would ignore, is refused when you save.
+
+Browsers send their reports to `/csp-reports`, after the path of the route, without a key. The route must accept the method `POST`.
+The metric `soaig_csp_reports_total` counts them, and `http-log` sends them in the field `csp`. Anybody can send a false report:
+check a source before you allow it.
+
+- **One policy at a time.** While you try a new one in the mode `report`, the old one does not block.
+- **No nonce.** A policy that needs one must come from the service, which writes the pages.
+- **The policy of the service stays.** Browsers then apply both, unless you turn on `replace`.
+
+The plugin asks for Soaig 0.10.0 or later.
+
 ## waf
 
 <!-- plugin: waf -->
