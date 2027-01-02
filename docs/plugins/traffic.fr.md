@@ -146,6 +146,36 @@ est toujours respecté. Le client reçoit le `Cache-Control` de votre API, sans 
 
 L'en-tête de réponse `Cache-Status` dit ce qui s'est passé : `Soaig; hit` quand la réponse vient du cache.
 
+### Erreurs et OPTIONS
+
+Vous pouvez aussi épargner à votre API la même erreur, ou la même requête OPTIONS, répétée sans cesse. Chacune a sa propre durée,
+et n'est gardée que si vous en donnez une :
+
+```yaml
+config:
+  ttl: 60
+  not_found_ttl: 10
+  server_error_ttl: 2
+  options_ttl: 600
+```
+
+| Option | Réponses gardées |
+| --- | --- |
+| `not_found_ttl` | Les erreurs 404 et 410 |
+| `server_error_ttl` | Les erreurs 500, 502, 503 et 504 de votre API, 5 minutes au plus. Quelques secondes la laissent souffler quand elle est en difficulté |
+| `options_ttl` | Les réponses 200 et 204 à une requête OPTIONS, qu'un navigateur envoie avant certains appels à un autre site |
+
+Une erreur n'est jamais gardée plus longtemps, même quand votre API donne la même durée à toutes ses réponses. Les erreurs 401,
+403 et 429 ne sont jamais gardées, ni celles de la gateway elle-même.
+
+Un objet créé à une adresse qui répondait 404 est trouvé tout de suite quand son PUT passe par la même gateway et la même route.
+Sinon, il est trouvé à la fin de la durée du 404 : gardez `not_found_ttl` court.
+
+Les réponses à OPTIONS sont séparées pour chaque site et selon ce qu'il demande. Avec le plugin [`cors`](#cors), la
+gateway y répond déjà sans votre API, et `options_ttl` est inutile.
+
+Ces options demandent la version 0.4.0 du plugin, depuis la [marketplace](../marketplace.md).
+
 ### Choisir ce qui est gardé
 
 Sans `rules`, le plugin garde toutes ces réponses. Ici, le compte et le panier ne sont jamais gardés, et les images le sont

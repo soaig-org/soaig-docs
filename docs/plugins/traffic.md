@@ -142,6 +142,36 @@ respected. The client receives the `Cache-Control` of your API, unchanged.
 
 The response header `Cache-Status` tells what happened: `Soaig; hit` when the answer comes from the cache.
 
+### Errors and OPTIONS
+
+Your API can also be spared the same error, or the same OPTIONS request, again and again. Each has its own duration, and is only
+kept when you give one:
+
+```yaml
+config:
+  ttl: 60
+  not_found_ttl: 10
+  server_error_ttl: 2
+  options_ttl: 600
+```
+
+| Option | Answers kept |
+| --- | --- |
+| `not_found_ttl` | The errors 404 and 410 |
+| `server_error_ttl` | The errors 500, 502, 503 and 504 of your API, for 5 minutes at most. A few seconds let it breathe when it is in trouble |
+| `options_ttl` | The answers 200 and 204 to an OPTIONS request, which a browser sends before some calls to another site |
+
+An error is never kept for longer than that, even when your API gives all its answers the same duration. The errors 401, 403 and
+429 are never kept, nor are the ones of the gateway itself.
+
+An object created at an address that answered 404 is found at once when its PUT goes through the same gateway and route.
+Otherwise, it is found when the 404 is over: keep `not_found_ttl` short.
+
+The answers to OPTIONS are kept apart for each site and for what it asks. With the plugin [`cors`](#cors), the gateway
+already answers them without your API, and you do not need `options_ttl`.
+
+These options need version 0.4.0 of the plugin, from the [marketplace](../marketplace.md).
+
 ### Choose what to keep
 
 Without `rules`, the plugin keeps all these answers. Here, the account and the basket are never kept, and the images are kept
